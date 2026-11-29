@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import { live } from "lit-html/directives/live.js";
 import { GLOBAL_STATE, dispatch, StateMonitor } from "../state.js";
 import { createFabricFormParams } from "../fabricForm/fabricFormParams.js";
-import { resolveYarnMaterial, normalizeYarnPlies } from "../domain/yarnMaterial.js";
+import { resolveYarnMaterial, normalizeYarnPlies, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } from "../domain/yarnMaterial.js";
 import { yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 import { loadImageFromDataUrl, YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
 import { normalizeFuzzParameters } from "../fabricTexture/yarnFuzz.js";
@@ -129,7 +129,7 @@ function observeState() {
     const c = controller;
     if (!c) return;
     if (state.workbenchMode !== "fabricTexture" || state.projectGeneration !== c.generation) { dispose(c); return; }
-    if (changes.some(key => ["yarnLibrary", "yarnPalette", "yarnPlies"].includes(key))) {
+    if (changes.some(key => ["yarnLibrary"].includes(key))) {
       c.materialCache.clear();
       if (!state.yarnLibrary.some(yarn => String(yarn.id) === c.yarnId)) c.yarnId = String(state.yarnLibrary[0]?.id ?? "");
       queueMicrotask(() => { if (current(c)) loadMaterial(c, true); });
@@ -139,7 +139,7 @@ function observeState() {
 
 function materialDescription(c) {
   const asset = GLOBAL_STATE.yarnLibrary.find(yarn => String(yarn.id) === c.yarnId);
-  const legacy = normalizeYarnPlies(GLOBAL_STATE.yarnPlies, GLOBAL_STATE.yarnPalette)[0];
+  const legacy = normalizeYarnPlies(FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE)[0];
   const resolved = resolveYarnMaterial({ yarnAsset: asset, legacyContext: legacy });
   const pbr = { ...resolved.pbr };
   if (!hasMap(pbr.baseColor) && hasMap(resolved.texture)) pbr.baseColor = resolved.texture;

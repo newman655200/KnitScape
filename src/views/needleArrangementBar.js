@@ -8,6 +8,52 @@ import {
   parseNeedleArrangementInputs,
 } from "../simulation/needleArrangementOverlay.js";
 
+import { gaugeToNeedlePitchMm } from "../simulation/yarnLengthMetrics";
+import { MIN_MACHINE_GAUGE, MAX_MACHINE_GAUGE, validateMachineGauge } from "../domain/machineGauge.js";
+
+function updatePreviewRange(field, value) {
+  const count = Math.max(5, Math.min(500, Math.floor(Number(value) || 5)));
+  dispatch({ [field]: count });
+  return count;
+}
+
+export function machinePreviewSettings() {
+  const language = GLOBAL_STATE.language;
+  const gauge = GLOBAL_STATE.machineGauge;
+  const needlePitchMm = gaugeToNeedlePitchMm(gauge);
+  return html`<section id="machine-preview-settings"
+    @keydown=${event => event.stopPropagation()} @keyup=${event => event.stopPropagation()}>
+    <h2>${t("machine.previewSettings", language)}</h2>
+    <label class="machine-gauge-control" data-code-guide-key="machine.gauge">
+      <span>${t("machine.gauge", language)}</span>
+      <input type="number" min=${MIN_MACHINE_GAUGE} max=${MAX_MACHINE_GAUGE} step="any"
+        .value=${String(gauge)}
+        @input=${event => event.target.setCustomValidity("")}
+        @change=${event => {
+          const input = event.target;
+          input.setCustomValidity("");
+          let value;
+          try { value = validateMachineGauge(Number(input.value)); }
+          catch (error) { input.setCustomValidity(error.message); input.reportValidity(); return; }
+          dispatch({ machineGauge: value });
+        }} />
+    </label>
+    <label data-code-guide-key="machine.preview-needles">
+      <span>${t("machine.previewNeedles", language)}</span>
+      <input type="number" min="5" max="500" step="1" .value=${String(GLOBAL_STATE.previewNeedleCount)}
+        @change=${event => { event.target.value = updatePreviewRange("previewNeedleCount", event.target.value); }} />
+    </label>
+    <label data-code-guide-key="machine.preview-courses">
+      <span>${t("machine.previewCourses", language)}</span>
+      <input type="number" min="5" max="500" step="1" .value=${String(GLOBAL_STATE.previewCourseCount)}
+        @change=${event => { event.target.value = updatePreviewRange("previewCourseCount", event.target.value); }} />
+    </label>
+    <span class="machine-needle-pitch" data-code-guide-key="machine.needle-pitch">
+      ${t("machine.needlePitch", language)} ${needlePitchMm.toFixed(3)} mm
+    </span>
+  </section>`;
+}
+
 function updateArrangementInput(index, value) {
   const normalizedValue = normalizeNeedleArrangementInput(value);
   const needleArrangementInputs = [...GLOBAL_STATE.needleArrangementInputs];

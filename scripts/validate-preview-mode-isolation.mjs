@@ -28,9 +28,9 @@ function canvas(id) {
     assert.equal(kind, "2d", "No texture-free scene needs WebGL."); return context;
   } };
 }
-for (const id of ["back", "mid", "front", "back-arranged", "mid-arranged", "front-arranged",
+for (const id of ["back-arranged", "mid-arranged", "front-arranged",
   "pbr-back", "pbr-mid", "pbr-front"]) nodes.set(id, canvas(id));
-for (const id of ["sim-container", "sim-before-container", "sim-after-container", "pbr-preview-container", "desktop"])
+for (const id of ["sim-container", "sim-after-container", "pbr-preview-container", "desktop"])
   nodes.set(id, { getBoundingClientRect: () => ({ ...dimensions, left: 0, top: 0 }),
     addEventListener() {}, removeEventListener() {} });
 nodes.set("machine-execution-error", { hidden: true, textContent: "" });
@@ -71,7 +71,7 @@ try {
   const stateModule = await server.ssrLoadModule("/src/state.js");
   const current = () => stateModule.GLOBAL_STATE;
   assert.equal(current().workbenchMode, "classic2d", "Classic is the default independent workbench.");
-  assert.equal(current().workspaceMode, "pattern");
+  assert.equal(current().workspaceMode, "machine");
   runner = await server.ssrLoadModule("/src/components/runSimulation.js");
   const { Bimp } = await server.ssrLoadModule("/src/lib/Bimp.js");
   const actions = await server.ssrLoadModule("/src/actions/singleJerseyCamProgram.js");
@@ -80,8 +80,7 @@ try {
   const { updateYarnAssetColor } = await server.ssrLoadModule("/src/actions/yarnLibrary.js");
   const { projectSimulationViewport } = await server.ssrLoadModule("/src/simulation/simulationViewport.js");
   const chart = Bimp.empty(6, 6, 0);
-  stateModule.dispatch({ chart, repeats: [{ bitmap: Bimp.empty(2, 2, 0), pos: [0, 0], area: [6, 6] }],
-    yarnSequence: Bimp.empty(1, 6, 0), yarnPalette: ["#445566"],
+  stateModule.dispatch({ previewNeedleCount: 6, previewCourseCount: 6,
     yarnLibrary: [{ id: "A", name: "A", color: "#445566", diameter: .20 },
       { id: "B", name: "B", color: "#ff8822", diameter: .10 }],
     needleArrangement: [1], singleJerseyCamProgram: { tracks: [["K", "T"]], feeds: [
@@ -91,30 +90,29 @@ try {
   stateModule.StateMonitor.register([runner.runSimulation()]);
   await runner.whenSimulationPreviewsReady();
   const original = runner.getCurrentSimulationSnapshots();
-  assert.ok(original.pattern && original.machine);
+  assert.ok(original.machine);
+  assert.equal(Object.hasOwn(original, "pattern"), false);
   assert.equal(original.pending, false);
   assert.equal(original.machine.scope, "machine");
   assert.ok(original.machine.inputSignature);
   assert.equal(original.machine.projectGeneration, current().projectGeneration);
   assert.equal(original.machine.feedYarnStructureRevision, current().feedYarnStructureRevision);
-  assert.equal(globalThis.__previewCounts.compute, 2);
+  assert.equal(globalThis.__previewCounts.compute, 1);
   assert.equal(globalThis.__previewCounts.execution, 1);
   assert.ok(globalThis.__previewCounts.geometry >= 3);
   assert.ok(globalThis.__previewCounts.solver > 0, "Observe real Solver calls before asserting zero additional calls.");
   const counts = () => ({ ...globalThis.__previewCounts });
-  const results = current().yarnLengthSolverResults, metrics = current().yarnLengthMetrics;
+  let results = current().yarnLengthSolverResults;
   const validity = current().previewValidity, revision = current().feedYarnStructureRevision;
   const assertUnchanged = label => {
     const next = runner.getCurrentSimulationSnapshots();
-    assert.equal(next.pattern, original.pattern, label);
     assert.equal(next.machine, original.machine, label);
     assert.equal(current().yarnLengthSolverResults, results, label);
-    assert.equal(current().yarnLengthMetrics, metrics, label);
     assert.equal(current().previewValidity, validity, label);
     assert.equal(current().feedYarnStructureRevision, revision, label);
   };
   const before = counts();
-  // A Pattern edit reverted before debounce reuses both snapshots, but its
+  // A preview-range edit reverted before debounce reuses the snapshot, but its
   // settled pending state still has to reach the real event-driven app renderer.
   const { createAppRenderer } = await server.ssrLoadModule("/src/components/renderApp.js");
   const appFrames = [], appRenders = [], regressions = [];
@@ -125,20 +123,21 @@ try {
   const flushAppFrames = () => appFrames.splice(0).forEach(callback => callback());
   stateModule.StateMonitor.register([() => appRenderer]);
   appRenderer.renderInitial();
-  stateModule.dispatch({ chart: new Bimp(chart.width, chart.height,
-    Array.from(chart.pixels, (value, index) => index === 0 ? 3 : value)) });
+  stateModule.dispatch({ previewNeedleCount: 7 });
   flushAppFrames();
   assert.equal(appRenders.at(-1), true);
-  stateModule.dispatch({ chart });
+  stateModule.dispatch({ previewNeedleCount: 6 });
   flushAppFrames();
   assert.equal(appRenders.at(-1), true);
   const pendingRenders = appRenders.length;
   flush(); flushAppFrames();
   assert.equal(runner.getCurrentSimulationSnapshots().pending, false);
-  assertUnchanged("Pattern edit reverted during debounce");
-  assert.deepEqual(counts(), before, "The settled Pattern revert must reuse calculations.");
+  assert.deepEqual(current().yarnLengthSolverResults, results, "Settled cached Machine input republishes the same result values.");
+  results = current().yarnLengthSolverResults;
+  assertUnchanged("Preview range reverted during debounce");
+  assert.deepEqual(counts(), before, "The settled preview-range revert must reuse calculations.");
   if (appRenders.at(-1) !== false || appRenders.length !== pendingRenders + 1)
-    regressions.push("Settling a cached Pattern input must refresh the app exactly once with pending=false.");
+    regressions.push("Settling a cached preview-range input must refresh the app exactly once with pending=false.");
 
   function findTemplate(value, id) {
     if (value?.strings?.join("").includes(id)) return value;
@@ -154,14 +153,11 @@ try {
   const sceneStart = globalThis.__previewScenes.length;
   trialClick();
   const trialScenes = globalThis.__previewScenes.slice(sceneStart);
-  const patternTrial = trialScenes.find(scene => scene.target === "front");
   const machineTrial = trialScenes.find(scene => scene.target === "front-arranged");
-  assert.ok(patternTrial && machineTrial, "Observe both real Classic target updates.");
+  assert.ok(machineTrial, "Observe the real Classic Machine target update.");
+  assert.ok(trialScenes.every(scene => scene.target === "front-arranged"), "No design comparison target remains.");
   assert.equal(machineTrial.scope, "machine");
   assert.equal(machineTrial.trial, true);
-  assert.equal(patternTrial.scope, "pattern");
-  if (patternTrial.trial !== false)
-    regressions.push("The Machine structure-line trial must leave the Pattern comparison in its original solid style.");
   trialClick(); flushAppFrames();
   assertUnchanged("Machine-only structure-line trial");
   assert.deepEqual(counts(), before);
@@ -173,8 +169,7 @@ try {
   }
   for (const patch of [ { simScale: 1.2, simPan: { x: 3, y: -9 } }, { flipped: true },
     { pbrView: { scale: 1.8, pan: { x: 8, y: 3 }, flipped: true, visibleYarnId: "B" } },
-    { showDesignComparison: true }, { texturePerformanceMode: "solid" },
-    { yarnPalette: ["#112233"] }, { yarnPlies: current().yarnPlies.map(p => ({ ...p, color: "#778899" })) } ]) {
+    { texturePerformanceMode: "solid" } ]) {
     stateModule.dispatch(patch); await runner.whenSimulationPreviewsReady(); assertUnchanged(JSON.stringify(patch));
   }
   updateYarnAssetColor("A", "#123456");
@@ -200,13 +195,12 @@ try {
   actions.setSingleJerseyFeedYarnLength(0, 0, 25);
   assert.equal(runner.getCurrentSimulationSnapshots().pending, true);
   assert.deepEqual(current().yarnLengthSolverResults, []);
-  stateModule.dispatch({ workbenchMode: "pbr25d", yarnPalette: ["#abcdef"] });
+  stateModule.dispatch({ workbenchMode: "pbr25d" });
   await runner.whenSimulationPreviewsReady();
   assert.deepEqual(current().yarnLengthSolverResults, []);
   assert.equal(runner.getSimulationPreviewStatus().phase, "pending");
   assert.deepEqual(counts(), before);
   flush(); await runner.whenSimulationPreviewsReady();
-  assert.equal(runner.getCurrentSimulationSnapshots().pattern, original.pattern);
   assert.notEqual(runner.getCurrentSimulationSnapshots().machine, original.machine);
   assert.equal(counts().compute, before.compute + 1, "Only the Machine scope recomputes for a target.");
   assert.equal(counts().execution, before.execution, "Target edits reuse Machine Execution.");
@@ -225,14 +219,12 @@ try {
 
   let dependencyCounts = counts();
   stateModule.dispatch({ machineGauge: 31 }); flush();
-  assert.equal(counts().compute, dependencyCounts.compute + 2, "Gauge updates both numerical scopes once.");
+  assert.equal(counts().compute, dependencyCounts.compute + 1, "Gauge updates the Machine numerical scope once.");
   assert.equal(counts().execution, dependencyCounts.execution, "Gauge does not rebuild discrete machine operations.");
   dependencyCounts = counts();
-  const unaffectedPattern = runner.getCurrentSimulationSnapshots().pattern;
   stateModule.dispatch({ yarnLibrary: current().yarnLibrary.map(yarn => yarn.id === "B" ? { ...yarn, diameter: .13 } : yarn) });
   flush();
   assert.equal(counts().compute, dependencyCounts.compute + 1, "An assigned Asset diameter only recomputes Machine geometry.");
-  assert.equal(runner.getCurrentSimulationSnapshots().pattern, unaffectedPattern);
   assert.equal(counts().execution, dependencyCounts.execution);
   dependencyCounts = counts();
   actions.setSingleJerseyCamOperation(0, 1, "K"); flush();
@@ -246,7 +238,7 @@ try {
   const generation = current().projectGeneration;
   stateModule.dispatch({ projectGeneration: 999 });
   assert.equal(current().projectGeneration, generation, "Untrusted actions cannot forge generation.");
-  assert.throws(() => importer.loadJSON({ width: -1 }));
+  assert.throws(() => importer.loadJSON({ ...getProjectData(), width: -1 }), /Invalid preview dimensions/);
   assert.equal(current().projectGeneration, generation, "Failed loads keep generation.");
   const exported = getProjectData();
   importer.loadJSON(exported);
@@ -263,16 +255,17 @@ try {
   assert.equal(runner.getSimulationPreviewStatus().sceneScope, null, "Invalid Machine cannot masquerade as Pattern.");
   stateModule.dispatch({ needleArrangement: [] }); flush(); await runner.whenSimulationPreviewsReady();
   assert.equal(current().previewValidity, "DESIGN_PREVIEW");
-  assert.equal(runner.getSimulationPreviewStatus().sceneScope, "pattern");
+  assert.equal(runner.getSimulationPreviewStatus().sceneScope, null);
+  assert.equal(runner.getSimulationPreviewStatus().phase, "empty");
   stateModule.dispatch({ needleArrangement: [1] }); flush(); await runner.whenSimulationPreviewsReady();
   assert.equal(runner.getSimulationPreviewStatus().sceneScope, "machine");
   const pbrDisposals = () => globalThis.__previewLifecycle.filter(([kind, operation]) => kind === "pbr" && operation === "dispose").length;
   const beforeWithdrawal = pbrDisposals();
   stateModule.dispatch({ needleArrangement: [] }); flush(); await runner.whenSimulationPreviewsReady();
   assert.equal(pbrDisposals(), beforeWithdrawal + 1,
-    "Withdrawing Machine explicitly disposes its PBR instance before a labeled Pattern fallback.");
+    "Withdrawing Machine explicitly disposes its PBR instance and leaves an empty preview.");
   const beforeWorkspaceLoad = current().projectGeneration;
-  stateModule.loadWorkspace({ yarnPalette: ["#112244"] });
+  stateModule.loadWorkspace({ previewNeedleCount: current().previewNeedleCount });
   assert.equal(current().projectGeneration, beforeWorkspaceLoad + 1);
   assert.equal(runner.getCurrentSimulationSnapshots().pending, true);
   flush(); await runner.whenSimulationPreviewsReady();
@@ -286,7 +279,8 @@ try {
   stateModule.dispatch({ workbenchMode: "classic2d" });
   assert.equal(frames.size, 1, "Mode changes coalesce into one bounded preview frame.");
   runner.flushSimulationPreviews();
-  assert.equal(runner.getSimulationPreviewStatus().sceneScope, "pattern");
+  assert.equal(runner.getSimulationPreviewStatus().sceneScope, null);
+  assert.equal(runner.getSimulationPreviewStatus().phase, "empty");
   assert.deepEqual(counts(), beforeFrames);
   const queuedFrames = [...frames.values()];
   runner.stopSimulation();

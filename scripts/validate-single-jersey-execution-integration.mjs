@@ -167,22 +167,19 @@ const machineExecutionErrorElement = {
   textContent: "",
 };
 
-const chart = { width: 12, height: 8 };
+const previewRange = { previewNeedleCount: 12, previewCourseCount: 8 };
 const previewFeeds = [21, 23, 27, 23].map((length) => ({
   yarns: [{ yarnId: 0, yarnLengthCmPer100Needles: length }, { yarnId: "thread-b" }],
 }));
 const runtimeState = {
-  chart,
+  ...previewRange,
   needleArrangement: [1, 2, 2, 3, 4, 4],
   singleJerseyCamProgram: { ...fourByFourProgram, feeds: previewFeeds },
-  yarnSequence: {},
-  yarnPalette: [],
   simScale: 2,
   simPan: { x: 37, y: -19 },
   simPreviewScale: 2.5,
   simPreviewPan: { x: 41, y: -23 },
   flipped: true,
-  yarnPlies: [],
   yarnLibrary: [
     { id: 0, name: "Assigned cotton" },
     { id: "thread-b", name: "Assigned elastic" },
@@ -396,21 +393,15 @@ try {
   const { runSimulation, stopSimulation, simulationView } = runnerModule;
   let runner = runSimulation()({ state: runtimeState });
 
-  assert.equal(simulationCalls.length, 2);
-  assert.equal(simulationCalls[0].pattern, chart);
-  assert.equal(simulationCalls[0].options.feeds, undefined);
-  assert.equal(simulationCalls[0].options.yarnLibrary, undefined,
-    "The design preview keeps the legacy Yarn material path.");
-  assert.equal(simulationCalls[1].options.feeds, previewFeeds);
-  assert.equal(simulationCalls[1].options.yarnLibrary, runtimeState.yarnLibrary,
-    "Only the final fabric receives Yarn Library references.");
-  assert.equal(simulationCalls[0].options.scope, "pattern");
-  assert.equal(simulationCalls[1].options.scope, "machine");
+  assert.equal(simulationCalls.length, 1, "Only the Machine computation remains.");
+  assert.equal(simulationCalls[0].options.feeds, previewFeeds);
+  assert.equal(simulationCalls[0].options.yarnLibrary, runtimeState.yarnLibrary,
+    "The final fabric receives Yarn Library references.");
+  assert.equal(simulationCalls[0].options.scope, "machine");
   assert.ok(simulationCalls[0].options.inputSignature);
-  assert.ok(simulationCalls[1].options.inputSignature);
-  assert.equal(simulationCalls[1].pattern.width, 12);
-  assert.equal(simulationCalls[1].pattern.height, 8);
-  assert.deepEqual(simulationCalls[1].pattern.make2d(), caseC.make2d());
+  assert.equal(simulationCalls[0].pattern.width, 12);
+  assert.equal(simulationCalls[0].pattern.height, 8);
+  assert.deepEqual(simulationCalls[0].pattern.make2d(), caseC.make2d());
 
 
   const initialView = simulationView();
@@ -428,8 +419,8 @@ try {
   for (const id of ["0", "thread-b", "", "thread-b"]) {
     changeYarn({ target: { value: id } });
   }
-  assert.deepEqual(simulationCalls[1].selections, ["0", "thread-b", null, "thread-b"]);
-  assert.equal(simulationCalls.length, 2, "Changing Yarn view must not rerun either simulation.");
+  assert.deepEqual(simulationCalls[0].selections, ["0", "thread-b", null, "thread-b"]);
+  assert.equal(simulationCalls.length, 1, "Changing Yarn view must not rerun the simulation.");
   assert.equal(dispatchCalls.length, dispatchesBeforeSelection,
     "Changing Yarn view must not dispatch project or simulation input changes.");
   assert.equal(JSON.stringify(runtimeState), stateBeforeSelection);
@@ -459,7 +450,7 @@ try {
     assert.ok(control.includes(enabled ? "开启" : "关闭"), "The current state must be visibly named");
     assert.equal(JSON.stringify(simulationView()).includes("结构线试验已开启"), enabled,
       "The active canvas marker must disappear completely when closed");
-    assert.equal(simulationCalls[1].trials.at(-1) ?? false, enabled,
+    assert.equal(simulationCalls[0].trials.at(-1) ?? false, enabled,
       "The visible state and last applied renderer state must agree");
   }
   assertTrialState(false);
@@ -472,15 +463,15 @@ try {
     { ctrlKey: true }, { metaKey: true }, { isComposing: true }, { code: "KeyK" }]) {
     trialKey({ ...trialEvent, ...invalid });
   }
-  assert.deepEqual(simulationCalls[1].trials, [], "Only the deliberate trial shortcut may switch styles");
+  assert.deepEqual(simulationCalls[0].trials, [], "Only the deliberate trial shortcut may switch styles");
   for (const tagName of ["SELECT", "INPUT", "TEXTAREA", "BUTTON"]) {
     binding(select, "@keydown")({ ...trialEvent, target: { tagName },
       preventDefault() { assert.fail("Other controls retain their native keyboard behavior"); } });
   }
-  assert.deepEqual(simulationCalls[1].trials, [], "Only the trial button owns the shortcut, not its parent or sibling controls");
+  assert.deepEqual(simulationCalls[0].trials, [], "Only the trial button owns the shortcut, not its parent or sibling controls");
   for (const id of ["0", "thread-b", ""]) {
     changeYarn({ target: { value: id } });
-    const selections = [...simulationCalls[1].selections];
+    const selections = [...simulationCalls[0].selections];
     const selectedValue = () => JSON.stringify(binding(yarnSelect(simulationView()), ".value", 'id="simulation-yarn-select"'));
     const beforeValue = selectedValue();
     for (const [enable, disable] of [[trialClick, trialClick], [trialKey, trialKey],
@@ -490,7 +481,7 @@ try {
       disable(trialEvent);
       assertTrialState(false);
     }
-    assert.deepEqual(simulationCalls[1].selections, selections, "Trial toggles cannot change the selected Yarn");
+    assert.deepEqual(simulationCalls[0].selections, selections, "Trial toggles cannot change the selected Yarn");
     assert.equal(selectedValue(), beforeValue, "The native selector's view value is preserved");
   }
   assert.equal(simulationCalls.length, beforeTrialCalls, "Click and keyboard toggles cannot regenerate");
@@ -501,18 +492,18 @@ try {
     "Trial changes only request a view refresh, never solve or apply"));
   changeYarn({ target: { value: "thread-b" } });
 
-  const unchangedSnapshot = simulationCalls[1].snapshot;
+  const unchangedSnapshot = simulationCalls[0].snapshot;
   runner.syncState(runtimeState, ["singleJerseyCamProgram"]);
   runner.syncState(runtimeState, ["needleArrangement"]);
-  assert.equal(simulationCalls.length, 2, "Unchanged input values must reuse the shared calculation.");
+  assert.equal(simulationCalls.length, 1, "Unchanged input values must reuse the shared calculation.");
   assert.equal(runnerModule.getCurrentSimulationSnapshots().machine, unchangedSnapshot);
   for (const displayChange of ["simPan", "simPreviewPan", "simPreviewScale", "flipped"]) {
     runner.syncState(runtimeState, [displayChange]);
-    assert.equal(simulationCalls.length, 2,
+    assert.equal(simulationCalls.length, 1,
       `${displayChange} only changes display transform/layers, without recomputing.`);
   }
 
-  // Case H: a user-reachable mismatch is contained after the base preview.
+  // Case H: a user-reachable mismatch is contained and clears the Machine preview.
   const mismatchArrangement = deepFreeze([1, 2, 2, 3, 4, 4]);
   const threeTrackSnapshot = JSON.stringify(threeTrackProgram);
   const mismatchArrangementSnapshot = JSON.stringify(mismatchArrangement);
@@ -523,8 +514,8 @@ try {
   assert.doesNotThrow(() =>
     runner.syncState(runtimeState, ["singleJerseyCamProgram"])
   );
-  assert.equal(simulationCalls.length, 2, "An invalid Machine does not recompute the unchanged Pattern.");
-  assert.equal(simulationCalls[1].stopCount, 1, "Invalid execution disposes the machine renderer.");
+  assert.equal(simulationCalls.length, 1, "An invalid Machine cannot trigger numerical computation.");
+  assert.equal(simulationCalls[0].stopCount, 1, "Invalid execution disposes the machine renderer.");
   assert.deepEqual(clearedCanvasIDs.slice(-3), [
     "back-arranged",
     "mid-arranged",
@@ -545,9 +536,9 @@ try {
   // Case I: expanding the Cam to cover Type 4 clears the error and reruns.
   Object.assign(runtimeState, { singleJerseyCamProgram: fourByFourProgram });
   runner.syncState(runtimeState, ["singleJerseyCamProgram"]);
-  assert.equal(simulationCalls.length, 3);
-  assert.equal(simulationCalls[2].options.scope, "machine");
-  assert.deepEqual(simulationCalls[2].pattern.make2d(), caseC.make2d());
+  assert.equal(simulationCalls.length, 2);
+  assert.equal(simulationCalls[1].options.scope, "machine");
+  assert.deepEqual(simulationCalls[1].pattern.make2d(), caseC.make2d());
   assert.equal(binding(yarnSelect(simulationView()), ".selected", '<option value=""'), true,
     "A failed preview clears the obsolete selection before recovery.");
   assert.equal(machineExecutionErrorElement.hidden, true);
@@ -556,14 +547,14 @@ try {
   // Case J: withdrawing the arrangement clears the mismatch without fallback.
   Object.assign(runtimeState, { singleJerseyCamProgram: threeTrackProgram });
   runner.syncState(runtimeState, ["singleJerseyCamProgram"]);
-  assert.equal(simulationCalls.length, 3);
-  assert.equal(simulationCalls[2].stopCount, 1);
+  assert.equal(simulationCalls.length, 2);
+  assert.equal(simulationCalls[1].stopCount, 1);
   assert.equal(machineExecutionErrorElement.textContent, mismatchMessage);
   Object.assign(runtimeState, { needleArrangement: [] });
   runner.syncState(runtimeState, ["needleArrangement"]);
-  assert.equal(simulationCalls.length, 3);
+  assert.equal(simulationCalls.length, 2);
   assert.equal(runnerModule.getCurrentSimulationSnapshots().machine, null);
-  assert.equal(runnerModule.getCurrentSimulationSnapshots().pattern, simulationCalls[0].snapshot);
+  assert.equal(Object.hasOwn(runnerModule.getCurrentSimulationSnapshots(), "pattern"), false);
   assert.equal(machineExecutionErrorElement.hidden, true);
   assert.equal(machineExecutionErrorElement.textContent, "");
 
@@ -576,38 +567,36 @@ try {
     "needleArrangement",
     "singleJerseyCamProgram",
   ]);
-  assert.equal(simulationCalls.length, 3);
+  assert.equal(simulationCalls.length, 2);
   assert.equal(machineExecutionErrorElement.textContent, mismatchMessage);
   Object.assign(runtimeState, { singleJerseyCamProgram: null });
   runner.syncState(runtimeState, ["singleJerseyCamProgram"]);
-  assert.equal(simulationCalls.length, 3);
+  assert.equal(simulationCalls.length, 2);
   assert.equal(runnerModule.getCurrentSimulationSnapshots().machine, null);
-  assert.equal(runnerModule.getCurrentSimulationSnapshots().pattern, simulationCalls[0].snapshot);
+  assert.equal(Object.hasOwn(runnerModule.getCurrentSimulationSnapshots(), "pattern"), false);
   assert.equal(machineExecutionErrorElement.hidden, true);
   assert.equal(machineExecutionErrorElement.textContent, "");
 
   Object.assign(runtimeState, {
-    chart: { width: 0, height: 8 },
+    previewNeedleCount: 0, previewCourseCount: 8,
     needleArrangement: mismatchArrangement,
     singleJerseyCamProgram: fourByFourProgram,
   });
   assert.throws(
-    () => runner.syncState(runtimeState, ["chart"]),
+    () => runner.syncState(runtimeState, ["previewNeedleCount"]),
     (error) =>
       error instanceof RangeError &&
       error.message === "width must be a positive integer."
   );
-  assert.equal(simulationCalls.length, 4);
-  assert.equal(simulationCalls[3].options.scope, "pattern");
+  assert.equal(simulationCalls.length, 2, "Invalid dimensions cannot start a numerical computation.");
   assert.equal(machineExecutionErrorElement.hidden, true);
   assert.equal(machineExecutionErrorElement.textContent, "");
 
   stopSimulation();
-  assert.equal(simulationCalls[0].stopCount, 1, "Stopping disposes the surviving Pattern renderer.");
 
   // Removing an Assignment falls back to All without borrowing a Legacy identity.
   Object.assign(runtimeState, {
-    chart,
+    ...previewRange,
     needleArrangement: arrangement,
     singleJerseyCamProgram: { ...fourByFourProgram, feeds: previewFeeds },
   });
@@ -707,15 +696,15 @@ for (const forbiddenTerm of [
 }
 
 assert.match(coordinatorSource, /import\s+\{\s*createSingleJerseyExecutionInput\s*\}\s+from\s+"\.\/singleJerseyExecutionInput\.js"/);
-assert.match(coordinatorSource, /pattern:\s*state\.chart,\s*scope:\s*"pattern"/);
+assert.doesNotMatch(coordinatorSource, /scope:\s*"pattern"|state\.chart/);
 assert.match(coordinatorSource, /pattern:\s*machineInput,[\s\S]*scope:\s*"machine"/);
-assert.equal((coordinatorSource.match(/computeYarnSimulation\(/g) || []).length, 2,
-  "Pattern and machine each have one guarded shared-computation entry.");
-assert.match(coordinatorSource, /createSingleJerseyExecutionInput\(state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.chart\.width,\s*state\.chart\.height\)/);
+assert.equal((coordinatorSource.match(/computeYarnSimulation\(/g) || []).length, 1,
+  "Machine has one guarded shared-computation entry.");
+assert.match(coordinatorSource, /createSingleJerseyExecutionInput\(state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.previewNeedleCount,\s*state\.previewCourseCount\)/);
 assert.match(coordinatorSource, /machineInput === null \? null/);
 assert.match(hostSource, /if \(!snapshot\) \{ release\(name\); return; \}/,
   "Unavailable Machine scenes dispose and clear their stale renderer.");
-assert.match(hostSource, /pattern: \{ container: "sim-before-container", ids: \["back", "mid", "front"\]/);
+assert.doesNotMatch(hostSource, /sim-before-container|snapshots\.pattern/);
 assert.match(hostSource, /machine: \{ container: "sim-after-container", ids: \["back-arranged", "mid-arranged", "front-arranged"\]/);
 assert.doesNotMatch(runSimulationSource, /\bsimulate\(/);
 assert.match(runSimulationSource, /id="machine-execution-error"/);

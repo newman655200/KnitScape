@@ -56,6 +56,10 @@ try {
     '/src/state.js', '/src/actions/yarnLibrary.js', '/src/components/runSimulation.js',
     '/src/actions/projectPackage.js', '/src/actions/exporters.js', '/src/actions/importers.js',
   ].map(path => server.ssrLoadModule(path)));
+  const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule('/src/domain/yarnMaterial.js');
+  assert.deepEqual(FIXED_PREVIEW_YARN_PLIES.map(({ diameter, lengthScaleY, enabled, texture }) => ({ diameter, lengthScaleY, enabled, texture })),
+    [{ diameter: .24, lengthScaleY: 1, enabled: true, texture: null }]);
+  assert.equal(FIXED_PREVIEW_YARN_PALETTE[0], FIXED_PREVIEW_YARN_PLIES[0].color);
   const map = () => ({ assetRef: yarnAssetRegistry.register(new Blob([pixel], { type: 'image/png' })),
     mimeType: 'image/png', byteLength: pixel.length, fileName: 'fixture.png' });
   const asset = (id, color, diameter, repeat) => ({ ...library.createYarnAsset(id, id), color, diameter,
@@ -199,7 +203,7 @@ try {
   }
   assert.ok(observation.shaders.some(s => /texture2D\(u_metallicMap, sampleUv\)/.test(s)), 'Metallic must use the shared texture coordinates');
 
-  state.dispatch({ chart, width: 4, height: 8, machineGauge: 32, yarnSequence: sequence, yarnPlies: [legacy],
+  state.dispatch({ previewNeedleCount: 4, previewCourseCount: 8, machineGauge: 32,
     yarnLibrary: [A, B], needleArrangement: [1], singleJerseyCamProgram: { tracks: [['K']], feeds: [feed('A')] },
     texturePerformanceMode: 'solid' });
   state.StateMonitor.register([runner.runSimulation()]);
@@ -221,11 +225,12 @@ try {
   const saved = (await codec.readProjectPackage(blob)).project;
   assert.doesNotMatch(JSON.stringify(saved), /diameterSource|diameterUnit/,
     'Derived diameter provenance must not enter the project package');
-  assert.doesNotMatch(JSON.stringify(state.GLOBAL_STATE.yarnPlies), /diameterSource|diameterUnit/,
-    'Resolver views must not mutate persisted/Undo ply inputs');
+  assert.doesNotMatch(JSON.stringify(state.GLOBAL_STATE.yarnLibrary), /diameterSource|diameterUnit/,
+    'Resolver views must not mutate persisted Asset facts');
   const measurementsBeforeLoad = desktopMeasurements;
   assert.equal(await importers.loadProjectFile(new File([blob], 'authority.knitscape')), true); flush();
-  assert.equal(desktopMeasurements, measurementsBeforeLoad + 1, 'CASE H: package load must execute real fitChart desktop measurement');
+  assert.equal(desktopMeasurements, measurementsBeforeLoad, 'CASE H: package load must not call the retired chart measurement');
+  assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [4, 8]);
   const restored = state.GLOBAL_STATE.yarnLibrary.find(a => a.id === 'B');
   assert.equal(restored.color, B.color, 'CASE H'); assert.equal(restored.diameter, B.diameter);
   assert.ok(restored.pbr.metallic.assetRef);
@@ -237,6 +242,10 @@ try {
   assert.equal(state.GLOBAL_STATE.yarnLengthSolverResults, beforePbr,
     'real PBR import action also writes yarnLibraryError; this UI field must not invalidate length');
   flush();
+  const fixedFallback = brush.resolveFeedYarnPlies([feed('old')], [old], FIXED_PREVIEW_YARN_PLIES[0]).get(0)[0];
+  assert.equal(fixedFallback.color, FIXED_PREVIEW_YARN_PALETTE[0]);
+  assert.equal(fixedFallback.diameter, .24);
+  assert.equal(fixedFallback.lengthScaleY, 1);
   const oldNormalized = library.normalizeYarnLibrary([old]);
   assert.equal(Object.hasOwn(oldNormalized[0], 'color'), false, 'CASE I absence survives normalize');
   assert.equal(Object.hasOwn(oldNormalized[0], 'diameter'), false);

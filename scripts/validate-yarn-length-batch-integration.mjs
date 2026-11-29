@@ -28,8 +28,8 @@ try {
   ]);
   const current = () => state.GLOBAL_STATE;
   const chart = Bimp.empty(48, 60, 0);
-  state.dispatch({ chart, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    yarnSequence: Bimp.empty(1, 60, 0), texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
+    texturePerformanceMode: "solid" });
   const mutations = [];
   // Observe BEFORE runner: even an early consumer must never receive new facts + old validation.
   state.StateMonitor.register([() => ({ syncState(snapshot, changes) {
@@ -77,7 +77,7 @@ try {
     assert.deepEqual(current().yarnLengthSolverResults, []);
     const nextCam = current().singleJerseyCamProgram;
     assert.equal(nextCam.tracks, before.singleJerseyCamProgram.tracks);
-    for (const key of ["chart", "needleArrangement", "machineGauge", "yarnLibrary", "yarnPlies", "yarnSequence"]) {
+    for (const key of ["previewNeedleCount", "previewCourseCount", "needleArrangement", "machineGauge", "yarnLibrary"]) {
       assert.equal(current()[key], before[key], `${key} must not change`);
     }
     before.singleJerseyCamProgram.feeds.forEach((feed, feedIndex) => feed.yarns.forEach((yarn, yarnIndex) => {
@@ -169,7 +169,8 @@ try {
   prepare(true); commit([locator(0), locator(1), locator(2)], 25);
   assert.deepEqual(lengths(), [[25, 18], [25], [25], [23]]);
   assertSolved(0, 1, 18); record("H");
-  assert.deepEqual(Array.from(chart.pixels), Array(48 * 60).fill(0));
+  assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
+  assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
   assert.equal(Object.hasOwn(getProjectData(), "yarnLengthSolverResults"), false);
   assert.equal(Object.hasOwn(getProjectData(), "previewValidity"), false);
 

@@ -1,10 +1,5 @@
-export const MAX_SCALE = 100;
-export const MIN_SCALE = 5;
-
 export const MAX_SIM_SCALE = 6;
 export const MIN_SIM_SCALE = 0.6;
-
-export const SNAPSHOT_INTERVAL = 1000;
 
 export {
   DEFAULT_MACHINE_GAUGE,
@@ -12,18 +7,7 @@ export {
   MIN_MACHINE_GAUGE,
 } from "./domain/machineGauge.js";
 
-export const SNAPSHOT_FIELDS = [
-  "yarnPalette",
-  "yarnSequence",
-  "yarnPlies",
-  "repeats",
-];
-
-export const LAYERS = ["chart", "repeats", "yarn"];
-
 export const DEFAULT_YARN_COLOR = "rgba(190,190,190,1)";
-
-export const YARN_TEXTURE_SIZES = [256, 512, 1024];
 
 export const YARN_UV_TEXTURE_REPEAT_LENGTH = 48;
 // UV sampling and repeat length are measured in model units (one needle pitch).
@@ -55,28 +39,8 @@ export const DEFAULT_YARN_PLIES = [
   },
 ];
 
-export const SYMBOL_PATHS = {
-  knit: new Path2D("M 0.25 0.75 L 0.5 0.25 L 0.75 0.75"),
-  purl: new Path2D("M 0.25 0.25 L 0.5 0.75 L 0.75 0.25"),
-  slip: new Path2D("M 0.2 0.5 L 0.8 0.5"),
-  tuck: new Path2D("M 0.25 0.25 L 0.75 0.25 L 0.75 0.75 L 0.25 0.75 Z"),
-};
-
-export const SYMBOL_BITS = {
-  knit: false,
-  purl: false,
-  slip: true,
-  tuck: true,
-};
-
 export const DEFAULT_SYMBOLS = ["knit", "purl", "slip", "tuck"];
 export const DEFAULT_STITCH_SYMBOL = "knit";
 export const DEFAULT_STITCH_SYMBOL_INDEX = DEFAULT_SYMBOLS.indexOf(
   DEFAULT_STITCH_SYMBOL
 );
-
-export const DEFAULT_PATTERN_LIBRARY = import.meta.glob("../examples/*.json");
-
-export const toolData = {
-  brush: { icon: "fa-solid fa-paintbrush", hotkey: "b" },
-};

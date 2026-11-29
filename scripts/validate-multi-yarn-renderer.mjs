@@ -406,6 +406,14 @@ try {
   assert.equal(legacy.args.yarnStrands.length, 1);
   assert.equal(legacy.args.feedYarnPlies.get(0)[0], legacy.args.activeYarnPlies[0]);
   assertCanvasCenterlines(legacy, 2);
+  const { FIXED_PREVIEW_YARN_PLIES } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
+  const fixedMachine = await render([feed(["unassigned", 0])], {
+    yarnLibrary: [], plies: FIXED_PREVIEW_YARN_PLIES, texturePerformanceMode: "solid" });
+  assert.equal(fixedMachine.args.activeYarnPlies.length, 1);
+  assert.equal(FIXED_PREVIEW_YARN_PLIES[0].lengthScaleY, 1);
+  assert.equal(fixedMachine.result.previewValidity, "DESIGN_PREVIEW");
+  assertCanvasCenterlines(fixedMachine);
+  // Explicit-input pure renderer fixtures remain supported independently of the removed editing UI.
   const patternPreview = await render(null, { texturePerformanceMode: "solid" });
   assert.equal(patternPreview.args.feedYarnPlies.size, 0);
   assert.equal(patternPreview.args.yarnStrands.length, 1);

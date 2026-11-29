@@ -43,15 +43,19 @@ assert.match(
   /e\.preventDefault\(\)/,
   "mouse-wheel zoom must prevent page-level scroll while previewing zoom."
 );
+// Match one machine wrapper so canvas ownership cannot be satisfied elsewhere.
+const machineTransformGroup = simulationViewSource.match(
+  /<div\b(?=[^>]*\bid="sim-after-transform-group")(?=[^>]*\bclass="sim-transform-group\b)[^>]*>(?:(?!<\/div>)[\s\S])*?<\/div>/
+)?.[0] ?? "";
 assert.match(
-  simulationViewSource,
-  /id="sim-transform-group"/,
-  "simulation preview canvases must be wrapped in a stable transform group."
+  machineTransformGroup,
+  /<canvas\b[^>]*\bid="back-arranged"[\s\S]*<canvas\b[^>]*\bid="mid-arranged"[\s\S]*<canvas\b[^>]*\bid="front-arranged"/,
+  "machine preview canvases must be wrapped in sim-after-transform-group with the sim-transform-group class."
 );
 assert.match(
   cssSource,
-  /#sim-transform-group/,
-  "simulation transform group must have CSS transform rules."
+  /\.sim-transform-group\s*\{[^}]*\btransform-origin:\s*0\s+0\s*;/,
+  "the shared simulation transform rule must anchor at 0 0 in the same CSS rule."
 );
 assert.match(
   cssSource,

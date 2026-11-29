@@ -100,36 +100,11 @@ export function debugPane() {
         </button>
       </div>
       <div id="debug-content">
-        <h4>${t("debug.scale", language)}</h4>
-        <span>
-          <span class="number-field">${GLOBAL_STATE.scale}</span>
-          ${t("debug.pixelsPerPixel", language)}
-        </span>
-        <h4>${t("debug.xPos", language)}</h4>
-        <span class="number-field">${GLOBAL_STATE.pos.x}</span>
-        <h4>${t("debug.yPos", language)}</h4>
-        <span class="number-field">${GLOBAL_STATE.pos.y}</span>
-        <h4>${t("debug.activeTool", language)}</h4>
-        <span class="text-field">${GLOBAL_STATE.activeTool}</span>
-        <h4>${t("debug.activeColor", language)}</h4>
-        <span class="number-field">${GLOBAL_STATE.activeColor}</span>
         <h4>${t("debug.devicePixelRatio", language)}</h4>
         <span>
           <span class="number-field">${devicePixelRatio}</span>
           ${t("debug.devicePixelsPerCssPixel", language)}
         </span>
-        <h4>${t("debug.colorPalette", language)}</h4>
-        <div class="chip-container">
-          ${map(
-            GLOBAL_STATE.yarnPalette,
-            (rgba) =>
-              html`<code class="chip" style="background:${rgba};"
-                >${rgba}</code
-              >`
-          )}
-        </div>
-        <h4>${t("debug.snapshotLength", language)}</h4>
-        <span class="number-field">${GLOBAL_STATE.snapshots.length}</span>
         <h4>${t("debug.heldKeys", language)}</h4>
         <div class="chip-container">
           ${GLOBAL_STATE.heldKeys.size > 0
@@ -138,26 +113,6 @@ export function debugPane() {
                 (key) => html`<span class="chip">${key}</span>`
               )
             : html`<span class="chip">${t("debug.none", language)}</span>`}
-        </div>
-        <h4>${t("debug.grid", language)}</h4>
-        <div class="chip-container">
-          <span
-            class="chip"
-            style="background:${GLOBAL_STATE.grid
-              ? "rgb(79 161 50)"
-              : "rgb(194 55 68)"};"
-            >${GLOBAL_STATE.grid}</span
-          >
-        </div>
-        <h4>${t("debug.editingPalette", language)}</h4>
-        <div class="chip-container">
-          <span
-            class="chip"
-            style="background:${GLOBAL_STATE.editingPalette
-              ? "rgb(79 161 50)"
-              : "rgb(194 55 68)"};"
-            >${GLOBAL_STATE.editingPalette}</span
-          >
         </div>
         <h4>${t("debug.showSettings", language)}</h4>
         <div class="chip-container">

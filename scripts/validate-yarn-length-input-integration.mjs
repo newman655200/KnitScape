@@ -41,8 +41,8 @@ try {
     server.ssrLoadModule("/src/actions/importers.js"),
   ]);
   const chart = Bimp.empty(48, 60, 0);
-  state.dispatch({ chart, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    yarnSequence: Bimp.empty(1, 60, 0), texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
+    texturePerformanceMode: "solid" });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   const current = new Proxy({}, { get(_target, key) { return state.GLOBAL_STATE[key]; } });
@@ -190,7 +190,8 @@ try {
   flushTimers();
   assert.equal(current.previewValidity, "DESIGN_PREVIEW");
   assert.equal(Object.hasOwn(getProjectData(), "previewValidity"), false);
-  assert.deepEqual(Array.from(chart.pixels), Array(48 * 60).fill(0));
+  assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
+  assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
 
   // P0-C2: one runtime derivation, strict persisted facts, and atomic active-mode edits.
   const lengthInput = await server.ssrLoadModule("/src/domain/yarnLengthInput.js");
@@ -346,7 +347,7 @@ try {
     observe(testCase);
     assert.equal(current.previewValidity, "DESIGN_PREVIEW", `${testCase}: no effective targets must retain the base design preview`);
   };
-  assert.deepEqual([current.chart.width, current.chart.height, current.machineGauge], [30, 40, 32]);
+  assert.deepEqual([current.previewNeedleCount, current.previewCourseCount, current.machineGauge], [30, 40, 32]);
   assert.deepEqual(current.needleArrangement, [1, 2, 3, 4]);
   assert.ok(createSingleJerseyExecutionInput(current.singleJerseyCamProgram, current.needleArrangement, 30, 40));
   assert.equal(current.singleJerseyCamProgram.feeds.length, 8);

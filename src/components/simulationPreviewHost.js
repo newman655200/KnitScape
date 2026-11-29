@@ -4,9 +4,9 @@ import { projectSimulationViewport } from "../simulation/simulationViewport.js";
 import { simulationPointerInteraction, endSimulationPointerInteractions } from "../events/simulationPointerInteraction.js";
 import { endSimulationTouchInteractions } from "../events/simulationTouchInteraction.js";
 import { cancelTexturePreviewInteraction } from "../actions/texturePerformance.js";
+import { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } from "../domain/yarnMaterial.js";
 
 const targets = {
-  pattern: { container: "sim-before-container", ids: ["back", "mid", "front"] },
   machine: { container: "sim-after-container", ids: ["back-arranged", "mid-arranged", "front-arranged"] },
   pbr: { container: "pbr-preview-container", ids: ["pbr-back", "pbr-mid", "pbr-front"] },
 };
@@ -95,9 +95,9 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
     }
     const projected = project(name, snapshot, canvasWidth, canvasHeight);
     const renderItems = resolveYarnRenderItems({ snapshot, yarnStrands: projected.yarnStrands,
-      palette: state.yarnPalette, yarnPlies: state.yarnPlies, yarnSequence: state.yarnSequence,
-      yarnLibrary: snapshot.scope === "machine" ? state.yarnLibrary : null,
-      feeds: snapshot.scope === "machine" ? state.singleJerseyCamProgram?.feeds : null,
+      palette: FIXED_PREVIEW_YARN_PALETTE, yarnPlies: FIXED_PREVIEW_YARN_PLIES,
+      yarnSequence: snapshot.normalizedYarnSequence,
+      yarnLibrary: state.yarnLibrary, feeds: state.singleJerseyCamProgram?.feeds,
       visibleYarnId: view.visibleYarnId });
     entry.renderer.update({ ...projected, renderItems, yarnPathLinks: snapshot.yarnPathLinks,
       machineGauge: snapshot.machineGauge, structureLineStyle: name === "machine" ? view.structureLineStyle : null,
@@ -111,8 +111,10 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
     const state = getState(), snapshots = getSnapshots();
     if (snapshots.pending) { setStatus("pending"); return; }
     if (mode === "pbr25d") {
-      const snapshot = snapshots.machine ?? (snapshots.machineExecutionError ? null : snapshots.pattern);
-      if (!snapshot) { release("pbr"); setStatus("invalid"); return; }
+      const snapshot = snapshots.machine;
+      if (!snapshot) {
+        release("pbr"); setStatus(snapshots.machineExecutionError ? "invalid" : "empty"); return;
+      }
       if (!pbrFactory) {
         const currentEpoch = epoch;
         loading ??= import("../simulation/pbrPreviewRenderer.js").then(module => { pbrFactory = module.createPbrPreviewRenderer; });
@@ -121,9 +123,9 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
       }
       draw("pbr", snapshot, state); setStatus("ready", snapshot.scope, snapshot);
     } else {
-      draw("pattern", snapshots.pattern, state); draw("machine", snapshots.machine, state);
-      setStatus(snapshots.machineExecutionError ? "invalid" : "ready", snapshots.machine ? "machine" : "pattern",
-        snapshots.machine ?? snapshots.pattern);
+      draw("machine", snapshots.machine, state);
+      setStatus(snapshots.machineExecutionError ? "invalid" : snapshots.machine ? "ready" : "empty",
+        snapshots.machine ? "machine" : null, snapshots.machine);
     }
   }
   const resize = () => { request(); if (!disposed) onViewportChange?.(); };

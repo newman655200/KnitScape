@@ -1,10 +1,11 @@
 import { html } from "lit-html";
+import { t } from "../i18n";
 import { live } from "lit-html/directives/live.js";
 import { GLOBAL_STATE, dispatch } from "../state.js";
 import { MIN_SIM_SCALE, MAX_SIM_SCALE } from "../constants.js";
 import { getCurrentSimulationSnapshots } from "../components/runSimulation.js";
 import { yarnAppearanceEditor } from "./yarnLibrary.js";
-import { texturePerformanceControls } from "./yarnPlyPanel.js";
+import { texturePerformanceControls } from "./texturePerformanceControls.js";
 import { yarnLengthSolverFeedback, getYarnLengthFeedbackRows } from "./yarnLengthSolverFeedback.js";
 
 function updateView(patch) { dispatch({ pbrView: { ...GLOBAL_STATE.pbrView, ...patch } }); }
@@ -17,9 +18,10 @@ function zoom(scale) {
 }
 
 export function pbrWorkbench() {
+  const language = GLOBAL_STATE.language;
   const active = GLOBAL_STATE.workbenchMode === "pbr25d";
   const view = GLOBAL_STATE.pbrView, snapshots = getCurrentSimulationSnapshots();
-  const snapshot = snapshots.machine ?? (snapshots.machineExecutionError ? null : snapshots.pattern);
+  const snapshot = snapshots.machine;
   const yarnIds = snapshot?.yarnIds ?? [], names = new Map(GLOBAL_STATE.yarnLibrary.map(yarn => [String(yarn.id), yarn.name]));
   const selected = yarnIds.includes(view.visibleYarnId) ? view.visibleYarnId : "";
   const rows = getYarnLengthFeedbackRows(GLOBAL_STATE);
@@ -47,8 +49,10 @@ export function pbrWorkbench() {
       <p class="pbr-source-status" role="status">${snapshots.pending ? "计算输入已更新，等待当前结果…"
         : snapshots.machineExecutionError ? `机器配置错误：${snapshots.machineExecutionError}`
         : snapshot?.scope === "machine" ? `Machine · ${GLOBAL_STATE.previewValidity}`
-        : "Pattern · DESIGN_PREVIEW（尚无机器执行结果）"}</p>
+        : t("pbr.machineNotConfigured", language)}</p>
       <div id="pbr-preview-container" class="simulation-preview-canvas">
+        ${!snapshot && !snapshots.pending && !snapshots.machineExecutionError
+          ? html`<p class="pbr-empty-state">${t("pbr.machineNotConfigured", language)}</p>` : null}
         <div class="sim-transform-group ${view.flipped ? "mirrored" : ""}"
           style="transform:translate(${pan.x}px,${pan.y}px) scale(${ratio})">
           <canvas id="pbr-back" class=${view.flipped ? "top" : "bottom"}></canvas>
@@ -66,7 +70,7 @@ export function pbrWorkbench() {
       </details>
       ${active ? texturePerformanceControls() : null}
       ${active ? yarnAppearanceEditor() : null}
-      <p class="pbr-input-location">Gauge、纱线直径和纱长目标在 Classic 2D 原编辑流程中修改。</p>
+      <p class="pbr-input-location">机号和纱长目标在 Classic 2D 的“三角座 / 排针”页修改，纱线直径在纱线库中修改。</p>
     </aside>
   </section>`;
 }

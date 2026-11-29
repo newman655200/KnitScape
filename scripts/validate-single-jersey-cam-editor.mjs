@@ -4,7 +4,7 @@ import { createServer } from "vite";
 
 const actionPath = "src/actions/singleJerseyCamProgram.js";
 const viewPath = "src/views/singleJerseyCamProgramEditor.js";
-const toolbarPath = "src/views/chartEditorToolbar.js";
+
 const stylesPath = "styles.css";
 
 const EXPECTED_CREATED_TRACKS = [
@@ -100,9 +100,9 @@ try {
     "explicit creation must produce the fixed 4 tracks x 4 feeds all-K draft."
   );
 
-  const yarnPaletteReference = state().yarnPalette;
-  const yarnSequenceReference = state().yarnSequence;
-  const yarnPliesReference = state().yarnPlies;
+  const previewNeedleCountReference = state().previewNeedleCount;
+  const previewCourseCountReference = state().previewCourseCount;
+  const existingYarnReference = state().yarnLibrary[0];
   setSingleJerseyFeedYarns(0, [
     {
       yarnId: "shared-yarn",
@@ -148,9 +148,9 @@ try {
       placement: "parallel",
     },
   ]);
-  assert.equal(state().yarnPalette, yarnPaletteReference);
-  assert.equal(state().yarnSequence, yarnSequenceReference);
-  assert.equal(state().yarnPlies, yarnPliesReference);
+  assert.equal(state().previewNeedleCount, previewNeedleCountReference);
+  assert.equal(state().previewCourseCount, previewCourseCountReference);
+  assert.deepEqual(state().yarnLibrary[0], existingYarnReference, "Cam slot edits preserve existing Library Asset facts while creating missing assigned IDs");
 
   assert.deepEqual(getSingleJerseyFeedIndices("all", 4), [0, 1, 2, 3]);
   assert.deepEqual(getSingleJerseyFeedIndices("odd", 4), [0, 2]);
@@ -489,7 +489,6 @@ try {
 
   const actionSource = fs.readFileSync(actionPath, "utf8");
   const viewSource = fs.readFileSync(viewPath, "utf8");
-  const toolbarSource = fs.readFileSync(toolbarPath, "utf8");
   const stylesSource = fs.readFileSync(stylesPath, "utf8");
   const editorSource = `${actionSource}\n${viewSource}`;
   for (const forbidden of [
@@ -565,11 +564,6 @@ try {
   ]) {
     const importPattern = new RegExp(
       `import ${iconVariable} from "\\.\\.\\/assets\\/symbols\\/${assetName}\\.svg";`
-    );
-    assert.match(
-      toolbarSource,
-      importPattern,
-      `the top stitch toolbar must continue to own the existing ${assetName} icon.`
     );
     assert.match(
       viewSource,
@@ -737,7 +731,7 @@ try {
     "the coordinator must receive current project inputs.");
   assert.match(
     coordinatorSource,
-    /createSingleJerseyExecutionInput\(\s*state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.chart\.width,\s*state\.chart\.height\s*\)/s,
+    /createSingleJerseyExecutionInput\(\s*state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.previewNeedleCount,\s*state\.previewCourseCount\s*\)/s,
     "Cam Program may reach only the approved post-arrangement execution path."
   );
   assert.equal((coordinatorSource.match(/createSingleJerseyExecutionInput\(/g) || []).length, 1);

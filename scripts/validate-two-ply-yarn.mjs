@@ -16,19 +16,9 @@ assert.equal(
 );
 
 const stateSource = fs.readFileSync("src/state.js", "utf8");
-assert.match(stateSource, /yarnPlies/, "GLOBAL_STATE must include yarnPlies.");
-assert.match(
-  stateSource,
-  /SNAPSHOT_FIELDS/,
-  "state must continue to use SNAPSHOT_FIELDS."
-);
+assert.doesNotMatch(stateSource, /yarnPlies|SNAPSHOT_FIELDS/, "obsolete editable ply and undo state is absent");
 
 const constantsSource = fs.readFileSync("src/constants.js", "utf8");
-assert.match(
-  constantsSource,
-  /"yarnPlies"/,
-  "SNAPSHOT_FIELDS must include yarnPlies for undo snapshots."
-);
 assert.match(
   constantsSource,
   /DEFAULT_YARN_PLIES/,
@@ -39,21 +29,11 @@ assert.match(
   /TEXTURE_PERFORMANCE_MODES/,
   "constants must define texture preview performance modes."
 );
-assert.match(
-  constantsSource,
-  /YARN_TEXTURE_SIZES/,
-  "constants must define yarn texture size presets."
-);
 
 const exporterSource = fs.readFileSync("src/actions/exporters.js", "utf8");
 assert.match(exporterSource, /yarnPlies/, "JSON export must include yarnPlies.");
 
 const importerSource = fs.readFileSync("src/actions/importers.js", "utf8");
-assert.match(
-  importerSource,
-  /DEFAULT_YARN_PLIES/,
-  "importer must fall back to DEFAULT_YARN_PLIES for older files."
-);
 
 const runSimulationSource = fs.readFileSync("src/components/runSimulation.js", "utf8");
 const coordinatorSource = read("src/components/simulationCoordinator.js");
@@ -64,15 +44,11 @@ assert.match(
 );
 assert.match(
   coordinatorSource,
-  /yarnPlies:\s*state\.yarnPlies,/,
-  "single-face simulation must receive yarnPlies."
+  /yarnPlies:\s*FIXED_PREVIEW_YARN_PLIES,/,
+  "machine simulation uses the fixed preview primary."
 );
 assert.match(coordinatorSource, /computeYarnSimulation\(\{ \.\.\.common,/);
-assert.match(
-  runSimulationSource,
-  /"yarnPlies"/,
-  "simulation must rerun when yarnPlies change."
-);
+assert.doesNotMatch(runSimulationSource, /"yarnPlies"/, "removed editable plies do not schedule machine work");
 assert.match(
   runSimulationSource,
   /texturePerformanceMode/,
@@ -228,82 +204,13 @@ assert.match(
   "simulation touch interactions must trigger auto texture preview fallback."
 );
 assert.match(
-  importerSource,
-  /normalizeYarnPly/,
-  "JSON import must normalize yarn ply scan texture fields."
-);
-assert.match(
-  importerSource,
-  /texture/,
-  "JSON import must preserve yarn ply scan texture fields."
-);
-assert.match(
   exporterSource,
-  /yarnPlies:\s*GLOBAL_STATE\.yarnPlies/,
-  "JSON export must continue persisting yarnPlies including scan textures."
+  /yarnPlies:\s*structuredClone\(DEFAULT_YARN_PLIES\)/,
+  "compatibility export owns a fixed default ply copy."
 );
 
-const leftBarSource = fs.readFileSync("src/views/yarnPlyPanel.js", "utf8");
-const translationsSource = fs.readFileSync("src/i18n/translations.js", "utf8");
-for (const [key, label, message] of [
-  ["left.yarnPlyPanel", "双纱参数", "left sidebar must show a prominent two-yarn parameter panel."],
-  ["yarnPly.firstTitle", "第一支纱线", "left sidebar must expose the first yarn controls."],
-  ["yarnPly.secondTitle", "第二支纱线", "left sidebar must expose the second yarn controls."],
-  ["yarnPly.firstColor", "第一支纱线颜色", "left sidebar must expose the first yarn fixed color."],
-  ["yarnPly.secondColor", "第二支纱线颜色", "left sidebar must expose the second yarn fixed color."],
-  ["yarnPly.firstDiameter", "第一支纱线直径", "left sidebar must expose the first yarn diameter."],
-  ["yarnPly.secondDiameter", "第二支纱线直径", "left sidebar must expose the second yarn diameter."],
-  ["yarnPly.showSecond", "显示第二支纱线", "left sidebar must expose the second yarn toggle."],
-]) {
-  assert.match(leftBarSource, new RegExp(key), `${message} Source must use ${key}.`);
-  assert.match(translationsSource, new RegExp(label), `${message} Translation must include ${label}.`);
-}
-assert.match(
-  leftBarSource,
-  /updateYarnPly/,
-  "left sidebar must update yarnPlies immutably."
-);
-assert.match(
-  leftBarSource,
-  /editYarnPlyColor/,
-  "left sidebar must allow editing yarn ply colors."
-);
-assert.match(
-  leftBarSource,
-  /class="yarn-ply-color-button"/,
-  "left sidebar yarn ply colors must be clickable buttons."
-);
-assert.match(
-  leftBarSource,
-  /updateYarnPly\(index,\s*\{\s*color:/,
-  "yarn ply color picker must update the selected yarnPlies color."
-);
-assert.match(
-  leftBarSource,
-  /function defaultYarnTextureOptions\(\)/,
-  "left sidebar must define default texture checkbox states."
-);
-assert.doesNotMatch(
-  leftBarSource,
-  /enabledByDefault|index !== 0/,
-  "both yarn scan texture and scan color checkboxes must be unchecked by default."
-);
-assert.match(leftBarSource, /enabled: false/, "scan texture must default disabled.");
-assert.match(
-  leftBarSource,
-  /useOriginalColor: false/,
-  "scan texture scan-color mode must default disabled."
-);
-assert.match(
-  leftBarSource,
-  /currentTexture\?\.enabled \?\? defaultTextureOptions\.enabled/,
-  "scan texture import must keep the unchecked enabled default."
-);
-assert.match(
-  leftBarSource,
-  /currentTexture\?\.useOriginalColor \?\?\s+defaultTextureOptions\.useOriginalColor/,
-  "scan texture import must keep the unchecked scan-color default."
-);
+assert.equal(fs.existsSync("src/views/yarnPlyPanel.js"), false);
+assert.doesNotMatch(read("src/views/view.js"), /yarnPlyPanel|leftBar/);
 
 const settingsSource = fs.readFileSync("src/views/settingsModal.js", "utf8");
 assert.doesNotMatch(
@@ -349,6 +256,7 @@ function assertClonedYarnPlies(actual, expected, messagePrefix) {
 
 function patternFixture(yarnPlies) {
   const fixture = {
+    singleJerseyCamProgram: null,
     width: 8,
     height: 10,
     yarnPalette: ["rgba(190,190,190,1)"],
@@ -444,6 +352,8 @@ const server = await createServer({
 try {
   globalThis.devicePixelRatio = 1;
 
+  const { getProjectData } = await server.ssrLoadModule("/src/actions/exporters.js");
+  const { FIXED_PREVIEW_YARN_PLIES } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
   const constants = await server.ssrLoadModule("/src/constants.js");
   globalThis.window = {};
   const importers = await server.ssrLoadModule("/src/actions/importers.js");
@@ -467,23 +377,23 @@ try {
   };
 
   assertClonedYarnPlies(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     constants.DEFAULT_YARN_PLIES,
     "initial GLOBAL_STATE.yarnPlies"
   );
-  assert.equal(state.GLOBAL_STATE.yarnPlies.length, 2);
-  assert.equal(state.GLOBAL_STATE.yarnPlies[0].enabled, true);
-  assert.equal(state.GLOBAL_STATE.yarnPlies[1].enabled, false);
-  assert.equal(typeof state.GLOBAL_STATE.yarnPlies[0].color, "string");
-  assert.equal(typeof state.GLOBAL_STATE.yarnPlies[1].color, "string");
-  assert.equal(typeof state.GLOBAL_STATE.yarnPlies[0].diameter, "number");
-  assert.equal(typeof state.GLOBAL_STATE.yarnPlies[1].diameter, "number");
-  assert.ok(state.GLOBAL_STATE.yarnPlies[0].diameter > 0);
-  assert.ok(state.GLOBAL_STATE.yarnPlies[1].diameter > 0);
+  assert.equal(getProjectData().yarnPlies.length, 2);
+  assert.equal(getProjectData().yarnPlies[0].enabled, true);
+  assert.equal(getProjectData().yarnPlies[1].enabled, false);
+  assert.equal(typeof getProjectData().yarnPlies[0].color, "string");
+  assert.equal(typeof getProjectData().yarnPlies[1].color, "string");
+  assert.equal(typeof getProjectData().yarnPlies[0].diameter, "number");
+  assert.equal(typeof getProjectData().yarnPlies[1].diameter, "number");
+  assert.ok(getProjectData().yarnPlies[0].diameter > 0);
+  assert.ok(getProjectData().yarnPlies[1].diameter > 0);
 
   importers.loadJSON(patternFixture());
   assertClonedYarnPlies(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     constants.DEFAULT_YARN_PLIES,
     "old JSON import fallback yarnPlies"
   );
@@ -508,9 +418,9 @@ try {
   ];
   importers.loadJSON(patternFixture(clone(customPlies)));
   assertClonedYarnPlies(
-    state.GLOBAL_STATE.yarnPlies,
-    customPlies,
-    "new JSON import yarnPlies"
+    getProjectData().yarnPlies,
+    constants.DEFAULT_YARN_PLIES,
+    "legacy custom plies are ignored"
   );
 
   const sampleTexture = {
@@ -548,18 +458,22 @@ try {
   ];
   importers.loadJSON(patternFixture(clone(texturedPlies)));
   assertClonedYarnPlies(
-    state.GLOBAL_STATE.yarnPlies,
-    texturedPlies,
-    "new JSON import scanned texture yarnPlies"
+    getProjectData().yarnPlies,
+    constants.DEFAULT_YARN_PLIES,
+    "legacy scanned ply appearance is ignored"
   );
 
   importers.newPattern();
   assertClonedYarnPlies(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     constants.DEFAULT_YARN_PLIES,
     "newPattern yarnPlies reset"
   );
 
+  assert.equal(Object.hasOwn(state.GLOBAL_STATE, "yarnPlies"), false);
+  assert.equal(FIXED_PREVIEW_YARN_PLIES.length, 1);
+  assert.equal(FIXED_PREVIEW_YARN_PLIES[0].lengthScaleY, 1);
+  // The rendering and normalization APIs remain parameterized; preserve their original independent tests.
   const renderPlies = [
     {
       name: "main",

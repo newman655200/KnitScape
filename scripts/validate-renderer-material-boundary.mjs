@@ -55,7 +55,7 @@ globalThis.document = { createElement: canvas, getElementById(id) {
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 try {
-  const [{ simulate }, { drawYarnSimulation }, { resolveYarnMaterial }, { Bimp },
+  const [{ simulate }, { drawYarnSimulation }, { resolveYarnMaterial, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE }, { Bimp },
     { resolveSingleJerseyOperations }, { createSingleJerseySimulationInput }, { YARN_PBR_MAP_KEYS }] =
     await Promise.all(['/src/simulation/yarnSimulation.js', '/src/simulation/drawYarnSimulation.js',
       '/src/domain/yarnMaterial.js', '/src/lib/Bimp.js', '/src/domain/singleJerseyMachine.js',
@@ -76,16 +76,16 @@ try {
       pbr: { ...Object.fromEntries(YARN_PBR_MAP_KEYS.map(key => [key, map])), physicalRepeatLengthMm: 12 } },
   };
   const rows = [];
-  function run(label, kinds, { enabled = true, neutral = false, legacy = false } = {}) {
+  function run(label, kinds, { enabled = true, neutral = false, legacy = false, fixed = false } = {}) {
     const assets = kinds.map((kind, index) => ({ id: String(index), name: `fixture-${index}`, ...variants[kind] }));
     const feeds = legacy ? null : [{ yarns: assets.map(asset => ({ yarnId: asset.id,
       yarnLengthCmPer100Needles: 0, tensionCN: null, placement: 'parallel' })) }];
-    const sequence = Bimp.empty(1, 4, neutral ? 0 : 1);
-    const plies = [primary, { ...companion, enabled }];
+    const sequence = Bimp.empty(1, 4, neutral || fixed ? 0 : 1);
+    const plies = fixed ? FIXED_PREVIEW_YARN_PLIES : [primary, { ...companion, enabled }];
     const input = () => JSON.stringify({ machine, arrangement, chart, sequence, palette, feeds, assets, plies });
     const before = input();
     observed.draws = []; observed.masks = [];
-    const result = simulate(chart, sequence, palette, 1, plies,
+    const result = simulate(chart, sequence, fixed ? FIXED_PREVIEW_YARN_PALETTE : palette, 1, plies,
       { machineGauge: 32, feeds, yarnLibrary: assets, texturePerformanceMode: 'solid' });
     result.stopSim();
     const args = observed.args, canvasDraws = observed.draws.slice(), maskCalls = observed.masks.length;
@@ -142,6 +142,11 @@ try {
     assert.equal(row.geometryHash, doubles[0].geometryHash);
     assert.deepEqual(row.previewMetric, doubles[0].previewMetric);
   }
+  const fixed = run('fixed-machine-fallback', ['A_metadata'], { fixed: true });
+  assert.equal(fixed.legacyCompanionVisible, false);
+  assert.deepEqual(fixed.sequenceMaskApplied, [false]);
+  assert.equal(fixed.renderedPassesPerLink, 1);
+  assert.equal(fixed.geometryHash, singles[0].geometryHash, 'fixed fallback preserves the same-diameter geometry');
   const output = { testType: 'CHARACTERIZATION_NOT_MIGRATION_POLICY',
     gpuPixelsTested: false, realSecondYarnProven: false,
     fixture: { width: 4, height: 4, machine, arrangement, palette, primary, companion,

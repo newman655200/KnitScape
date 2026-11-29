@@ -34,8 +34,8 @@ try {
   const length = (feed = 0, slot = 0) => current().singleJerseyCamProgram.feeds[feed].yarns[slot].yarnLengthCmPer100Needles;
   const select = (...positions) => ({ structureRevision: revision(), targets: positions.map(([feedIndex, yarnIndex = 0]) =>
     ({ feedIndex, yarnIndex, yarnId: current().singleJerseyCamProgram.feeds[feedIndex].yarns[yarnIndex].yarnId })) });
-  state.dispatch({ chart: Bimp.empty(48, 60, 0), machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    yarnSequence: Bimp.empty(1, 60, 0), texturePerformanceMode: 'solid' });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
+    texturePerformanceMode: 'solid' });
   const commits = [];
   state.StateMonitor.register([() => ({ syncState(snapshot, changes) {
     if (changes.includes('singleJerseyCamProgram')) commits.push(snapshot);

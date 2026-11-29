@@ -293,6 +293,8 @@ assert.doesNotMatch(runSimulationSource, /simulation\.relax/);
 assert.match(runSimulationSource, /createSimulationCoordinator\(\)/);
 assert.match(runSimulationSource, /ownedCoordinator\.compute\(GLOBAL_STATE,/);
 assert.match(coordinatorSource, /computeYarnSimulation\(\{ \.\.\.common,/);
+assert.match(coordinatorSource, /yarnPlies:\s*FIXED_PREVIEW_YARN_PLIES/, "the runtime uses fixed scale while the geometry pure function remains parameterized");
+assert.doesNotMatch(coordinatorSource, /state\.yarnPlies/);
 assert.match(
   runSimulationSource,
   /window\.clearTimeout\(calculationTimer\);\s*calculationTimer = window\.setTimeout\(run, 150\)/,

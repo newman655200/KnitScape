@@ -396,3 +396,192 @@ $broad = 'chart|repeat|pattern|yarnPalette|yarnSequence|activeYarn|editingPalett
 附件行数和SHA-256匹配，仓库任务书副本逐字节一致；源码与项目包只读，方案和检查表均为静态审阅。未运行 validate/build，未运行浏览器像素对照，不沿用T6a历史51/51作为本步测试结果。提交仅包含 C1_PATTERN_REMOVAL_TASK、本文、NEXT_TASK 的一行立项记录；未开始 C1-1。
 
 归档：`C:/Users/liuchen/Documents/KnitScape/archives/c1-pattern-removal-2026-11-29/C1-0/`，包含原附件、校验记录、分项清点、报告副本及提交信息。用户明确本步推送后继续新 M1-1；C1实际删除仍等待单独执行文件。
+
+## 9. C1-1 执行记录
+
+本节以删除前基准提交 `c1311015dcf1475fa0cc8538b30c2fd0ddbe1301` 与本轮最终工作区差异为依据。基准 test 提交先完成53项全过并推送main，之后才删除业务功能。以下仅记录本轮实施和实际已取得的证据；此前§5仍是C1-0清点快照，不改写其历史计数。
+
+### 9.1 实施范围与31/33项说明
+
+Classic 2D保留三角座/排针与纱线库，启动、导入、新建落在machine。新增previewNeedleCount/previewCourseCount，默认48×60；机器执行/缓存/最终织物/PBR共用唯一coordinator与领域适配入口。Gauge迁至机器页；旧尺寸正整数原值导入，编辑时沿原工具栏行为限制5～500并取整。新建使用模态确认，确认后一次replaceProject dispatch清空三角和排针、复位Gauge为32与预览范围为48×60，库及资源保留。旧Pattern-only JSON提示并拒绝、状态不变；旧机器项目忽略组织/色纱/双纱外观，导出仍构造批准的全K/单色/默认plies兼容壳，version2/3能力分流不变。PBR未配置机器显示空态，不回退组织图。
+
+**C1-0批准改写31项，补充裁定明确增加2项，当前实际改写33项，即31 + sim-wheel-performance + path-uv-yarn-texture。** C1-0将后两项误列为“不受影响”：sim-wheel第46–55行仍指向已删除原稿预览的id/选择器；path-uv第452–480行读取已删除的yarnPlyPanel并检查旧左栏控件/翻译。2026-11-29检查迁移补充裁定第1、2条已明确批准迁移，均继续保留为检查，没有新增退役。本轮全量完成后，补充裁定第3条没有额外迁移项，最终改写总数为33。
+
+退役仍严格只有3项；注册计数为**52 → 53（新增SOP基准）→ 50（减3）**。当前33项改写中，包括少量只增加固定机器备用场景、继续保留原参数化底层测试的文件，不能为凑删除行数删掉存活保护。实际参数化`Bimp`、`Pattern`图结构、ply/sequence、`scope="pattern"`纯函数用例不等于应用仍有花型页或第二条运行时机器路径。
+
+### 9.2 检查脚本逐项记录（33项）
+
+| 检查（validate:后缀） | 脚本 | 删除或迁移的旧断言 | 替代及保留保护 |
+|---|---|---|---|
+| `spandex-process-contract` | `scripts/validate-spandex-process-contract.mjs` | 项目行色/双纱直接作为机器材质输入 | 尺寸取包宽高，固定材质/全0序列；16槽、23/8×3、精确历史M1/M3和容差原样保留。 |
+| `gauge-authority` | `scripts/validate-gauge-authority.mjs` | yarnLengthReadout UI读取 | 改machinePreviewSettings；Gauge全范围、小数、非法值原子拒绝、保存打开、转换、求解、UV和针距原样保留。 |
+| `project-load-lifecycle` | `scripts/validate-project-load-lifecycle.mjs` | 图库请求入口、色纱编辑/缩放/删色与撤销全段；fitChart错误注入 | 请求竞态用真实文件入口保留；改预览范围，提交后错误改StateMonitor订阅器注入，资源转移/错误原样传播不变；新增旧外观忽略、固定兼容壳深副本、纯花型零写入拒绝、新建一次dispatch/库资源保留。原机器能力与所有纱长坏输入拒绝保留。 |
+| `yarn-material-authority` | `scripts/validate-yarn-material-authority.mjs` | runtime chart/sequence/plies夹具、持久化旧ply元数据断言、fitChart调用计数 | 改预览范围/Library事实；不再调用chart测量，核对新范围；补固定默认和资产缺字段；所有显式纯材质参数、直径/槽几何、缓存、source/unit和包回读保持。 |
+| `renderer-material-boundary` | `scripts/validate-renderer-material-boundary.mjs` | 无存活断言删除 | 扩展fixed参数场景，固定备用单根、无mask；原48场景Canvas/UV/输入不可变/同直径几何哈希全保留，总49场景。 |
+| `code-guide` | `scripts/validate-code-guide.mjs` | 已删除花型、图库、左栏、撤销和对照图层required-key/selector断言 | 检查20个现存/新增key；通用导览、剪贴板、焦点、样式、弹窗可读性、真实源码路径/定位索引保留。已定向验证通过。 |
+| `single-ui` | `scripts/validate-single-face-ui-labels.mjs` | 已退役Pattern/左栏/扫描面板/Path2D图标/Purl UI契约 | 存活单面机器命名、品牌、FontAwesome排除、KTM SVG路径/文本、平移缩放、无旋转、字体保护保留。已定向验证通过。 |
+| `i18n` | `scripts/validate-language-switching.mjs` | 旧编辑翻译/undo要求；任务栏语言入口 | 设置首行语言与新增机器/确认/空态键，四语同键完整性；语言存储和业务状态不变保留。已定向验证通过。 |
+| `two-ply-yarn` | `scripts/validate-two-ply-yarn.mjs` | 旧state/快照/导入外观权威、左栏双纱控件/扫描选项、纹理尺寸UI预设 | 改固定runtime材质与兼容输出深副本、旧外观忽略、无隐式第二根；原纹理/UV/Canvas、normalize和显式多ply纯绘图保护完整保留。 |
+| `no-yarn-length-simulation` | `scripts/validate-no-yarn-length-simulation.mjs` | 双纱滑块/旧导览/旧ply保存和导入要求 | 检查固定机器材质、默认兼容输出且无编辑入口；原已退役纱长模拟路径/脚本禁用全部保留。 |
+| `row-length-loop-model` | `scripts/validate-row-length-loop-model.mjs` | 无纯数值断言删除 | 新增coordinator固定备用且不读state.yarnPlies；原参数化路径、行长积分、连续性和误差阈值保留。 |
+| `yarn-length-gauge` | `scripts/validate-yarn-length-gauge.mjs` | 旧当前读数全局/发布/UI；全K Repeat夹具构造器 | Gauge迁机器页；4/8针全K机器周期编译同一8×1窗口，保留原窗口分母/积分相等断言及全部物理换算数值。 |
+| `yarn-length-result-integration` | `scripts/validate-yarn-length-result-integration.mjs` | chart/sequence运行时夹具与旧chart像素不变 | 改预览范围和排针不被求解改写；结果应用、错误恢复、唯一机器执行、运行时结果不入包保护保留。 |
+| `yarn-length-failure-integration` | `scripts/validate-yarn-length-failure-integration.mjs` | chart/sequence夹具与chart不变 | 改预览范围与显式编辑后的排针不变；A–G失败、不可达、同机基础路径回退、诊断、恢复和结果不持久化全部保留。 |
+| `yarn-length-input-integration` | `scripts/validate-yarn-length-input-integration.mjs` | chart/sequence夹具与旧宽高引用 | 改范围/排针事实；模式输入、原子性、SOP30×40/32G及牵伸推导完整保留。 |
+| `yarn-length-batch-integration` | `scripts/validate-yarn-length-batch-integration.mjs` | chart/plies/sequence身份列表 | 改范围、排针、Gauge、Library与Cam tracks事实；原整批预检、一次提交、无局部修改、结果失效保护保留。 |
+| `yarn-length-structure-integration` | `scripts/validate-yarn-length-structure-integration.mjs` | chart/sequence初始化 | 仅改预览字段；Feed槽结构revision、陈旧目标拒绝与结果提交保护不变。 |
+| `yarn-length-parameters` | `scripts/validate-yarn-length-parameters.mjs` | 旧长度UI/导览/undo/可编辑旧包ply要求 | 固定倍数1、旧倍数忽略、兼容输出默认；纯normalizeYarnPly 0.9/1.1边界原样保留。 |
+| `central-stitch-toolbar` | `scripts/validate-central-stitch-toolbar.mjs` | 旧画笔/图案宽高/compact4图标契约 | 保留KTM原hash和全部背景/强调色tokens；补无旧入口/快捷键、机器范围和居中dialog。已定向验证通过。 |
+| `needle-arrangement` | `scripts/validate-needle-arrangement.mjs` | repeats初值/对照scope/前预览/比较开关及对应样式翻译 | 单机器scope/唯一适配入口/预览范围、翻面一处；排针纯解析、错误范围与禁止复制域逻辑保护保留。 |
+| `single-jersey-cam-editor` | `scripts/validate-single-jersey-cam-editor.mjs` | 旧花型工具栏读取及其图标所有权、旧色纱/ply身份 | 改范围不变、现存资产事实不变与新执行尺寸来源；原Cam K/T/M图标、控件、Feed targets/输入规则/领域边界保留。 |
+| `single-jersey-execution-integration` | `scripts/validate-single-jersey-execution-integration.mjs` | Pattern前预览、对应renderer及双scope次数 | 单机器scope/新尺寸与无Pattern回退；像素、错误清屏恢复、查看纱线、结构线快捷键、无重算/释放保留。已定向验证通过。 |
+| `workspace-mode` | `scripts/validate-workspace-mode.mjs` | Pattern/图库/左栏显隐、旧图库成功加载 | 只machine/yarns，切页所有保留事实/结果内容和身份不变，核心DOM独立且唯一；旧纯花型拒绝、导入/新建落machine、501原值和48×60默认。 |
+| `yarn-library` | `scripts/validate-yarn-library.mjs` | chart/ply身份及通过palette制造撤销历史 | 改预览范围事实；纯花型拒绝但库身份不变；原100资产CRUD、N槽引用、PBR二进制/懒读取/并发导入/包回读与释放全部保留。 |
+| `feed-yarn-pbr-renderer` | `scripts/validate-feed-yarn-pbr-renderer.mjs` | runner尾段chart夹具、纯花型加载作任务取消事件 | 改预览字段和机器项目重导入；原读取/解码/上传次数、异步陈旧任务、缓存和资源释放保留。已定向验证通过。 |
+| `multi-yarn-renderer` | `scripts/validate-multi-yarn-renderer.mjs` | 无共享纯函数断言删除 | 增固定备用机器、单根、未求解DESIGN_PREVIEW和路径绘制；所有原显式材质/多槽/过滤/无重算/UV缓存测试保留。 |
+| `event-driven-render` | `scripts/validate-event-driven-render.mjs` | chart/palette事件名 | 改预览针/行事件；首帧一次、突发合帧、异步非立即和后续语言排帧完全保留。 |
+| `yarn-simulation-characterization` | `scripts/validate-yarn-simulation-characterization.mjs` | 四个已退役编辑图标混入的Path2D计数；“设计原稿”描述 | 显式扣4图标，保留191纱线路径与全部精确标量/缓存/连续性/失败回退；增固定机器备用与原默认路径/求解结果严格相等。 |
+| `shared-yarn-computation` | `scripts/validate-shared-yarn-computation.mjs` | 无共享纯函数断言删除 | 增固定机器备用单根/无mask/倍数1；原只读Map、Bimp图结构、各槽身份/路径/结果、显式纯参数数值保持。 |
+| `classic-preview` | `scripts/validate-classic-preview.mjs` | 无共享纯函数断言删除 | 增固定机器备用单根/无mask，与旧SOLID绘图oracle精确对照；原独立绘制、路径hash、PBR零资源工作、释放和输入不变保护保留。 |
+| `preview-mode-isolation` | `scripts/validate-preview-mode-isolation.mjs` | Pattern快照/基础读数/比较按钮/旧全局色纱双纱入口 | 新空态null+empty；预览针数6→7→6替代编辑撤回，精确复用同snapshot/solver结果；GPU生命周期、DPR/viewport/缓存/错误/动态帧保留。已定向验证通过。 |
+| `path-uv-yarn-texture` | `scripts/validate-path-uv-yarn-texture.mjs` | 补充裁定第2条：旧452–480行左栏pbrMap-*和其翻译 | 改纱线库PBR入口/清除/元数据及存活翻译；静态assert调用73→73，前451行71个调用点及全部UV/数值/渲染内容不变；旧UI段2→2。完整分区与循环项区别见下文及path-uv-assertion-audit.md。 |
+| `sim-wheel-performance` | `scripts/validate-simulation-wheel-performance.mjs` | 补充裁定第1条：旧46–50行要求原稿id=sim-transform-group，旧51–55行要求#sim-transform-group选择器 | 当前46–54行限定同一机器wrapper的id=sim-after-transform-group、class含sim-transform-group，并要求其中有back/mid/front-arranged三层canvas；55–59行限定同一.sim-transform-group规则含transform-origin:0 0。其余滚轮断言不变。 |
+
+两项补充迁移的逐段证据：
+
+- `sim-wheel-performance`：原第46–50行的全文件id匹配，现迁为当前第46–54行对同一机器预览wrapper及其三层canvas的归属检查；原第51–55行的旧id选择器匹配，现迁为第55–59行对`.sim-transform-group`同一CSS规则中`transform-origin: 0 0`的检查，不能由文件其他位置的origin声明充数。`styles.css`中仅删除已无对应元素的`#sim-transform-group`选择器，存活class规则仍在当前第306行。原第21–45行“不立即重绘、防抖、CSS预览变换、提交缩放、阻止页面滚动”五处断言原样保留，原第56–60行全局origin检查也原样保留于当前第60–64行；总计静态assert调用9→9。滚轮按`simPreviewScale/simPreviewPan`状态生效，未改为按id查找元素。
+- `path-uv-yarn-texture`：全文件静态`assert.*(...)`调用**73→73**，前451行文本完全相同，其71个调用点分为采样/UV strip/几何求解54、UV常量1、PBR规范化3、渲染12、检查注册1。旧UI段的两个调用点替换为纱线库对应检查，2→2；只按末尾固定数组字面项展开则旧5个贴图按钮+5个翻译为10项，新4个Library入口/元数据token+5个翻译为9项。该变化只发生在已退役UI覆盖对象中，不把静态调用数冒称运行时总断言次数，也没有减少UV、渲染、数值或五类PBR数据规范化保护。分区行号、方法计数与原样区域SHA-256见归档`path-uv-assertion-audit.md`。
+
+三项退役及覆盖承接：
+
+| 退役检查 | 删除文件 | 理由及存活覆盖 |
+|---|---|---|
+| repeat-dimensions | `scripts/validate-repeat-dimension-sync.mjs` | Repeat编辑/尺寸联动已删除；预览范围与旧宽高迁移由workspace-mode、project-load-lifecycle、机器设置检查承接。 |
+| yarn-sequence-editor | `scripts/validate-yarn-sequence-editor.mjs` | 色纱编辑/行涂色/删色已删除；旧色纱忽略与固定机器材质由project-load-lifecycle、yarn-material-authority等承接。 |
+| left-sidebar-modules | `scripts/validate-left-sidebar-modules.mjs` | 左栏整体删除；Gauge由gauge-authority/yarn-length-gauge承接，纹理性能控件迁PBR且继续检查。 |
+
+characterization的历史Path2D计数195混入了删除前`src/constants.js:59–62`初始化的knit/purl/slip/tuck四个编辑图标。现明确写`195 - retiredEditingGlyphs(4)`，保护191条真实纱线路径；其余精确路径/纱长标量、历史SOP数值和误差阈值原样保留。没有重录几何基线。
+
+### 9.3 整文件删除清单
+
+实际删除30个JavaScript源码模块、1个已不用的Purl图标、15个仅图库使用的示例JSON；另有上表3个退役检查。下表按所属模块列出原有命名函数/局部回调；`draw`、`move`、`end`等同名项只表示所属文件的局部声明，不声称项目所有同名函数均删除。BMP库采用对象属性函数，逐项单列。迁出的共享函数另见9.5，不算删除。
+
+| 删除源码文件 | 随所属模块删除的函数/局部回调 |
+|---|---|
+| `src/actions/repeatDimensions.js` | `fitAreaDimension`、`fitRepeatAreaToUnit`、`scaledAreaDimension`、`scaleRepeatAreaToUnit`、`chartResizeForRepeat`、`resizeChartArea`、`resizeRepeatBitmap` |
+| `src/actions/repeatEditingTools.js` | `dispatchRepeatBitmap`、`brush`、`onMove` |
+| `src/actions/selectedCell.js` | `mod`、`chartCellToRepeatCell`、`selectChartCell`、`selectRepeatCell`、`applySelectedSymbol` |
+| `src/actions/yarnPaletteEditing.js` | `normalizedPaletteIndex`、`paletteIndexIsUsed`、`preservedColorIndex`、`updateYarnPaletteColor` |
+| `src/components/drawGrid.js` | `drawGrid`、`draw` |
+| `src/components/drawRepeats.js` | `clearLastDrawn`、`sizeCanvasToBitmap`、`drawRepeats`、`scaleAll`、`drawGrid`、`draw`、`drawAll` |
+| `src/components/drawSymbolPicker.js` | `drawSymbolPicker`、`draw` |
+| `src/components/drawSymbols.js` | `drawSymbols`、`draw` |
+| `src/components/drawYarnColors.js` | `drawYarnColors`、`draw` |
+| `src/components/generateChart.js` | `generateChart`、`regen` |
+| `src/components/resizeCanvases.js` | `sizeCanvasToBitmap`、`resizeCanvases`、`syncCanvases` |
+| `src/components/yarnSequenceCanvas.js` | `yarnSequenceCanvas`、`drawYarnSequenceGrid`、`draw` |
+| `src/events/colorSequencePointerInteraction.js` | `brushColor`、`move`、`end`、`colorSequencePointerInteraction` |
+| `src/events/colorSequenceTouchInteraction.js` | `brushColor`、`move`、`end`、`colorSequenceTouchInteraction` |
+| `src/events/desktopPointerPanZoom.js` | `pan`、`move`、`end`、`desktopPointerPanZoom` |
+| `src/events/desktopTouchPanZoom.js` | `desktopTouchPanZoom`、`pan`、`move`、`end` |
+| `src/events/repeatPointerInteraction.js` | `getRepeatIndex`、`editRepeat`、`move`、`end`、`editRepeatArea`、`repeatPointerInteraction`、`onmove` |
+| `src/events/repeatTouchInteraction.js` | `getRepeatIndex`、`editRepeat`、`move`、`end`、`calcRepeatCoords`、`editRepeatArea`、`repeatTouchInteraction`、`onmove` |
+| `src/lib/bmp.js` | `bmp_lib.render`、`bmp_lib.imageSource`、`bmp_lib.tableBody`、`bmp_lib.normalize_`、`bmp_lib.createBmp_`、`bmp_lib.multiByteEncode_`、`bmp_lib.arrayArrayToArrayStr_`、`bmp_lib.depalette_`、`bmp_lib.dec2hex_`、`bmp_lib.encode64_`、`bmp_lib.encode64_` |
+| `src/lib/buildChartFromRepeats.js` | `buildChartFromRepeats` |
+| `src/punchcard.js` | `punch`、`overlap`、`pattern`、`belt`、`loop`、`cardHeight`、`cardWidth`、`punchCardSVG` |
+| `src/views/chartEditorToolbar.js` | `updateChartWidth`、`updateChartHeight`、`chartEditorToolbar` |
+| `src/views/chartTools.js` | `chartExtent`、`setChartBlock`、`chartTools` |
+| `src/views/leftBar.js` | `addRepeat`、`leftBar` |
+| `src/views/libraryModal.js` | `libraryModal` |
+| `src/views/repeatCanvas.js` | `xPos`、`yPos`、`selectedRepeatCell`、`repeatCanvas` |
+| `src/views/repeatTools.js` | `repeatTools` |
+| `src/views/yarnLengthReadout.js` | `yarnLengthReadout` |
+| `src/views/yarnPicker.js` | `deleteColor`、`editColor`、`yarnPicker` |
+| `src/views/yarnPlyPanel.js` | `updateYarnPly`、`editYarnPlyColor`、`updateYarnPlyTexture`、`reprocessYarnScanTexture`、`clearYarnScanTexture`、`defaultYarnTextureOptions`、`importYarnScanTexture`、`importPbrMap`、`yarnScanTextureControls`、`yarnPlyPanel`；texturePerformanceControls/updateTexturePerformanceMode迁出保留，未删除 |
+
+其他删除文件：`src/assets/symbols/purl.svg`；图库示例为`examples/basketweave.json`、`examples/beetles.json`、`examples/birds.json`、`examples/ells.json`、`examples/hat mosaic.json`、`examples/hex quilt.json`、`examples/hourglass.json`、`examples/interblocks.json`、`examples/pseudoweave.json`、`examples/pseudoweave_wool.json`、`examples/pyramids (slip).json`、`examples/pyramids (tuck).json`、`examples/scrunched ovals.json`、`examples/squargets.json`、`examples/sunset dots.json`。`public/current-SOP.knitscape`保留原样，纯花型兼容检查所用旧示例先按任务书复制到项目外归档。
+
+### 9.4 保留文件内删除的函数与分支
+
+| 保留文件 | 删除的旧功能函数 |
+|---|---|
+| `src/actions/exporters.js` | `downloadSVG`、`downloadPunchcard`、`downloadPNG`、`downloadBMP`、`downloadSilverKnitTxt`、`downloadKniterate` |
+| `src/actions/importers.js` | `cloneYarnPlies`、`validatePattern`、`loadLibraryPattern` |
+| `src/actions/yarnSequenceRows.js` | `resizeYarnSequenceToChartHeight`、`resizeYarnSequenceRows` |
+| `src/actions/zoomFit.js` | `centerZoom`、`zoomAtPoint`、`fitChart`、`sizeCanvasToBitmap` |
+| `src/codeGuide/codeGuideOverlay.js` | `isChartLayerKey` |
+| `src/events/keypressEvents.js` | `symbolSwitch` |
+| `src/state.js` | `shouldSnapshot`、`snapshotUpdate`、`normalUpdate`、`updateState`、`undo` |
+| `src/utils.js` | `generateChart`、`devicePixelBoundingBox`、`colorSequencePosAtCoords`、`posAtCoords`、`getRandomColor`、`buildImagePalette`、`leastCommonMultiple`、`hexToRgb`、`shuffle`、`makeBMP` |
+| `src/views/uiButton.js` | `buttonIconSrc` |
+| `src/views/view.js` | `selectedChartCell` |
+
+此外，`simulationCoordinator.js`删除Pattern计算分支、对应缓存key/快照字段与patternChanged，`simulationPreviewHost.js`删除Pattern渲染目标和PBR回退，`runSimulation.js`删除原稿Canvas/比较开关与旧基础纱长发布；这些是在存活函数内去掉分支，不能误报为整函数删除。`state.js`移除snapshots/lastSnapshot与旧编辑字段，保留prepareAction/dispatch的机器revision、projectGeneration事务边界；`constants.js`删除SNAPSHOT_FIELDS/INTERVAL、旧编辑缩放/图层/图库/图标及双纱扫描UI尺寸预设。键盘删除b/g/数字/Ctrl+A/Ctrl+Z，保留Ctrl+S/Esc/d与模拟自身Alt+Shift+L。设置删除网格/针法线宽，语言迁第一行。
+
+**机器画布尺寸来源已迁到存活的`sim-after-container`。** 删除前`runSimulation.js:336`调用`document.getElementById("sim-before-container")?.getBoundingClientRect()`；当前第303行改为`document.getElementById("sim-after-container")?.getBoundingClientRect()`，再按原DPR及下限逻辑传入coordinator。第159行保留该机器预览容器，第165–166行是它包含的`sim-after-transform-group`。这满足补充裁定第4条，避免继续测量已删除的原稿容器而落入1像素兜底；计算方式与数值下限没有为此改动。`rg -n 'sim-after-container|sim-before-container|sim-after-transform-group|sim-transform-group' src/components/runSimulation.js styles.css scripts/validate-simulation-wheel-performance.mjs`可直接核对当前引用。
+
+### 9.5 保留或迁移的共享函数
+
+| 共享函数/结构 | 当前实际消费者与处理 |
+|---|---|
+| `normalizeYarnPlies` | 保留`src/domain/yarnMaterial.js`；computeYarnSimulation、yarnRenderItems、yarnMaterialGeometryKey及纱线库预览使用，仍支持显式纯函数参数。 |
+| `resolveFeedYarnPlies` | 保留domain定义，yarnTextureBrush再导出；computeYarnSimulation/yarnRenderItems按Feed与资产解析，未在UI复制业务规则。 |
+| `resolveYarnMaterial` / `yarnMaterialGeometryKey` | 保留材质来源与数值缓存边界；固定备用统一由`FIXED_PREVIEW_YARN_PLIES/PALETTE`提供，最终织物/PBR/纹理/库预览使用同一来源。 |
+| `Bimp` | 保留`src/lib/Bimp.js`；singleJerseySimulationInput仍生成机器Bimp，底层Pattern/路径/纹理消费者与纯函数测试继续使用。 |
+| `normalizeYarnSequence` / `yarnIndexForSequenceRow` | 保留`src/actions/yarnSequenceRows.js`，computeYarnSimulation与yarnRenderItems真实调用；仅删除resizeYarnSequenceToChartHeight/resizeYarnSequenceRows两条旧编辑尺寸联动。 |
+| `normalizeYarnPly`（单数） | 保留`src/yarnTexture/yarnScanTexture.js:128`；当前实际调用为`validate-yarn-length-parameters.mjs:118/154/158`的纯函数0.9/1.1规范化边界，不能写成仍由新版导入或运行时使用。 |
+| `isValidYarnPaletteIndex` / `assertValidYarnPaletteIndex` / `assertValidYarnSequence` | 诚实单列：当前仅三者内部调用，没有src/scripts外部消费者。本轮保留此通用纯校验链；“无引用才可删”是删除前提，不要求扩大收尾改动删除所有无调用导出。没有伪称测试仍使用它们。 |
+| `texturePerformanceControls` / `updateTexturePerformanceMode` | 从被删yarnPlyPanel迁到新增`src/views/texturePerformanceControls.js`，由pbrWorkbench调用；不是退役。 |
+| Gauge输入/针距换算 | 原输入行为迁为`needleArrangementBar.js:machinePreviewSettings`；继续用validateMachineGauge/gaugeToNeedlePitchMm，未改范围、单位或算法。 |
+| 模拟交互与机器入口 | simulationPointerInteraction、simulationTouchInteraction、centerZoomSimulation、zoomSimulationAtPoint、resolveSingleJerseyOperations与singleJerseyExecutionInput/adaptor继续使用，未建立第二套执行规则。 |
+
+固定备用六项口径：Value=DEFAULT_YARN_COLOR、diameter0.24、lengthScaleY1、enabledtrue、texturenull；Unit=颜色为显示色、直径为MODEL_NEEDLE_PITCH模型单位（非毫米）、倍数无量纲；Source=现有软件主纱默认值与本轮裁定；Principle=路未分配或资产缺字段时使用同一确定性备用；Confidence=软件默认已知，实物测量未知；Applicable state=预览/兼容输出，不赋予真实纱径或物性含义。
+
+### 9.6 删除后的引用核对与SOP不变证据
+
+只读依据存于`C:/Users/liuchen/Documents/KnitScape/archives/c1-pattern-removal-2026-11-29/C1-1/`：
+
+- `inventory-deletion-evidence.json`：从`git diff c131101 --name-status`与每个被删文件的`git show c131101:<file>`提取清单，再与UI专项`ui/ui-migration-report.json`核对。
+- `inventory-grep-evidence.json`和`deleted-module-imports.txt`：对30个删除模块名执行`rg -n '(?:/|[引号])(?:模块名集合)(?:\.js)?[引号]' src`，退出1、无匹配；src无指向这些已删除模块的字符串引用。
+- `deleted-module-repository-references.txt`：同一模块集合全库搜索仍命中不可变历史`spandex-length-semantics-results.json`的旧文件名/哈希，以及验证脚本中“文件不存在/禁止依赖”断言；这些不是运行时import或函数调用，未为清零文本而改历史材料。
+- `retired-exported-helpers.txt`：删除的导出/独有helper名搜索仅命中runSimulation一条英文注释中的undo，未命中调用；局部draw/move等不作跨模块同名判断。
+- `preserved-shared-functions.txt`：列出9.5真实生产/纯函数测试消费者；`orphan-sequence-validation.txt`如实记录仅内部调用的三项校验链。
+- `inventory-sop-no-diff.json`：`git diff --exit-code c131101 -- public/current-SOP.knitscape scripts/validate-sop-machine-preview-input.mjs scripts/fixtures/sop-machine-preview-input.json`实际退出0且stdout为空。SOP项目、新validator与基准fixture均无差异；没有通过改基准让比较通过。
+- `path-uv-assertion-audit.md`：补充裁定要求的73→73静态调用计数、分区行号和前451行同哈希证据。此次收尾只读复核再次执行上述三文件SOP diff，仍退出0、无差异输出；该次只读复核未运行validator，最终全量结果见9.7。
+- `supplement-append-verification.json`：补充裁定附件28行、SHA-256为`3e148d37bb66fe456d4ebd7cb60de7e6557fd8ec4377f5b027497d028f376520`；记录原任务书前缀不变、原文追加字节完全一致。补充裁定已明确授权本节所列两项检查迁移及501问题暂不修复。
+
+### 9.7 最终验证、兼容核对与交付回报
+
+**本轮全量 `npm run validate` 实际为50/50，退出码0；随后 `npm run build` 实际退出码0，Vite构建721个模块、耗时2.40秒。** 其中 `fabric-form-golden-eval` 为7/7，`single-jersey-knittability` 的(a)～(h)及300组独立随机对照通过，`sop-machine-preview-input` 与8869698冻结基准逐项相等：48×60、8 Feeds、16份渲染器材质、像素/Gauge/长度倍数/分配及按内容识别的PBR资源一致。基准fixture、基准validator和 `public/current-SOP.knitscape` 均未改动。日志及退出码在 `final-after-ruling/validate-50.log`、`validate-50.exitcode.txt`、`build.log`、`build.exitcode.txt`。
+
+补充裁定之前的迁移阶段有32项定向通过；完整旧记录保留在 `tests/` 和 `ui/ui-migration-report.json`。上一次全量停止于旧 `sim-wheel-performance` 断言，失败日志和停止报告保留在 `final/`，不覆盖也不冒称旧轮次通过。收到本次28行补充裁定并核对SHA-256后，按第1条迁移该检查，定向通过，再完成上述新的50项全量验证。最终没有使用第3条增加其他迁移，没有追加退役、放宽数值阈值或重录基准。
+
+一次性兼容核对使用归档 `compatibility/check-compatibility.mjs`，结果见 `compatibility/compatibility-results.json` 与日志；脚本和临时包均在项目外，没有加入validate：
+
+| 核对 | 实际结果与覆盖边界 |
+|---|---|
+| 新版导出SOP由8869698读取 | PASS。新包version3、1,328,952 bytes、SHA-256 `3020b04f12a624d7e5b839327c73b253d021c3b64a16b7534b22a37aacb85755`。旧版实际 `readProjectPackage` 检查ZIP路径/字段/格式能力/资源，`assertProjectCompatibility` 通过，10个二进制map实际读取；继续运行真实 `loadJSON` 的Pattern/repeat/行序列/Gauge/Cam校验、资源registry提交、dispatch和fitChart。不是只读JSON字段，也不声称旧版浏览器完成渲染。 |
+| 新版导入原SOP | PASS，48×60，机器与库数据保留；另有此前真实页面导入后的32个Cam格、16槽求解结果及VALIDATED状态。 |
+| 新版导入纯花型旧JSON | 使用删除前复制的basketweave.json；返回false，GLOBAL_STATE对象身份不变，提示“此文件只含花型，没有三角和排针设置，未导入。” |
+| 新版导入超范围旧包 | 归档临时构造的501×60包通过实际导入，previewNeedleCount=501，未截断。该项在Node中核对，未触发页面StateMonitor渲染或大范围同步求解。 |
+
+下列界面记录来自用户禁止继续控制浏览器之前已经执行的验收；本次收尾未重新控制浏览器，最终ui-preview界面验收交架构师：
+
+- 1600×900时，中间区从x=0、宽954.5开始，11px分隔条后最终织物从x=965.5到1600；1280×800时分别为x=0/宽762.5、分隔条11、最终织物x=773.5/宽506.5，均无左侧空栏。
+- 使用真实键盘编辑预览范围并提交更改：2→5、501→500、19.9→19、清空→5。旧包导入501的保留结论来自上表Node核对，不能将手工输入夹限与导入混为一谈。
+- 新建为居中模态dialog，在1280×800时矩形约x400/y309.1/w480/h181.8，默认焦点为取消；取消与Esc均保留原32个Cam格，确认后清空Cam，保留库中的20D裸氨纶、N6/W(6040)、Yarn 1及前两项已设置PBR。此前用自动fill进行额外非默认G/范围案例时未触发原生change，不能把该案例写成完整界面通过；G32、48×60、空排针、一次replaceProject与库/资源不变的精确重置由本轮 `project-load-lifecycle` 检查覆盖。
+- 设置第一行为语言，网格/针法线宽入口已删除；未配置机器的PBR显示裁定规定的空状态。曾进行的501完整SOP页面试验进入长时间同步求解，未取得完成结果，不宣称501页面显示或完整求解已验收通过；只读结论见9.8。
+
+交付关联：已推送且经架构师通过的docs提交 `b8b694d04bb561dd87cd3648799bf7c99812ff64` 和test提交 `c1311015dcf1475fa0cc8538b30c2fd0ddbe1301` 均保持原样。本体为承载本节的一个feat提交（自身SHA以Git提交头为准）；对应ui-preview提交为 `ce0eccbc76faccdec647451f8167d23968f672de`，由本轮 `npm run build` 的18个产物文件原字节生成，包含无CNAME核对及逐文件SHA-256，证据为 `final-after-ruling/ui-preview-artifact.json`。发布顺序为feat推送main后再推送该ui-preview；最终远端SHA核对记录随归档交付，不借文档中的计划代替远端确认。
+
+偏离原文A的事项：最初32项改写比批准31项多出的正是 `path-uv-yarn-texture`，它依赖被删yarnPlyPanel且保护存活UV/PBR能力，属于漏列改写项，不是应退役项；本补充裁定第2条已明确批准。全量另暴露 `sim-wheel-performance` 同类漏列项，依停止要求停下后由补充裁定第1条批准，最终33项。除上述已获补充批准的两项外，无未获批准的实施偏离。未开始M1-2、U1、U2或真撤销；发布后停下等待架构师审查。
+
+强制停止后现场已清理：任务遗留npm/Vite/esbuild后台进程已结束；临时副本、测试包、日志及旧Vite测试缓存均移入指定归档，仓库无临时测试文件。没有另起Node求解后台进程；浏览器主线程问题按9.8如实记录，未通过控制或关闭浏览器处理。
+
+### 9.8 发现未处理的问题：501针预览的同步求解
+
+补充裁定第6条采纳归档`solver-thread-analysis.md`的只读结论：机器纱长求解在浏览器主线程同步执行，历史`8869698`同样如此。`window.setTimeout(run, 150)`只是输入变化后的防抖调度，没有建立Worker；初始化还会同步调用一次`run()`。本步仅将机器范围来源从`chart.width/height`迁到`previewNeedleCount/previewCourseCount`，没有改变求解线程、同步循环、缓存、容差或采样设置。
+
+完整SOP的四针横向周期在48针宽度可取精确周期4；旧版已有的周期测量规则要求候选周期整除宽度，501针时需取周期501并构造宽1503的三周期测量位图。在60行下，测量位图格数由`12×60=720`增为`1503×60=90180`。这是相同源码和冻结输入支持的静态工作量推导，不是耗时、内存峰值或完成状态的实测，也不能据此声称新旧501完整求解已实测一致。
+
+该问题作为既存性能问题留待单独立项，候选方向为纱长求解移入Worker或对大预览范围给出提示，**C1-1不修复**。本步仍按批准规则保留旧包合法正整数501原值，UI后续编辑沿原5～500范围处理，不通过偷偷缩小导入尺寸规避问题。详细调用链、两版行号、未变化的求解/几何文件及结论限制见`solver-thread-analysis.md`；本次文档收尾未重新运行大尺寸求解或浏览器。

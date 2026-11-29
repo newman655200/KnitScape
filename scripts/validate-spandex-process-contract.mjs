@@ -38,6 +38,7 @@ try {
     "/src/actions/singleJerseyCamProgram.js", "/src/domain/yarnLengthInput.js",
     "/src/actions/importers.js", "/src/actions/exporters.js", "/src/state.js",
   ].map(file => server.ssrLoadModule(file)));
+  const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
   const originalBytes = await fs.readFile(sourceFile);
   const sourceHash = sha(originalBytes);
   const opened = await pkg.readProjectPackage(new Blob([originalBytes]));
@@ -58,8 +59,8 @@ try {
   fixture.singleJerseyCamProgram = cam.normalizeSingleJerseyCamProgram(fixture.singleJerseyCamProgram);
   const diagnostics = p => {
     observation.geometries.length = 0;
-    const pattern = execution.createSingleJerseyExecutionInput(p.singleJerseyCamProgram, p.needleArrangement, 30, 40);
-    const result = simulation.simulate(pattern, Bimp.fromJSON(p.yarnSequence), p.yarnPalette, 1, p.yarnPlies,
+    const pattern = execution.createSingleJerseyExecutionInput(p.singleJerseyCamProgram, p.needleArrangement, p.width, p.height);
+    const result = simulation.simulate(pattern, Array(p.height).fill(0), FIXED_PREVIEW_YARN_PALETTE, 1, FIXED_PREVIEW_YARN_PLIES,
       { feeds: p.singleJerseyCamProgram.feeds, yarnLibrary: p.yarnLibrary, machineGauge: 32, texturePerformanceMode: "solid" });
     result.stopSim();
     const base = observation.geometries.find(item => !item.args.measurementWindow);

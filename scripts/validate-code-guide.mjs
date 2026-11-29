@@ -6,58 +6,14 @@ const root = process.cwd();
 const REQUIRED_KEYS = [
   "taskbar.brand",
   "taskbar.title",
-  "taskbar.width",
-  "taskbar.height",
-  "taskbar.language",
-  "taskbar.undo",
   "taskbar.new",
   "taskbar.import",
   "taskbar.export",
-  "taskbar.library",
   "taskbar.settings",
   "taskbar.fullscreen",
-  "left.add-repeat",
   "machine.gauge",
   "machine.needle-pitch",
-  "yarn.length-current",
-  "yarn.ply-color",
-  "yarn.ply-visible",
-  "yarn.ply-diameter",
-  "yarn.ply-length",
-  "yarn.texture-import",
-  "yarn.texture-original-color",
-  "yarn.texture-enable",
-  "yarn.texture-background",
-  "yarn.texture-size",
-  "yarn.texture-strength",
-  "yarn.texture-fuzz",
-  "yarn.texture-clear",
   "yarn.performance",
-  "stitch.symbol",
-  "palette.edit",
-  "palette.add",
-  "palette.label",
-  "palette.delete",
-  "palette.color",
-  "palette.shuffle",
-  "palette.randomize",
-  "repeat.width",
-  "repeat.height",
-  "repeat.tool",
-  "repeat.exit",
-  "repeat.area-width",
-  "repeat.area-height",
-  "chart.zoom-out",
-  "chart.zoom-range",
-  "chart.zoom-in",
-  "chart.fit",
-  "chart.cols",
-  "chart.rows",
-  "chart.yarn-sequence",
-  "chart.yarn-color",
-  "chart.symbols",
-  "chart.grid",
-  "chart.repeat",
   "layout.split",
   "simulation.canvas",
   "simulation.flip",
@@ -65,6 +21,9 @@ const REQUIRED_KEYS = [
   "simulation.zoom-range",
   "simulation.zoom-in",
   "simulation.fit",
+  "settings.language",
+  "machine.preview-needles",
+  "machine.preview-courses"
 ];
 const requiredFiles = [
   "src/codeGuide/mode.js",
@@ -236,37 +195,6 @@ requireSourceTokens("src/codeGuide/codeGuideOverlay.js", [
   "当前未实现",
   "尚未建立源码说明",
 ]);
-requireSourceTokens("src/codeGuide/codeGuideOverlay.js", [
-  "重叠画布源码层",
-  "chart.yarn-sequence",
-  "纱线序列层",
-  "chart.yarn-color",
-  "纱线颜色层",
-  "chart.symbols",
-  "针法符号层",
-  "chart.grid",
-  "网格层",
-]);
-requireSourcePattern(
-  "src/codeGuide/codeGuideOverlay.js",
-  /import\s*\{[\s\S]*?clearActiveCodeGuideKey[\s\S]*?getActiveCodeGuideKey[\s\S]*?setActiveCodeGuideKey[\s\S]*?\}\s*from\s*["']\.\/codeGuideState["']/,
-  "must import and use setActiveCodeGuideKey for drawer layer selection"
-);
-requireSourcePattern(
-  "src/codeGuide/codeGuideOverlay.js",
-  /const\s+CHART_LAYER_OPTIONS\s*=\s*\[\s*\{\s*key:\s*["']chart\.yarn-sequence["']\s*,\s*label:\s*["']纱线序列层["']\s*,?\s*\}\s*,\s*\{\s*key:\s*["']chart\.yarn-color["']\s*,\s*label:\s*["']纱线颜色层["']\s*,?\s*\}\s*,\s*\{\s*key:\s*["']chart\.symbols["']\s*,\s*label:\s*["']针法符号层["']\s*,?\s*\}\s*,\s*\{\s*key:\s*["']chart\.grid["']\s*,\s*label:\s*["']网格层["']\s*,?\s*\}\s*,?\s*\]\s*;/,
-  "must define the exact four central chart layer options"
-);
-requireSourcePattern(
-  "src/codeGuide/codeGuideOverlay.js",
-  /function\s+isChartLayerKey\s*\(\s*key\s*\)\s*\{[\s\S]*?CHART_LAYER_OPTIONS\.some\([\s\S]*?\.key\s*={2,3}\s*key[\s\S]*?\)[\s\S]*?\}/,
-  "must identify chart layers from the selector option array"
-);
-requireSourcePattern(
-  "src/codeGuide/codeGuideOverlay.js",
-  /isChartLayerKey\(\s*key\s*\)\s*\?\s*html`[\s\S]*?code-guide-layer-selector[\s\S]*?CHART_LAYER_OPTIONS\.map\([\s\S]*?setActiveCodeGuideKey\([\s\S]*?\.key\s*\)[\s\S]*?:\s*nothing/,
-  "must render the layer selector only for an active chart layer and switch state from its buttons"
-);
 if (fs.existsSync(path.join(root, "src/codeGuide/codeGuideOverlay.js"))) {
   const overlaySource = fs.readFileSync(
     path.join(root, "src/codeGuide/codeGuideOverlay.js"),

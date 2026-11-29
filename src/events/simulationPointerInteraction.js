@@ -48,7 +48,6 @@ export function simulationPointerInteraction(simContainer, { viewKey = null } = 
   }
   function pointerdown(e) {
     if (e.target.closest?.(".yarn-solver-feedback")) return;
-    if (!viewKey) dispatch({ editingRepeat: -1 });
     if (e.button !== 0) return;
     e.preventDefault();
     finish();

@@ -87,8 +87,8 @@ try {
   // Match the existing user-audit reproduction's standard 48 × 60 preview.
   const chart = Bimp.empty(48, 60, 0);
   const patternBefore = Array.from(chart.pixels);
-  state.dispatch({ chart, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    yarnSequence: Bimp.empty(1, chart.height, 0), texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
+    texturePerformanceMode: "solid" });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   assert.equal(state.GLOBAL_STATE.previewValidity, "DESIGN_PREVIEW");
@@ -118,7 +118,8 @@ try {
       assert.ok(Math.abs(result.solvedLengthCmPer100Needles - target) <= result.toleranceCmPer100Needles);
       assert.ok(result.solvedPathByLink.size > 0);
     });
-    assert.deepEqual(Array.from(chart.pixels), patternBefore, "Pattern must remain unchanged.");
+    assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
+  assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
     assert.deepEqual(current.needleArrangement, [1, 2, 3, 4]);
     const project = getProjectData();
     assert.equal(Object.hasOwn(project, "yarnLengthSolverResults"), false);
@@ -133,7 +134,7 @@ try {
       server.ssrLoadModule("/src/simulation/yarnPathGeometry.js"),
       server.ssrLoadModule("/src/components/singleJerseyExecutionInput.js"),
     ]);
-    const machineInput = createSingleJerseyExecutionInput(current.singleJerseyCamProgram, current.needleArrangement, chart.width, chart.height);
+    const machineInput = createSingleJerseyExecutionInput(current.singleJerseyCamProgram, current.needleArrangement, current.previewNeedleCount, current.previewCourseCount);
     const stitchPattern = new Pattern(machineInput.pad(1, 0, 0));
     const geometry = buildYarnPathGeometry({ pattern: machineInput, stitchPattern,
       yarnGraph: new YarnModel(new ProcessModel(stitchPattern).cn), canvasWidth: 320, canvasHeight: 240,
@@ -199,7 +200,8 @@ try {
   flushTimers();
   assert.equal(state.GLOBAL_STATE.previewValidity, "DESIGN_PREVIEW");
   assert.deepEqual(state.GLOBAL_STATE.yarnLengthSolverResults, []);
-  assert.deepEqual(Array.from(chart.pixels), patternBefore);
+  assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
+  assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
   runner.stopSimulation();
 
   // Minimal future failure contract, without extending unreachable/input UI work.

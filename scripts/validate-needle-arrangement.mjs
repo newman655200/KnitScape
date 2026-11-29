@@ -39,12 +39,9 @@ try {
     parseNeedleArrangementInputs,
   } = arrangement;
 
-  assert.equal(GLOBAL_STATE.repeats.length, 1);
-  assert.equal(GLOBAL_STATE.repeats[0].bitmap.width, 4);
-  assert.equal(GLOBAL_STATE.repeats[0].bitmap.height, 4);
-  assert.equal(GLOBAL_STATE.editingRepeat, 0);
   assert.deepEqual(GLOBAL_STATE.needleArrangement, []);
-  assert.equal(GLOBAL_STATE.showDesignComparison, false);
+  assert.deepEqual([GLOBAL_STATE.previewNeedleCount, GLOBAL_STATE.previewCourseCount], [48, 60]);
+  assert.equal(Object.hasOwn(GLOBAL_STATE, "showDesignComparison"), false);
 
   assert.equal(normalizeNeedleArrangementInput("111"), "111");
   assert.equal(normalizeNeedleArrangementInput("1a5-10"), "1510");
@@ -149,14 +146,6 @@ assert.match(
   /needleArrangementInputs:\s*\["",\s*"",\s*"",\s*""\]/
 );
 assert.match(stateSource, /needleArrangement:\s*\[\]/);
-assert.match(
-  stateSource,
-  /bitmap:\s*Bimp\.empty\(4,\s*4,\s*DEFAULT_STITCH_SYMBOL_INDEX\)/
-);
-assert.match(
-  importersSource,
-  /bitmap:\s*Bimp\.empty\(4,\s*4,\s*DEFAULT_STITCH_SYMBOL_INDEX\)/
-);
 assert.equal(
   (barSource.match(/class="needle-arrangement-input"/g) || []).length,
   1,
@@ -187,11 +176,7 @@ assert.match(simulationSource,
   /import\s+\{\s*createSimulationCoordinator\s*\}\s+from\s+"\.\/simulationCoordinator\.js"/);
 assert.equal((simulationSource.match(/createSimulationCoordinator\(/g) || []).length, 1);
 assert.match(simulationSource, /ownedCoordinator\.compute\(GLOBAL_STATE,/);
-assert.equal(
-  (coordinatorSource.match(/computeYarnSimulation\(\{\s*\.\.\.common,\s*pattern:\s*state\.chart,\s*scope:\s*"pattern"/g) || []).length,
-  1,
-  "the before preview must continue to compute the base Pattern exactly once per actual input."
-);
+assert.doesNotMatch(coordinatorSource, /scope:\s*"pattern"|state\.chart/);
 assert.equal(
   (coordinatorSource.match(/computeYarnSimulation\(\{\s*\.\.\.common,\s*pattern:\s*machineInput,/g) || [])
     .length,
@@ -200,16 +185,15 @@ assert.equal(
 );
 assert.match(
   coordinatorSource,
-  /createSingleJerseyExecutionInput\(\s*state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.chart\.width,\s*state\.chart\.height\s*\)/s
+  /createSingleJerseyExecutionInput\(\s*state\.singleJerseyCamProgram,\s*state\.needleArrangement,\s*state\.previewNeedleCount,\s*state\.previewCourseCount\s*\)/s
 );
 assert.equal((coordinatorSource.match(/createSingleJerseyExecutionInput\(/g) || []).length, 1);
 assert.doesNotMatch(coordinatorSource + hostSource,
   /resolveSingleJerseyOperations|createSingleJerseySimulationInput|tracks\s*\[/,
   "the coordinator and renderer host must not duplicate the approved Domain/adapter logic.");
-assert.match(hostSource, /pattern:\s*\{\s*container:\s*"sim-before-container",\s*ids:\s*\["back",\s*"mid",\s*"front"\]/);
 assert.match(hostSource, /machine:\s*\{\s*container:\s*"sim-after-container",\s*ids:\s*\["back-arranged",\s*"mid-arranged",\s*"front-arranged"\]/);
-assert.match(hostSource, /draw\("pattern",\s*snapshots\.pattern,\s*state\);\s*draw\("machine",\s*snapshots\.machine,\s*state\)/,
-  "Classic before/after canvases must consume only their matching Pattern/Machine snapshots.");
+assert.match(hostSource, /draw\("machine",\s*snapshots\.machine,\s*state\)/,
+  "Classic consumes the unique machine snapshot.");
 assert.doesNotMatch(simulationSource + hostSource, /\b(?:simulate|computeYarnSimulation)\s*\(/,
   "runner and renderer host may not create independent calculations.");
 assert.match(
@@ -248,25 +232,10 @@ const operationViewSource = fs.readFileSync("src/views/machineOperationDemo.js",
 assert.match(operationViewSource, /getNeedleTypeAtPosition/);
 assert.doesNotMatch(operationViewSource, /resolveSingleJerseyOperations|createSingleJerseySimulationInput|buildYarnPathGeometry|simulate\(/,
   "The operation display must consume execution results, never create another execution or path authority.");
-assert.match(simulationSource, /id="sim-before-container"/);
+assert.doesNotMatch(simulationSource, /sim-before-container|showDesignComparison|simulation\.compareDesign/);
 assert.match(simulationSource, /id="sim-after-container"/);
-assert.match(simulationSource, /GLOBAL_STATE\.showDesignComparison/);
-assert.match(
-  simulationSource,
-  /dispatch\(\{\s*showDesignComparison:\s*e\.target\.checked\s*\}\)/s
-);
-assert.match(simulationSource, /simulation\.compareDesign/);
-assert.equal(
-  (simulationSource.match(/GLOBAL_STATE\.flipped \? "mirrored" : ""/g) || [])
-    .length,
-  2,
-  "both previews must read the same flipped state."
-);
-assert.match(
-  simulationSource,
-  /outputs\.yarnLengthMetrics\s*=\s*result\.pattern\.yarnLengthMetrics/,
-  "the legacy yarnLengthMetrics output must remain owned by the Pattern snapshot."
-);
+assert.equal((simulationSource.match(/GLOBAL_STATE\.flipped \? "mirrored" : ""/g) || []).length, 1,
+  "the machine preview retains flip projection");
 
 const stylesSource = fs.readFileSync("styles.css", "utf8");
 assert.match(stylesSource, /#needle-arrangement-bar\s*\{/);
@@ -274,14 +243,6 @@ assert.doesNotMatch(stylesSource, /\.needle-arrangement-message\s*\{/);
 assert.match(
   stylesSource,
   /\.simulation-preview-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
-);
-assert.match(
-  stylesSource,
-  /\.simulation-preview-grid\.comparison-active\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s
-);
-assert.match(
-  stylesSource,
-  /\.simulation-preview-panel\.comparison-hidden\s*\{[^}]*position:\s*absolute;[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s
 );
 
 const translationsSource = fs.readFileSync(
@@ -294,9 +255,7 @@ for (const key of [
   "needleArrangement.combined",
   "needleArrangement.apply",
   "needleArrangement.withdraw",
-  "needleArrangement.before",
   "needleArrangement.after",
-  "simulation.compareDesign",
 ]) {
   assert.equal(
     (translationsSource.match(new RegExp(`"${key}"`, "g")) || []).length,
@@ -304,9 +263,7 @@ for (const key of [
     `${key} must be translated for every existing language.`
   );
 }
-assert.match(translationsSource, /"needleArrangement\.before":\s*"设计原稿"/);
 assert.match(translationsSource, /"needleArrangement\.after":\s*"最终织物"/);
-assert.match(translationsSource, /"simulation\.compareDesign":\s*"对比设计原稿"/);
 assert.doesNotMatch(translationsSource, /needleArrangement\.typeRange/);
 assert.doesNotMatch(translationsSource, /needleArrangement\.requiresFourColumns/);
 

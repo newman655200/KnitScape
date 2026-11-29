@@ -49,22 +49,18 @@ if (translationsSource) {
   }
   for (const key of [
     "taskbar.title",
-    "taskbar.language",
+    "settings.language",
     "taskbar.import",
-    "left.yarnPlyPanel",
     "machine.gauge",
     "machine.needlePitch",
-    "yarnLength.current",
-    "yarnLength.cmPer100",
-    "symbols.title",
-    "yarns.title",
-    "repeatTools.brush",
-    "chartTools.cols",
+    "machine.previewNeedles",
+    "machine.previewCourses",
+    "newProject.confirmation",
+    "pbr.machineNotConfigured",
+    "alerts.patternOnlyProject",
     "settings.title",
     "download.title",
-    "library.title",
     "simulation.flip",
-    "alerts.textureImportFailed",
   ]) {
     if (!translationsSource.includes(key)) {
       failures.push(`translation key missing: ${key}.`);
@@ -76,32 +72,29 @@ const stateSource = read("src/state.js");
 if (!stateSource.includes("language: getInitialLanguage()")) {
   failures.push("GLOBAL_STATE must initialize language from getInitialLanguage().");
 }
-const snapshotFields = stateSource.match(/SNAPSHOT_FIELDS\s*=\s*\[([\s\S]*?)\]/)?.[1] || "";
-if (snapshotFields.includes("language")) {
-  failures.push("language must not be part of undo snapshots.");
-}
-
 const taskbarSource = read("src/views/taskbar.js");
-if (!taskbarSource.includes("LANGUAGES") || !taskbarSource.includes("language-select")) {
-  failures.push("taskbar must render a language selector from LANGUAGES.");
+const settingsSource = read("src/views/settingsModal.js");
+if (!settingsSource.includes("LANGUAGES") || !settingsSource.includes("language-select")) {
+  failures.push("settings must render a language selector from LANGUAGES.");
 }
-if (!taskbarSource.includes("setStoredLanguage") || !taskbarSource.includes("dispatch({ language")) {
-  failures.push("taskbar language selector must persist and dispatch language changes.");
+if (!settingsSource.includes("setStoredLanguage") || !settingsSource.includes("dispatch({ language")) {
+  failures.push("settings language selector must persist and dispatch language changes.");
 }
+if (settingsSource.indexOf('settings.language') > settingsSource.indexOf('settings.invertScroll')) {
+  failures.push("language must be the first settings row.");
+}
+if (taskbarSource.includes("language-select")) failures.push("language selector must move out of the taskbar.");
 if (!taskbarSource.includes('t("taskbar.title"')) {
   failures.push("taskbar title must use the i18n translation helper.");
 }
 
 const sourceExpectations = [
-  ["src/views/yarnPlyPanel.js", ["left.yarnPlyPanel", "yarnTexture.import"]],
-  ["src/views/yarnPicker.js", ["yarns.title"]],
-  ["src/views/yarnLengthReadout.js", ["machine.gauge", "yarnLength.current"]],
-  ["src/views/chartEditorToolbar.js", ["symbols.title", "taskbar.width", "taskbar.height"]],
-  ["src/views/repeatTools.js", ["repeatTools.brush", "repeatTools.exit"]],
-  ["src/views/chartTools.js", ["chartTools.cols", "chartTools.rows"]],
-  ["src/views/settingsModal.js", ["settings.title", "settings.grid"]],
+  ["src/views/texturePerformanceControls.js", ["texturePerformance.label"]],
+  ["src/views/needleArrangementBar.js", ["machine.gauge", "machine.needlePitch", "machine.previewNeedles", "machine.previewCourses"]],
+  ["src/views/settingsModal.js", ["settings.title", "settings.language"]],
   ["src/views/downloadModal.js", ["download.title", "download.projectPackage", "download.saving"]],
-  ["src/views/libraryModal.js", ["library.title", "library.load"]],
+  ["src/views/taskbar.js", ["newProject.confirmation", "newProject.cancel"]],
+  ["src/views/pbrWorkbench.js", ["pbr.machineNotConfigured"]],
   ["src/components/runSimulation.js", ["simulation.flip", "simulation.fit"]],
 ];
 
@@ -110,6 +103,19 @@ for (const [file, keys] of sourceExpectations) {
   for (const key of keys) {
     if (!source.includes(key) || !source.includes("t(")) {
       failures.push(`${file} must use translation key ${key}.`);
+    }
+  }
+}
+
+const { translations } = await import(`data:text/javascript;base64,${Buffer.from(translationsSource).toString("base64")}`);
+const expectedKeys = Object.keys(translations["zh-CN"]).sort();
+for (const language of ["zh-CN", "zh-TW", "en", "vi"]) {
+  if (JSON.stringify(Object.keys(translations[language]).sort()) !== JSON.stringify(expectedKeys)) {
+    failures.push(`${language} must provide exactly the same translation keys.`);
+  }
+  for (const key of expectedKeys) {
+    if (typeof translations[language][key] !== "string" || !translations[language][key].trim()) {
+      failures.push(`${language}.${key} must have nonempty text.`);
     }
   }
 }

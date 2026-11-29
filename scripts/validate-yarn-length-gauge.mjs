@@ -26,7 +26,6 @@ try {
     server.ssrLoadModule("/src/simulation/Pattern.js"),
     server.ssrLoadModule("/src/simulation/ProcessModel.js"),
     server.ssrLoadModule("/src/simulation/YarnModel.js"),
-    server.ssrLoadModule("/src/lib/buildChartFromRepeats.js"),
     server.ssrLoadModule("/src/components/singleJerseyExecutionInput.js"),
   ]);
 } finally {
@@ -38,7 +37,6 @@ const [
   { Pattern },
   { ProcessModel },
   { YarnModel },
-  { buildChartFromRepeats },
   { createSingleJerseyExecutionInput },
 ] = loadedModules;
 const { buildYarnPathGeometry, DEFAULT_YARN_MODEL_GEOMETRY } = geometryModule;
@@ -255,22 +253,11 @@ assert.equal(arrangedPattern.width, 8);
 assert.equal(arrangement.length, 3);
 assert.equal(arrangedGeometry.windowNeedleCountByCourse.get(0), 8);
 
-const fourWideRepeatChart = buildChartFromRepeats({
-  repeats: [
-    { bitmap: Bimp.empty(4, 1, 0), pos: [0, 0], area: [8, 1] },
-  ],
-  width: 8,
-  height: 1,
-  emptyColor: 0,
-});
-const eightWideRepeatChart = buildChartFromRepeats({
-  repeats: [
-    { bitmap: Bimp.empty(8, 1, 0), pos: [0, 0], area: [8, 1] },
-  ],
-  width: 8,
-  height: 1,
-  emptyColor: 0,
-});
+// Equivalent all-K machine periods fill the same 8-needle measurement window.
+const fourWideRepeatChart = createSingleJerseyExecutionInput(
+  { tracks: [["K"], ["K"], ["K"], ["K"]] }, [1, 2, 3, 4], 8, 1);
+const eightWideRepeatChart = createSingleJerseyExecutionInput(
+  { tracks: Array.from({ length: 8 }, () => ["K"]) }, [1, 2, 3, 4, 5, 6, 7, 8], 8, 1);
 const fourWideRepeatGeometry = buildProductionGeometry(fourWideRepeatChart);
 const eightWideRepeatGeometry = buildProductionGeometry(eightWideRepeatChart);
 assert.equal(fourWideRepeatGeometry.windowNeedleCountByCourse.get(0), 8);
@@ -384,7 +371,7 @@ assert.ok(
 
 const stateSource = read("src/state.js");
 assert.match(stateSource, /machineGauge:\s*DEFAULT_MACHINE_GAUGE/);
-assert.match(stateSource, /yarnLengthMetrics:\s*null/);
+assert.doesNotMatch(stateSource, /yarnLengthMetrics:/, "the retired basic readout is not global state");
 const metricsSource = read("src/simulation/yarnLengthMetrics.js");
 assert.doesNotMatch(metricsSource, /geometryArcLengthToPhysical/);
 
@@ -422,18 +409,16 @@ for (const file of [
 }
 
 const runSimulationSource = read("src/components/runSimulation.js");
-assert.match(runSimulationSource, /yarnLengthMetrics/);
+assert.doesNotMatch(runSimulationSource, /outputs\.yarnLengthMetrics/, "the retired readout is not published");
 const coordinatorSource = read("src/components/simulationCoordinator.js");
 assert.match(runSimulationSource, /ownedCoordinator\.compute\(GLOBAL_STATE,/);
 assert.match(coordinatorSource, /machineGauge:\s*state\.machineGauge/);
 assert.match(coordinatorSource, /computeYarnSimulation\(\{ \.\.\.common,/);
 
-const leftBarSource = read("src/views/yarnLengthReadout.js");
+const leftBarSource = read("src/views/needleArrangementBar.js");
 for (const token of [
   "machine.gauge",
   "machine.needlePitch",
-  "yarnLength.current",
-  "yarnLength.cmPer100",
 ]) {
   assert.match(leftBarSource, new RegExp(token));
 }
@@ -442,8 +427,6 @@ const translationsSource = read("src/i18n/translations.js");
 for (const token of [
   "machine.gauge",
   "machine.needlePitch",
-  "yarnLength.current",
-  "yarnLength.cmPer100",
 ]) {
   assert.match(translationsSource, new RegExp(`"${token}"`));
 }

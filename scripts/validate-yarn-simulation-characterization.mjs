@@ -120,8 +120,11 @@ try {
     Math.abs(result.yarnLengthMetrics.cmPer100Loops - 107.45683488338587) <
       1e-9
   );
-  assert.equal(pathData.length, 195);
-  assert.equal(new Set(pathData.filter(Boolean)).size, 195);
+  // The old 195 included four module-init Path2D glyphs from constants.js:59-62.
+  // C1 removes those editing icons; all 191 actual yarn paths remain protected.
+  const retiredEditingGlyphs = 4;
+  assert.equal(pathData.length, 195 - retiredEditingGlyphs);
+  assert.equal(new Set(pathData.filter(Boolean)).size, 195 - retiredEditingGlyphs);
   for (const canvas of canvases.values()) {
     assert.deepEqual([canvas.width, canvas.height], [320, 240]);
   }
@@ -231,7 +234,7 @@ try {
     );
     assert.deepEqual(output.paths, expectedPaths, "draw must consume solved Canvas paths.");
     assert.notDeepEqual(output.paths, design.paths);
-    assert.deepEqual(preview().paths, design.paths, "design original must stay unchanged.");
+    assert.deepEqual(preview().paths, design.paths, "the parameterized unsolved geometry must remain unchanged.");
     return result;
   });
   // Corrected periodic, high-precision scalar baselines.
@@ -249,7 +252,7 @@ try {
     const callCount = solverCalls;
     preview();
     const repeated = preview(structuredClone(feed(lengths[index])));
-    assert.equal(solverCalls, callCount, "design original must not evict final preview cache.");
+    assert.equal(solverCalls, callCount, "unsolved base geometry must not evict the solved geometry cache.");
     assert.deepEqual(originalResult.yarnLengthSolverResults, finalPreviews[index].yarnLengthSolverResults);
     assert.deepEqual(repeated.yarnLengthSolverResults, finalPreviews[index].yarnLengthSolverResults);
     assert.deepEqual(repeated.paths, finalPreviews[index].paths);
@@ -405,6 +408,10 @@ try {
     "equal target lengths with different course topology must not share a solved height.");
   assert.deepEqual([...base.geometry.modelPathByLink], modelSnapshot);
   assert.deepEqual([...base.geometry.resolvedPathByLink], canvasSnapshot);
+  const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
+  const fixedMachine = preview(feed(27), pattern, { yarnPlies: FIXED_PREVIEW_YARN_PLIES, palette: FIXED_PREVIEW_YARN_PALETTE });
+  assert.deepEqual(fixedMachine.paths, finalPreviews[2].paths, "fixed machine fallback preserves the original default geometry");
+  assert.deepEqual(fixedMachine.yarnLengthSolverResults, finalPreviews[2].yarnLengthSolverResults);
   console.log(JSON.stringify(solved.map((item, index) => ({
     cmPer100Needles: lengths[index],
     loopHeight: item.solvedLoopHeight,

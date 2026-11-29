@@ -1,13 +1,5 @@
-import { Bimp } from "../lib/Bimp";
 import { GLOBAL_STATE, dispatch } from "../state";
-import { fitChart } from "./zoomFit";
-import {
-  DEFAULT_YARN_COLOR,
-  DEFAULT_YARN_PLIES,
-  DEFAULT_STITCH_SYMBOL_INDEX,
-} from "../constants";
-import { normalizeYarnPly } from "../yarnTexture/yarnScanTexture";
-import { assertValidYarnSequence, normalizeYarnSequence } from "./yarnSequenceRows";
+import { DEFAULT_MACHINE_GAUGE } from "../constants";
 import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
 import { normalizeSingleJerseyCamProgram } from "./singleJerseyCamProgram.js";
 import { resolveSingleJerseyOperations } from "../domain/singleJerseyMachine.js";
@@ -20,17 +12,6 @@ import { t } from "../i18n/index.js";
 // Runtime-only generation shared by project loads and New; never persisted or undone.
 let projectLoadRequest = 0;
 
-function cloneYarnPlies(plies = DEFAULT_YARN_PLIES) {
-  const source = Array.isArray(plies) && plies.length ? plies : DEFAULT_YARN_PLIES;
-  return source.map((ply, index) => {
-    const normalized = normalizeYarnPly(
-      ply,
-      DEFAULT_YARN_PLIES[index] || DEFAULT_YARN_PLIES[0]
-    );
-    return { ...normalized, texture: normalized.texture };
-  });
-}
-
 function hasProjectAssets(project) {
   return Object.hasOwn(project, "yarnLibrary") || Object.hasOwn(project, "singleJerseyCamProgram");
 }
@@ -39,7 +20,7 @@ function yarnProjectFields(project) {
   // Omitted Gauge retains the current value; explicit Gauge is independent of Cam.
   const gaugeFields = Object.hasOwn(project, "machineGauge")
     ? { machineGauge: validateMachineGauge(project.machineGauge) } : {};
-  // Legacy Pattern-only imports retain the current Cam and Yarn Library.
+  // Partial machine/library projects retain omitted fields.
   const hasCam = Object.hasOwn(project, "singleJerseyCamProgram");
   const hasLibrary = Object.hasOwn(project, "yarnLibrary");
   if (!hasCam && !hasLibrary) return gaugeFields;
@@ -67,21 +48,9 @@ function yarnProjectFields(project) {
   return fields;
 }
 
-function validatePattern(project) {
+function validatePreviewDimensions(project) {
   for (const size of [project.width, project.height]) {
-    if (!Number.isSafeInteger(size) || size <= 0) throw new TypeError("Invalid Pattern dimensions.");
-  }
-  if (!Array.isArray(project.repeats)) throw new TypeError("Invalid Pattern repeats.");
-  for (const repeat of project.repeats) {
-    const bitmap = repeat?.bitmap;
-    if (!bitmap || !Number.isSafeInteger(bitmap.width) || bitmap.width <= 0 ||
-      !Number.isSafeInteger(bitmap.height) || bitmap.height <= 0 ||
-      !Array.isArray(bitmap.pixels) || bitmap.pixels.length !== bitmap.width * bitmap.height ||
-      bitmap.pixels.some(pixel => !Number.isInteger(pixel) || pixel < 0 || pixel > 3) ||
-      !Array.isArray(repeat.pos) || repeat.pos.length !== 2 || repeat.pos.some(value => !Number.isInteger(value)) ||
-      !Array.isArray(repeat.area) || repeat.area.length !== 2 || repeat.area.some(value => !Number.isInteger(value) || value <= 0)) {
-      throw new TypeError("Invalid Pattern repeat.");
-    }
+    if (!Number.isSafeInteger(size) || size <= 0) throw new TypeError("Invalid preview dimensions.");
   }
 }
 
@@ -92,29 +61,19 @@ export function loadJSON(patternJSON, assetRegistry = null) {
   let action;
   try {
     assertProjectCompatibility(patternJSON);
+    if (!hasProjectAssets(patternJSON)) {
+      assetRegistry?.clear();
+      window.alert(t("alerts.patternOnlyProject", GLOBAL_STATE.language));
+      return false;
+    }
     const project = replaceAssets ? { ...patternJSON,
       yarnLibrary: migrateYarnLibraryAssets(patternJSON.yarnLibrary, staged) } : patternJSON;
-    validatePattern(project);
-    const { yarnSequence, yarnPalette, yarnPlies, repeats, width, height } = project;
-    const chart = Bimp.empty(width, height, DEFAULT_STITCH_SYMBOL_INDEX);
-    const nextPalette = Array.isArray(yarnPalette) && yarnPalette.length
-      ? yarnPalette : [DEFAULT_YARN_COLOR];
-    // Validate raw references before normalization or Bimp can coerce/crop them.
-    assertValidYarnSequence(yarnSequence, nextPalette.length);
+    validatePreviewDimensions(project);
     action = {
       ...yarnProjectFields(project),
-      workspaceMode: "pattern",
-      yarnPalette: nextPalette,
-      activeYarn: 0,
-      yarnPlies: cloneYarnPlies(yarnPlies),
-      width, height,
-      yarnSequence: normalizeYarnSequence(yarnSequence, { height: chart.height, fillYarn: 0 }),
-      chart,
-      repeats: repeats.map(({ bitmap, pos, area }) => ({ bitmap: Bimp.fromJSON(bitmap), pos, area })),
-      editingRepeat: 0,
-      selectedChartCell: null,
-      selectedRepeatCell: null,
-      ...(hasProjectAssets(project) ? { snapshots: [], lastSnapshot: 0 } : {}),
+      workspaceMode: "machine",
+      previewNeedleCount: project.width,
+      previewCourseCount: project.height,
     };
     if (staged) staged.retain(action.yarnLibrary.flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
   } catch (error) {
@@ -126,7 +85,6 @@ export function loadJSON(patternJSON, assetRegistry = null) {
   if (hasProjectAssets(patternJSON)) cancelYarnPbrImports();
   if (staged) yarnAssetRegistry.replaceWith(staged);
   dispatch(action, { replaceFeedYarnStructure: Object.hasOwn(action, "singleJerseyCamProgram"), replaceProject: true });
-  fitChart();
   return true;
 }
 
@@ -154,35 +112,15 @@ export async function loadProjectFile(file) {
 
 export function newPattern() {
   projectLoadRequest++;
-  const chart = Bimp.empty(30, 40, DEFAULT_STITCH_SYMBOL_INDEX);
   dispatch({
-    snapshots: [],
-    lastSnapshot: 0,
-    yarnSequence: normalizeYarnSequence(undefined, { height: chart.height, fillYarn: 0 }),
-    yarnPalette: [DEFAULT_YARN_COLOR],
-    activeYarn: 0,
-    yarnPlies: cloneYarnPlies(),
-    chart,
-    repeats: [{ bitmap: Bimp.empty(4, 4, DEFAULT_STITCH_SYMBOL_INDEX), area: [30, 40], pos: [0, 0] }],
-    editingRepeat: 0,
-    selectedChartCell: null,
-    selectedRepeatCell: null,
+    singleJerseyCamProgram: null,
+    needleArrangement: [],
+    needleArrangementInputs: ["", "", "", ""],
+    machineGauge: DEFAULT_MACHINE_GAUGE,
+    previewNeedleCount: 48,
+    previewCourseCount: 60,
+    workspaceMode: "machine",
   }, { replaceProject: true });
-  fitChart();
-}
-
-export async function loadLibraryPattern(path) {
-  const request = ++projectLoadRequest;
-  dispatch({ showLibrary: false });
-  let mod;
-  try {
-    mod = await GLOBAL_STATE.patternLibrary[path]();
-  } catch (error) {
-    if (request !== projectLoadRequest) return false;
-    throw error;
-  }
-  if (request !== projectLoadRequest) return false;
-  return loadJSON(mod);
 }
 
 export function uploadFile() {

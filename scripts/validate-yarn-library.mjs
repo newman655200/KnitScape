@@ -8,7 +8,7 @@ globalThis.devicePixelRatio = 1;
 const server = await createServer({ appType: "custom", logLevel: "silent",
   server: { middlewareMode: true } });
 globalThis.window ??= { btoa: (value) => Buffer.from(value, "binary").toString("base64"),
-  clearTimeout, setTimeout, location: { search: "" } };
+  clearTimeout, setTimeout, alert() {}, location: { search: "" } };
 let savedJSON, savedUrl, savedName;
 const documentFixture = {
   title: "", documentElement: { lang: "" },
@@ -74,7 +74,7 @@ try {
     tensionCN: 12, placement: "parallel" }]);
   stateModule.dispatch({ needleArrangement: [1, 2], needleArrangementInputs: ["12", "", "", ""], machineGauge: 32 });
   const tracks = structuredClone(state().singleJerseyCamProgram.tracks);
-  const pattern = state().chart;
+  const previewRange = [state().previewNeedleCount, state().previewCourseCount];
   const execution = resolveSingleJerseyOperations(state().singleJerseyCamProgram, [1, 2], 8, 4);
   actions.selectYarnForAssignment(ids[0]);
   actions.assignYarnToFeed(0, 0);
@@ -96,7 +96,7 @@ try {
   assert.equal(state().singleJerseyCamProgram.feeds[0].yarns.length, 3);
   assert.throws(() => actions.removeFeedYarnSlot(1, 0), RangeError);
   assert.deepEqual(state().singleJerseyCamProgram.tracks, tracks);
-  assert.equal(state().chart, pattern);
+  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], previewRange);
   assert.deepEqual(resolveSingleJerseyOperations(state().singleJerseyCamProgram, [1, 2], 8, 4), execution);
 
   const projectState = structuredClone({ yarnLibrary: state().yarnLibrary,
@@ -150,7 +150,7 @@ try {
   for (const [name, key] of Object.entries(synonyms)) assert.equal(scan.identifyPbrMap(name), key);
   assert.equal(scan.identifyPbrMap("readme.txt"), null);
   const camBeforePbr = structuredClone(state().singleJerseyCamProgram);
-  const pliesBeforePbr = structuredClone(state().yarnPlies);
+  const rangeBeforePbr = [state().previewNeedleCount, state().previewCourseCount];
   await actions.importYarnPbr(ids[0], fullFiles);
   await actions.importYarnPbr(ids[1], fullFiles.slice(0, 3));
   const pbrA = actions.getYarnPbr(ids[0]), pbrB = actions.getYarnPbr(ids[1]);
@@ -209,7 +209,7 @@ try {
   stateModule.dispatch({ yarnLibrary: [] }); loadJSON(savedJSON);
   assert.deepEqual(state().yarnLibrary, pbrLibrary, "full, partial and absent PBR round-trip.");
   assert.deepEqual(state().singleJerseyCamProgram, camBeforePbr);
-  assert.deepEqual(state().yarnPlies, pliesBeforePbr, "Asset PBR must not reach legacy Renderer inputs.");
+  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], rangeBeforePbr, "Asset PBR editing must preserve machine preview dimensions.");
   await actions.importYarnPbr(ids[0], [file("replacement_Albedo.png")]);
   const replacement = actions.getYarnPbr(ids[0]);
   assert.equal(replacement.baseColor.fileName, "replacement_Albedo.png");
@@ -230,7 +230,7 @@ try {
   savedJSON = getProjectData();
   assert.equal(savedJSON.yarnLibrary.some(asset => asset.id === ids[98]), false);
   assert.deepEqual(state().singleJerseyCamProgram, camBeforePbr);
-  assert.deepEqual(state().yarnPlies, pliesBeforePbr);
+  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], rangeBeforePbr);
   assert.throws(() => normalizeYarnLibrary([{ ...pbrLibrary[1], pbr: {
     baseColor: { fileName: "absolute.png", dataUrl: "C:\\textures\\absolute.png" },
   } }]), TypeError, "absolute paths cannot be the persisted PBR payload.");
@@ -275,14 +275,12 @@ try {
   assert.doesNotMatch(JSON.stringify(state().yarnLibrary), /"dataUrl"|"processedDataUrl"/);
   const legacyUrl = await yarnAssetRegistry.getObjectUrl(legacyMap.assetRef);
   const libraryBeforePackage = structuredClone(state().yarnLibrary);
-  stateModule.dispatch({ lastSnapshot: 0, yarnPalette: [...state().yarnPalette] });
-  assert.ok(state().snapshots.length);
   assert.equal(await downloadProject(), true);
   assert.equal(state().projectExporting, false);
   assert.equal(savedName, "pattern.knitscape"); assert.match(savedUrl, /^blob:/);
   const exportedBlob = await (await fetch(savedUrl)).blob();
   assert.equal(await loadProjectFile(new File([exportedBlob], "roundtrip.knitscape")), true);
-  assert.equal(state().snapshots.length, 0, "project replacement resets old history.");
+  assert.equal(Object.hasOwn(state(), "snapshots"), false, "obsolete Pattern undo state is absent");
   assert.equal(yarnAssetRegistry.has(legacyMap.assetRef), false);
   await assert.rejects(fetch(legacyUrl), "project replacement revokes old URLs.");
   assert.deepEqual(state().yarnLibrary.map(asset => asset.name), libraryBeforePackage.map(asset => asset.name));

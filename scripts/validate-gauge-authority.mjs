@@ -23,7 +23,7 @@ try {
   const { getProjectData } = await server.ssrLoadModule("/src/actions/exporters.js");
   const { createProjectPackage, readProjectPackage } = await server.ssrLoadModule("/src/actions/projectPackage.js");
   const { yarnAssetRegistry } = await server.ssrLoadModule("/src/yarnTexture/yarnAssetRegistry.js");
-  const { yarnLengthReadout } = await server.ssrLoadModule("/src/views/yarnLengthReadout.js");
+  const { machinePreviewSettings } = await server.ssrLoadModule("/src/views/needleArrangementBar.js");
   const metrics = await server.ssrLoadModule("/src/simulation/yarnLengthMetrics.js");
   const { buildYarnPathGeometry } = await server.ssrLoadModule("/src/simulation/yarnPathGeometry.js");
   const { solveFeedYarnLengths } = await server.ssrLoadModule("/src/simulation/yarnLengthSolver.js");
@@ -35,7 +35,7 @@ try {
   globalThis.document = { getElementById: () => ({
     getBoundingClientRect: () => ({ width: 640, height: 480 }),
   }) };
-  const project = gauge => ({ width: 4, height: 4,
+  const project = gauge => ({ width: 4, height: 4, yarnLibrary: [],
     repeats: [{ bitmap: { width: 1, height: 1, pixels: [0] }, pos: [0, 0], area: [4, 4] }],
     singleJerseyCamProgram: null, needleArrangement: [], machineGauge: gauge });
   function geometry(gauge, modelLoopHeight = 0.6, includeSummaryMetrics = true) {
@@ -51,7 +51,7 @@ try {
     assert.notEqual(index, -1, `Template binding ${marker}`);
     return template.values[index];
   }
-  function uiGauge() { return Number(templateValue(yarnLengthReadout(), ".value=")); }
+  function uiGauge() { return Number(templateValue(machinePreviewSettings(), ".value=")); }
   if (process.argv.includes("--reproduce")) {
     for (const input of [32, 120, 121, 240, 0.5]) {
       loadJSON(project(input));
@@ -158,7 +158,7 @@ try {
       const input = { value: "240", message: "", reports: 0,
         setCustomValidity(message) { this.message = message; },
         reportValidity() { this.reports++; } };
-      const change = templateValue(yarnLengthReadout(), "@change=");
+      const change = templateValue(machinePreviewSettings(), "@change=");
       change({ target: input });
       assert.equal(state.GLOBAL_STATE.machineGauge, 32);
       assert.match(input.message, /Gauge/i);
@@ -171,7 +171,7 @@ try {
     });
     await check("UI pitch follows current canonical Gauge even with stale preview metrics", () => {
       state.dispatch({ machineGauge: 32, yarnLengthMetrics: { needlePitchMm: 25.4 / 64 } });
-      assert.ok(yarnLengthReadout().values.includes("0.794"));
+      assert.ok(machinePreviewSettings().values.includes("0.794"));
     });
     console.log(`${passed}/${passed + failures.length} Gauge authority cases passed.`);
     if (failures.length) process.exitCode = 1;

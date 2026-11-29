@@ -6,7 +6,7 @@ import { addYarnAsset, updateYarnAsset, deleteYarnAsset,
   selectYarnForAssignment, getYarnPbr, importYarnPbr, clearYarnPbr,
   setYarnPbrPhysicalRepeatLength } from "../actions/yarnLibrary.js";
 import { updateYarnAssetColor } from "../actions/yarnLibrary.js";
-import { normalizeYarnPlies, resolveYarnMaterial } from "../domain/yarnMaterial.js";
+import { normalizeYarnPlies, resolveYarnMaterial, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } from "../domain/yarnMaterial.js";
 import { t } from "../i18n/index.js";
 
 let editingYarnId = null;
@@ -67,10 +67,10 @@ function yarnPbrControls(id, language) {
 }
 
 export function yarnAppearanceEditor() {
-  const { yarnLibrary, yarnPlies, yarnPalette, language, yarnLibraryError } = GLOBAL_STATE;
+  const { yarnLibrary, language, yarnLibraryError } = GLOBAL_STATE;
   const asset = yarnLibrary.find(yarn => String(yarn.id) === String(appearanceYarnId)) ?? yarnLibrary[0];
   if (!asset) return html`<p>${t("yarnLibrary.empty", language)}</p>`;
-  const material = resolveYarnMaterial({ yarnAsset: asset, legacyContext: normalizeYarnPlies(yarnPlies, yarnPalette)[0] });
+  const material = resolveYarnMaterial({ yarnAsset: asset, legacyContext: normalizeYarnPlies(FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE)[0] });
   return html`<section class="pbr-material-editor">
     <h3>纱线材质</h3>
     <label>Yarn <select aria-label="PBR Yarn" .value=${String(asset.id)}

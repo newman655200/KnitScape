@@ -1,23 +1,22 @@
 # KnitScape 当前功能与算法
 
-核对日期：2026-10-17（Asia/Shanghai）
+核对日期：2026-11-29（Asia/Shanghai）；下方 10-17 HEAD 及软件审计为历史快照。
 
-当前 main HEAD：`7ababf264d495f6b96d4d66652c529424938ac4d`
+2026-10-17 核对的 main HEAD：`7ababf264d495f6b96d4d66652c529424938ac4d`
 当前主线：`main`
 
 **FACT**：`2a1efc1`是历史主线起点，当前HEAD包含它；工作区另有已有未提交材料解析修改。以下当前行为以源码为准，历史实验另标报告来源。旧路线不属于当前主线。
 
-**当前阶段（2026-11-20）**：10-20 SOP-001 工艺已确认，纱长已闭合（16 槽收敛）；当前关口是**三维算法重新设计**（2026-11-21 三维代码已全部移除，旧实现见 `fc56f2b`），见 [NEXT_TASK](NEXT_TASK.md)。旧的 `P0-C0` 阶段已过时。证据分类、物理数据来源六项原则和工艺七问见 [PROCESS_VALIDATION](PROCESS_VALIDATION.md)；当前路线以 [ROADMAP](ROADMAP.md) 为准。未知物性与测量方法不得猜默认值。
+**历史阶段记录（2026-11-20）**：10-20 SOP-001 工艺已确认，纱长已闭合（16 槽收敛）；当前关口是**三维算法重新设计**（2026-11-21 三维代码已全部移除，旧实现见 `fc56f2b`），见 [NEXT_TASK](NEXT_TASK.md)。旧的 `P0-C0` 阶段已过时。证据分类、物理数据来源六项原则和工艺七问见 [PROCESS_VALIDATION](PROCESS_VALIDATION.md)；当前路线以 [ROADMAP](ROADMAP.md) 为准。未知物性与测量方法不得猜默认值。
 
 ## 1. 项目当前定位
 
 KnitScape 当前是一套面向 **单面纬编 / Single Jersey** 的浏览器端开发工具。
 
-当前能力已经从单纯花型编辑扩展为：
+C1 已删除花型编辑，当前机器预览工作流为：
 
 ```text
-花型设计
-→ 排针
+排针
 → 三角座 Cam Program
 → Needle Type × Feed 机器动作
 → K/T/M 执行结果
@@ -30,23 +29,20 @@ KnitScape 当前是一套面向 **单面纬编 / Single Jersey** 的浏览器端
 
 ### 2.1 Pattern / Repeat 编辑
 
-- 组织图与 Repeat 编辑；
-- 默认主 Repeat 为 `4 × 4`；
-- 默认 chart 为 `48 × 60`；
-- 新建项目 chart 为 `30 × 40`；
-- 支持组织格连续绘制、多个 Repeat、缩放、平移、适配视图；
-- 内部针法仍包含 Knit / Purl / Miss / Tuck。
-
-Pattern 与机器排针保持独立。
+已于 C1 删除（2026-11-29）。花型编辑页、图库、组织图画布与编辑工具均已移除；机器执行继续使用独立的 K/T/M 数据，底层 Bimp 类型保留。
 
 ### 2.2 工作区
 
-当前有两类主要工作区：
+Classic 2D 只保留两个子页面：
 
-- `pattern`：花型编辑；
-- `machine`：排针 + Single Jersey Cam Program。
+- `machine`：三角座 / 排针，启动和导入后默认进入。
+- `yarns`：纱线库。
 
-切换工作区不会删除已存在的 Pattern、排针或 Cam 数据。
+PBR + 2.5D、面料纹理（实验）工作台继续保留。左栏已取消，机器设置与最终织物占满 Classic 2D 宽度。语言选择移入设置第一行。
+
+“机器与预览”在四个排针输入框之前，提供机号 G、预览针数、预览行数。启动与新建默认 48 × 60，编辑范围 5～500 整数；旧包的任意正整数范围原值导入。机号的数值、范围和统一校验不变。
+
+新建先模态确认：确认后清空 Cam、排针和四个输入框，机号恢复 32，预览恢复 48 × 60，返回机器页；保留纱线库及资源。取消和 Esc 不改变项目。撤销已暂时移除，将另立任务实现。
 
 ### 2.3 Needle Arrangement
 
@@ -64,7 +60,7 @@ needleArrangement: number[]
 - 四个输入框分别解析后按顺序拼接；
 - 只允许正整数 Needle Type；
 - 应用后写入 `needleArrangement`；
-- 撤回只清空已应用 arrangement，不改 Pattern。
+- 撤回只清空已应用 arrangement，不改 Cam Program。
 
 针位取值使用循环：
 
@@ -158,44 +154,31 @@ T -> 3
 
 ### 2.7 排针前 / 排针后双预览
 
-`src/components/runSimulation.js` 当前同时维护：
-
-**排针前**
+已于 C1 删除（2026-11-29）：设计原稿预览与比较开关已移除。保留的“最终织物”由唯一机器链产生：
 
 ```text
-GLOBAL_STATE.chart
-→ simulate()
-```
-
-**排针后**
-
-```text
-singleJerseyCamProgram
-+ needleArrangement
+singleJerseyCamProgram + needleArrangement
++ previewNeedleCount + previewCourseCount
 → createSingleJerseyExecutionInput()
 → resolveSingleJerseyOperations()
 → createSingleJerseySimulationInput()
-→ simulate()
+→ 机器预览共享快照
 ```
 
-如果 Cam 或排针尚未设置，排针后预览为空。
-如果机器配置非法，界面显示 machine configuration error，而不是静默计算错误结果。
+Classic 2D 和 PBR 共用机器快照。Cam 或排针未设置时预览为空，PBR 提示到 Classic 2D 的“三角座 / 排针”页设置；机器配置非法时继续显示配置错误。
 
 ## 3. 实际运行架构
 
-当前核心数据流：
-
 ```text
-repeats → generateChart() → GLOBAL_STATE.chart → 排针前 Simulation
-
-needleArrangement + singleJerseyCamProgram
+needleArrangement + singleJerseyCamProgram + 预览范围
 → resolveSingleJerseyOperations()
 → K/T/M matrix
 → createSingleJerseySimulationInput()
-→ 排针后 Simulation
+→ simulationCoordinator
+→ Classic 2D / PBR 共享机器计算结果
 ```
 
-Machine Domain 与 Simulation 之间通过 adapter 连接；Simulation 不自行解释 Cam / Needle 规则。
+Machine Domain 与 Simulation 之间通过 adapter 连接；Simulation 不自行解释 Cam / Needle 规则。预览范围变化沿现有结果作废与重算路径处理。
 
 ## 4. 核心数据结构
 
@@ -208,7 +191,7 @@ singleJerseyCamProgram = {
 }
 ```
 
-Pattern/Repeat 数据继续保存在 `chart` 与 `repeats`；机器配置不改写 Pattern。
+预览范围是项目事实 `previewNeedleCount / previewCourseCount`；旧 `chart/repeats/yarnPalette/yarnSequence/yarnPlies` 编辑状态已删除。包内 width/height 保存预览范围，其余旧组织字段仅为写出时生成的兼容壳。
 
 ## 5. 已实现算法
 
@@ -216,7 +199,7 @@ Pattern/Repeat 数据继续保存在 `chart` 与 `repeats`；机器配置不改�
 - Cam Program：按 Feed 循环取对应 Cam 动作；
 - Machine Domain：`Needle Type × Feed → K/T/M`；
 - Adapter：`K -> 0`、`M -> 2`、`T -> 3`，转换成现有 Bimp simulation 输入；
-- 原有 Repeat 平铺、纱线路径、UV ribbon、纹理与二维纱长估算算法继续保留。
+- 纱线路径、UV ribbon、纹理与二维纱长估算算法继续保留；Repeat 编辑与组织图生成已删除。
 
 ## 6. 技术栈与开发方式
 
@@ -253,49 +236,35 @@ Pattern/Repeat 数据继续保存在 `chart` 与 `repeats`；机器配置不改�
 因此：
 
 - 可以用于验证排针与 Cam Program 的逻辑关系；
-- 可以用于比较排针前后组织结果；
+- 可以查看三角与排针对应的机器组织结果；
 - 不能把当前预览当作真实机台动力学结果；
 - 当前纱长读数属于几何估算，未经实物标定不能直接用于生产设定。
 
 ## 10. 外观与纱线模拟
 
-当前仍保留原有纱线路径和外观功能，包括：
+色纱 / 逐行配色、双纱参数、左栏“当前纱长”基础读数已于 C1 删除（2026-11-29）。保留：纱线库及 Feed 分配、扫描/PBR 资源、Canvas 与 WebGL UV ribbon 渲染、性能模式、正反面、缩放/平移、机号及目标纱长求解、机器动作演示。
 
-- Yarn palette / 逐行用纱；
-- 双纱参数；
-- 扫描纱线纹理；
-- Base Color / Normal / Roughness / Height / AO 图片字段；
-- Canvas 与 WebGL UV ribbon 渲染；
-- 自动 / 质量 / 纯色性能模式；
-- 正反面切换；
-- 缩放、平移、适配；
-- 机号 Gauge；
-- 二维路径纱长估算。
+机器预览每路优先采用分配纱线库资产的颜色、直径与纹理。未分配或资产缺色/直径时，最终织物、面料纹理和纱线库预览共用固定备用主纱：`DEFAULT_YARN_COLOR`、直径 0.24 模型单位（不是毫米）、`lengthScaleY=1`、`enabled=true`、`texture=null`。这是软件显示默认值，来源为既有默认常量，无实测依据；适用于预览备用材质，不能作为真实纱径测量值。
 
-当前预览仍属于 2D/2.5D 路径可视化，不代表真实三维受力、碰撞或织造动力学。
+非 SOP 旧项目中自定义双纱外观、行配色及倍数被忽略，打开后外观可能改变，不迁入纱线库。指定 `public/current-SOP.knitscape` 机器预览输入由删除前冻结的精确基准保护。
+
+当前 2D/2.5D 路径可视化不代表真实三维受力、碰撞或织造动力学。
 
 ## 11. 当前数据主线
 
 ```text
-repeats
-  ↓
-generateChart()
-  ↓
-GLOBAL_STATE.chart
-  ├──────────────→ 排针前 Simulation
-  │
-  └─ Pattern 设计数据（不被排针改写）
-
-needleArrangement ─┐
-                   ├→ resolveSingleJerseyOperations()
-singleJerseyCamProgram ┘
-                           ↓
-                    K/T/M matrix
-                           ↓
-              createSingleJerseySimulationInput()
-                           ↓
-                    排针后 Simulation
+needleArrangement ────────┐
+singleJerseyCamProgram ───┼→ resolveSingleJerseyOperations()
+预览针数 / 预览行数 ──────┘             ↓
+                                 K/T/M matrix
+                                      ↓
+                          createSingleJerseySimulationInput()
+                                      ↓
+                          机器计算快照 / Classic 2D / PBR
+Feed.yarns → YarnAsset → 共享材质解析 ───┘
 ```
+
+面料纹理实验使用独立已批准的 T1 算法链；C1 仅将其备用材质来源改为上述共享固定值。
 
 ## 12. JSON 当前边界
 
@@ -324,7 +293,9 @@ feedYarnStructureRevision
 batch selection / pending / draft
 ```
 
-源码证据：[exporters](../src/actions/exporters.js)、[package](../src/actions/projectPackage.js)、[importers](../src/actions/importers.js)。SOP with-cam报告已有真实保存/重导入证据；旧Pattern-only JSON会保留当前Machine/Library，不能把旧兼容入口误读成完整项目替换。
+源码证据：[exporters](../src/actions/exporters.js)、[package](../src/actions/projectPackage.js)、[importers](../src/actions/importers.js)。格式 version 2 / 3 与纱长 capability 分流不变。旧包照常校验结构、资源、机器与纱长；width/height 映射为预览范围，旧 repeats / palette / sequence / plies 内容被忽略，不再归档旧设计。
+
+新版输出 width/height 为预览范围，旧组织字段写入全 K 的 1×1 repeat（pos=[0,0]，area=[width,height]）、单色调色板、height 个全零行序列和 DEFAULT_YARN_PLIES 副本，供旧版读取；这些字段不作为运行时权威。既无 Cam 字段也无 yarnLibrary 的纯花型 JSON 不导入，显示提示且保持状态不变。
 
 ## 13. 当前明确不采用的旧方向
 
@@ -342,14 +313,14 @@ batch selection / pending / draft
 | 文件 | 当前职责 |
 |---|---|
 | `src/state.js` | 全局运行时状态 |
-| `src/views/needleArrangementBar.js` | 四框排针 UI |
+| `src/views/needleArrangementBar.js` | 机号 / 预览范围与四框排针 UI |
 | `src/simulation/needleArrangementOverlay.js` | 排针解析/格式化/循环取值 |
 | `src/actions/singleJerseyCamProgram.js` | Cam 创建、尺寸、编辑、删除 |
 | `src/views/singleJerseyCamProgramEditor.js` | Cam UI |
 | `src/domain/singleJerseyMachine.js` | Cam + Needle → K/T/M 纯领域逻辑 |
 | `src/components/singleJerseyExecutionInput.js` | 机器 Domain 调用入口 |
 | `src/adapters/singleJerseySimulationInput.js` | K/T/M → Bimp |
-| `src/components/runSimulation.js` | 排针前/后两套预览调度 |
+| `src/components/runSimulation.js` | 唯一机器快照与 Classic / PBR 预览调度 |
 | `src/actions/exporters.js` | 当前项目导出 |
 | `src/actions/importers.js` | 当前项目导入 |
 

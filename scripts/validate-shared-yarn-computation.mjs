@@ -141,6 +141,16 @@ try {
   assert.ok(recolored.items.filter(item => item.yarnId === "A").every(item => item.material.color === "#abcdef"));
   assert.equal(recolored.items[0].pathData, render.items[0].pathData, "appearance updates reuse exact snapshot geometry");
 
+  const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
+  const fixed = computeYarnSimulation({ ...options, pattern: Bimp.empty(4, 8, 0), scope: "machine",
+    yarnPlies: FIXED_PREVIEW_YARN_PLIES, palette: FIXED_PREVIEW_YARN_PALETTE, yarnSequence: [0],
+    feeds: [{ yarns: [] }], yarnLibrary: [] });
+  const fixedItems = resolveYarnRenderItems({ snapshot: fixed });
+  assert.equal(fixed.activeYarnPlies.length, 1);
+  assert.equal(fixed.primaryLengthScaleY, 1);
+  assert.equal(fixedItems.items.length, fixed.yarnPathLinks.length, "unassigned machine has exactly one fallback strand");
+  assert.ok(fixedItems.items.every(item => !item.legacyCompanion && !item.material.sequenceMaskColor));
+  // Below is the preserved explicit-input pure renderer contract, not an application Pattern workspace.
   const legacy = computeYarnSimulation({ ...options, pattern: Bimp.empty(4, 8, 0), yarnPlies: [primary,
     { ...primary, color: "#ff0000" }], feeds: null, machineGauge: 7, scope: "pattern", canvasWidth: 320, canvasHeight: 240 });
   assert.equal(legacy.previewValidity, "DESIGN_PREVIEW"); assert.deepEqual(legacy.originalSolverResults, []);

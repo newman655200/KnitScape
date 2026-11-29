@@ -449,28 +449,17 @@ assert.match(
   "Solid mode must bypass UV texture rendering."
 );
 
-const leftBarSource = read("src/views/yarnPlyPanel.js");
-for (const key of [
-  "baseColor",
-  "normal",
-  "roughness",
-  "height",
-  "ambientOcclusion",
-]) {
-  assert.match(
-    leftBarSource,
-    new RegExp(`pbrMap-${key}`),
-    `left bar must expose ${key} map import control.`
-  );
+const librarySource = read("src/views/yarnLibrary.js");
+for (const token of ["importYarnPbr", "clearYarnPbr", "yarn-pbr-controls", "yarn-pbr-maps"]) {
+  assert.match(librarySource, new RegExp(token), "the retained Library exposes PBR import/clear and map metadata");
 }
-
 const translationsSource = read("src/i18n/translations.js");
 for (const key of [
-  "yarnTexture.pbrBaseColor",
-  "yarnTexture.pbrNormal",
-  "yarnTexture.pbrRoughness",
-  "yarnTexture.pbrHeight",
-  "yarnTexture.pbrAmbientOcclusion",
+  "yarnLibrary.pbrImport",
+  "yarnLibrary.pbrReplace",
+  "yarnLibrary.pbrClear",
+  "yarnLibrary.pbrRepeatLength",
+  "yarnLibrary.pbrHelp",
 ]) {
   assert.match(
     translationsSource,

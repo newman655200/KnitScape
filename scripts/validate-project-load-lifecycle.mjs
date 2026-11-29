@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 
 // Exercise the real actions, StateMonitor, serialization and asset registry.
-// Async source, browser layout/alert boundaries and the Undo clock are controlled.
+// Async sources, subscriber/alert boundaries and binary resources are controlled.
 globalThis.Path2D ??= class Path2D {};
 globalThis.devicePixelRatio = 1;
 let alerts = 0;
@@ -32,14 +32,13 @@ function project(name, width = 2, height = 3) {
 }
 
 async function check(name, run) {
-  if (process.argv.includes("--new-undo-only") && !name.startsWith("new-undo:")) return;
   try { await run(); passed++; console.log("PASS: " + name); }
   catch (error) { failures.push(name); console.error("FAIL: " + name + "\n" + error.stack); }
 }
 
 try {
   const stateModule = await server.ssrLoadModule("/src/state.js");
-  const { loadJSON, loadProjectFile, loadLibraryPattern, newPattern, uploadFile } =
+  const { loadJSON, loadProjectFile, newPattern, uploadFile } =
     await server.ssrLoadModule("/src/actions/importers.js");
   const { getProjectData, downloadProject } = await server.ssrLoadModule("/src/actions/exporters.js");
   const { createProjectPackage, readProjectPackage } =
@@ -51,21 +50,17 @@ try {
   }) };
   const state = () => stateModule.GLOBAL_STATE;
   let writes = 0;
-  stateModule.StateMonitor.register([() => ({ syncState() { writes++; } })]);
+  let subscriberError = null;
+  stateModule.StateMonitor.register([() => ({ syncState() { writes++; if (subscriberError) throw subscriberError; } })]);
 
   function start(kind) {
     const source = deferred();
     let starts = 0;
     let result;
-    if (kind === "library") {
-      stateModule.dispatch({ patternLibrary: { controlled: () => { starts++; return source.promise; } } });
-      result = loadLibraryPattern("controlled");
-    } else {
-      result = loadProjectFile({ name: "controlled.json", text: () => { starts++; return source.promise; } });
-    }
+    result = loadProjectFile({ name: "controlled.json", text: () => { starts++; return source.promise; } });
     assert.equal(starts, 1, "the request must start before the lifecycle action");
     return { result, reject: source.reject,
-      resolve: value => source.resolve(kind === "library" ? value : JSON.stringify(value)) };
+      resolve: value => source.resolve(JSON.stringify(value)) };
   }
 
   async function capture() {
@@ -76,9 +71,9 @@ try {
 
   async function unchanged(before) {
     if (writes !== before.writes) console.error(JSON.stringify({
-      before: { chart: [before.current.chart.width, before.current.chart.height],
+      before: { chart: [before.current.previewNeedleCount, before.current.previewCourseCount],
         asset: before.current.yarnLibrary[0].name },
-      after: { chart: [state().chart.width, state().chart.height], asset: state().yarnLibrary[0].name },
+      after: { chart: [state().previewNeedleCount, state().previewCourseCount], asset: state().yarnLibrary[0].name },
       staleWrites: writes - before.writes,
     }));
     assert.equal(writes, before.writes, "stale completion must perform zero state writes");
@@ -89,7 +84,7 @@ try {
     assert.equal(alerts, before.alerts, "stale completion must not alert");
   }
 
-  for (const kind of ["library", "file"]) {
+  for (const kind of ["file"]) {
     for (const boundary of ["New", "Load JSON", "Load file"]) {
       await check(`${kind}: old request -> ${boundary} -> old resolve`, async () => {
         loadJSON(project("Project A"));
@@ -98,9 +93,9 @@ try {
           const library = state().yarnLibrary;
           const cam = state().singleJerseyCamProgram;
           newPattern();
-          assert.deepEqual([state().chart.width, state().chart.height], [30, 40]);
+          assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [48, 60]);
           assert.equal(state().yarnLibrary, library, "New preserves the current library");
-          assert.equal(state().singleJerseyCamProgram, cam);
+          assert.equal(state().singleJerseyCamProgram, null);
         } else if (boundary === "Load JSON") loadJSON(project("Project B", 7, 9));
         else await loadProjectFile(new File([JSON.stringify(project("Project B", 7, 9))], "B.json"));
         const before = await capture();
@@ -112,24 +107,24 @@ try {
     }
   }
 
-  await check("library: same lifecycle applies normally and retains legacy library policy", async () => {
+  await check("file: Pattern-only import is rejected while an ordinary material edit survives", async () => {
     loadJSON(project("Retained asset"));
     const library = state().yarnLibrary;
-    const request = start("library");
+    const request = start("file");
     // An ordinary material edit must not invalidate a Pattern load.
     updateYarnAsset("shared-yarn", "Edited asset", "T");
     const retained = state().yarnLibrary;
     const pattern = { width: 5, height: 6, repeats: [], yarnPalette: ["#abcdef"] };
     request.resolve(pattern);
-    await request.result;
-    assert.deepEqual([state().chart.width, state().chart.height], [5, 6]);
+    assert.equal(await request.result, false);
+    assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [2, 3]);
     assert.equal(state().yarnLibrary, retained);
     assert.equal(state().yarnLibrary[0].name, "Edited asset");
     assert.notEqual(retained, library);
   });
 
-  for (const older of ["library", "file"]) {
-    for (const newer of ["library", "file"]) {
+  for (const older of ["file"]) {
+    for (const newer of ["file"]) {
       await check(`${older} -> pending ${newer}: latest request wins before either completes`, async () => {
         loadJSON(project("Project A"));
         const old = start(older);
@@ -142,7 +137,7 @@ try {
         latest.resolve(project("Latest project", 7, 9));
         assert.equal(await latest.result, true);
         assert.equal(state().yarnLibrary[0].name, "Latest project");
-        assert.deepEqual([state().chart.width, state().chart.height], [7, 9]);
+        assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [7, 9]);
       });
     }
   }
@@ -218,7 +213,7 @@ try {
       loadJSON(project("Project A"));
       const input = await file(project("Current project", 7, 9));
       assert.equal(await loadProjectFile(input), true);
-      assert.deepEqual([state().chart.width, state().chart.height], [7, 9]);
+      assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [7, 9]);
       assert.equal(state().yarnLibrary[0].name, "Current project");
       assert.deepEqual([...new Uint8Array(await (await yarnAssetRegistry.getBlob(
         state().yarnLibrary[0].pbr.normal.assetRef)).arrayBuffer())], [0, 1, 2]);
@@ -229,26 +224,26 @@ try {
       const input = await file({ ...project("Invalid"), width: -1 });
       const before = await capture();
       await observeStaging(async records => {
-        await assert.rejects(loadProjectFile(input), /Invalid Pattern dimensions/);
+        await assert.rejects(loadProjectFile(input), /Invalid preview dimensions/);
         await unchanged(before);
         releasedOnce(records);
       });
     });
 
-    await check(`file ${format}: post-commit fitChart error propagates with committed state and assets`, async () => {
+    await check(`file ${format}: post-commit subscriber error propagates with committed state and assets`, async () => {
       loadJSON(project("Project A"));
       const input = await file(project("Committed before layout failure", 7, 9));
       const oldRef = state().yarnLibrary[0].pbr.normal.assetRef;
-      const oldScale = state().scale;
+      const oldNeedleCount = state().previewNeedleCount;
       const getElementById = document.getElementById;
       const expected = new Error("current file layout failure");
-      document.getElementById = () => { throw expected; };
+      subscriberError = expected;
       try {
         await observeStaging(async records => {
           const outcome = await loadProjectFile(input).then(result => ({ result }), error => ({ error }));
-          assert.deepEqual([state().chart.width, state().chart.height], [7, 9]);
+          assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [7, 9]);
           assert.equal(state().yarnLibrary[0].name, "Committed before layout failure");
-          assert.equal(state().scale, oldScale, "view update has not completed");
+          assert.equal(state().previewNeedleCount, 7, "new preview dimensions were committed before the subscriber error");
           assert.equal(yarnAssetRegistry.has(oldRef), false);
           const ref = state().yarnLibrary[0].pbr.normal.assetRef;
           assert.equal((await yarnAssetRegistry.getBlob(ref)).size, 3);
@@ -260,7 +255,7 @@ try {
             assert.equal(record.clears, 0, "the source catch must not clear committed staging");
           }
         });
-      } finally { document.getElementById = getElementById; }
+      } finally { subscriberError = null; document.getElementById = getElementById; }
     });
   }
 
@@ -308,7 +303,7 @@ try {
         const completion = input.onchange({ target: { files: [{ name: "upload.json", text: () => source.promise }] } });
         if (scenario.startsWith("stale")) newPattern();
         const before = await capture();
-        if (scenario === "post-commit error") document.getElementById = () => { throw expected; };
+        if (scenario === "post-commit error") subscriberError = expected;
         if (scenario.endsWith("reject") || scenario === "source error") source.reject(expected);
         else source.resolve(JSON.stringify(project("Uploaded")));
         await completion;
@@ -322,15 +317,15 @@ try {
           if (scenario === "post-commit error") assert.equal(state().yarnLibrary[0].name, "Uploaded");
           else assert.equal(state(), before.current);
         }
-      } finally { globalThis.document = originalDocument; window.alert = originalAlert; }
+      } finally { subscriberError = null; globalThis.document = originalDocument; window.alert = originalAlert; }
     });
   }
 
   // Error cases also require a returned promise, so callers can observe real errors.
   // On the pre-fix implementation the main race cases above fail first.
-  await check("library: stale rejection is silent; current rejection remains observable", async () => {
+  await check("file: stale rejection is silent; current rejection remains observable", async () => {
     loadJSON(project("Project A"));
-    const old = start("library");
+    const old = start("file");
     if (!old.result?.then) {
       old.resolve({ width: 2, height: 2, repeats: [] });
       await Promise.resolve();
@@ -341,15 +336,15 @@ try {
     old.reject(new Error("obsolete library failure"));
     assert.equal(await old.result, false);
     await unchanged(before);
-    const current = start("library");
+    const current = start("file");
     const expected = new Error("current library failure");
     current.reject(expected);
     await assert.rejects(current.result, error => error === expected);
   });
 
-  await check("library: stale malformed result is ignored before validation", async () => {
+  await check("file: stale malformed result is ignored before validation", async () => {
     loadJSON(project("Project A"));
-    const old = start("library");
+    const old = start("file");
     if (!old.result?.then) {
       old.resolve({ width: 2, height: 2, repeats: [] });
       await Promise.resolve();
@@ -362,16 +357,16 @@ try {
     await unchanged(before);
   });
 
-  await check("library: current commit errors are not mistaken for stale source failures", async () => {
+  await check("file: current commit errors are not mistaken for stale source failures", async () => {
     loadJSON(project("Project A"));
-    const current = start("library");
+    const current = start("file");
     const getElementById = document.getElementById;
     const expected = new Error("current layout failure");
-    document.getElementById = () => { throw expected; };
+    subscriberError = expected;
     try {
       current.resolve(project("Current project"));
       await assert.rejects(current.result, error => error === expected);
-    } finally { document.getElementById = getElementById; }
+    } finally { subscriberError = null; document.getElementById = getElementById; }
   });
 
   await check("formal export and package retain the existing schema without lifecycle state", async () => {
@@ -385,7 +380,7 @@ try {
     try {
       assert.deepEqual(Object.keys(opened.project).sort(), [...Object.keys(data), "format", "version"].sort());
       assert.equal(opened.project.version, 2);
-      assert.deepEqual([opened.project.width, opened.project.height], [30, 40]);
+      assert.deepEqual([opened.project.width, opened.project.height], [48, 60]);
       assert.equal(opened.project.yarnLibrary[0].name, "Round trip");
     } finally { opened.registry.clear(); }
   });
@@ -485,311 +480,49 @@ try {
       await unchanged(before);
     });
   }
-  // Palette/sequence integrity: run the real lifecycle, event listeners and resize actions.
-  const { Bimp } = await server.ssrLoadModule("/src/lib/Bimp.js");
-  const { chartResizeForRepeat } = await server.ssrLoadModule("/src/actions/repeatDimensions.js");
-  const { colorSequencePointerInteraction } = await server.ssrLoadModule("/src/events/colorSequencePointerInteraction.js");
-  const { colorSequenceTouchInteraction } = await server.ssrLoadModule("/src/events/colorSequenceTouchInteraction.js");
-  window.clearTimeout = clearTimeout;
-  window.setTimeout = setTimeout;
-  const palette = ["#112233", "#445566", "#778899"];
-  const validSequence = () => assert.ok(Array.from(state().yarnSequence.pixels)
-    .every(p => Number.isInteger(p) && p >= 0 && p < state().yarnPalette.length));
-  function oldSelection() {
-    loadJSON(project("Old palette"));
-    stateModule.dispatch({ yarnPalette: palette, activeYarn: 2 });
-  }
-  function gesture(kind) {
-    const listeners = new Map();
-    const canvas = { getBoundingClientRect: () => ({ x: 0, y: 0 }),
-      addEventListener: (name, fn) => listeners.set(name, fn),
-      removeEventListener: name => listeners.delete(name) };
-    const touch = kind === "touch";
-    (touch ? colorSequenceTouchInteraction : colorSequencePointerInteraction)(canvas);
-    const event = row => {
-      const coords = { clientX: 1, clientY: (state().yarnSequence.height - row - 0.5) * state().scale };
-      return touch ? { touches: [coords] } : coords;
-    };
-    return { start: row => listeners.get(touch ? "touchstart" : "pointerdown")(event(row)),
-      move: row => listeners.get(touch ? "touchmove" : "pointermove")?.(event(row)),
-      end: () => listeners.get(touch ? "touchend" : "pointerup")?.() };
-  }
-  for (const boundary of ["New", "Full Load", "Pattern-only Load"]) {
-    await check(`integrity: ${boundary} resets selection before paint and resize`, () => {
-      oldSelection();
-      if (boundary === "New") newPattern();
-      else if (boundary === "Full Load") loadJSON(project("New palette"));
-      else loadJSON({ width: 2, height: 3, repeats: [], yarnPalette: ["#abcdef"] });
-      assert.equal(state().activeYarn, 0);
-      const paint = gesture("pointer");
-      paint.start(0); paint.move(2); paint.end();
-      validSequence();
-      const height = state().chart.height;
-      stateModule.dispatch(chartResizeForRepeat(0, [state().chart.width, height + 2]));
-      validSequence();
-      assert.deepEqual(Array.from(state().yarnSequence.pixels).slice(height), [0, 0]);
-    });
-  }
-  for (const kind of ["pointer", "touch"]) {
-    await check(`integrity: ${kind} valid brush and line preserve slot 2`, () => {
-      oldSelection();
-      const paint = gesture(kind);
-      paint.start(0); paint.move(2); paint.end();
-      assert.deepEqual(Array.from(state().yarnSequence.pixels), [2, 2, 2]);
-    });
-    for (const bad of [2, -1, 0.5, NaN, Infinity, "0"]) {
-      await check(`integrity: ${kind} rejects selection ${String(bad)}`, () => {
-        loadJSON(project("One color"));
-        stateModule.dispatch({ activeYarn: bad });
-        const before = state().yarnSequence;
-        const paint = gesture(kind);
-        paint.start(0); paint.move(2); paint.end();
-        assert.equal(state().yarnSequence, before, "invalid selection must perform no sequence write");
-        assert.equal(state().transforming, false);
-      });
-    }
-    await check(`integrity: ${kind} rechecks selection during drag`, () => {
-      oldSelection();
-      const paint = gesture(kind);
-      paint.start(0);
-      stateModule.dispatch({ yarnPalette: [palette[0]], activeYarn: 2, yarnSequence: Bimp.empty(1, 3, 0) });
-      const before = state().yarnSequence;
-      paint.move(2); paint.end();
-      assert.equal(state().yarnSequence, before);
-    });
-  }
-  await check("integrity: resize rejects stale selection and damaged existing rows", () => {
-    loadJSON(project("Resize"));
-    stateModule.dispatch({ activeYarn: 2 });
-    assert.throws(() => chartResizeForRepeat(0, [2, 5]), /palette index.*2.*1/i);
-    stateModule.dispatch({ activeYarn: 0, yarnSequence: new Bimp(1, 3, [0, 0, 2]) });
-    assert.throws(() => chartResizeForRepeat(0, [2, 1]), /palette index.*2.*1/i);
+  await check("C1: legacy design appearance is ignored; preview dimensions and machine facts remain", () => {
+    const data = project("Machine remains", 501, 2);
+    Object.assign(data, { repeats: "ignored legacy contents", yarnPalette: ["#ff0000"],
+      yarnSequence: { width: 1, height: 2, pixels: [999, -1] }, yarnPlies: [{ lengthScaleY: 9 }] });
+    assert.equal(loadJSON(data), true);
+    assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [501, 2]);
+    for (const key of ["chart", "repeats", "yarnSequence", "yarnPalette", "yarnPlies", "snapshots", "lastSnapshot"])
+      assert.equal(Object.hasOwn(state(), key), false, `${key} is not runtime project state`);
+    assert.equal(state().yarnLibrary[0].name, "Machine remains");
+    assert.equal(state().workspaceMode, "machine");
+    const saved = getProjectData();
+    assert.deepEqual([saved.width, saved.height], [501, 2]);
+    assert.deepEqual(saved.repeats, [{ bitmap: { width: 1, height: 1, pixels: [0] }, pos: [0, 0], area: [501, 2] }]);
+    assert.deepEqual(saved.yarnSequence, { width: 1, height: 2, pixels: [0, 0] });
+    assert.equal(saved.yarnPalette.length, 1);
+    assert.ok(saved.yarnPlies.every(ply => ply.lengthScaleY === 1));
+    saved.yarnPlies[0].color = "mutated output";
+    assert.notEqual(getProjectData().yarnPlies[0].color, "mutated output", "compatibility shell owns copies");
   });
-  for (const bad of [2, -1, 0.5, NaN, Infinity, "0", null]) {
-    await check(`integrity: importer rejects raw reference ${String(bad)} before normalization`, () => {
-      loadJSON(project("Valid"));
-      const before = state();
-      const damaged = project("Invalid");
-      damaged.yarnSequence.pixels[0] = bad;
-      assert.throws(() => loadJSON(damaged), /Yarn sequence references invalid palette index.*palette length 1/);
-      assert.equal(state(), before);
-    });
-  }
-  await check("integrity: import rejects bad references even in cropped rows/columns", () => {
-    for (const yarnSequence of [{ width: 1, height: 4, pixels: [0, 0, 0, 2] },
-      { width: 2, height: 3, pixels: [0, 2, 0, 0, 0, 0] }, [0, 2]]) {
-      assert.throws(() => loadJSON({ ...project("Invalid"), yarnSequence }), /invalid palette index.*2.*1/);
-    }
-  });
-  await check("integrity: exporter rejects invalid references and never serializes selection", () => {
-    loadJSON(project("Export"));
-    stateModule.dispatch({ yarnSequence: new Bimp(1, 3, [0, 2, 0]) });
-    assert.throws(() => getProjectData(), /Yarn sequence references invalid palette index.*2.*1/);
-    stateModule.dispatch({ yarnSequence: Bimp.empty(1, 3, 0), activeYarn: 2 });
-    assert.equal(Object.hasOwn(getProjectData(), "activeYarn"), false);
-  });
-  await check("integrity: failed download uses existing error handling and preserves state", async () => {
-    loadJSON(project("Invalid export"));
-    stateModule.dispatch({ yarnSequence: new Bimp(1, 3, [0, 2, 0]) });
-    const before = state().yarnSequence;
-    const beforeAlerts = alerts;
-    assert.equal(await downloadProject(), false);
+  await check("C1: Pattern-only JSON is rejected visibly with zero state writes", () => {
+    loadJSON(project("Unchanged"));
+    const before = state(); const beforeWrites = writes; const beforeAlerts = alerts;
+    assert.equal(loadJSON({ width: 2, height: 3, repeats: [] }), false);
+    assert.equal(state(), before); assert.equal(writes, beforeWrites);
     assert.equal(alerts, beforeAlerts + 1);
-    assert.equal(state().projectExporting, false);
-    assert.equal(state().yarnSequence, before);
   });
-  await check("integrity: same-size palette load also resets old selection", () => {
-    oldSelection();
-    loadJSON({ ...project("Different slots"), yarnPalette: [...palette].reverse() });
-    assert.equal(state().activeYarn, 0);
-  });
-  await check("integrity: legacy missing, array, short and wide sequences retain valid normalization", () => {
-    for (const [yarnSequence, expected] of [
-      [undefined, [0, 0, 0]], [[2, 1], [2, 1, 0]],
-      [{ width: 1, height: 1, pixels: [2] }, [2, 0, 0]],
-      [{ width: 2, height: 3, pixels: [0, 2, 1, 2, 2, 1] }, [0, 1, 2]],
-    ]) {
-      loadJSON({ width: 2, height: 3, repeats: [], yarnPalette: palette, yarnSequence });
-      assert.deepEqual(Array.from(state().yarnSequence.pixels), expected);
-      assert.equal(state().activeYarn, 0);
-      validSequence();
-    }
-  });
-  // Execute the unchanged UI action body with real state/Bimp; avoid loading the browser color-picker library.
-  const deleteBody = readFileSync("src/views/yarnPicker.js", "utf8")
-    .match(/function deleteColor\(index\) \{[\s\S]*?\n\}/)[0];
-  const deleteColor = index => new Function("GLOBAL_STATE", "dispatch", "Bimp", "alert", "t",
-    `${deleteBody}; deleteColor(${index});`)(state(), stateModule.dispatch, Bimp, () => {}, () => "");
-  for (const [deleted, selected, nextSelected, expected] of [
-    [1, 2, 1, [0, 1, 1, 0]], [2, 2, 0, [0, 0, 0, 1]],
-    [2, 1, 1, [0, 0, 0, 1]], [0, 2, 1, [0, 1, 1, 0]],
-  ]) {
-    await check(`integrity: delete slot ${deleted} rebinds selection ${selected}`, () => {
-      oldSelection();
-      stateModule.dispatch({ activeYarn: selected, yarnSequence: new Bimp(1, 4, [0, 2, 2, 1]) });
-      deleteColor(deleted);
-      assert.deepEqual(Array.from(state().yarnSequence.pixels), expected);
-      assert.equal(state().activeYarn, nextSelected);
-      validSequence();
-    });
-  }
-  await check("integrity: cannot delete the final palette slot", () => {
-    loadJSON(project("Last slot"));
-    const before = state();
-    deleteColor(0);
-    assert.equal(state(), before);
-  });
-  // Real chart subscriber: regenerated pixels still use GLOBAL_STATE.chart dimensions.
-  const { generateChart } = await server.ssrLoadModule("/src/components/generateChart.js");
-  stateModule.StateMonitor.register([generateChart()]);
-  const { SNAPSHOT_FIELDS } = await server.ssrLoadModule("/src/constants.js");
-  const patternTransitions = [];
-  stateModule.StateMonitor.register([() => ({ syncState(next, changes) {
-    if (changes.includes("repeats") && changes.includes("yarnSequence")) {
-      patternTransitions.push({ state: next, changes });
-    }
-  } })]);
-  const patternSnapshot = () => Object.fromEntries(
-    SNAPSHOT_FIELDS.map(field => [field, state()[field]])
-  );
-  const dimensions = () => ({ chart: [state().chart.width, state().chart.height],
-    area: state().repeats[0].area, sequence: state().yarnSequence.height });
-  function consistentPattern() {
-    assert.deepEqual(dimensions(), { chart: state().repeats[0].area,
-      area: state().repeats[0].area, sequence: state().chart.height },
-    "INV-1/2/3/4: single-origin fixture must have one coherent Pattern extent");
-    const bitmap = state().repeats[0].bitmap;
-    assert.equal(bitmap.pixels.length, bitmap.width * bitmap.height);
-    assert.equal(state().yarnSequence.width, 1);
-    validSequence();
-  }
-  function undoFixture() {
-    const data = project("Retained New asset", 7, 9);
-    data.yarnPalette = [...palette];
-    data.yarnSequence.pixels = Array(9).fill(2);
-    data.singleJerseyCamProgram = { tracks: [["K", "T"], ["M", "K"]],
-      feeds: [0, 1].map(() => ({ yarns: [{ yarnId: "shared-yarn",
-        yarnLengthCmPer100Needles: 0, tensionCN: null, placement: "parallel" }] })) };
-    data.needleArrangement = [1, 2];
-    data.needleArrangementInputs = ["12", "", "", ""];
-    data.machineGauge = 28;
-    loadJSON(data);
-    stateModule.dispatch({ activeYarn: 2, selectedChartCell: [3, 4],
-      selectedRepeatCell: [0, 0], snapshots: [], lastSnapshot: 0 });
-    consistentPattern();
-    assert.deepEqual(dimensions(), { chart: [7, 9], area: [7, 9], sequence: 9 });
-  }
-  function controlledClock(run) {
-    const originalNow = Date.now;
-    let now = 100000;
-    Date.now = () => now;
-    try { run(() => { now += 2000; }); }
-    finally { Date.now = originalNow; }
-  }
-
-  for (const timing of ["elapsed", "within snapshot interval"]) {
-    await check(`new-undo: 7x9 -> New -> Undo (${timing}) stays coherent`, () => controlledClock(advance => {
-      undoFixture();
-      stateModule.dispatch({ yarnPalette: ["#abcdef", ...palette.slice(1)] });
-      assert.equal(state().snapshots.length, 1, "known old-Pattern history");
-      if (timing === "elapsed") advance();
-      patternTransitions.length = 0;
-      newPattern();
-      assert.equal(patternTransitions.length, 1, "one Pattern transition establishes the boundary");
-      const boundary = patternTransitions[0];
-      assert.ok(boundary.changes.includes("snapshots") && boundary.changes.includes("lastSnapshot"));
-      assert.deepEqual(boundary.state.snapshots, []);
-      assert.equal(boundary.state.lastSnapshot, 0);
-      assert.deepEqual(state().snapshots, []);
-      assert.equal(state().lastSnapshot, 0);
-      consistentPattern();
-      assert.deepEqual(dimensions(), { chart: [30, 40], area: [30, 40], sequence: 40 });
-      const fresh = state();
-      stateModule.undo();
-      console.log(`OBSERVED ${timing}: ${JSON.stringify(dimensions())}`);
-      assert.equal(state(), fresh, "Undo without a new-lifecycle edit is a no-op");
-      consistentPattern();
-    }));
-  }
-
-  for (const field of ["yarnSequence", "repeats", "yarnPalette", "yarnPlies"]) {
-    await check(`new-undo: ordinary same-Pattern ${field} edit restores content`, () => controlledClock(() => {
-      undoFixture();
-      const before = patternSnapshot();
-      const chartBefore = state().chart.toJSON();
-      const edit = {
-        yarnSequence: Bimp.empty(1, 9, 1),
-        repeats: [{ ...state().repeats[0], bitmap: Bimp.empty(1, 1, 0) }],
-        yarnPalette: ["#abcdef", ...palette.slice(1)],
-        yarnPlies: state().yarnPlies.map((ply, index) => index ? ply : { ...ply, color: "#abcdef" }),
-      }[field];
-      stateModule.dispatch({ [field]: edit });
-      assert.notDeepEqual(state()[field], before[field]);
-      assert.equal(state().snapshots.length, 1);
-      stateModule.undo();
-      assert.deepEqual(patternSnapshot(), before);
-      assert.deepEqual(state().chart.toJSON(), chartBefore);
-      assert.equal(state().snapshots.length, 0);
-      consistentPattern();
-    }));
-  }
-
-  for (const field of ["repeat", "sequence"]) {
-    for (const timing of ["elapsed", "within snapshot interval"]) {
-      await check(`new-undo: New -> ${field} edit -> Undo (${timing}) stays coherent`, () => controlledClock(advance => {
-        undoFixture();
-        stateModule.dispatch({ yarnPalette: ["#abcdef", ...palette.slice(1)] });
-        assert.equal(state().lastSnapshot, Date.now(), "old snapshot timing must not suppress the first new edit");
-        newPattern();
-        assert.deepEqual(state().snapshots, []);
-        assert.equal(state().lastSnapshot, 0);
-        const before = patternSnapshot();
-        const chartBefore = state().chart.toJSON();
-        if (timing === "elapsed") advance();
-        // Add the sequence's new palette slot in the same edit so all references remain valid.
-        const edit = field === "repeat"
-          ? { repeats: [{ ...state().repeats[0], bitmap: Bimp.empty(4, 4, 3) }] }
-          : { yarnPalette: [...state().yarnPalette, "#abcdef"], yarnSequence: Bimp.empty(1, 40, 1) };
-        stateModule.dispatch(edit);
-        assert.notDeepEqual(patternSnapshot(), before);
-        assert.equal(state().snapshots.length, 1);
-        consistentPattern();
-        stateModule.undo();
-        console.log(`OBSERVED post-New ${field} edit ${timing}: ${JSON.stringify(dimensions())}`);
-        consistentPattern();
-        assert.deepEqual(patternSnapshot(), before);
-        assert.deepEqual(state().chart.toJSON(), chartBefore);
-        assert.deepEqual(state().snapshots, []);
-        const restored = state();
-        stateModule.undo();
-        assert.equal(state(), restored, "a second Undo cannot cross New");
-      }));
-    }
-  }
-
-  await check("new-undo: Machine/Library/Gauge and valid palette selection survive New and Undo", () => controlledClock(() => {
-    undoFixture();
-    const fields = ["machine", "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs",
-      "machineGauge", "yarnLibrary", "feedYarnStructureRevision"];
-    const before = Object.fromEntries(fields.map(field => [field, state()[field]]));
-    const contents = structuredClone(before);
+  await check("C1: New atomically clears machines and resets range/Gauge, preserving Library and resources", async () => {
+    loadJSON({ ...project("Retained", 7, 9), machineGauge: 64,
+      singleJerseyCamProgram: { tracks: [["K"]] }, needleArrangement: [1], needleArrangementInputs: ["1", "", "", ""] });
+    const before = await capture(); const library = state().yarnLibrary;
+    const generation = state().projectGeneration; const beforeWrites = writes;
     newPattern();
-    assert.equal(state().activeYarn, 0);
-    assert.equal(state().editingRepeat, 0);
-    assert.equal(state().selectedChartCell, null);
-    assert.equal(state().selectedRepeatCell, null);
-    assert.equal(state().yarnPalette.length, 1);
-    validSequence();
-    for (const phase of ["New", "Undo"]) {
-      if (phase === "Undo") stateModule.undo();
-      for (const field of fields) {
-        assert.equal(state()[field], before[field], `${phase} preserves ${field} identity/value`);
-        assert.deepEqual(state()[field], contents[field], `${phase} preserves ${field} contents`);
-      }
-      validSequence();
-      assert.ok(state().activeYarn >= 0 && state().activeYarn < state().yarnPalette.length);
-    }
-  }));
+    assert.equal(writes, beforeWrites + 1, "New is one business state commit");
+    assert.equal(state().projectGeneration, generation + 1);
+    assert.equal(state().singleJerseyCamProgram, null);
+    assert.deepEqual(state().needleArrangement, []);
+    assert.deepEqual(state().needleArrangementInputs, ["", "", "", ""]);
+    assert.deepEqual([state().machineGauge, state().previewNeedleCount, state().previewCourseCount], [32, 48, 60]);
+    assert.equal(state().workspaceMode, "machine");
+    assert.equal(state().yarnLibrary, library);
+    assert.equal(await yarnAssetRegistry.getBlob(before.ref), before.blob);
+    assert.equal(stateModule.undo, undefined, "the obsolete Pattern-only undo has been removed");
+  });
   yarnAssetRegistry.clear();
 } finally { await server.close(); }
 

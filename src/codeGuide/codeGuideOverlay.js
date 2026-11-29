@@ -4,7 +4,6 @@ import { isCodeGuideMode } from "./mode";
 import {
   clearActiveCodeGuideKey,
   getActiveCodeGuideKey,
-  setActiveCodeGuideKey,
 } from "./codeGuideState";
 import {
   absoluteCodeGuidePath,
@@ -12,23 +11,12 @@ import {
   getCodeGuideEntry,
 } from "./codeGuideMap";
 
-const CHART_LAYER_OPTIONS = [
-  { key: "chart.yarn-sequence", label: "纱线序列层" },
-  { key: "chart.yarn-color", label: "纱线颜色层" },
-  { key: "chart.symbols", label: "针法符号层" },
-  { key: "chart.grid", label: "网格层" },
-];
-
 let copyLabel = "复制位置";
 let previousKey = null;
 let copyRequestId = 0;
 let previousFocus = null;
 let focusRequestId = 0;
 let cachedGuideMode;
-
-function isChartLayerKey(key) {
-  return CHART_LAYER_OPTIONS.some((layer) => layer.key === key);
-}
 
 function isGuideModeEnabled() {
   if (cachedGuideMode === undefined) {
@@ -168,31 +156,6 @@ export function codeGuideOverlay() {
               </button>
             </header>
             <div class="code-guide-drawer-body">
-              ${isChartLayerKey(key)
-                ? html`
-                    <section class="code-guide-layer-selector">
-                      <h3>重叠画布源码层</h3>
-                      <div class="code-guide-layer-options">
-                        ${CHART_LAYER_OPTIONS.map(
-                          (layer) => html`
-                            <button
-                              class="code-guide-layer-option ${layer.key === key
-                                ? "current"
-                                : ""}"
-                              type="button"
-                              aria-current=${layer.key === key
-                                ? "true"
-                                : nothing}
-                              @click=${() =>
-                                setActiveCodeGuideKey(layer.key)}>
-                              ${layer.label}
-                            </button>
-                          `
-                        )}
-                      </div>
-                    </section>
-                  `
-                : nothing}
               <p>${entry.description}</p>
               <dl>
                 <dt>文件</dt>

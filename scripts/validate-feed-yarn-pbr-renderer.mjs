@@ -505,12 +505,12 @@ try {
   };
   window.clearTimeout = timer => previewTimers.delete(timer);
   let runnerRegistered = false;
-  for (const change of ["chart", "texturePerformanceMode", "needleArrangement", "newPattern", "legacyPattern"]) {
+  for (const change of ["previewNeedleCount", "texturePerformanceMode", "needleArrangement", "newPattern", "machineProject"]) {
     let completeRunnerMap;
     const runnerAsset = asset("runner-pending-" + change, ["normal"],
       () => new Promise(resolve => { completeRunnerMap = resolve; }));
-    state.dispatch({ chart: Bimp.empty(4, 8, 0), yarnSequence: new Bimp(1, 8, Array(8).fill(0)),
-      yarnPlies: [primaryPly], yarnLibrary: [runnerAsset], simScale: 1,
+    state.dispatch({ previewNeedleCount: 4, previewCourseCount: 8,
+      yarnLibrary: [runnerAsset], simScale: 1,
       singleJerseyCamProgram: { tracks: [["K"]], feeds: [feed(runnerAsset.id)] },
       needleArrangement: [1], texturePerformanceMode: "quality", workbenchMode: "pbr25d" });
     if (!runnerRegistered) {
@@ -524,14 +524,10 @@ try {
     for (let turn = 0; turn < 20 && !completeRunnerMap; turn++) await new Promise(resolve => setImmediate(resolve));
     assert.equal(typeof completeRunnerMap, "function", `${change}: real runner must start its after-preview lazy read.`);
     if (change === "newPattern") importers.newPattern();
-    else if (change === "legacyPattern") {
-      const legacyProject = exporters.getProjectData();
-      for (const key of ["yarnLibrary", "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs", "machineGauge"]) {
-        delete legacyProject[key];
-      }
-      importers.loadJSON(legacyProject);
+    else if (change === "machineProject") {
+      assert.equal(importers.loadJSON(exporters.getProjectData()), true);
     } else {
-      state.dispatch({ [change]: change === "chart" ? Bimp.empty(5, 8, 0)
+      state.dispatch({ [change]: change === "previewNeedleCount" ? 5
         : change === "texturePerformanceMode" ? "solid" : [1, 1] });
     }
     if (change !== "texturePerformanceMode")

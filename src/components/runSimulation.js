@@ -81,8 +81,8 @@ function changeOperationDemo({ enabled = operationDemoEnabled,
   row = operationCursor.row, needle = operationCursor.needle }) {
   operationDemoEnabled = enabled;
   operationCursor = {
-    row: Math.max(0, Math.min(GLOBAL_STATE.chart.height - 1, Math.trunc(row))),
-    needle: Math.max(0, Math.min(GLOBAL_STATE.chart.width - 1, Math.trunc(needle))),
+    row: Math.max(0, Math.min(GLOBAL_STATE.previewCourseCount - 1, Math.trunc(row))),
+    needle: Math.max(0, Math.min(GLOBAL_STATE.previewNeedleCount - 1, Math.trunc(needle))),
   };
   // Only request a view refresh; this cursor is not project or simulation input.
   dispatch({});
@@ -110,7 +110,6 @@ export function simulationView() {
   const previewScale = GLOBAL_STATE.simPreviewScale || GLOBAL_STATE.simScale;
   const previewPan = GLOBAL_STATE.simPreviewPan || GLOBAL_STATE.simPan;
   const previewRatio = previewScale / GLOBAL_STATE.simScale;
-  const showDesignComparison = GLOBAL_STATE.showDesignComparison;
   const yarnIds = machinePreview?.yarnIds || [];
   const yarnNames = new Map((GLOBAL_STATE.yarnLibrary || []).map(yarn => [String(yarn.id), yarn.name]));
   const operationPreview = operationDemoEnabled
@@ -118,31 +117,7 @@ export function simulationView() {
 
   return html`<div id="sim-pane">
     <div id="sim-container" data-code-guide-key="simulation.canvas">
-      <div class="simulation-preview-grid ${showDesignComparison
-        ? "comparison-active"
-        : ""}">
-        <section
-          class="simulation-preview-panel ${showDesignComparison
-            ? ""
-            : "comparison-hidden"}"
-          aria-hidden=${!showDesignComparison}>
-          <h2>${t("needleArrangement.before", language)}</h2>
-          <div id="sim-before-container" class="simulation-preview-canvas">
-            <div
-              id="sim-transform-group"
-              class="sim-transform-group ${GLOBAL_STATE.flipped ? "mirrored" : ""}"
-              style="transform: translate(${previewPan.x}px, ${previewPan
-                .y}px) scale(${previewRatio})">
-              <canvas
-                id="back"
-                class=${GLOBAL_STATE.flipped ? "top" : "bottom"}></canvas>
-              <canvas id="mid" class="mid"></canvas>
-              <canvas
-                id="front"
-                class=${GLOBAL_STATE.flipped ? "bottom" : "top"}></canvas>
-            </div>
-          </div>
-        </section>
+      <div class="simulation-preview-grid">
         <section class="simulation-preview-panel">
           <h2>${t("needleArrangement.after", language)}</h2>
           <div class="simulation-yarn-view"
@@ -211,14 +186,6 @@ export function simulationView() {
       </div>
     </div>
     <div id="sim-controls" class="panzoom-controls">
-      <label class="form-control toggle simulation-comparison-toggle">
-        <input
-          type="checkbox"
-          ?checked=${showDesignComparison}
-          @change=${(e) =>
-            dispatch({ showDesignComparison: e.target.checked })} />
-        ${t("simulation.compareDesign", language)}
-      </label>
       <button
         data-code-guide-key="simulation.flip"
         @click=${() => dispatch({ flipped: !GLOBAL_STATE.flipped })}
@@ -268,7 +235,7 @@ export function simulationView() {
 }
 
 export function getCurrentSimulationSnapshots() {
-  return coordinator?.read() ?? Object.freeze({ pattern: null, machine: null, machineExecutionError: null, pending: false });
+  return coordinator?.read() ?? Object.freeze({ machine: null, machineExecutionError: null, pending: false });
 }
 export function getSimulationPreviewStatus() { return previewHost?.status ?? { phase: "unmounted", derivedGeometry: null }; }
 export function flushSimulationPreviews() { previewHost?.flush(); }
@@ -333,7 +300,7 @@ export function runSimulation() {
     function run() {
       calculationTimer = null;
       if (coordinator !== ownedCoordinator || previewHost !== ownedHost) return;
-      const bounds = document.getElementById("sim-before-container")?.getBoundingClientRect();
+      const bounds = document.getElementById("sim-after-container")?.getBoundingClientRect();
       // Classic DOM stays measurable even when the advanced workbench is open.
       const dpi = globalThis.devicePixelRatio || 1;
       const wasPending = ownedCoordinator.read().pending;
@@ -347,7 +314,6 @@ export function runSimulation() {
         if (!result.machine) visibleYarnId = null;
       }
       const outputs = {};
-      if (result.patternChanged) outputs.yarnLengthMetrics = result.pattern.yarnLengthMetrics;
       if (result.machineChanged) Object.assign(outputs, {
         yarnLengthSolverResults: result.machine ? copySolverResults(result.machine) : [],
         previewValidity: result.machineExecutionError ? PREVIEW_VALIDITY.INVALID
@@ -362,9 +328,9 @@ export function runSimulation() {
       syncState(state, changes) {
         if (previewHost !== ownedHost) return;
         if (changes.includes("language") && operationDemoEnabled) focusOperationPreview(true);
-        if (["chart", "repeats", "needleArrangement", "singleJerseyCamProgram"].some(key => changes.includes(key)))
+        if (["previewNeedleCount", "previewCourseCount", "needleArrangement", "singleJerseyCamProgram"].some(key => changes.includes(key)))
           operationCursor = { row: 0, needle: 0 };
-        const calculationInputChanged = ["chart", "yarnSequence", "yarnPalette", "yarnPlies", "yarnLibrary",
+        const calculationInputChanged = ["previewNeedleCount", "previewCourseCount", "yarnLibrary",
           "machineGauge", "needleArrangement", "singleJerseyCamProgram", "projectGeneration", "feedYarnStructureRevision"]
           .some(key => changes.includes(key));
         if (calculationInputChanged && ownedCoordinator.invalidate(state)) {
@@ -378,7 +344,7 @@ export function runSimulation() {
         // Any appearance update supersedes a pending image draw immediately,
         // even when the next DOM render is queued for a later animation frame.
         if (changes.some(key => ["workbenchMode", "projectGeneration", "simScale", "pbrView",
-          "showDesignComparison", "workspaceMode", "chart", "yarnSequence", "yarnPalette", "yarnPlies", "yarnLibrary",
+          "workspaceMode", "previewNeedleCount", "previewCourseCount", "yarnLibrary",
           "machineGauge", "needleArrangement", "singleJerseyCamProgram", "feedYarnStructureRevision",
           "texturePerformanceMode", "texturePreviewInteractionActive"].includes(key))) ownedHost.sync();
       },

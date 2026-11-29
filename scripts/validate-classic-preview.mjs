@@ -436,6 +436,14 @@ try {
   assert.equal(digest({ snapshot, operations, loaded }), protectedDigest);
   assert.deepEqual(counters, zeroCounters, "Complete package + core + shared resolver + Classic must perform zero PBR resource work.");
 
+  const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
+  const fixedMachine = computeYarnSimulation({ ...legacyOptions, scope: "machine", feeds: [{ yarns: [] }],
+    yarnPlies: FIXED_PREVIEW_YARN_PLIES, palette: FIXED_PREVIEW_YARN_PALETTE, yarnSequence: [0] });
+  const fixedDrawing = await compareOriginal(fixedMachine);
+  assert.equal(fixedDrawing.scene.renderItems.items.length, fixedMachine.yarnPathLinks.length);
+  assert.ok(fixedDrawing.scene.renderItems.items.every(item => !item.legacyCompanion && !item.sequenceMaskColor));
+  assert.equal(fixedMachine.primaryLengthScaleY, 1);
+
   // Persistence deliberately reads binary bytes after the protected draw phase;
   // byte reads are distinct from decoding, sampling, URLs or GPU work.
   guardAssets = false;

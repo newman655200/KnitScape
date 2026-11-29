@@ -4,48 +4,23 @@ import Split from "split.js";
 
 import { StateMonitor } from "./state";
 
-import { fitChart } from "./actions/zoomFit";
-
 import { view } from "./views/view";
-
-import { yarnSequenceCanvas } from "./components/yarnSequenceCanvas";
-
-// Chart View Canvas Layers
-import { drawYarnColors } from "./components/drawYarnColors";
-import { drawSymbols } from "./components/drawSymbols";
-import { drawGrid } from "./components/drawGrid";
-import { drawRepeats } from "./components/drawRepeats";
 
 // Pointer/keyboard interaction
 import { addKeypressListeners } from "./events/keypressEvents";
-import { desktopPointerPanZoom } from "./events/desktopPointerPanZoom";
-import { colorSequencePointerInteraction } from "./events/colorSequencePointerInteraction";
-import { repeatPointerInteraction } from "./events/repeatPointerInteraction";
 import { simulationPointerInteraction } from "./events/simulationPointerInteraction";
 
 // Touch interaction
-import { desktopTouchPanZoom } from "./events/desktopTouchPanZoom";
-import { colorSequenceTouchInteraction } from "./events/colorSequenceTouchInteraction";
-import { repeatTouchInteraction } from "./events/repeatTouchInteraction";
 import { simulationTouchInteraction } from "./events/simulationTouchInteraction";
 
-import { drawSymbolPicker } from "./components/drawSymbolPicker";
-import { resizeCanvases } from "./components/resizeCanvases";
 import { runSimulation, flushSimulationPreviews } from "./components/runSimulation";
 import { closeModals } from "./events/closeModals";
-import { generateChart } from "./components/generateChart";
 import { isMobile } from "./utils";
 import { isCodeGuideMode } from "./codeGuide/mode";
 import { initCodeGuideEvents } from "./codeGuide/codeGuideEvents";
 import { createAppRenderer } from "./components/renderApp";
 
-let symbolCanvas,
-  gridCanvas,
-  yarnColorCanvas,
-  desktop,
-  repeatContainer,
-  yarnSequenceEditorCanvas,
-  simContainer;
+let simContainer;
 
 const appRenderer = createAppRenderer({
   renderView: () => { render(view(), document.body); flushSimulationPreviews(); },
@@ -54,9 +29,6 @@ const appRenderer = createAppRenderer({
 function initKeyboard() {
   addKeypressListeners();
 
-  desktopPointerPanZoom(desktop);
-  repeatPointerInteraction(repeatContainer);
-  colorSequencePointerInteraction(yarnSequenceEditorCanvas);
   simulationPointerInteraction(simContainer);
   closeModals();
 }
@@ -64,9 +36,6 @@ function initKeyboard() {
 function initTouch() {
   document.body.style.setProperty("--font-size", "1.1rem");
 
-  desktopTouchPanZoom(desktop);
-  repeatTouchInteraction(repeatContainer);
-  colorSequenceTouchInteraction(yarnSequenceEditorCanvas);
   simulationTouchInteraction(simContainer);
   closeModals();
 }
@@ -85,12 +54,6 @@ function measureWindow() {
 function init() {
   appRenderer.renderInitial();
 
-  symbolCanvas = document.getElementById("symbol-canvas");
-  gridCanvas = document.getElementById("grid");
-  yarnColorCanvas = document.getElementById("yarn-color-canvas");
-  yarnSequenceEditorCanvas = document.getElementById("yarn-sequence-canvas");
-  desktop = document.getElementById("desktop");
-  repeatContainer = document.getElementById("repeat-container");
   simContainer = document.getElementById("sim-container");
 
   Split(["#chart-pane", "#sim-pane"], {
@@ -113,21 +76,10 @@ function init() {
 
   StateMonitor.register([
     () => appRenderer,
-    resizeCanvases([symbolCanvas, gridCanvas, yarnColorCanvas]),
-    yarnSequenceCanvas({
-      canvas: yarnSequenceEditorCanvas,
-    }),
-    drawSymbols(symbolCanvas),
-    drawYarnColors(yarnColorCanvas),
-    drawGrid(gridCanvas),
-    drawRepeats(),
-    drawSymbolPicker(),
     runSimulation(),
-    generateChart(),
   ]);
 
   measureWindow();
-  fitChart();
 }
 
 window.onload = init;

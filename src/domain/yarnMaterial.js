@@ -1,4 +1,13 @@
 import { normalizeYarnTexture, YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
+import { DEFAULT_YARN_COLOR, DEFAULT_YARN_PLIES } from "../constants.js";
+
+// Software fallback in model units; no measured physical diameter is implied.
+// All app previews use this primary, while the pure adapters retain their
+// explicit-input contract for material resolution and package compatibility.
+export const FIXED_PREVIEW_YARN_PLIES = Object.freeze([
+  Object.freeze({ ...DEFAULT_YARN_PLIES[0] }),
+]);
+export const FIXED_PREVIEW_YARN_PALETTE = Object.freeze([DEFAULT_YARN_COLOR]);
 
 const hasColor = value => typeof value === "string" && value.trim().length > 0;
 const hasDiameter = value => Number.isFinite(value) && value > 0;
@@ -15,8 +24,8 @@ export function resolveYarnMaterial({ yarnAsset, legacyContext = {} } = {}) {
     return source[key] === "ASSET" ? yarnAsset[key]
       : source[key] === "LEGACY_FALLBACK" ? legacyContext[key] : fallback;
   }
-  const color = field("color", hasColor, "rgba(190,190,190,1)");
-  const diameter = field("diameter", hasDiameter, 0.24);
+  const color = field("color", hasColor, DEFAULT_YARN_COLOR);
+  const diameter = field("diameter", hasDiameter, FIXED_PREVIEW_YARN_PLIES[0].diameter);
   // Callers supply the legacy primary (first active ply). This identifies the
   // immediate software source, not its measurement history or physical validity.
   const diameterSource = source.diameter === "ASSET" ? "ASSET_EXPLICIT"
@@ -44,10 +53,10 @@ export function resolveYarnMaterial({ yarnAsset, legacyContext = {} } = {}) {
   return { color, diameter, diameterSource, diameterUnit, pbr, texture, source };
 }
 
-const YARN_RATIO = 0.24;
+const YARN_RATIO = FIXED_PREVIEW_YARN_PLIES[0].diameter;
 
 export function normalizeYarnPlies(yarnPlies, palette) {
-  const fallbackColor = palette?.[0] || "rgba(190,190,190,1)";
+  const fallbackColor = palette?.[0] || DEFAULT_YARN_COLOR;
   const source =
     Array.isArray(yarnPlies) && yarnPlies.length
       ? yarnPlies

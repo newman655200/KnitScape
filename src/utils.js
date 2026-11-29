@@ -1,56 +1,3 @@
-import { bmp_lib } from "./lib/bmp";
-import { GLOBAL_STATE } from "./state";
-
-export function generateChart(repeats) {
-  let chart = GLOBAL_STATE.chart;
-  for (const repeat of repeats) {
-    chart = chart.overlay(repeat.bitmap, repeat.pos);
-  }
-  return chart;
-}
-
-export function devicePixelBoundingBox(el) {
-  const bbox = el.getBoundingClientRect();
-
-  return {
-    width: bbox.width * devicePixelRatio,
-    height: bbox.height * devicePixelRatio,
-  };
-}
-
-export function colorSequencePosAtCoords(event, target) {
-  const bounds = target.getBoundingClientRect();
-
-  const x = Math.floor(
-    ((event.clientX - bounds.x) / GLOBAL_STATE.scale) * devicePixelRatio
-  );
-  const y = Math.floor(
-    ((event.clientY - bounds.y) / GLOBAL_STATE.scale) * devicePixelRatio
-  );
-  return { x, y: GLOBAL_STATE.yarnSequence.height - y - 1 };
-}
-
-export function posAtCoords(event, target) {
-  const bounds = target.getBoundingClientRect();
-
-  const x = Math.floor(
-    ((event.clientX - bounds.x) / GLOBAL_STATE.scale) * devicePixelRatio
-  );
-  const y = Math.floor(
-    ((event.clientY - bounds.y) / GLOBAL_STATE.scale) * devicePixelRatio
-  );
-  return { x, y };
-}
-
-export function getRandomColor() {
-  const letters = "0123456789ABCDEF";
-  let color = "#";
-  for (let i = 0; i < 6; i++) {
-    color += letters[Math.floor(Math.random() * 16)];
-  }
-  return color;
-}
-
 export function download(dataStr, downloadName) {
   const downloadAnchorNode = document.createElement("a");
 
@@ -59,21 +6,6 @@ export function download(dataStr, downloadName) {
   document.body.appendChild(downloadAnchorNode);
   downloadAnchorNode.click();
   downloadAnchorNode.remove();
-}
-
-export async function buildImagePalette(imageNames) {
-  return await Promise.all(
-    imageNames.map(async (imageName) => {
-      const im = new Image();
-      im.src = new URL(
-        `../assets/symbols/${imageName}.png`,
-        import.meta.url
-      ).href;
-
-      await im.decode();
-      return { image: im, title: imageName };
-    })
-  );
 }
 
 export function isMobile() {
@@ -91,55 +23,4 @@ export function isMobile() {
   })(navigator.userAgent || navigator.vendor || window.opera);
 
   return check;
-}
-
-function leastCommonMultiple(first, second) {
-  let min = first > second ? first : second;
-  while (true) {
-    if (min % first == 0 && min % second == 0) {
-      return min;
-    }
-    min++;
-  }
-}
-
-function hexToRgb(hex) {
-  var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
-      ]
-    : null;
-}
-
-export function shuffle(arr) {
-  return arr.sort(() => (Math.random() > 0.5 ? 1 : -1));
-}
-
-export function makeBMP(repeatBimp, colorRepeat, palette) {
-  console.log(repeatBimp, colorRepeat, palette);
-  const height = leastCommonMultiple(repeatBimp.height, colorRepeat.length);
-  const bmp2d = repeatBimp.make2d();
-  const bits = [];
-
-  for (let rowIndex = 0; rowIndex < height; rowIndex++) {
-    bits.push(
-      bmp2d[rowIndex % repeatBimp.height].map((bit) => {
-        if (bit == 0 || bit == 1) {
-          return colorRepeat[rowIndex % colorRepeat.length];
-        } else {
-          return palette.length;
-        }
-      })
-    );
-  }
-
-  const rgbPalette = palette.map((hex) => hexToRgb(hex));
-  rgbPalette.push([255, 255, 255]);
-
-  const im = document.createElement("img");
-  bmp_lib.render(im, bits, rgbPalette);
-  return im;
 }

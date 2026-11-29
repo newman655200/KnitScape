@@ -50,8 +50,8 @@ try {
   ]);
   const chart = Bimp.empty(48, 60, 0);
   const pixelsBefore = Array.from(chart.pixels);
-  state.dispatch({ chart, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    yarnSequence: Bimp.empty(1, 60, 0), texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
+    texturePerformanceMode: "solid" });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   // dispatch replaces the top-level state; always inspect its current snapshot.
@@ -146,7 +146,8 @@ try {
   assert.equal(project.singleJerseyCamProgram.feeds[0].yarns[1].yarnLengthCmPer100Needles, 100);
   assert.equal(Object.hasOwn(project, "previewValidity"), false);
   assert.equal(Object.hasOwn(project, "yarnLengthSolverResults"), false);
-  assert.deepEqual(Array.from(chart.pixels), pixelsBefore);
+  assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
+  assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [4, 3, 2, 1], "Solving must preserve the explicitly edited needle arrangement facts.");
 
   // New failure diagnostics must be solver data in physical units, not a UI range calculation.
   feedOneResults.filter(result => !result.appliedToSimulation).forEach(result => {

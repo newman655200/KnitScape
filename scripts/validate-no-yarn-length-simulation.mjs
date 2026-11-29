@@ -5,14 +5,8 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const packageJSON = JSON.parse(read("package.json"));
 const constants = read("src/constants.js");
 const state = read("src/state.js");
-const leftBar = [
-  "src/views/leftBar.js",
-  "src/views/yarnLengthReadout.js",
-  "src/views/yarnPlyPanel.js",
-  "src/views/yarnPicker.js",
-]
-  .map(read)
-  .join("\n");
+const machineSettings = read("src/views/needleArrangementBar.js");
+const coordinator = read("src/components/simulationCoordinator.js");
 const importers = read("src/actions/importers.js");
 const exporters = read("src/actions/exporters.js");
 const runSimulation = read("src/components/runSimulation.js");
@@ -31,32 +25,11 @@ assert.equal(
   "node scripts/validate-no-yarn-length-simulation.mjs"
 );
 
-for (const [source, pattern, message] of [
-  [constants, /lengthScaleY:\s*1/, "yarn-length defaults must remain"],
-  [
-    leftBar,
-    /data-code-guide-key="yarn\.ply-length"/,
-    "yarn-length sliders must remain",
-  ],
-  [
-    leftBar,
-    /lengthScaleY:\s*Number\(e\.target\.value\)/,
-    "slider writes must remain",
-  ],
-  [importers, /normalizeYarnPly/, "JSON import normalization must remain"],
-  [
-    exporters,
-    /yarnPlies:\s*GLOBAL_STATE\.yarnPlies/,
-    "JSON export persistence must remain",
-  ],
-  [
-    codeGuideDefinitions,
-    /"yarn\.ply-length"/,
-    "parameter code-guide entry must remain",
-  ],
-]) {
-  assert.match(source, pattern, message);
-}
+assert.match(constants, /lengthScaleY:\s*1/, "compatibility defaults remain scale 1");
+assert.match(coordinator, /FIXED_PREVIEW_YARN_PLIES/, "machine computation uses fixed preview material");
+assert.match(exporters, /yarnPlies:\s*(?:structuredClone\(DEFAULT_YARN_PLIES\)|DEFAULT_YARN_PLIES)/, "compatibility export uses default copies");
+assert.doesNotMatch(machineSettings + codeGuideDefinitions, /yarn-ply-length|yarn\.ply-length/);
+assert.doesNotMatch(importers, /normalizeYarnPly|patternJSON\.yarnPlies/);
 
 const forbiddenRuntimePatterns = [
   /yarnLengthSimulationRequestId/,

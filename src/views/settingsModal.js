@@ -1,6 +1,8 @@
 import { html } from "lit-html";
 import { GLOBAL_STATE, dispatch } from "../state";
-import { t } from "../i18n";
+import { t, setStoredLanguage } from "../i18n";
+
+import { LANGUAGES } from "../i18n/languages";
 
 export function settingsModal() {
   const language = GLOBAL_STATE.language;
@@ -9,6 +11,13 @@ export function settingsModal() {
     <h2>${t("settings.title", language)}</h2>
 
     <div class="modal-content">
+      <label class="form-control language-control" data-code-guide-key="settings.language">
+        <span>${t("settings.language", language)}</span>
+        <select class="language-select" .value=${language}
+          @change=${event => dispatch({ language: setStoredLanguage(event.target.value) })}>
+          ${LANGUAGES.map(({ code, label }) => html`<option value=${code} ?selected=${code === language}>${label}</option>`)}
+        </select>
+      </label>
       <label class="form-control toggle">
         <input
           type="checkbox"
@@ -21,33 +30,12 @@ export function settingsModal() {
       <label class="form-control toggle">
         <input
           type="checkbox"
-          name="grid"
-          ?checked=${GLOBAL_STATE.grid}
-          @change=${(e) => dispatch({ grid: e.target.checked })} />
-        ${t("settings.grid", language)}
-      </label>
-
-      <label class="form-control toggle">
-        <input
-          type="checkbox"
           name="debug"
           ?checked=${GLOBAL_STATE.debug}
           @change=${(e) => dispatch({ debug: e.target.checked })} />
         ${t("settings.debug", language)}
       </label>
 
-      <label class="form-control range">
-        ${t("settings.symbolLineWidth", language)}
-        <input
-          type="range"
-          name="line-width"
-          min="1"
-          max="10"
-          .value=${String(GLOBAL_STATE.symbolLineWidth)}
-          ?checked=${GLOBAL_STATE.debug}
-          @input=${(e) =>
-            dispatch({ symbolLineWidth: Number(e.target.value) })} />
-      </label>
     </div>
   </div>`;
 }

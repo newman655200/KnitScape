@@ -19,62 +19,12 @@ assert.match(
   /DEFAULT_YARN_PLIES[\s\S]*lengthScaleY:\s*1[\s\S]*lengthScaleY:\s*1/,
   "default yarn plies must start with lengthScaleY 1.00."
 );
-assert.match(
-  constantsSource,
-  /"yarnPlies"/,
-  "undo snapshots must include yarnPlies."
-);
-assert.match(
-  constantsSource,
-  /DEFAULT_MACHINE_GAUGE/,
-  "machine gauge defaults must be exported for yarn length readout."
-);
-
-const leftBarSource = [
-  "src/views/yarnLengthReadout.js",
-  "src/views/yarnPlyPanel.js",
-]
-  .map(read)
-  .join("\n");
-assert.match(
-  leftBarSource,
-  /machine\.gauge[\s\S]*yarnLength\.current/,
-  "left panel must render machine gauge and current yarn length readout."
-);
-assert.match(
-  leftBarSource,
-  /yarn-ply-length-control/,
-  "left panel must render yarn length controls."
-);
-assert.match(
-  leftBarSource,
-  /name="yarn-ply-length-0"/,
-  "only Yarn 1 must expose an editable yarn length input."
-);
-assert.match(
-  leftBarSource,
-  /min="0\.90"[\s\S]*max="1\.10"[\s\S]*step="0\.01"/,
-  "yarn length inputs must use the Step 15 range 0.90-1.10 with step 0.01."
-);
-assert.match(
-  leftBarSource,
-  /updateYarnPly\(0,\s*\{\s*lengthScaleY:\s*Number\(e\.target\.value\)/,
-  "the yarn length input must update Yarn 1."
-);
-assert.match(
-  leftBarSource,
-  /yarnPly\.followsFirst/,
-  "additional yarns must show inherited geometry text."
-);
-
-const translationsSource = read("src/i18n/translations.js");
-for (const key of ["yarnPly.firstLength", "yarnPly.followsFirst"]) {
-  assert.match(
-    translationsSource,
-    new RegExp(`"${key}"`),
-    `translations must include ${key}.`
-  );
-}
+assert.match(constantsSource, /DEFAULT_MACHINE_GAUGE/);
+const machineSource = read("src/views/needleArrangementBar.js");
+assert.match(machineSource, /machine\.gauge/);
+assert.doesNotMatch(machineSource, /yarn-ply-length|updateYarnPly/);
+const coordinatorSource = read("src/components/simulationCoordinator.js");
+assert.match(coordinatorSource, /FIXED_PREVIEW_YARN_PLIES/);
 
 const textureSource = read("src/yarnTexture/yarnScanTexture.js");
 assert.match(
@@ -94,23 +44,10 @@ assert.match(
 );
 
 const importerSource = read("src/actions/importers.js");
-assert.match(
-  importerSource,
-  /normalizeYarnPly/,
-  "JSON import must normalize yarnPlies and lengthScaleY."
-);
-assert.match(
-  importerSource,
-  /DEFAULT_YARN_PLIES/,
-  "JSON import must fall back to DEFAULT_YARN_PLIES for older files."
-);
-
+assert.doesNotMatch(importerSource, /patternJSON\.yarnPlies|normalizeYarnPly/);
 const exporterSource = read("src/actions/exporters.js");
-assert.match(
-  exporterSource,
-  /yarnPlies:\s*GLOBAL_STATE\.yarnPlies/,
-  "JSON export must persist yarnPlies, including lengthScaleY."
-);
+assert.match(exporterSource, /DEFAULT_YARN_PLIES/);
+assert.doesNotMatch(exporterSource, /GLOBAL_STATE\.yarnPlies/);
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -118,6 +55,7 @@ function clone(value) {
 
 function patternFixture(yarnPlies) {
   const fixture = {
+    singleJerseyCamProgram: null,
     width: 8,
     height: 10,
     yarnPalette: ["rgba(190,190,190,1)"],
@@ -172,6 +110,8 @@ try {
     },
   };
 
+  const { getProjectData } = await server.ssrLoadModule("/src/actions/exporters.js");
+  const { FIXED_PREVIEW_YARN_PLIES } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
   const constants = await server.ssrLoadModule("/src/constants.js");
   const state = await server.ssrLoadModule("/src/state.js");
   const importers = await server.ssrLoadModule("/src/actions/importers.js");
@@ -185,14 +125,14 @@ try {
     "DEFAULT_YARN_PLIES"
   );
   assertYarnLengthValues(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     [1, 1],
     "initial GLOBAL_STATE.yarnPlies"
   );
 
   importers.loadJSON(patternFixture());
   assertYarnLengthValues(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     [1, 1],
     "old JSON without yarnPlies fallback"
   );
@@ -202,10 +142,14 @@ try {
   customPlies[1].lengthScaleY = 0.94;
   importers.loadJSON(patternFixture(customPlies));
   assertYarnLengthValues(
-    state.GLOBAL_STATE.yarnPlies,
-    [1.08, 0.94],
-    "new JSON custom lengthScaleY"
+    getProjectData().yarnPlies,
+    [1, 1],
+    "legacy custom scale is ignored by the fixed compatibility output"
   );
+
+  assert.equal(FIXED_PREVIEW_YARN_PLIES[0].lengthScaleY, 1);
+  assert.equal(FIXED_PREVIEW_YARN_PLIES.length, 1, "machine fallback has no implicit second yarn");
+  assert.equal(Object.hasOwn(state.GLOBAL_STATE, "yarnPlies"), false);
 
   const clampedLow = normalizeYarnPly(
     { ...constants.DEFAULT_YARN_PLIES[0], lengthScaleY: 0.2 },
@@ -220,7 +164,7 @@ try {
 
   importers.newPattern();
   assertYarnLengthValues(
-    state.GLOBAL_STATE.yarnPlies,
+    getProjectData().yarnPlies,
     [1, 1],
     "newPattern reset"
   );

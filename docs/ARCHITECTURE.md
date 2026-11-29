@@ -187,17 +187,17 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 
 ## 网页端界面风格（iOS v1，逐页迁移）
 
-规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。新样式只写在 [styles.css](../styles.css) 末尾以 `[data-ui="ios"]` 开头的一段，页面根元素加 `data-ui="ios"` 后启用。目前只有面料纹理页迁移。全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。用户于 2026-11-29 决定：下一批把任务栏和 Classic 2D 的花型编辑页一起迁移，先出效果图，再写任务书；本文不表示该批已实现。
+规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。新样式只写在 [styles.css](../styles.css) 末尾以 `[data-ui="ios"]` 开头的一段，页面根元素加 `data-ui="ios"` 后启用。目前只有面料纹理页迁移。全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。用户于 2026-11-29 决定：下一批：任务栏（U1）与 Classic 2D 的三角座 / 排针、纱线库（U2）。先出效果图，再写任务书；本文不表示该批已实现。
 
 ## 状态与持久化 — FACT
 
 | 层 | 当前内容 | 保存边界 |
 |---|---|---|
-| Project facts | Pattern/repeats、palette/sequence/plies、YarnAsset、Cam/Feed assignments/targets、排针、Gauge | `getProjectData()` 与 package 字段白名单 |
+| Project facts | 预览针数/行数、YarnAsset、Cam/Feed assignments/targets、排针、Gauge | `getProjectData()` 与 package 字段白名单 |
 | Derived | Machine operations、几何、SolverResult、PreviewValidity、统计与缓存 | 不作为项目事实保存 |
 | UI / runtime | pending Yarn、搜索、批量选择/草稿、`feedYarnStructureRevision`、面板状态 | 不作为项目事实保存 |
 
-上述数据部分仍共处 `GLOBAL_STATE`；逻辑 ownership 不等于已经物理拆分 State。项目包已有 `format=knitscape, version=2`，机器字段已可保存/导入。旧 Pattern-only JSON 的兼容加载会保留现有 Machine/Library；`newPattern()` 也不等于清空整个项目。不得未经设计改动这些兼容行为。
+上述数据部分仍共处 `GLOBAL_STATE`；逻辑 ownership 不等于已经物理拆分 State。项目包已有 `format=knitscape, version=2`，机器字段已可保存/导入。C1-1 按已批准裁定忽略旧组织内容；包中旧组织字段只在导出时生成兼容壳。纯 Pattern-only JSON 提示后不导入。新建经确认后清空机器设置、恢复 Gauge 32 与预览 48×60，保留 Yarn Library 及资源；撤销暂时移除。
 
 证据：[export 白名单](../src/actions/exporters.js)、[package](../src/actions/projectPackage.js)、[import / newPattern](../src/actions/importers.js)、[State revision](../src/state.js)。完整含 Cam 项目替换会重建运行时 revision，不能从导入文件恢复旧批量选择身份。
 
@@ -206,7 +206,7 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 ```text
 Feed.yarns[slot].yarnId → 项目 YarnAsset
     ↓ resolveYarnMaterial({ yarnAsset, legacyContext })
-Asset 字段 / 明确 Legacy fallback / 软件默认值
+Asset 字段 / C1 共享固定备用材质 / 软件默认值
     ↓ resolveFeedYarnPlies()
 逐纱 diameter profile → 几何与 Solver
 color / PBR / physicalRepeatLengthMm → 绘制与 UV
@@ -214,7 +214,7 @@ color / PBR / physicalRepeatLengthMm → 绘制与 UV
 
 二维工作流已有 Asset 可选 color/diameter、Metallic 和逐纱直径解析；不能只依据旧报告宣称这些能力仍完全缺失，也不能据此宣称物理标定已验收。`source` 标记 `ASSET / LEGACY_FALLBACK / DEFAULT` 是运行时选择来源，不是物理测量 provenance。默认 `0.24` 是未标定模型单位，真实 yarn diameter 为 **UNKNOWN**。
 
-证据：[resolver](../src/domain/yarnMaterial.js)、[资产规范化](../src/domain/yarnLibrary.js)、[材质适配](../src/simulation/yarnTextureBrush.js)、[逐纱几何](../src/simulation/yarnSimulation.js)。当前 Legacy 的精确适用条件见 [LEGACY_MAP.md](LEGACY_MAP.md)，不能直接删除 fallback。
+证据：[resolver](../src/domain/yarnMaterial.js)、[资产规范化](../src/domain/yarnLibrary.js)、[材质适配](../src/simulation/yarnTextureBrush.js)、[逐纱几何](../src/simulation/yarnSimulation.js)。C1 保留共享 resolver 与归一化函数；UI、coordinator 使用同一处固定主纱备用值，旧包自定义双纱参数不再作为输入。历史 Legacy 条件见 [LEGACY_MAP.md](LEGACY_MAP.md)。
 
 ## 当前能力上限 — FACT / UNKNOWN
 

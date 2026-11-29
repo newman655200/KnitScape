@@ -31,8 +31,8 @@ const renderer = createAppRenderer({
 renderer.renderInitial();
 assert.equal(renderCount, 1, "startup must render synchronously once.");
 
-renderer.syncState({}, ["chart"]);
-renderer.syncState({}, ["yarnPalette"]);
+renderer.syncState({}, ["previewNeedleCount"]);
+renderer.syncState({}, ["previewCourseCount"]);
 assert.equal(queuedFrames.length, 1, "state bursts must share one frame.");
 assert.equal(renderCount, 1, "queued rendering must not run synchronously.");
 

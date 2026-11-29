@@ -170,3 +170,9 @@ validate：n/n（含 golden-eval 7/7、single-jersey-knittability），build：�
 ```
 
 ## 10. 执行记录（Codex 填写；架构师后续裁定和审查意见也原文追加在此）
+
+### 架构师审查（2026-11-29，M1-1 @ 8869698）
+
+1. 结论：M1-1 通过。提交只含 5 个文件：任务书副本（与附件逐字节相同）、`NEXT_TASK.md`、`package.json` 一行、`scripts/validate-single-jersey-knittability.mjs`、`src/domain/singleJerseyKnittability.js`。validate 自动发现 `validate:*`，项数 52。
+2. 云端复跑 `node scripts/validate-single-jersey-knittability.mjs`：(a) SOP 4 × 8（集圈连续 2、不成圈连续 2、浮线 0）到 (h) 全过，300 组随机对照全过，退出码 0。对照用的 `bruteRun`、`brute` 直接逐针逐路调用 `resolveSingleJerseyOperations` 计数，不依赖被测函数里的 `longestCircularRun`，独立性符合要求。
+3. 留给 M1-2 的一点：`MACHINE_CONFIG_INVALID` 的说明文字由中文前缀拼接 `singleJerseyMachine.js` 抛出的英文错误（例如 “camProgram.tracks must be an array.”）。M1-2 界面不要直接显示英文原文，改为按错误类型给出中文说明（英文界面用英文）；原始错误可放在调试信息里。M1-1 不需要为此返工。

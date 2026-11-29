@@ -8,6 +8,7 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "validate:sop-machine-preview-input": "node scripts/validate-sop-machine-preview-input.mjs",
     "validate:single-jersey-knittability": "node scripts/validate-single-jersey-knittability.mjs",
     "validate:fabric-texture": "node scripts/validate-fabric-texture.mjs",
     "bake:fabric-texture": "node scripts/bake-fabric-texture.mjs",

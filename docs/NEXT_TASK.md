@@ -191,3 +191,5 @@ T6a 实际共 10 个提交，含 1 个停止记录与 T6a-3 的四次修正（�
 本步归档：`C:/Users/liuchen/Documents/KnitScape/archives/t6a-fabric-texture-2026-11-28/T6a-4/`，含 41 行、SHA-256 `d044f479205f892d3fcd194c8f545505e25b2b8473a1c8a2de5f6f9c1fda2a2d` 的原附件及字节追加核对记录。只改本任务书、ARCHITECTURE 与 NEXT_TASK，T6a 到此结束。
 
 C1 立项：删除花型编辑、图库与组织图相关功能，C1-0 清点。
+
+M1 立项：三角 / 排针可织性检查（单面），M1-1 算法与检查，见 M1_KNITTABILITY_CHECK_TASK。

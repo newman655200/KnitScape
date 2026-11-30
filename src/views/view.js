@@ -23,13 +23,14 @@ export function view() {
   const machineWorkspaceClass =
     GLOBAL_STATE.workspaceMode === "machine" ? "" : "workspace-hidden";
   const classicMachine = GLOBAL_STATE.workbenchMode === "classic2d" && GLOBAL_STATE.workspaceMode === "machine";
+  const classicLibrary = GLOBAL_STATE.workbenchMode === "classic2d" && GLOBAL_STATE.workspaceMode === "yarns";
   const snapshots = getCurrentSimulationSnapshots();
 
   return html`
     ${when(GLOBAL_STATE.showDownload, downloadModal)}
     ${settingsModal()} ${newProjectDialog()} ${knittabilitySettingsSheet()} ${taskbar()}
 
-    <div id="site" data-ui=${classicMachine ? "ios" : nothing} class="${classicMachine ? "ios-classic-site" : ""} ${GLOBAL_STATE.workspaceMode === "yarns" ? "yarn-library-active" : ""} ${GLOBAL_STATE.workbenchMode === "pbr25d" ? "pbr-workbench-active" : ""} ${GLOBAL_STATE.workbenchMode === "fabricTexture" ? "fabric-texture-active" : ""}">
+    <div id="site" data-ui=${classicMachine || classicLibrary ? "ios" : nothing} class="${classicMachine ? "ios-classic-site" : classicLibrary ? "ios-library-site" : ""} ${GLOBAL_STATE.workspaceMode === "yarns" ? "yarn-library-active" : ""} ${GLOBAL_STATE.workbenchMode === "pbr25d" ? "pbr-workbench-active" : ""} ${GLOBAL_STATE.workbenchMode === "fabricTexture" ? "fabric-texture-active" : ""}">
       <div id="chart-pane" data-ui="ios">
         <div id="chart-layout">
           <main id="chart-workspace">
@@ -49,7 +50,7 @@ export function view() {
         </div>
       </div>
       ${simulationView()}
-      <main id="yarn-library-workspace"
+      <main id="yarn-library-workspace" data-ui="ios"
         class=${GLOBAL_STATE.workspaceMode === "yarns" ? "" : "workspace-hidden"}
         aria-hidden=${GLOBAL_STATE.workspaceMode !== "yarns"}>
         ${yarnLibraryWorkspace()}

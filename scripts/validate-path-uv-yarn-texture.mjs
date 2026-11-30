@@ -450,7 +450,7 @@ assert.match(
 );
 
 const librarySource = read("src/views/yarnLibrary.js");
-for (const token of ["importYarnPbr", "clearYarnPbr", "yarn-pbr-controls", "yarn-pbr-maps"]) {
+for (const token of ["importYarnPbr", "clearYarnPbr", "ios-yarn-pbr-controls", "ios-yarn-pbr-maps"]) {
   assert.match(librarySource, new RegExp(token), "the retained Library exposes PBR import/clear and map metadata");
 }
 const translationsSource = read("src/i18n/translations.js");

@@ -96,8 +96,8 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
       await commit(0, 0, 23);
       await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
       await tab.playwright.domSnapshot();
-      await tab.playwright.getByRole("button", { name: "Yarn 1", exact: true }).click();
-      await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+      await tab.playwright.locator('.ios-yarn-list-item[title="Yarn 1"]').click();
+      await tab.playwright.locator("#yarn-library-assign").click();
       await tab.playwright.getByRole("button", { name: "在第 1 路添加纱线", exact: true }).click();
       await commit(0, 1, 18);
       const before = await observe("F-pair-23-18", "VALIDATED");

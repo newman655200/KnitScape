@@ -4,7 +4,7 @@ import { live } from "lit-html/directives/live.js";
 import { GLOBAL_STATE, dispatch } from "../state.js";
 import { MIN_SIM_SCALE, MAX_SIM_SCALE } from "../constants.js";
 import { getCurrentSimulationSnapshots } from "../components/runSimulation.js";
-import { yarnAppearanceEditor } from "./yarnLibrary.js";
+import { openYarnLibraryForAsset } from "./yarnLibrary.js";
 import { texturePerformanceControls } from "./texturePerformanceControls.js";
 import { yarnLengthSolverFeedback, getYarnLengthFeedbackRows } from "./yarnLengthSolverFeedback.js";
 
@@ -69,8 +69,10 @@ export function pbrWorkbench() {
         ${active ? yarnLengthSolverFeedback() : null}
       </details>
       ${active ? texturePerformanceControls() : null}
-      ${active ? yarnAppearanceEditor() : null}
-      <p class="pbr-input-location">机号和纱长目标在 Classic 2D 的“三角座 / 排针”页修改，纱线直径在纱线库中修改。</p>
+      <p class="pbr-input-location">${t("pbr.materialLocation", language)}
+        <button type="button" class="btn" id="pbr-go-to-yarn-library"
+          @click=${() => openYarnLibraryForAsset(selected || null)}>${t("pbr.goToYarnLibrary", language)}</button>
+      </p>
     </aside>
   </section>`;
 }

@@ -294,6 +294,82 @@ try {
     assert.ok(rendered(feedView.feedYarnTable()).markup.includes('ios-status-dot ios-dot-gray'));
   });
   const libraryView = await server.ssrLoadModule('/src/views/yarnLibrary.js');
+  const domainLibrary = await server.ssrLoadModule('/src/domain/yarnLibrary.js');
+  const pbrView = await server.ssrLoadModule('/src/views/pbrWorkbench.js');
+  group("(g) library owns material editing, assignment and protected deletion; PBR links to its selected yarn", () => {
+    const sameAsset = (left, right) => String(left) === String(right);
+    importers.loadJSON(sop.project); flush();
+    const usedId = current().singleJerseyCamProgram.feeds[0].yarns[0].yarnId;
+    const used = current().yarnLibrary.find(asset => String(asset.id) === String(usedId));
+    assert.ok(used?.pbr, "real SOP used yarn carries PBR material controls");
+    libraryView.openYarnLibraryForAsset(usedId);
+    const library = () => rendered(libraryView.yarnLibraryWorkspace());
+    assert.equal(library().find('yarn-library-name').attrs.value, used.name);
+    assert.ok(library().find('yarn-library-color'));
+    assert.equal(library().find('yarn-library-pbr-files').attrs.type, 'file');
+    assert.ok(library().find('yarn-library-pbr-repeat'));
+    assert.ok(Object.hasOwn(library().find('yarn-library-delete').attrs, 'disabled'), 'in-use yarn cannot be deleted');
+    const camBeforeAssignment = current().singleJerseyCamProgram;
+    library().find('yarn-library-assign').fire('click');
+    assert.equal(current().pendingYarnId, used.id);
+    assert.equal(current().workbenchMode, 'classic2d');
+    assert.equal(current().workspaceMode, 'machine');
+    assert.equal(current().singleJerseyCamProgram, camBeforeAssignment, 'choosing assignment does not yet change any feed');
+    assert.match(rendered(feedView.feedYarnTable()).markup, /正在分配/);
+    state.dispatch({ workbenchMode: 'pbr25d', pbrView: { ...current().pbrView, visibleYarnId: String(used.id) } });
+    const pbr = rendered(pbrView.pbrWorkbench());
+    assert.doesNotMatch(pbr.markup, /pbr-material-editor|yarn-library-color|yarn-library-pbr-files|纯色 \/ 回退颜色/);
+    assert.match(pbr.markup, /pbr-length-summary/);
+    assert.match(pbr.markup, /data-code-guide-key="yarn.performance"/);
+    pbr.find('pbr-go-to-yarn-library').fire('click');
+    assert.equal(current().workbenchMode, 'classic2d');
+    assert.equal(current().workspaceMode, 'yarns');
+    assert.equal(library().find('yarn-library-name').attrs.value, used.name);
+    for (const visibleYarnId of [null, 'missing-yarn']) {
+      state.dispatch({ workbenchMode: 'pbr25d', pbrView: { ...current().pbrView, visibleYarnId } });
+      rendered(pbrView.pbrWorkbench()).find('pbr-go-to-yarn-library').fire('click');
+      const { queryYarnLibrary } = domainLibrary;
+      assert.equal(library().find('yarn-library-name').attrs.value,
+        queryYarnLibrary(current().yarnLibrary, current().yarnLibraryQuery)[0].name, 'all/invalid PBR filter defaults to the first library row');
+    }
+    libraryView.openYarnLibraryForAsset(usedId);
+    assert.match(library().markup, /第 1–8 路 · 纱线 1/);
+    library().find('yarn-library-pbr-repeat').fire('change', { value: '12.5' });
+    const usedMaterial = () => current().yarnLibrary.find(asset => sameAsset(asset.id, usedId)).pbr;
+    assert.equal(usedMaterial().physicalRepeatLengthMm, 12.5);
+    const beforeInvalidRepeat = usedMaterial();
+    const invalidRepeat = library().find('yarn-library-pbr-repeat').fire('change', { value: '0' });
+    assert.equal(usedMaterial(), beforeInvalidRepeat);
+    assert.ok(invalidRepeat.validationMessage);
+    const libraryCount = current().yarnLibrary.length;
+    library().find('yarn-library-add').fire('click');
+    const firstNew = current().yarnLibrary.at(-1);
+    assert.equal(firstNew.name, translations.translations[current().language]['yarnLibrary.newName']);
+    assert.equal(firstNew.category, 'OTHER');
+    library().find('yarn-library-add').fire('click');
+    const secondNew = current().yarnLibrary.at(-1);
+    assert.notEqual(secondNew.name, firstNew.name, 'new default names remain unique');
+    assert.equal(current().yarnLibrary.length, libraryCount + 2);
+    library().find('yarn-library-name').fire('change', { value: 'U-3 test yarn' });
+    const newAsset = () => current().yarnLibrary.find(asset => sameAsset(asset.id, secondNew.id));
+    assert.equal(newAsset().name, 'U-3 test yarn');
+    const beforeEmptyName = current().yarnLibrary;
+    assert.ok(library().find('yarn-library-name').fire('change', { value: ' ' }).validationMessage);
+    assert.equal(current().yarnLibrary, beforeEmptyName, 'empty name is not saved');
+    library().find('yarn-library-category').fire('change', { value: 'T' });
+    assert.equal(newAsset().category, 'T');
+    library().find('yarn-library-color').fire('change', { value: '#123456' });
+    assert.equal(newAsset().color, '#123456');
+    assert.ok(!Object.hasOwn(library().find('yarn-library-delete').attrs, 'disabled'));
+    library().find('yarn-library-delete').fire('click');
+    assert.match(library().markup, /删除纱线“U-3 test yarn”？/);
+    library().find('confirm-delete-yarn').fire('click');
+    assert.equal(newAsset(), undefined);
+    assert.equal(current().yarnLibrary.length, libraryCount + 1);
+    assert.equal(library().find('yarn-library-name').attrs.value,
+      domainLibrary.queryYarnLibrary(current().yarnLibrary, current().yarnLibraryQuery)[0].name);
+    state.dispatch({ pendingYarnId: null, workbenchMode: 'classic2d', workspaceMode: 'machine' });
+  });
   group("(h) software text has no internal labels; user asset names are preserved", () => {
     importers.loadJSON(sop.project); flush();
     state.dispatch({ yarnLibrary: current().yarnLibrary.map((asset, index) => ({ ...asset, name: `Asset ${index + 1}` })) });
@@ -338,5 +414,5 @@ try {
     assert.ok(blocks.some(block => /\[data-ui="ios"\]#site\.ios-classic-site\s*\{[^}]*overflow-y:\s*auto/.test(block)),
       "stacked overflow-y:auto has the specified ID-level specificity inside the media query");
   });
-  console.log(`classic2d-ios-ui: ${groups}/${groups} groups passed; (a)-(f),(h), real SOP, issue positioning and actual UI handlers.`);
+  console.log(`classic2d-ios-ui: ${groups}/${groups} groups passed; (a)-(j), real SOP, issue positioning and actual UI handlers.`);
 } finally { runtime?.stopSimulation(); registry?.clear(); await server.close(); delete globalThis.window; delete globalThis.document; }

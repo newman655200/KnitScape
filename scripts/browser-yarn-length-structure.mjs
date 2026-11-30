@@ -19,8 +19,8 @@ export function createYarnLengthStructureBrowserTest(tab, capture = async () => 
   }
   async function pending(name) {
     await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
-    await tab.playwright.getByRole("button", { name, exact: true }).click();
-    await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+    await tab.playwright.locator(`.ios-yarn-list-item[title=${JSON.stringify(name)}]`).click();
+    await tab.playwright.locator("#yarn-library-assign").click();
   }
   async function selected(targets) {
     await quickSelectFeeds(tab, "clear");

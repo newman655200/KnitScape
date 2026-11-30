@@ -105,10 +105,10 @@ export function createYarnLengthBatchBrowserTest(tab, capture = async () => {}) 
       for (let feed = 0; feed < 4; feed++) await commit(feed, 0, 23);
       await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
       await tab.playwright.domSnapshot();
-      await tab.playwright.getByRole("textbox", { name: "名称", exact: true }).fill("Batch B");
-      await tab.playwright.getByRole("button", { name: "新增纱线", exact: true }).click();
-      await tab.playwright.getByRole("button", { name: "Batch B", exact: true }).click();
-      await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+      await tab.playwright.locator("#yarn-library-add").click();
+      await tab.playwright.locator("#yarn-library-name").fill("Batch B");
+      await tab.playwright.locator("#yarn-library-name").press("Tab");
+      await tab.playwright.locator("#yarn-library-assign").click();
       await tab.playwright.getByRole("button", { name: "在第 1 路添加纱线", exact: true }).press("Enter");
       await commit(0, 1, 18);
       await tab.playwright.locator(".ios-feed-assignment button").click();
@@ -148,8 +148,8 @@ export function createYarnLengthBatchBrowserTest(tab, capture = async () => {}) 
       await select([[2], [0]]);
       const selected = await read();
       await tab.playwright.locator('tr[data-feed="0"][data-yarn="0"] .ios-yarn-pill').press("Enter");
-      await tab.playwright.getByRole("button", { name: "Batch B", exact: true }).click();
-      await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+      await tab.playwright.locator('.ios-yarn-list-item[title="Batch B"]').click();
+      await tab.playwright.locator("#yarn-library-assign").click();
       await tab.playwright.locator('tr[data-feed="0"][data-yarn="0"] .ios-yarn-pill').press("Enter");
       const replacement = await observe("D-replaced", "VALIDATED");
       check(replacement.selections[0].yarnId !== selected.selections[0].yarnId, "D: actual slot replaced");

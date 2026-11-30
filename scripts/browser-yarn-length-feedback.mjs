@@ -122,8 +122,8 @@ export async function runYarnLengthFeedbackBrowserTest(tab, capture = async () =
   await tab.playwright.locator('#feed-yarn-table [data-preview-validity="VALIDATED"]').waitFor({ state: "visible", timeoutMs: 30000 });
   await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
   await tab.playwright.domSnapshot();
-  await tab.playwright.getByRole("button", { name: "Yarn 1", exact: true }).click();
-  await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+  await tab.playwright.locator('.ios-yarn-list-item[title="Yarn 1"]').click();
+  await tab.playwright.locator("#yarn-library-assign").click();
   await tab.playwright.getByRole("button", { name: "在第 1 路添加纱线", exact: true }).click();
   await commitLength(0, 1, 100);
   const sameFeed = await observe("G", "PARTIAL");

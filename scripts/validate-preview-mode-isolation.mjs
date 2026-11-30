@@ -323,5 +323,19 @@ try {
       preventDefault() { assert.fail("Native color/repeat editing and Ctrl+Z must keep their default action."); } });
     assert.equal(stopped, 1); assert.equal(current(), prior);
   }
+  const { yarnLibraryWorkspace } = await server.ssrLoadModule("/src/views/yarnLibrary.js");
+  const libraryTemplate = yarnLibraryWorkspace();
+  for (const eventName of ["keydown", "keyup"]) {
+    const index = libraryTemplate.strings.findIndex(text => text.trimEnd().endsWith(`@${eventName}=`));
+    const handler = libraryTemplate.values[index];
+    assert.equal(typeof handler, "function", `Library material controls must isolate ${eventName} from Classic shortcuts.`);
+    for (const [id, type] of [["yarn-library-color", "text"], ["yarn-library-pbr-repeat", "number"]]) {
+      const prior = current(); let stopped = 0;
+      handler({ target: { tagName: "INPUT", id, type }, key: "z", ctrlKey: true,
+        stopPropagation() { stopped++; },
+        preventDefault() { assert.fail("Library color/repeat editing and Ctrl+Z must keep their default action."); } });
+      assert.equal(stopped, 1); assert.equal(current(), prior);
+    }
+  }
   console.log("PASS: independent workbenches share immutable calculations; pending inputs, project identity, viewport and appearance stay isolated.");
 } finally { runner?.stopSimulation(); assert.equal(observed.size, 0); await server.close(); }

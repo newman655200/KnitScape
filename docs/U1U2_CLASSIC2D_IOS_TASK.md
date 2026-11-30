@@ -316,3 +316,50 @@ ui-preview：<提交 SHA、文件数、无 CNAME>（U-2、U-3）
 4. 只记录：先勾选“机器动作演示”再新建时，勾选框保持“已勾选 + 不可用”，并显示“当前没有可用的机器预览……”，最终织物区因此变矮（817 → 775 px）；再导入 SOP 后演示自动恢复勾选。原因是 `operationDemoEnabled` 为模块变量，新建不重置。已列入 U1+U2 任务书 §4.3（新建、导入、三角变为 null、排针变为空时自动关闭演示）。
 
 ## 10. 执行记录（Codex 填写；架构师的批准、裁定和审查意见也原文追加在此）
+
+### 架构师审查与批准（2026-11-30，U-0 @ 05f4a54）
+
+1. 结论：U-0 通过。任务书 318 行与附件逐字节相同；附录 A 9 行追加到 C1 任务书 §5，原前缀不变；NEXT_TASK 只追加一行；提交只含 4 个文档。清点报告六项齐全，检查影响按读取对象逐条核对、断言原文完整。**批准清点，授权 U-1、U-2**（U-3、U-4 仍按任务书 §6 等书面批准）。首次 status 中 24 个已跟踪文档的删除复查时已不存在，不影响本步。
+2. **用户决定（2026-11-30）：K / T / M 沿用现有叫法“成圈（下）/ 半针 / 平针”**（en、vi 沿用现有 `Knit K / Tuck T / Miss M`）。三角格子、图例、批量面板、演示读数、可织性检查说明一律用这一套；参考稿与任务书里的“成圈 / 集圈 / 不织”作废。`camProgram.knit / tuck / miss` 与 `camProgram.cycleHint` 四语现值不改，相关断言保留。可织性检查的 zh-CN 说明按下表（其余 code 沿用 M1 任务书 §3.2、§3.4 的文字，把其中的“集圈 / 不织”改成“半针 / 平针”）：
+
+   | code | zh-CN |
+   |---|---|
+   | `FEED_WITHOUT_LOOPS` | 第 {f} 路所有针都是平针，这一路的纱线不会被任何针钩住。 |
+   | `NEEDLE_TUCKS_WITHOUT_KNIT` | 针型 {t} 在整个循环里只有半针、没有成圈，半针线圈会一直累积。 |
+   | `NEEDLE_OUT_OF_WORK` | 针型 {t} 在所有路都是平针，等于抽针，请确认是否有意。 |
+   | `CONSECUTIVE_TUCKS_OVER_LIMIT` | 针型 {t} 从第 {f} 路起连续 {value} 路半针，超过上限 {limit} 路。 |
+   | `HELD_COURSES_OVER_LIMIT` | 针型 {t} 从第 {f} 路起连续 {value} 路不脱圈，超过上限 {limit} 路。 |
+   | `FLOAT_OVER_LIMIT` | 第 {f} 路从第 {p} 针起连续 {value} 针平针（浮线），超过上限 {limit} 针。 |
+   | `TRACKS_EXCEEDED` | 排针用到针型 {maxNeedleType}，机器只有 {trackCount} 个针道。 |
+
+   统计三格写“连续半针 n 路”“连续不脱圈 n 路”“最长浮线 n 针”。
+3. 裁定（编号同清点报告 §6）：
+   - **R1** 批准 `validate-single-jersey-cam-editor.mjs:519` 的 dispatch 行数由 7 改为 8，作用域保护同时覆盖新 action；不得用一行多次 dispatch 等写法规避。§5.1 的迁移规则对本条和 R2 在 U-1 适用。
+   - **R2** 批准 `getProjectData()` 透传 `knittabilitySettings`，`validate-project-load-lifecycle.mjs:376–378` 的完整白名单只增这一个键；§3.4 (b) 的往返必须走真实的 `getProjectData → createProjectPackage → readProjectPackage → loadJSON`。
+   - **R3** 见第 2 条：标签键值不改。图例顺序断言（cam-editor 588–592，`["K", "M", "T"]`）批准改为与点击循环一致的 `["K", "T", "M"]`（原理由“保持花型工具栏顺序”已随 C1 失效）。`camProgram.empty` 四语改为不含 `Cam Program` 的新文字，648–651、659–662 两处精确断言批准替换为新文字（zh-CN 见 D1）。
+   - **R4 / Q2** 格子与图例**继续用现有 `knit.svg / tuck.svg / slip.svg`**（参考稿里的线条图案只是示意），保留图标统一、不缩放变形、`object-fit: contain`、资源哈希等断言。cam-editor 785–798 的旧 rem 尺寸断言批准替换为新实现的具体数值（同样的属性，写新值；参考稿：格子高 34 px、图例块 26×22 px、图标 14 px），不得只删不补。旧全局颜色 token 保留，central-stitch-toolbar 40–50 不动。
+   - **R5 / Q1** **保留可拖动分隔条**：Split 仍分隔 `#chart-pane`（左栏 + 中间）与 `#sim-pane`；初始比例 ≥ 1400 px 为 [64, 36]，1100–1399 px 为 [66, 34]；`minSize` 为 [720, 360]；窄于 1100 px 销毁 Split 并上下排列，回到 ≥ 1100 px 时按默认比例重建（拖动比例不持久化，与现在相同）。`layout.split` 仍挂在 gutter 上，gutter 样式保留。任务书 §4.3 的“36% / 34%”按此理解为初始比例。
+   - **R6 / D3** 原则：每条 issue 的界面文字只由 `code + locations + details` 组装，不解析 `message`，不在界面里重算检查规则。为此 §3.2 增补 details（只增不改）：`TRACKS_EXCEEDED { maxNeedleType, trackCount }`、`NEEDLE_COUNT_NOT_DIVISIBLE { needleCount, cycleNeedles }`、`FEEDER_COUNT_NOT_DIVISIBLE { feederCount, cycleFeeds }`、`MACHINE_VALUE_UNKNOWN { missing: [字段名…] }`；其他 code 若 locations 不够组装文字，同样补进 details 并在回报列出。§3.4 (c) 覆盖这些 details。左栏“机台与工艺上限”摘要行直接读 `knittabilitySettings`（这是设置的显示，不是检查结果）。
+   - **R7 / D2** 按当前实现的“最大针型号”语义，文字见第 2 条表。
+   - **R8 / Q3** 跳转纱线库时选中 PBR 页的 `pbrView.visibleYarnId`；为“全部”或无效时不指定，纱线库按 §4.5 默认第一支。旧 `appearanceYarnId` 随材质编辑器移除，纱线库详情的对象就是列表选中项。
+   - **R9 / D4** 内部名称禁令只针对软件生成的文字（标签、状态、说明），用户数据（纱线名、文件名）原样显示、不受限；检查用不含禁词的资产名，另断言资产名原样显示。禁词：zh-CN、zh-TW 禁 `Feed`、`Yarn`、`Cam Program` 和状态码；en、vi 只禁 `Cam Program` 和状态码（`CONVERGED`、`VALIDATED`、`DESIGN_PREVIEW`、`PARTIAL`、`INVALID`、`UNREACHABLE_TARGET`、`MAX_ITERATIONS`、`NOT_SET`、`INCOMPLETE`），英文自然用词 feed、yarn 可以出现。技术详情、求解详情里的原值区除外。
+   - **R10** 批准替换 npm 外浏览器脚本里与新流程冲突的断言：成功后清空勾选 → 成功后保留勾选；筛选不勾选 → 快速勾选会勾选；任意多支纱线一次提交 → 一次一支纱线。非法输入、失败原子性、结构过期拒绝与清空勾选等保护保留并迁移到新入口。
+   - **Q4** 确认最小解释：PBR 页只替换材质块（并按 D9 去掉错误的直径提示），长度摘要、纹理性能控件、`yarn.performance` 锚点、共享 `yarnLengthSolverFeedback` 都保留。
+   - **Q5** 批准 `machineOperationDemo.js` 的模板文字改用四语用户词（路、针型、成圈（下）/ 半针 / 平针），步进算法、映射、overlay 输出不变。
+   - **Q6** 自身带 `data-ui="ios"` 的顶层 dialog，选择器可写成 `[data-ui="ios"].ios-sheet`、`[data-ui="ios"]#settings-modal` 等形式；不得改动面料纹理页消费的现有 iOS 规则。
+   - **D1** 保持 create 默认 4×4。`camProgram.empty` zh-CN：“还没有三角。新建后得到 4 个针道 × 4 路、全部成圈（下）的草稿，再按工艺改格子和尺寸。”
+   - **D5** 同意：有 location 的 code 含正确针型 / 路号 / 针位；机台 code 含对应的机台值、循环值或未填项，不编造位置。
+   - **D6** 同意清点的处理。
+   - **D7** 计数口径：“已勾选 n 路”= 勾选路数；“应用到 n 路”= changes 去重后的路数；“共 n 处 / 已更新 n 处”= changes 条数；同一路有多处时预览行写“第 n 路 · 纱线 k”。`listYarnLengthBatchChoices` 的 `current` 每个字段改为 `{ state: "same" | "mixed" | "unset", value }`（`value` 只在 same 时有），界面按 state 显示数值、“多个值”或“未设置”。§3.3 与 §3.4 (d) 按此修订。
+   - **D8** 删除三角确认：标题“删除三角？”，正文“三角里的针型动作，以及每一路的纱线和纱长都会被删除。未导出的设置将丢失。”，按钮“取消 / 删除”。删除纱线确认：标题“删除纱线“{name}”？”，正文“这支纱线和它的贴图会从纱线库里删除。未导出的设置将丢失。”。在用信息按纱线位分组：“第 {路列表} 路 · 纱线 {n}”，路列表连续时写 1–8，不连续时用顿号。
+   - **D9** 同意：用 `pbr.materialLocation` 文字和“去纱线库”按钮替换材质块，同时去掉“纱线直径在纱线库中修改”这条错误提示。
+   - **D10** 圆点优先级：未设置目标、输入不完整、尚无结果 → 灰；结果状态不是 `CONVERGED`（`UNREACHABLE_TARGET`、`MAX_ITERATIONS`、求解出错）→ 红；`CONVERGED` 且已应用 → 绿；`CONVERGED` 但未应用 → 橙。状态文字复用现有 `yarnSolver.*` 词条。
+4. 批准的迁移与清单：清点 §1.2（按 R1、R2）、§1.3 标 **M** 的各项、§1.5（按 R10）、§1.6 第 1–7 条（按本节裁定）；§2 的 20 个锚点位置（`layout.split` 按 R5）；§3 的 i18n 提案（按第 2 条和 D1、D7、D8 修改文字）；§4 的 U-2、U-3 两张删除表及“保留”表；§5 的文件方案（新增 5 个视图、不删现有视图）。清单之外的断言修改或删除仍按任务书 §5.1、§8 处理。
+5. 回报补充：U-1 回报写明新增 details 的完整字段表和 `current` 新结构；U-2 回报写明 Split 断点行为的实测（≥ 1400、1100–1399、< 1100 三档）以及第 2 条术语在四语中的最终文字。
+
+### Codex 执行记录（2026-11-30，U-1 停止）
+
+- 批准附件 51 行，SHA-256 `6425cc24da053ab2934f596027fba4efeedf9b3402f362f09d76629155e667ee` 与用户提供值完全一致；原件存入项目外 `archives\u1u2-classic2d-ios-2026-11-30\U-1\`。以上批准正文 39 行逐字节追加，原任务书 318 行前缀不变。
+- 状态：停止，触发 §8 第 3 条。新 `validate:u1u2-domain` 在读取真实 `public/current-SOP.knitscape` 时失败：`TypeError: Project is missing knittabilitySettings.`，退出 1；旧包缺省设置被新增必填白名单错误拒绝。未调整断言，未自行修复后继续。
+- 实现与新检查草稿已完整保存到 U-1 外档并从工作区恢复，只提交批准原文和停止报告。全量 validate / build 未跑，U-1 未完成；U-2 未开始，ui-preview 未更新。
+- 详见 [U-1 停止报告](archive/u1u2-classic2d-ios-2026-11-30/U-1_STOP_REPORT.md)。等待架构师或用户的继续指令。

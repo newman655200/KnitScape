@@ -255,6 +255,46 @@ function binding(template, attribute, after = "") {
   }
 }
 
+// Expand the evaluated Lit templates without a browser. Boolean attributes keep
+// their HTML meaning, so a disabled fieldset also disables its nested checkbox.
+function renderedMarkup(value) {
+  if (value?.strings && Array.isArray(value.values)) value = [value.strings, ...value.values];
+  if (!Array.isArray(value)) return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  if (!Array.isArray(value[0]) || !value[0].raw) return value.map(renderedMarkup).join("");
+  const [strings, ...values] = value;
+  return values.reduce((result, item, index) => {
+    const prefix = strings[index];
+    const booleanAttribute = prefix.match(/\?([\w-]+)=$/);
+    if (booleanAttribute) return result + prefix.slice(0, -booleanAttribute[0].length) +
+      (item ? booleanAttribute[1] : "");
+    if (/[@.][\w-]+=$/.test(prefix)) return result + prefix.replace(/[@.][\w-]+=$/, "");
+    return result + prefix + renderedMarkup(item);
+  }, "") + strings.at(-1);
+}
+
+const emptyStateText = {
+  "zh-CN": "还没有三角和排针设置。在左侧“三角座 / 排针”页设置后，这里显示最终织物。",
+  "zh-TW": "還沒有三角和排針設定。在左側「三角座 / 排針」頁設定後，這裡顯示最終織物。",
+  en: "No cam program and needle arrangement yet. Set them on the “Cam / Needles” page on the left to show the final fabric here.",
+  vi: "Chưa có thiết lập cam và bố trí kim. Hãy thiết lập ở trang “Cam / Kim” bên trái để hiển thị vải hoàn chỉnh tại đây.",
+};
+function assertClassicEmptyState(simulationView, reason) {
+  const originalLanguage = runtimeState.language;
+  for (const [language, text] of Object.entries(emptyStateText)) {
+    runtimeState.language = language;
+    const markup = renderedMarkup(simulationView());
+    const emptyState = markup.match(/<div\b[^>]*\bid="sim-after-container"[^>]*>\s*<p\b[^>]*\bclass="simulation-empty-state"[^>]*>([\s\S]*?)<\/p>/);
+    assert.ok(emptyState, `${reason} (${language}): Classic must render an empty-state paragraph inside the final-fabric viewport.`);
+    assert.equal(emptyState[1].trim(), text, `${reason} (${language}): show the machineNotConfigured translation.`);
+    assert.doesNotMatch(markup, /class="yarn-solver-feedback"/, `${reason} (${language}): do not render solver feedback.`);
+    const checkbox = markup.match(/<input\b[^>]*\bid="operation-demo-toggle"[^>]*>/)?.[0];
+    const disabledFieldset = markup.match(/<fieldset\b[^>]*\bdisabled(?=\s|>)[^>]*>(?:(?!<\/fieldset>)[\s\S])*?<input\b[^>]*\bid="operation-demo-toggle"[^>]*>/);
+    assert.ok(checkbox && (/\bdisabled(?:\s|>|\/)/.test(checkbox) || disabledFieldset),
+      `${reason} (${language}): the demo checkbox must be disabled, directly or by its fieldset.`);
+  }
+  runtimeState.language = originalLanguage;
+}
+
 const virtualModules = new Map([
   ["../simulation/classic2dRenderer.js", { id: "\0single-jersey-renderer-stub",
     code: "export const createClassic2dRenderer = () => globalThis.__singleJerseyRenderer();" }],
@@ -310,20 +350,6 @@ const virtualModules = new Map([
       code: "export const buttonIcon = () => '';",
     },
   ],
-  [
-    "../views/yarnLengthSolverFeedback.js",
-    {
-      id: "\0single-jersey-feedback-stub",
-      code: "export const yarnLengthSolverFeedback = () => '';",
-    },
-  ],
-  [
-    "../i18n",
-    {
-      id: "\0single-jersey-i18n-stub",
-      code: "export const t = (key) => key;",
-    },
-  ],
 ]);
 const virtualModuleByID = new Map(
   Array.from(virtualModules.values(), (virtualModule) => [
@@ -341,6 +367,8 @@ const server = await createServer({
       name: "single-jersey-runner-boundaries",
       enforce: "pre",
       resolveId(source, importer) {
+        if (source === "../state.js" && importer?.replaceAll("\\", "/").endsWith("/src/views/yarnLengthSolverFeedback.js"))
+          return virtualModules.get("../state").id;
         const isRunnerImport = importer
           ?.replaceAll("\\", "/")
           .match(/\/src\/components\/(?:runSimulation|simulationCoordinator|simulationPreviewHost)\.js$/);
@@ -360,6 +388,7 @@ try {
   // Match the unminified directive used by Vite's development module transform.
   const { _$LH } = await import("../node_modules/lit-html/node/development/lit-html.js");
   globalThis.window = {
+    location: { search: "" },
     clearTimeout() {},
     setTimeout(callback) {
       callback();
@@ -523,6 +552,10 @@ try {
   ]);
   assert.equal(machineExecutionErrorElement.hidden, false);
   assert.equal(machineExecutionErrorElement.textContent, mismatchMessage);
+  assert.doesNotMatch(renderedMarkup(simulationView()), /class="simulation-empty-state"/,
+    "A machine configuration error must retain invalid feedback, not an empty state.");
+  assert.match(renderedMarkup(simulationView()), /data-preview-validity=INVALID/,
+    "A machine configuration error must retain its INVALID solver feedback.");
   assert.ok(!JSON.stringify(simulationView()).includes("Assigned elastic"),
     "A failed machine preview must not expose stale Yarn choices.");
   assert.equal(runtimeState.singleJerseyCamProgram, threeTrackProgram);
@@ -558,6 +591,8 @@ try {
   assert.equal(machineExecutionErrorElement.hidden, true);
   assert.equal(machineExecutionErrorElement.textContent, "");
 
+  assertClassicEmptyState(simulationView, "empty needle arrangement");
+
   // Case K: deleting the Cam clears the mismatch without creating a fallback.
   Object.assign(runtimeState, {
     needleArrangement: mismatchArrangement,
@@ -576,6 +611,8 @@ try {
   assert.equal(Object.hasOwn(runnerModule.getCurrentSimulationSnapshots(), "pattern"), false);
   assert.equal(machineExecutionErrorElement.hidden, true);
   assert.equal(machineExecutionErrorElement.textContent, "");
+
+  assertClassicEmptyState(simulationView, "null cam program");
 
   Object.assign(runtimeState, {
     previewNeedleCount: 0, previewCourseCount: 8,
@@ -628,6 +665,27 @@ try {
   assert.deepEqual(singlePreview.selections, ["0"]);
   assert.equal(simulationCalls.length, countBeforeSingleView);
   stopSimulation();
+
+  // Use the real package reader and import action, then pass their resulting
+  // state through this test's existing runner/rendering boundaries.
+  const { readProjectPackage } = await server.ssrLoadModule("/src/actions/projectPackage.js");
+  const { loadJSON } = await server.ssrLoadModule("/src/actions/importers.js");
+  const importedState = await server.ssrLoadModule("/src/state.js");
+  const { yarnAssetRegistry } = await server.ssrLoadModule("/src/yarnTexture/yarnAssetRegistry.js");
+  try {
+    const opened = await readProjectPackage(new Blob([fs.readFileSync("public/current-SOP.knitscape")],
+      { type: "application/zip" }));
+    assert.equal(loadJSON(opened.project, opened.registry), true, "The actual SOP package must import successfully.");
+    // Camera scale is not imported project data; preserve the existing 2x canvas fixture.
+    Object.assign(runtimeState, importedState.GLOBAL_STATE, { simScale: runtimeState.simScale });
+    runner = runSimulation()({ state: runtimeState });
+    assert.ok(runnerModule.getCurrentSimulationSnapshots().machine, "Imported SOP must produce a Machine preview.");
+    assert.doesNotMatch(renderedMarkup(simulationView()), /class="simulation-empty-state"/,
+      "The Classic empty state must disappear after the actual SOP import.");
+  } finally {
+    stopSimulation();
+    yarnAssetRegistry.clear();
+  }
 } finally {
   await server.close();
   if (originalWindow === undefined) delete globalThis.window;

@@ -107,6 +107,8 @@ function runPreviewInteraction(action) {
 
 export function simulationView() {
   const language = GLOBAL_STATE.language;
+  const snapshots = getCurrentSimulationSnapshots();
+  const machineNotConfigured = !snapshots.machine && !snapshots.pending && !snapshots.machineExecutionError;
   const previewScale = GLOBAL_STATE.simPreviewScale || GLOBAL_STATE.simScale;
   const previewPan = GLOBAL_STATE.simPreviewPan || GLOBAL_STATE.simPan;
   const previewRatio = previewScale / GLOBAL_STATE.simScale;
@@ -114,6 +116,9 @@ export function simulationView() {
   const yarnNames = new Map((GLOBAL_STATE.yarnLibrary || []).map(yarn => [String(yarn.id), yarn.name]));
   const operationPreview = operationDemoEnabled
     ? machinePreview?.getOperationPreview?.(operationCursor.row, operationCursor.needle) ?? null : null;
+  const operationDemo = machineOperationDemo({ enabled: operationDemoEnabled, preview: operationPreview,
+    camProgram: GLOBAL_STATE.singleJerseyCamProgram, arrangement: GLOBAL_STATE.needleArrangement,
+    language, onChange: changeOperationDemo, onFocus: () => focusOperationPreview() });
 
   return html`<div id="sim-pane">
     <div id="sim-container" data-code-guide-key="simulation.canvas">
@@ -152,11 +157,13 @@ export function simulationView() {
               </button>` : ""}
             <p id="simulation-yarn-hint">${t("yarnLibrary.rendererLimit", language)}</p>
           </div>
-          ${yarnLengthSolverFeedback()}
-          ${machineOperationDemo({ enabled: operationDemoEnabled, preview: operationPreview,
-            camProgram: GLOBAL_STATE.singleJerseyCamProgram, arrangement: GLOBAL_STATE.needleArrangement,
-            language, onChange: changeOperationDemo, onFocus: () => focusOperationPreview() })}
+          ${machineNotConfigured ? null : yarnLengthSolverFeedback()}
+          ${machineNotConfigured
+            ? html`<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">${operationDemo}</fieldset>`
+            : operationDemo}
           <div id="sim-after-container" class="simulation-preview-canvas">
+            ${machineNotConfigured
+              ? html`<p class="simulation-empty-state">${t("simulation.machineNotConfigured", language)}</p>` : null}
             ${import.meta.env.DEV && structureLineTrial ? html`
               <span role="status" style="position:absolute;top:4px;right:4px;z-index:4;pointer-events:none;background:#202020;color:#fff;padding:2px 6px;font-size:11px">
                 结构线试验已开启

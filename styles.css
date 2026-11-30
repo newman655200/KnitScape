@@ -1583,4 +1583,4 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 #new-project-dialog h2 { font-size: 1.15rem; margin-bottom: .8rem; }
 #new-project-dialog p { line-height: 1.6; }
 .new-project-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.2rem; }
-.pbr-empty-state { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; color: var(--text-inactive); text-align: center; line-height: 1.6; }
+.simulation-empty-state, .pbr-empty-state { position: absolute; inset: 0; display: grid; place-content: center; padding: 2rem; color: var(--text-inactive); text-align: center; line-height: 1.6; }

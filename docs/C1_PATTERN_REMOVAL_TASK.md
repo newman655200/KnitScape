@@ -114,3 +114,49 @@ C1-0 是纯文档步骤：不跑 validate 和 build；提交只含 `docs/C1_PATT
 4. 审查时会单独核对：旧 `runSimulation.js:336` 用 `sim-before-container` 的尺寸算机器画布大小；删除后必须改为机器预览容器，否则画布尺寸退化为 1。回报写明现在用哪个容器。
 5. 改写项数：C1-0 批准 31 项，加本裁定第 1、2 条的 2 项，再加按第 3 条迁移的项。回报写出最终总数，validate 项数仍应为 50。
 6. 预览宽度 501 时的同步求解：采纳 Codex 的只读结论。求解在主线程运行，8869698 也是这样，宽度 501 时测量位图宽 1503，本步没有改变求解方式。这是旧问题，记入 §9 的“发现未处理的问题”，以后单独立项（纱长求解移入 Worker，或给大预览范围提示），C1-1 不修。
+
+### 架构师审查（2026-11-29，C1-1 @ 23c05fb，ui-preview @ ce0eccb）
+
+1. 结论：C1-1 通过。花型编辑、图库、组织图导出、色纱、对比设计原稿、双纱参数、左栏和撤销都已删除；SOP 机器预览与删除前的基准逐项相同；新建、导入、导出符合裁定。按第 5 条做 C1-2 小修。
+2. 核对：
+   - 提交：`b8b694d`（原文 A、B 逐字节追加）、`c131101`（基准）、`23c05fb`（本体；§5 追加的检查迁移补充裁定与附件逐字节相同，原有前缀不变）。118 个文件，+1,306 / −8,175。
+   - 范围：`src/domain/singleJerseyMachine.js`、`singleJerseyKnittability.js`、`src/adapters/`、`src/fabricForm/`、`src/fabricTexture/`、`scripts/fixtures/`、`public/current-SOP.knitscape`、`docs/archive/` 都未改。
+   - 代码：`loadJSON` 对既无 `singleJerseyCamProgram` 也无 `yarnLibrary` 的文件提示后返回 false，状态不变；`width/height` 只校验正整数、不截断；`newPattern()` 一次 dispatch 清空三角、排针、输入框，机号 32、预览 48 × 60，纱线库不动。导出兼容壳与裁定逐项相同。备用纱线只在 `yarnMaterial.js` 的 `FIXED_PREVIEW_YARN_PLIES` / `FIXED_PREVIEW_YARN_PALETTE` 定义，机器预览、PBR、纱线库、面料纹理页四处引用它。机器画布尺寸取 `sim-after-container`。PBR 未设置时显示空状态。
+   - 检查：被删断言里没有数值、容差改动；`project-load-lifecycle` 唯一删掉的机器断言是“新建后三角不变”，按用户决定改为“新建后三角为 null”，并新增纱线库对象与资源保留的断言。
+3. 浏览器验收（云端 headless Chrome，1600×1000 与 1280×800，ui-preview `ce0eccb`）：
+
+   | 场景 | 结果 |
+   |---|---|
+   | 首次打开 | 任务栏：新建、导入、导出、设置、全屏；Classic 2D 只有“三角座 / 排针”“纱线库”；“机器与预览”一行：机号 32、预览 48 × 60、针距 0.794 mm |
+   | 设置 | 第一行是语言（四种）；另有反转滚轮、调试 |
+   | PBR 未设置 | “还没有三角和排针设置。请先在 Classic 2D 的“三角座 / 排针”页设置。” |
+   | 导入 SOP | 三角 4 × 8、排针 1234；目标纱长 VALIDATED（Feed 1 · Yarn 1 目标 23.00、求解 22.9993）；机器画布 633 × 487，三层都有内容；纱线库 3 条；PBR 出图，`Machine · VALIDATED` |
+   | 导出 | 弹窗只有“KnitScape 项目 (.knitscape)”；包内 width 48、height 60，repeats 为 1×1 全 K、`area [48, 60]`，调色板 1 色，行序列 60 个 0，第一支纱线 `rgba(190,190,190,1)` / 0.24 / 1，三角、排针、机号、3 条纱线原样 |
+   | 新建 | 模态 `<dialog>`，中心在视口中心；文字与裁定相同；Esc 和“取消”后排针仍为 1234；确认后三角与排针清空、机号 32、预览 48 × 60，纱线库仍是 3 条 |
+   | 布局 | 1600 与 1280 宽都没有空白左栏 |
+   | 面料纹理页 | 正常进入 |
+   | 报错 | 页面无报错（只有测试服务器的 favicon 404） |
+
+4. 发现：
+   - 4.1（C1-2 修）Classic 未设置三角或排针时（首次打开、新建之后），右侧“最终织物”是一片空白，没有提示；同时仍显示“目标纱长求解 · DESIGN_PREVIEW 基础设计预览，尚无完整目标验证结果”，“机器动作演示”的勾选框也可以勾选。用户决定的是 Classic 和 PBR 都显示空状态（C1-1 执行文件只写了 PBR，这是架构师的疏漏）。
+   - 4.2（C1-2 修）`docs/ARCHITECTURE.md` 第 131 行 `yarnFuzz.js` 写“扫描层、光晕各保留最高片段”，这是 T6a-2 的旧规则。T6a-3 第 0 部分起，代码是“每段连续经过各取最近的一个，首尾按 `periodicLatticeOffset` 相接”（`yarnFuzz.js`）。
+   - 4.3（只记录）排针第一个输入框太窄，导入 SOP 后只显示“123”（值为 1234），C1 之前就是这样，留给 U2。
+   - 4.4（只记录）预览宽度 501 时的同步求解：采纳 Codex 的结论，是旧问题，另行立项。
+5. C1-2 要求：
+   - 5.1 Classic 空状态：判断条件与 PBR 相同——没有机器结果、不在等待中、也没有机器配置错误。此时：
+     - 在 `#sim-after-container` 内显示 `<p class="simulation-empty-state">`，文字用新键 `simulation.machineNotConfigured`：
+       - zh-CN：还没有三角和排针设置。在左侧“三角座 / 排针”页设置后，这里显示最终织物。
+       - zh-TW：還沒有三角和排針設定。在左側「三角座 / 排針」頁設定後，這裡顯示最終織物。
+       - en：No cam program and needle arrangement yet. Set them on the “Cam / Needles” page on the left to show the final fabric here.
+       - vi：Chưa có thiết lập cam và bố trí kim. Hãy thiết lập ở trang “Cam / Kim” bên trái để hiển thị vải hoàn chỉnh tại đây.
+     - 样式：把 `.simulation-empty-state` 加进现有 `.pbr-empty-state` 规则的选择器，不新增颜色。
+     - 不渲染 `yarnLengthSolverFeedback()`；“机器动作演示”的勾选框不可用。“查看纱线”已经是不可用状态，保持不变。
+     - 机器配置错误时保持现有 invalid 显示，不显示空状态。
+   - 5.2 检查：在 `validate:preview-mode-isolation` 或 `validate:single-jersey-execution-integration` 里加断言，二者选一：
+     - 三角为 null、排针为空两种情况，Classic 都有空状态元素和新键文字，没有纱长求解反馈，演示勾选框不可用；
+     - 导入 SOP 后没有空状态元素。
+     不新增 validate 项（仍为 50）。如果 `validate:code-guide` 因行号变化失败，用现有生成脚本重新生成 `generatedLines.json`，回报写明。
+   - 5.3 文档：按 4.2 改正 `docs/ARCHITECTURE.md` 那一行；`docs/NEXT_TASK.md` 追加一行 C1-2 完成记录。
+   - 5.4 范围：只改 `src/components/runSimulation.js`、`src/i18n/translations.js`、`styles.css`（一个选择器）、上面选中的一个检查脚本、必要时 `src/codeGuide/generatedLines.json`、`docs/ARCHITECTURE.md`、`docs/NEXT_TASK.md`，以及 §5 的原文追加。其他文件一律不改；需要改其他文件才能完成时，停下回报。
+   - 5.5 验证：全量 `npm run validate` 50/50（含 golden-eval 7/7、sop-machine-preview-input）、`npm run build` 退出 0。不跑 `golden:fabric-form-solve`。
+   - 5.6 回报写进提交信息：validate / build 结果、范围、选了哪个检查脚本以及新增断言条数、code-guide 是否重新生成、偏离（没有就写“无”）。

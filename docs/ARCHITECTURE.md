@@ -128,7 +128,7 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 | [bakeGeometry.js](../src/fabricTexture/bakeGeometry.js) | 半径 `d_e/2` 的密采样线段胶囊体解析求交，取最高面；记录高度、去切向分量的几何法线、覆盖、弧长、横向坐标及节点归属；逐个处理周期像。 |
 | [ambientOcclusion.js](../src/fabricTexture/ambientOcclusion.js) | 16 方向、半径 `2·d_e` 的高度场遮挡；当前按几何切平面计算相对地平线角，非最初 §3.4 的水平面版本；毛羽不参加几何 AO。 |
 | [yarnMaterial.js](../src/fabricTexture/yarnMaterial.js)、[boxPrefilter.js](../src/fabricTexture/boxPrefilter.js) | 纯数据材料规范化，纱芯/毛羽带、物理重复长度、去截面轮廓后的 normal/AO 细节、双线性采样及按输出分辨率做盒式预过滤；报告源图边界、各向异性等诊断。 |
-| [yarnFuzz.js](../src/fabricTexture/yarnFuzz.js) | 扫描毛羽、带种子的生成纤维和绒光晕；每根纤维对每个像素只合成一次；扫描层、光晕各保留最高片段。 |
+| [yarnFuzz.js](../src/fabricTexture/yarnFuzz.js) | 扫描毛羽、带种子的生成纤维和绒光晕；每根纤维对每个像素只合成一次；扫描层、光晕每段连续经过各取最近的一个，首尾按 `periodicLatticeOffset` 相接。 |
 | [composeMaps.js](../src/fabricTexture/composeMaps.js) | 纱芯和其上方最多 8 个毛羽片段按深度 over 合成；高度只来自纱芯；最终法线约束到可见半球；整数复制单元贴图。 |
 | [png.js](../src/fabricTexture/png.js)、[metadata.js](../src/fabricTexture/metadata.js) | PNG 编码（`CompressionStream`、8/16 位）与单位、来源、面约定、诊断、局限的元数据；耗时与可重复比较的元数据分开返回。 |
 | [fabricTexturePipeline.js](../src/fabricTexture/fabricTexturePipeline.js) | 共用求解/几何入口、面料烘焙与 `bakeYarnStrip`；可接受已有结果及缓存几何，不复制求解规则。 |

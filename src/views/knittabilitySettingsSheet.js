@@ -15,12 +15,14 @@ let focusedField = "machine.trackCount";
 let projectGeneration;
 const drafts = new Map();
 const errors = new Set();
+const focusValues = new Map();
 
 export function openKnittabilitySettings(group = "machine", key = "trackCount", origin = null) {
   focusedField = fields[group]?.includes(key) ? `${group}.${key}` : "machine.trackCount";
   trigger = origin;
   drafts.clear();
   errors.clear();
+  focusValues.clear();
   projectGeneration = GLOBAL_STATE.projectGeneration;
   open = true;
   dispatch({});
@@ -30,18 +32,23 @@ function closeSheet() {
   open = false;
   drafts.clear();
   errors.clear();
+  focusValues.clear();
   dispatch({});
 }
 
 function editSetting(event, group, key) {
   const input = event.currentTarget;
   const field = `${group}.${key}`;
+  if (!focusValues.has(field)) focusValues.set(field, GLOBAL_STATE.knittabilitySettings[group][key]);
   drafts.set(field, input.value);
   const value = input.value.trim() === "" ? null : Number(input.value);
   const invalid = input.validity.badInput || (value !== null && (!Number.isSafeInteger(value) || value <= 0));
   if (invalid) {
     errors.add(field);
-    dispatch({});
+    const originalValue = focusValues.get(field);
+    if (GLOBAL_STATE.knittabilitySettings[group][key] !== originalValue) {
+      setKnittabilitySetting(group, key, originalValue);
+    } else dispatch({});
     return;
   }
   errors.delete(field);
@@ -53,7 +60,7 @@ function editSetting(event, group, key) {
 export function knittabilitySettingsSheet() {
   const { language, knittabilitySettings } = GLOBAL_STATE;
   if (projectGeneration !== GLOBAL_STATE.projectGeneration) {
-    drafts.clear(); errors.clear(); projectGeneration = GLOBAL_STATE.projectGeneration;
+    drafts.clear(); errors.clear(); focusValues.clear(); projectGeneration = GLOBAL_STATE.projectGeneration;
   }
   return iosDialog({ id: "knittability-settings-dialog", title: t("knittability.settingsTitle", language),
     open, trigger, onClose: closeSheet, closeLabel: t("common.done", language), className: "ios-knittability-sheet",
@@ -70,6 +77,8 @@ export function knittabilitySettingsSheet() {
               aria-label=${t(group === "limits" ? `knittability.limitLabel.${key}` : `knittability.machine.${key}`, language)}
               aria-invalid=${errors.has(field) ? "true" : "false"} aria-describedby=${`${id}-error`}
               .value=${live(drafts.get(field) ?? String(knittabilitySettings[group][key] ?? ""))}
+              @focus=${() => focusValues.set(field, GLOBAL_STATE.knittabilitySettings[group][key])}
+              @blur=${() => focusValues.delete(field)}
               @input=${event => editSetting(event, group, key)} />
               ${unit ? t(`knittability.unit.${unit}`, language) : null}</span>
           </label><span id=${`${id}-error`} class="ios-field-error" role="status">

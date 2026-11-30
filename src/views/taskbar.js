@@ -55,12 +55,10 @@ export function taskbar({ compact = typeof window !== "undefined" && window.inne
 export function newProjectDialog() {
   const language = GLOBAL_STATE.language;
   return iosDialog({ id: "new-project-dialog", title: t("taskbar.new", language), open: newProjectOpen,
-    trigger: newProjectTrigger, closeLabel: t("common.done", language),
+    trigger: newProjectTrigger, closeLabel: t("newProject.cancel", language),
     onClose: () => { newProjectOpen = false; dispatch({}); },
     content: html`<p id="new-project-description" class="ios-confirmation">${t("newProject.confirmation", language)}</p>`,
-    footer: html`<button type="button" class="ios-btn-capsule view" autofocus
-        @click=${event => event.currentTarget.closest("dialog").close()}>${t("newProject.cancel", language)}</button>
-      <button type="button" class="ios-btn-capsule stop" id="confirm-new-project"
+    footer: html`<button type="button" class="ios-btn-capsule stop" id="confirm-new-project"
         @click=${event => { newProjectOpen = false; event.currentTarget.closest("dialog").close(); newPattern(); }}>
         ${t("taskbar.new", language)}</button>` });
 }

@@ -9,7 +9,6 @@ import { getSingleJerseyFeedIndices, setSingleJerseyFeedYarnLength,
   clearSingleJerseyFeedYarnLength, setSingleJerseyFeedYarnLengthInputMode,
   setSingleJerseyFeedYarnDraftRatio, clearSingleJerseyFeedYarnDraftRatio } from "../actions/singleJerseyCamProgram.js";
 import { assignYarnToFeed, removeFeedYarnSlot } from "../actions/yarnLibrary.js";
-import { validateYarnLengthInput } from "../domain/yarnLengthInput.js";
 import { getYarnLengthFeedbackRows } from "./yarnLengthSolverFeedback.js";
 import { openYarnLibraryForAsset } from "./yarnLibrary.js";
 import { openYarnLengthBatchSheet, yarnLengthBatchSheet } from "./yarnLengthBatchSheet.js";
@@ -66,14 +65,12 @@ function lengthInput(row, field, value, language) {
   const label = t(draft ? "camProgram.draftRatio" : field === "relaxedWithDraft"
     ? "camProgram.relaxedLength" : "yarnSolver.target", language);
   const invalidKey = field === "directTarget" ? "camProgram.invalidYarnLength" : "camProgram.invalidLengthFact";
-  const invalidMessage = t(invalidKey, language);
   return html`<input class="ios-length-number" type="text" inputmode="decimal"
     aria-label=${`${t("iosBatch.previewSlot", language, { feed: row.feedIndex + 1, yarn: row.yarnIndex + 1 })} · ${label}`}
     data-feed-index=${row.feedIndex} data-yarn-index=${row.yarnIndex} data-length-field=${field}
-    .value=${displayLength(value)} @input=${event => {
-      event.currentTarget.setCustomValidity(validateYarnLengthInput(event.currentTarget.value).ok ? "" : invalidMessage);
+    .value=${displayLength(value)} @input=${() => {
       rowNotices.delete(slotKey(row.feedIndex, row.yarnIndex));
-      event.currentTarget.closest("tr").querySelector(".ios-row-notice").textContent = "";
+      dispatch({});
     }} @blur=${event => {
       const input = event.currentTarget;
       if (input.value === displayLength(value)) return;
@@ -124,7 +121,9 @@ function yarnRow(row, feed, language) {
     ${first ? html`<td rowspan=${feed.yarns.length}><input type="checkbox" name="selected-feed" value=${row.feedIndex}
       aria-label=${t("camProgram.selectFeed", language, { number: row.feedIndex + 1 })}
       .checked=${live(selectedFeeds.has(row.feedIndex))} @change=${event => selectFeed(row.feedIndex, event.currentTarget.checked)} /></td>
-      <th scope="rowgroup" rowspan=${feed.yarns.length}><span>${t("camProgram.feed", language, { number: row.feedIndex + 1 })}</span>
+      <th scope="rowgroup" rowspan=${feed.yarns.length}>
+        <span class="ios-feed-label">${t("camProgram.feed", language, { number: row.feedIndex + 1 })}</span>
+        <span class="ios-feed-number" aria-hidden="true">${row.feedIndex + 1}</span>
         <button class="ios-feed-add" type="button" aria-label=${t("iosFeed.add", language, { feed: row.feedIndex + 1 })}
           @click=${() => pendingYarn() ? assignYarnToFeed(row.feedIndex, feed.yarns.length) : openYarnLibraryForAsset()}>
           ${glyph("plus")}</button></th>` : ""}
@@ -133,7 +132,7 @@ function yarnRow(row, feed, language) {
       <span class="ios-yarn-dot" style=${`--yarn-color:${asset?.color ?? "#9A9AA0"}`}></span><span>${asset?.name ?? "—"}</span>
     </button></td>
     <td>${iosMenu({ id: `ios-length-mode-${row.feedIndex}-${row.yarnIndex}`, label: t("iosFeed.mode", language), className: "ios-menu-text",
-      triggerContent: html`${t(`camProgram.lengthMode.${input.lengthInputMode}`, language)} ${glyph("menu")}`,
+      triggerContent: html`<span>${t(`camProgram.lengthMode.${input.lengthInputMode}`, language)}</span> ${glyph("menu")}`,
       items: ["directTarget", "relaxedWithDraft"].map(mode => ({ label: t(`camProgram.lengthMode.${mode}`, language),
         checked: input.lengthInputMode === mode, action: () => {
           rowNotices.delete(slotKey(row.feedIndex, row.yarnIndex));
@@ -196,6 +195,9 @@ export function feedYarnTable({ pending = false, machineExecutionError = null } 
       <button class="ios-text-button" type="button" @click=${() => dispatch({ pendingYarnId: null })}>${t("common.done", language)}</button></div>` : ""}
     <div class="ios-feed-table-scroller"><table class="ios-feed-table">
       <caption>${t("camProgram.yarnLengthUnit", language)}</caption>
+      <colgroup><col class="ios-feed-col-select" /><col class="ios-feed-col-number" /><col />
+        <col class="ios-feed-col-mode" /><col class="ios-feed-col-length" />
+        <col class="ios-feed-col-solved" /><col class="ios-feed-col-more" /></colgroup>
       <thead><tr><th><input type="checkbox" aria-label=${t("iosFeed.selectAll", language)}
         .checked=${live(feedCount > 0 && selectedFeeds.size === feedCount)}
         ${ref(input => { if (input) input.indeterminate = selectedFeeds.size > 0 && selectedFeeds.size < feedCount; })}

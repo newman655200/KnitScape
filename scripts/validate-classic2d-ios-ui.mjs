@@ -8,7 +8,7 @@ for (const file of ["src/ui/iosControls.js", "src/views/feedYarnTable.js",
   assert.ok(existsSync(file), `U-2 requires ${file}`);
 }
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createServer } from "vite";
 
 // Render the evaluated Lit tree without a browser; invoke the same bound handlers.
@@ -226,8 +226,30 @@ try {
   });
   group("(f) settings inputs save valid integers, clear to null and reject invalid drafts", () => {
     settingsView.openKnittabilitySettings();
+    const needleInput = () => rendered(settingsView.knittabilitySettingsSheet()).find("knittability-machine-needleCount");
+    assert.equal(current().knittabilitySettings.machine.needleCount, null);
+    needleInput().fire("focus");
+    needleInput().fire("input", { value: "1" });
+    assert.equal(current().knittabilitySettings.machine.needleCount, 1, "valid draft applies immediately");
+    needleInput().fire("input", { value: "1.5" });
+    assert.equal(current().knittabilitySettings.machine.needleCount, null, "invalid continuation restores the value before this editing session");
+    assert.equal(needleInput().attrs["aria-invalid"], "true");
+    assert.match(rendered(settingsView.knittabilitySettingsSheet()).markup, /请输入正整数，或留空/);
+    needleInput().fire("input", { value: "12" });
+    assert.equal(current().knittabilitySettings.machine.needleCount, 12);
+    assert.equal(needleInput().attrs["aria-invalid"], "false");
+    needleInput().fire("blur");
+    needleInput().fire("focus");
+    needleInput().fire("input", { value: "1" });
+    needleInput().fire("input", { value: "", validity: { badInput: true } });
+    assert.equal(current().knittabilitySettings.machine.needleCount, 12, "unfinished exponent restores the new focus baseline");
+    assert.equal(needleInput().attrs["aria-invalid"], "true");
+    settingsView.openKnittabilitySettings();
+    assert.equal(needleInput().attrs.value, "12");
+    assert.equal(needleInput().attrs["aria-invalid"], "false");
     const input = () => rendered(settingsView.knittabilitySettingsSheet()).find("knittability-machine-trackCount");
     input().fire("input", { value: "4" }); assert.equal(current().knittabilitySettings.machine.trackCount, 4);
+    input().fire("focus");
     for (const value of ["0", "-1", "1.5", "bad"]) {
       input().fire("input", { value }); assert.equal(current().knittabilitySettings.machine.trackCount, 4, value);
     }
@@ -292,6 +314,29 @@ try {
     state.dispatch({ language: 'zh-CN', yarnLibrary: current().yarnLibrary.map(asset => asset.id === usedYarnId ? { ...asset, name } : asset) });
     assert.ok(rendered(feedView.feedYarnTable()).markup.includes(name));
     assert.ok(rendered(libraryView.yarnLibraryWorkspace()).markup.includes(name));
+  });
+  group("(i) view templates retain ownership of text and markup nodes", () => {
+    for (const directory of ["src/views", "src/ui"]) {
+      for (const file of readdirSync(directory).filter(file => file.endsWith(".js"))) {
+        assert.doesNotMatch(readFileSync(`${directory}/${file}`, "utf8"), /\.(textContent|innerHTML|innerText)\s*=/,
+          `${directory}/${file} must not overwrite Lit-managed content`);
+      }
+    }
+  });
+  group("(j) stacked site scrolling overrides the global ID overflow rule", () => {
+    const css = readFileSync("styles.css", "utf8");
+    const media = css.match(/@media\s*\(max-width:\s*1099px\)\s*\{/g) ?? [];
+    assert.ok(media.length, "1099px media query exists");
+    const blocks = [...css.matchAll(/@media\s*\(max-width:\s*1099px\)\s*\{/g)].map(match => {
+      let depth = 1, end = match.index + match[0].length;
+      for (; depth && end < css.length; end++) {
+        if (css[end] === "{") depth++;
+        else if (css[end] === "}") depth--;
+      }
+      return css.slice(match.index + match[0].length, end - 1);
+    });
+    assert.ok(blocks.some(block => /\[data-ui="ios"\]#site\.ios-classic-site\s*\{[^}]*overflow-y:\s*auto/.test(block)),
+      "stacked overflow-y:auto has the specified ID-level specificity inside the media query");
   });
   console.log(`classic2d-ios-ui: ${groups}/${groups} groups passed; (a)-(f),(h), real SOP, issue positioning and actual UI handlers.`);
 } finally { runtime?.stopSimulation(); registry?.clear(); await server.close(); delete globalThis.window; delete globalThis.document; }

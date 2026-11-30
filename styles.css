@@ -968,6 +968,8 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 [data-ui="ios"] .ios-site-logo { display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 7px; }
 [data-ui="ios"] .ios-site-title { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
 [data-ui="ios"] .ios-taskbar-navigation { display: flex; align-items: center; gap: 14px; flex: none; }
+[data-ui="ios"].ios-taskbar .ios-seg { flex: none; }
+[data-ui="ios"].ios-taskbar .ios-seg button { flex: none; width: max-content; }
 [data-ui="ios"] .ios-taskbar-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; flex: none; }
 [data-ui="ios"] .ios-taskbar-action { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ios-label); font-size: 13px; white-space: nowrap; }
 [data-ui="ios"] .ios-taskbar-action:hover,
@@ -1076,30 +1078,41 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 [data-ui="ios"] .ios-feed-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; }
 [data-ui="ios"] .ios-feed-notice { margin-right: auto; color: var(--ios-sec); font-size: 12px; }
 [data-ui="ios"] .ios-feed-table-scroller { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
-[data-ui="ios"] .ios-feed-table { width: 100%; min-width: 610px; border-collapse: collapse; font-size: 13px; }
-[data-ui="ios"] .ios-feed-table caption { padding: 4px 3px; color: var(--ios-sec); font-size: 11px; text-align: left; }
-[data-ui="ios"] .ios-feed-table thead th { position: sticky; top: 0; z-index: 1; background: var(--ios-card); color: var(--ios-sec); font-size: 11px; font-weight: 400; text-align: left; }
+[data-ui="ios"] .ios-feed-table { width: 100%; min-width: 520px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+[data-ui="ios"] .ios-feed-col-select { width: 24px; }
+[data-ui="ios"] .ios-feed-col-number { width: 60px; }
+[data-ui="ios"] .ios-feed-col-mode { width: 98px; }
+[data-ui="ios"] .ios-feed-col-length { width: 132px; }
+[data-ui="ios"] .ios-feed-col-solved { width: 78px; }
+[data-ui="ios"] .ios-feed-col-more { width: 40px; }
+[data-ui="ios"] .ios-feed-table caption { padding: 4px 3px; color: var(--ios-sec); font-size: 12px; text-align: left; }
+[data-ui="ios"] .ios-feed-table thead th { position: sticky; top: 0; z-index: 1; background: var(--ios-card); color: var(--ios-sec); font-size: 12px; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
 [data-ui="ios"] .ios-feed-table td,
 [data-ui="ios"] .ios-feed-table th { height: 36px; padding: 5px 3px; border-bottom: 1px solid var(--ios-sep); vertical-align: middle; }
-[data-ui="ios"] .ios-feed-table th[scope="rowgroup"] { min-width: 54px; font-weight: 400; text-align: left; }
+[data-ui="ios"] .ios-feed-table th[scope="rowgroup"] { font-weight: 400; text-align: center; }
 [data-ui="ios"] .ios-feed-table th[scope="rowgroup"] > span { white-space: nowrap; }
+[data-ui="ios"] .ios-feed-number { display: none; }
 [data-ui="ios"] .ios-feed-table tr[data-selected="true"] { background: #F1F7FE; }
-[data-ui="ios"] .ios-feed-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--ios-tint); }
+[data-ui="ios"] .ios-feed-table input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--ios-tint); }
 [data-ui="ios"] .ios-feed-add { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--ios-tint-bg); color: var(--ios-tint-text); }
-[data-ui="ios"] .ios-yarn-pill { display: inline-flex; align-items: center; gap: 5px; max-width: 130px; min-height: 28px; padding: 3px 7px; border: 0; border-radius: 14px; background: var(--ios-well); color: var(--ios-label); font-size: 13px; }
+[data-ui="ios"] .ios-yarn-pill { display: inline-flex; align-items: center; gap: 5px; max-width: min(130px, 100%); min-height: 28px; padding: 3px 7px; border: 0; border-radius: 14px; background: var(--ios-well); color: var(--ios-label); font-size: 13px; }
 [data-ui="ios"] .ios-yarn-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-ui="ios"] .ios-yarn-dot { display: inline-block; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--yarn-color); }
-[data-ui="ios"] .ios-length-inputs { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; font-variant-numeric: tabular-nums; }
-[data-ui="ios"] .ios-length-number { width: 50px; min-width: 0; height: 28px; padding: 2px 4px; border: 0; border-radius: 6px; background: var(--ios-well); color: var(--ios-label); text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; appearance: textfield; }
+[data-ui="ios"] .ios-feed-table .ios-menu-text { width: 100%; gap: 3px; min-height: 28px; height: auto; padding: 4px 2px; white-space: normal; }
+[data-ui="ios"] .ios-feed-table .ios-menu-text > span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+[data-ui="ios"] .ios-feed-table .ios-menu-text > svg { flex-shrink: 0; }
+[data-ui="ios"] .ios-length-inputs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; font-variant-numeric: tabular-nums; }
+[data-ui="ios"] .ios-length-number { flex: none; width: 40px; min-width: 0; height: 28px; padding: 2px 4px; border: 0; border-radius: 6px; background: var(--ios-well); color: var(--ios-label); text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; appearance: textfield; }
+[data-ui="ios"] .ios-length-number[data-length-field="draftRatio"] { width: 32px; }
 [data-ui="ios"] .ios-length-inputs output { white-space: nowrap; }
-[data-ui="ios"] .ios-solver-button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 3px; border: 0; background: transparent; color: var(--ios-tint-text); font-size: 13px; font-variant-numeric: tabular-nums; }
+[data-ui="ios"] .ios-solver-button { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 3px; border: 0; background: transparent; color: var(--ios-tint-text); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 [data-ui="ios"] .ios-status-dot { display: inline-block; flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #7C7C82; }
 [data-ui="ios"] .ios-dot-green { background: #248A3D; }
 [data-ui="ios"] .ios-dot-blue { background: #0066D6; }
 [data-ui="ios"] .ios-dot-orange { background: #C75F00; }
 [data-ui="ios"] .ios-dot-red { background: #C4130A; }
 [data-ui="ios"] .ios-dot-gray { background: #7C7C82; }
-[data-ui="ios"] .ios-row-notice { display: block; color: var(--ios-error); font-size: 12px; }
+[data-ui="ios"] .ios-row-notice { display: block; color: var(--ios-error); font-size: 12px; overflow-wrap: anywhere; }
 [data-ui="ios"] .ios-row-notice:empty { display: none; }
 [data-ui="ios"] .ios-feed-assignment { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; padding: 8px; margin-bottom: 8px; border-radius: 8px; background: var(--ios-tint-bg); color: var(--ios-tint-text); font-size: 13px; line-height: 1.4; }
 [data-ui="ios"] .ios-feed-assignment button { flex-shrink: 0; }
@@ -1121,6 +1134,7 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 [data-ui="ios"] .ios-final-header h2 { margin: 0 auto 0 0; color: var(--ios-label); font-size: 17px; font-weight: 600; }
 [data-ui="ios"] .ios-final-header .simulation-yarn-view { min-width: 0; margin-left: auto; }
 [data-ui="ios"] .ios-final-header select { max-width: 140px; min-width: 0; height: 28px; padding: 0 4px; border: 0; background: transparent; color: var(--ios-tint-text); font-size: 13px; }
+[data-ui="ios"] .ios-final-header select:disabled { color: var(--ios-sec); opacity: 1; cursor: default; }
 [data-ui="ios"] .ios-final-well { position: relative; display: flex; flex: 1; min-height: 220px; border-radius: 14px; background: #2C2C2E; overflow: hidden; }
 [data-ui="ios"] .ios-final-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 28px 70px; color: #C7C7CC; text-align: center; pointer-events: none; }
 [data-ui="ios"] .ios-final-empty h3 { margin: 0; color: #fff; font-size: 20px; font-weight: 600; }
@@ -1143,6 +1157,11 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 [data-ui="ios"] .operation-demo-hint,
 [data-ui="ios"] .operation-demo-unavailable { color: var(--ios-sec); }
 
+@media (max-width: 1599px) {
+  [data-ui="ios"] .ios-feed-col-number { width: 36px; }
+  [data-ui="ios"] .ios-feed-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  [data-ui="ios"] .ios-feed-number { display: inline; }
+}
 @media (min-width: 1100px) and (max-width: 1399px) {
   [data-ui="ios"] .ios-classic-sidebar { flex-basis: 300px; width: 300px; padding: 18px 14px; }
   [data-ui="ios"] .ios-classic-main { padding: 12px; gap: 12px; }
@@ -1153,7 +1172,7 @@ button.operation-demo-chip { flex-direction: column; gap: 0.05rem; min-width: 2.
 @media (max-width: 1099px) {
   [data-ui="ios"].ios-taskbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
   [data-ui="ios"] .ios-taskbar-navigation { order: 3; flex: 0 0 100%; flex-wrap: wrap; gap: 8px; }
-  [data-ui="ios"].ios-classic-site { flex-direction: column; overflow-y: auto; }
+  [data-ui="ios"]#site.ios-classic-site { flex-direction: column; overflow-y: auto; }
   [data-ui="ios"]#chart-pane { width: 100%; flex: none; overflow: visible; }
   [data-ui="ios"] #chart-layout,
   [data-ui="ios"] #chart-workspace { flex: none; width: 100%; overflow: visible; }

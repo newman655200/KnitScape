@@ -123,3 +123,17 @@
 4. 执行者自己实现中的错误（检查没过、浏览器自测发现问题）不必停下，修复后继续，并在提交信息里写明。
 
 ## 8. 执行记录（Codex 填写；架构师后续裁定和审查意见也原文追加在此）
+
+### 架构师裁定（2026-11-30，W1-1 停止记录 @ df0a940）
+
+1. 结论：停止正确。§3.4 中“旧的求解结果保留显示（变淡）”把一个不存在的行为当成了现有行为，是任务书错误。核对属实：纱长编辑时 action 立即清空 `yarnLengthSolverResults`，表格按当前目标和输入签名匹配结果，`validate-preview-mode-isolation` 要求待更新时结果为 `[]`；另外 `simulationPreviewHost.js` 的 `invalidate()` 会清空画布，最终织物现在也没有被保留。
+2. **每路纱线表：沿用现状，不保留旧数值。** 待更新期间表格照旧显示“待更新”提示和待更新脚注，求解值列显示 `—`。§3.4 第一句改为：“待更新期间旧的最终织物保留显示（变淡）；每路纱线表沿用现有的待更新显示，不显示上一份求解数值。”不改 `singleJerseyCamProgram.js`、`feedYarnTable.js`、`yarnLengthSolverFeedback.js`，不改现有断言。
+3. **最终织物：保留上一张图。** 计算放进 Worker 后，待更新会持续几秒到一分半钟，画布一直是空白不可接受。修改 `simulationPreviewHost.js`：`invalidate()` 只挂起渲染并把状态设为 pending，**不清空画布**；待更新期间保留最后一次绘制的画面，由现有的 `opacity: 0.35` 变淡；新结果到达后照常重绘。以下情况仍清空：切换工作台模式、`projectGeneration` 改变（现有 `releaseAll`）、计算出错导致没有可用快照、机器配置错误。待更新期间的外观改动（缩放、翻面、查看纱线等）不重绘旧快照，新结果到达后按最新外观绘制。PBR + 2.5D 页同理：保留上一张图，状态行照旧显示等待文字。如果有现有检查要求 `invalidate()` 清空画布，按停止条件 2 停下报告。
+4. 文件范围在任务书 §4 的基础上只增加 `simulationPreviewHost.js` 中上一条所需的改动（任务书已列为“必要时”）。其他显示层文件不改。
+5. 浏览器自测增加：200 × 200 下改一个纱长后，到结果到达前，最终织物显示旧图（变淡，不是空白）；表格显示待更新、求解值 `—`；结果到达后图和数值一起更新。
+6. Worker 的创建在生产代码里必须写成 Vite 能识别的字面形式 `new Worker(new URL("./yarnSimulationWorker.js", import.meta.url), { type: "module" })`；检查脚本的假 Worker 通过注入工厂函数替换，不要让 `Worker` 变成变量。build 后在提交信息里写出 Worker 产物的文件名与体积，确认它是独立文件。
+7. 其余要求不变：§3.5 的数字、§4 (a)–(e)、全量 validate 53 项与 build、ui-preview 更新后停下。
+
+### 第二次执行记录（Codex，2026-11-30）
+
+已核对 `main @ df0a940`、已跟踪文件干净和裁定 SHA-256，并从草稿继续实现。§4(a)–(e)、全量 validate 53/53（golden-eval 7/7）和 build 均通过；独立 Worker 为 `yarnSimulationWorker-0fe4bb3a.js`，44,909 bytes。500 × 500 连续计算发生 Chrome renderer OOM，实际浏览器验收未通过；完整耗时、Crashpad 证据和需要调整的传输/快照所有权边界见 [W1_1_MEMORY_STOP_REPORT](W1_1_MEMORY_STOP_REPORT.md)。按 §4 范围限制停止，草稿存 W1-1 归档 `implementation-draft-after-ruling/`，本次只交付文档记录，不交付功能、不更新 ui-preview，等待架构师裁定，不开始后续任务。

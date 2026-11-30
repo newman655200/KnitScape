@@ -160,3 +160,13 @@ C1-0 是纯文档步骤：不跑 validate 和 build；提交只含 `docs/C1_PATT
    - 5.4 范围：只改 `src/components/runSimulation.js`、`src/i18n/translations.js`、`styles.css`（一个选择器）、上面选中的一个检查脚本、必要时 `src/codeGuide/generatedLines.json`、`docs/ARCHITECTURE.md`、`docs/NEXT_TASK.md`，以及 §5 的原文追加。其他文件一律不改；需要改其他文件才能完成时，停下回报。
    - 5.5 验证：全量 `npm run validate` 50/50（含 golden-eval 7/7、sop-machine-preview-input）、`npm run build` 退出 0。不跑 `golden:fabric-form-solve`。
    - 5.6 回报写进提交信息：validate / build 结果、范围、选了哪个检查脚本以及新增断言条数、code-guide 是否重新生成、偏离（没有就写“无”）。
+
+### 架构师审查（2026-11-30，C1-2 @ 77967eb，ui-preview @ 5d75246）
+
+1. 结论：C1-2 通过，C1 全部完成。
+2. 核对：
+   - 提交 `77967eb`，8 个文件 +143 / −26，全在第 5.4 条允许范围内；§5 追加 46 行，用附件头部 12 行拼回得 57 行，SHA-256 `368925303d45432aa0b44b5d40c1002a8485ccb2f7f67b73f1f5301c8d646748`，与附件一致。
+   - 代码：空状态判断 `!machine && !pending && !machineExecutionError` 与 `pbrWorkbench.js` 相同；`<p class="simulation-empty-state">` 在 `#sim-after-container` 内；空态不调用 `yarnLengthSolverFeedback()`；演示模板只在空态时外包 `<fieldset disabled>`；四语文字与要求逐字相同；CSS 只把选择器加进 `.pbr-empty-state` 规则；ARCHITECTURE 第 131 行已改；code-guide 6 个 simulation 行号重新生成。
+   - 检查：`validate:single-jersey-execution-integration` 去掉反馈与 i18n 空桩、改用真实组件；新增空排针、null 三角两种情况 × 四语，配置错误仍为 INVALID，真实 SOP 导入后无空状态；旧断言未删未放宽。
+3. 浏览器验收（云端 headless Chrome，1600×1000 与 1280×800，ui-preview `5d75246`）：首次打开空状态位于最终织物区正中、无纱长求解反馈、演示勾选框不可用（强制点击仍未勾选）、查看纱线不可用；设置中切换四种语言文字均正确；导入 SOP 后空状态消失、反馈 VALIDATED、三层画布有内容；新建后回到空状态，PBR 页同样为空状态；1280 宽仍居中；页面无报错（只有测试服务器的 favicon 404）。
+4. 只记录：先勾选“机器动作演示”再新建时，勾选框保持“已勾选 + 不可用”，并显示“当前没有可用的机器预览……”，最终织物区因此变矮（817 → 775 px）；再导入 SOP 后演示自动恢复勾选。原因是 `operationDemoEnabled` 为模块变量，新建不重置。已列入 U1+U2 任务书 §4.3（新建、导入、三角变为 null、排针变为空时自动关闭演示）。

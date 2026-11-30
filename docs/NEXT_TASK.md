@@ -199,3 +199,5 @@ M1 立项：三角 / 排针可织性检查（单面），M1-1 算法与检查，
 U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK。
 
 2026-11-30：U1+U2 任务栏与 Classic 2D iOS 改版完成；U-3（`73135ef`，ui-preview `7f42e15`）已获架构师复核通过，U-4 完成架构、样式指南与交接文档收尾，本轮纯文档未跑 validate/build、未更新 ui-preview；仅记录的界面遗留问题及复核原文见 [U1U2_CLASSIC2D_IOS_TASK](U1U2_CLASSIC2D_IOS_TASK.md) §10，后续工作须另行批准。
+
+2026-11-30：W1-1 已开始实现，因 §3.4 保留旧求解数值显示需要修改 §4 白名单外的显示层文件而停止；任务书原文见 [W1_YARN_SIMULATION_WORKER_TASK](W1_YARN_SIMULATION_WORKER_TASK.md)，证据与裁定事项见 [W1_1_STOP_REPORT](W1_1_STOP_REPORT.md)。草稿已归档，未交付功能、未跑全量 validate/build、未更新 ui-preview，等待架构师裁定。

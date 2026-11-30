@@ -197,3 +197,5 @@ M1 立项：三角 / 排针可织性检查（单面），M1-1 算法与检查，
 2026-11-30：C1-2 完成 Classic 未配置机器空状态、四语提示、禁用演示勾选框及毛羽架构说明更正；全量 validate 50/50（含 golden-eval 7/7、SOP 基准）、build 退出 0，按 C1_PATTERN_REMOVAL_TASK §5 审查要求停下等架构师复核。
 
 U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK。
+
+2026-11-30：U1+U2 任务栏与 Classic 2D iOS 改版完成；U-3（`73135ef`，ui-preview `7f42e15`）已获架构师复核通过，U-4 完成架构、样式指南与交接文档收尾，本轮纯文档未跑 validate/build、未更新 ui-preview；仅记录的界面遗留问题及复核原文见 [U1U2_CLASSIC2D_IOS_TASK](U1U2_CLASSIC2D_IOS_TASK.md) §10，后续工作须另行批准。

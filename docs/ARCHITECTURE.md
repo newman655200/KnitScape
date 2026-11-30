@@ -1,6 +1,6 @@
 # KnitScape 当前架构与边界
 
-核对日期：2026-11-29（Asia/Shanghai）。**FACT**：分支 `main`；本次 Layer 4 与界面生命周期代码核对基线为 T6a-3d 提交 `e2174be8f605ae5eabb97a385cde622a0db4f4a0`。Layer 3 保留 R4 后的说明；历史报告的 HEAD、工作区状态和验收结果仍只代表各自记录时点。本轮 T6a-4 为纯文档，不运行 validate/build。
+核对日期：2026-11-30（Asia/Shanghai）。**FACT**：分支 `main`；本次任务栏与 Classic 2D 文档核对基线为 U-3 提交 `73135efd4707e5179a8a1c4a63fe8e878b1bae76`。Layer 3 保留 R4 后的说明；Layer 4 与面料纹理工作台生命周期保留 T6a-3d 提交 `e2174be8f605ae5eabb97a385cde622a0db4f4a0` 的核对记录。历史报告的 HEAD、工作区状态和验收结果仍只代表各自记录时点。本轮 U-4 为纯文档，不运行 validate/build。
 
 **当前阶段（2026-11-29）**：SOP-001 工艺已确认，纱长已闭合（16 槽收敛）。2026-11-21 移除了此前的三维试验实现；随后建立独立的 T1 普通纬平针周期求解器，完成 R1/R4 重构与 T6a 纹理链。当前实现与扩展边界见下文 Layer 3、Layer 4 和 [NEXT_TASK](NEXT_TASK.md)。T6a 只读第 3 层结果，交付两面面料贴图、带毛羽单根纱线贴图及独立工作台，不表示 T2 氨纶、T3 集圈或罗纹几何已经实现。证据分类与物理数据来源原则统一见 [PROCESS_VALIDATION.md](PROCESS_VALIDATION.md)。
 
@@ -185,19 +185,47 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 
 元数据保存输入及原 provenance、求解状态和密度/克重、毫米尺寸、像素密度、视角/法线/高度约定、纱线来源与 UV 诊断、毛羽参数/种子和覆盖诊断。工作台结构输入、毛羽设置与结果仅存运行时，不写入项目包或纱线库。
 
-## 网页端界面风格（iOS v1，逐页迁移）
+## 网页端界面与共享控件（iOS v1）
 
-规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。新样式只写在 [styles.css](../styles.css) 末尾以 `[data-ui="ios"]` 开头的一段，页面根元素加 `data-ui="ios"` 后启用。目前只有面料纹理页迁移。全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。用户于 2026-11-29 决定：下一批：任务栏（U1）与 Classic 2D 的三角座 / 排针、纱线库（U2）。先出效果图，再写任务书；本文不表示该批已实现。
+规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。面料纹理页、任务栏、Classic 2D 的三角座 / 排针页与纱线库、设置面板及新建确认框已完成迁移；U-3 的架构师浏览器复核记录见 [U1U2_CLASSIC2D_IOS_TASK.md](U1U2_CLASSIC2D_IOS_TASK.md) §10。新样式在 [styles.css](../styles.css) 的 `[data-ui="ios"]` 作用域内启用；全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。PBR 页仅迁移了材质编辑入口，导出弹窗、调试面板与 code-guide 覆盖层仍保留原样式。
+
+[view.js](../src/views/view.js) 组合任务栏、全局面板与工作区。Classic 2D 机器页由左侧预览设置 / 排针 / 可织性检查、中间三角与每路纱线表、右侧最终织物组成；纱线库由列表与详情组成。两页的 `#site` 分别使用 `ios-classic-site`、`ios-library-site` 和 `data-ui="ios"`。视图消费现有状态与计算结果，通过 action 修改输入，不复制 Machine Domain 或求解规则。
+
+| 视图 / 共享模块 | 职责与边界 |
+|---|---|
+| [feedYarnTable.js](../src/views/feedYarnTable.js) | 合并每路纱线分配、输入方式、纱长 / 牵伸与模型求解反馈；消费 `getYarnLengthFeedbackRows()` 的当前结果。维护勾选路的界面状态，结构 revision 改变时清空；显示待分配纱线提示，并打开批量或求解详情面板。 |
+| [knittabilityPanel.js](../src/views/knittabilityPanel.js) | 按 Cam、排针、machine、limits 的对象引用缓存 `checkSingleJerseyKnittability()` 结果；三角缺失或排针为空时不检查。按 code / locations / details 组装四语文字、统计和定位高亮，不用界面逻辑重算机器动作。 |
+| [knittabilitySettingsSheet.js](../src/views/knittabilitySettingsSheet.js) | 六项机台值与工艺上限的编辑面板，通过 `setKnittabilitySetting()` 保存；空值表示未填。逐键更新时保留聚焦前值，非法中间输入恢复该值；设置只影响可织性检查。 |
+| [yarnLengthBatchSheet.js](../src/views/yarnLengthBatchSheet.js) | “选纱线 → 设置纱长”两步流程：从领域函数读取候选、共同值与逐槽修改预览，确认时调用 `applyYarnLengthBatchByFeeds()`。面板保留错误与草稿；过期的分配结构拒绝提交并通知表格清空勾选。 |
+| [yarnLengthDetailsSheet.js](../src/views/yarnLengthDetailsSheet.js) | 从同一反馈行读取目标、求解值、状态、应用情况、原因与模型可解范围；仅展示，不再次求解或保存旧结果。 |
+| [yarnLibrary.js](../src/views/yarnLibrary.js) | 重写为列表 / 详情，复用原查询、资产与材质 action。选中资产只存视图状态；详情承载改名、分类、纯色、PBR 导入 / 替换 / 清除、物理重复长度、用路汇总与受保护的删除。“分配到路…”设置既有 `pendingYarnId` 后回机器页；`openYarnLibraryForAsset(id = null)` 供表格和 PBR 页定位详情。 |
+| [iosControls.js](../src/ui/iosControls.js) | 共享 `iosDialog`、`iosMenu`、`iosSegment`、`iosStepper` 及针型配色。原生 dialog / popover 承担显示与键盘生命周期；菜单触发按钮带 `popovertarget`，再次触发会关闭。dialog 关闭时仅在原触发节点仍连接的情况下恢复焦点；组件不拥有业务状态。 |
+
+[pbrWorkbench.js](../src/views/pbrWorkbench.js) 保留预览、原二维长度摘要、求解反馈和性能档位。材质编辑只在纱线库详情保留一处；PBR 页“去纱线库”携带当前有效的纱线筛选，全部或失效筛选回到列表第一支。实际交互与已记录的后续界面问题以任务书 §10 为准。
+
+### 可织性设置与按路批量纱长
+
+- [knittabilitySettings.js](../src/domain/knittabilitySettings.js) 是独立纯模块：`DEFAULT_KNITTABILITY_SETTINGS` 深度冻结，`normalizeKnittabilitySettings()` 返回新对象。machine 中 `trackCount / needleCount / feederCount`、limits 中 `maxConsecutiveTucks / maxHeldCourses / maxFloatNeedles` 均只接受 `null` 或正安全整数；缺省整个字段时返回六项全未填，未知键丢弃，不填入假定机台值或工艺上限。
+- [yarnLengthBatch.js](../src/domain/yarnLengthBatch.js) 在原有批量校验函数之外提供 `listYarnLengthBatchChoices()` 与 `planYarnLengthBatchByFeeds()`。前者按所选路的纱线 id 汇总槽位与共同输入；后者核对结构 revision、选择和数值，给出 before / after 修改计划，不修改 Cam。混合输入方式可由本次选择统一；没有目标纱线的路不改，同一纱线的每个槽位均处理。[applyYarnLengthBatchByFeeds](../src/actions/singleJerseyCamProgram.js) 在提交时重新规划并一次 dispatch，界面与 action 共用同一校验规则。
+
+### U1+U2 验证入口
+
+[package.json](../package.json) 登记两个新检查，并由 [validate.mjs](../scripts/validate.mjs) 的 `validate:*` 枚举纳入全量验证；当前共 52 项。下列为检查覆盖范围，U-4 纯文档步骤未运行它们：
+
+- [validate:u1u2-domain](../scripts/validate-u1u2-domain.mjs)：设置规范化、可织性结构化详情、导出 / 包 / 导入往返、新建复位、按路批量选择与规划、原子提交 / 拒绝、输入不可变性。
+- [validate:classic2d-ios-ui](../scripts/validate-classic2d-ios-ui.mjs)：通过 Vite SSR 加载实际 Lit 模板并调用事件处理器，覆盖任务栏、SOP / 问题状态、定位、四语、批量流程、演示复位、设置输入、纱线库材质 / 分配 / 删除保护及 PBR 跳转；另检查模板节点所有权和窄屏滚动选择器。该脚本不开浏览器，不替代浏览器尺寸与交互复核。
 
 ## 状态与持久化 — FACT
 
 | 层 | 当前内容 | 保存边界 |
 |---|---|---|
-| Project facts | 预览针数/行数、YarnAsset、Cam/Feed assignments/targets、排针、Gauge | `getProjectData()` 与 package 字段白名单 |
-| Derived | Machine operations、几何、SolverResult、PreviewValidity、统计与缓存 | 不作为项目事实保存 |
-| UI / runtime | pending Yarn、搜索、批量选择/草稿、`feedYarnStructureRevision`、面板状态 | 不作为项目事实保存 |
+| Project facts | 预览针数/行数、YarnAsset、Cam/Feed assignments/targets、排针、Gauge、`knittabilitySettings` | `getProjectData()` 与 package 字段白名单 |
+| Derived | Machine operations、几何、SolverResult、PreviewValidity、可织性检查结果、统计与缓存 | 不作为项目事实保存 |
+| UI / runtime | pending Yarn、搜索、纱线库选中项、批量选择/草稿、`feedYarnStructureRevision`、面板状态 | 不作为项目事实保存 |
 
-上述数据部分仍共处 `GLOBAL_STATE`；逻辑 ownership 不等于已经物理拆分 State。项目包已有 `format=knitscape, version=2`，机器字段已可保存/导入。C1-1 按已批准裁定忽略旧组织内容；包中旧组织字段只在导出时生成兼容壳。纯 Pattern-only JSON 提示后不导入。新建经确认后清空机器设置、恢复 Gauge 32 与预览 48×60，保留 Yarn Library 及资源；撤销暂时移除。
+上述数据部分仍共处 `GLOBAL_STATE`；逻辑 ownership 不等于已经物理拆分 State。项目包沿用既有 `format=knitscape`、版本及 capability 选择规则，机器字段已可保存/导入。C1-1 按已批准裁定忽略旧组织内容；包中旧组织字段只在导出时生成兼容壳。纯 Pattern-only JSON 提示后不导入。新建经确认后清空机器设置与可织性检查设置、恢复 Gauge 32 与预览 48×60，保留 Yarn Library 及资源；撤销暂时移除。
+
+`knittabilitySettings` 通过 [projectPackage.js](../src/actions/projectPackage.js) 的 `OPTIONAL_PROJECT_FIELDS` 纳入保存，未加到旧包必填的 `PROJECT_FIELDS`。`prepareProjectForSave()` 保存规范化后的六项；导入旧文件缺少该字段时恢复全部未填，字段非法则拒绝且不更新项目状态，新建也恢复全部未填。这个可选字段不提升项目版本、不新增 `requiredCapabilities`；它只为可织性检查提供输入，不改变机器动作或几何求解。
 
 证据：[export 白名单](../src/actions/exporters.js)、[package](../src/actions/projectPackage.js)、[import / newPattern](../src/actions/importers.js)、[State revision](../src/state.js)。完整含 Cam 项目替换会重建运行时 revision，不能从导入文件恢复旧批量选择身份。
 

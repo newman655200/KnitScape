@@ -20,6 +20,7 @@ export function getProjectData() {
     needleArrangement: GLOBAL_STATE.needleArrangement,
     needleArrangementInputs: GLOBAL_STATE.needleArrangementInputs,
     machineGauge: GLOBAL_STATE.machineGauge,
+    knittabilitySettings: GLOBAL_STATE.knittabilitySettings,
   });
 }
 

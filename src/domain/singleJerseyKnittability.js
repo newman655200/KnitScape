@@ -34,8 +34,29 @@ function emptyStats() {
   };
 }
 
-function makeIssue(code, severity, message, locations = [], count = Math.max(1, locations.length)) {
-  return { code, severity, message, locations, count };
+function makeIssue(code, severity, message, locations = [], count = Math.max(1, locations.length), details) {
+  return { code, severity, message, locations, count, ...(details === undefined ? {} : { details }) };
+}
+
+// Presentation metadata only; the machine resolver still decides validity.
+function machineConfigurationDetails(camProgram, needleArrangement) {
+  const tracks = camProgram?.tracks;
+  if (camProgram == null || (Array.isArray(tracks) && tracks.length === 0)) {
+    return { kind: "CAM_MISSING" };
+  }
+  if (Array.isArray(needleArrangement) && needleArrangement.length === 0) {
+    return { kind: "ARRANGEMENT_EMPTY" };
+  }
+  if (Array.isArray(tracks) && Array.isArray(needleArrangement)) {
+    let needleType = tracks.length;
+    for (const type of needleArrangement) {
+      if (Number.isInteger(type) && type > needleType) needleType = type;
+    }
+    if (needleType > tracks.length) {
+      return { kind: "NEEDLE_TYPE_EXCEEDS_TRACKS", needleType, trackCount: tracks.length };
+    }
+  }
+  return { kind: "OTHER" };
 }
 
 function optionalPositiveInteger(value, name) {
@@ -89,7 +110,10 @@ function longestCircularRun(sequence, matches) {
  * locations.length, except identical pairs and issues without positions have
  * count 1. Feed/type locations are {feed}/{needleType}; unused locations are
  * {track}; limit warnings locate the selected maximum with {needleType, feed}
- * or {feed, needle}. Machine issues have no positions. Only each global maximum
+ * or {feed, needle}, and details {value, limit}. Machine issues have no positions;
+ * details carry their configured/cycle values or missing machine field names.
+ * Invalid configuration details classify the input without replacing validation.
+ * Only each global maximum
  * is compared strictly against its limit; missing limits yield
  * {check: statisticName, reason: "未设上限"}, even if that statistic is null.
  *
@@ -104,7 +128,10 @@ function longestCircularRun(sequence, matches) {
  * @param {{maxConsecutiveTucks?: number|null, maxHeldCourses?: number|null, maxFloatNeedles?: number|null}|null} [input.limits]
  * @returns {{valid: boolean, cycle: {needles: number, feeds: number, tracksUsed: number, tracksDefined: number}|null,
  *   issues: Array<{code: string, severity: "error"|"warning"|"info", message: string,
- *     locations: Array<{feed?: number, needleType?: number, needle?: number, track?: number}>, count: number}>,
+ *     locations: Array<{feed?: number, needleType?: number, needle?: number, track?: number}>, count: number,
+ *     details?: {kind?: string, needleType?: number, trackCount?: number, value?: number, limit?: number,
+ *       maxNeedleType?: number, needleCount?: number, cycleNeedles?: number, feederCount?: number,
+ *       cycleFeeds?: number, missing?: string[]}}>,
  *   stats: {maxConsecutiveTucks: {value: number, needleType: number, feed: number}|null,
  *     maxHeldCourses: {value: number, needleType: number, feed: number}|null,
  *     maxFloatNeedles: {value: number, feed: number, needle: number}|null},
@@ -113,6 +140,7 @@ function longestCircularRun(sequence, matches) {
 export function checkSingleJerseyKnittability(input = {}) {
   const { camProgram, needleArrangement, machine, limits } = input ?? {};
   const stats = emptyStats();
+  const configurationDetails = machineConfigurationDetails(camProgram, needleArrangement);
   let operations;
   try {
     operations = resolveSingleJerseyOperations(
@@ -128,7 +156,7 @@ export function checkSingleJerseyKnittability(input = {}) {
       issues: [makeIssue(
         KNITTABILITY_ISSUE_CODES.MACHINE_CONFIG_INVALID,
         "error",
-        `三角或排针设置不完整：${error.message}`
+        `三角或排针设置不完整：${error.message}`, [], undefined, configurationDetails
       )],
       stats,
       skippedChecks: [],
@@ -231,28 +259,35 @@ export function checkSingleJerseyKnittability(input = {}) {
         : `针型 ${stat.needleType} 从第 ${stat.feed} 路起`;
       issues.push(makeIssue(code, "warning",
         `${where}的${label}最长为 ${stat.value} ${isFloat ? "针" : "路"}，超过设定上限 ${limit} ${isFloat ? "针" : "路"}。`,
-        [location]));
+        [location], undefined, { value: stat.value, limit }));
     }
   }
 
   const maxNeedleType = used[used.length - 1];
   if (trackCount !== null && maxNeedleType > trackCount) {
     issues.push(makeIssue(C.TRACKS_EXCEEDED, "error",
-      `排针用到最大针型号 ${maxNeedleType}，需要至少 ${maxNeedleType} 个针道，机器只有 ${trackCount} 个。`));
+      `排针用到最大针型号 ${maxNeedleType}，需要至少 ${maxNeedleType} 个针道，机器只有 ${trackCount} 个。`,
+      [], undefined, { maxNeedleType, trackCount }));
   }
   if (needleCount !== null && needleCount % needles !== 0) {
     issues.push(makeIssue(C.NEEDLE_COUNT_NOT_DIVISIBLE, "error",
-      `总针数 ${needleCount} 不能被排针循环 ${needles} 整除，针筒一圈会有一处接缝。`));
+      `总针数 ${needleCount} 不能被排针循环 ${needles} 整除，针筒一圈会有一处接缝。`,
+      [], undefined, { needleCount, cycleNeedles: needles }));
   }
   if (feederCount !== null && feederCount % feeds !== 0) {
     issues.push(makeIssue(C.FEEDER_COUNT_NOT_DIVISIBLE, "error",
-      `总路数 ${feederCount} 不能被三角循环 ${feeds} 整除。这项检查假设三角配置沿机器各路依次循环；软件的路与生产口如何对应仍待工艺确认。`));
+      `总路数 ${feederCount} 不能被三角循环 ${feeds} 整除。这项检查假设三角配置沿机器各路依次循环；软件的路与生产口如何对应仍待工艺确认。`,
+      [], undefined, { feederCount, cycleFeeds: feeds }));
   }
   const unknown = [[trackCount, "针道数"], [needleCount, "总针数"], [feederCount, "总路数"]]
     .filter(([value]) => value === null)
     .map(([, label]) => label);
   if (unknown.length > 0) {
-    issues.push(makeIssue(C.MACHINE_VALUE_UNKNOWN, "info", `未检查：${unknown.join("、")}。`));
+    const missing = [[trackCount, "trackCount"], [needleCount, "needleCount"], [feederCount, "feederCount"]]
+      .filter(([value]) => value === null)
+      .map(([, key]) => key);
+    issues.push(makeIssue(C.MACHINE_VALUE_UNKNOWN, "info", `未检查：${unknown.join("、")}。`,
+      [], undefined, { missing }));
   }
 
   return {

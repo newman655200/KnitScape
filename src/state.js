@@ -7,6 +7,7 @@ import { createYarnAsset } from "./domain/yarnLibrary.js";
 import { PREVIEW_VALIDITY } from "./simulation/previewValidity.js";
 import { hasFeedYarnStructureChanged } from "./domain/feedYarnStructure.js";
 import { validateMachineGauge } from "./domain/machineGauge.js";
+import { normalizeKnittabilitySettings } from "./domain/knittabilitySettings.js";
 
 let GLOBAL_STATE = {
   language: getInitialLanguage(),
@@ -25,6 +26,7 @@ let GLOBAL_STATE = {
   texturePerformanceMode: TEXTURE_PERFORMANCE_MODES.AUTO,
   texturePreviewInteractionActive: false,
   machineGauge: DEFAULT_MACHINE_GAUGE,
+  knittabilitySettings: normalizeKnittabilitySettings(),
   // Derived from the current machine preview; excluded from project persistence.
   yarnLengthSolverResults: [],
   previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW,

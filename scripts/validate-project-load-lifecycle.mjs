@@ -375,7 +375,7 @@ try {
     const data = getProjectData();
     assert.deepEqual(Object.keys(data).sort(), ["width", "height", "repeats", "yarnPalette",
       "yarnSequence", "yarnPlies", "yarnLibrary", "singleJerseyCamProgram",
-      "needleArrangement", "needleArrangementInputs", "machineGauge"].sort());
+      "needleArrangement", "needleArrangementInputs", "machineGauge", "knittabilitySettings"].sort());
     const opened = await readProjectPackage(await createProjectPackage(data));
     try {
       assert.deepEqual(Object.keys(opened.project).sort(), [...Object.keys(data), "format", "version"].sort());

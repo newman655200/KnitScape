@@ -1,7 +1,7 @@
 import { dispatch, GLOBAL_STATE } from "../state.js";
 import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
 import { normalizeYarnLengthFields, resolveYarnLengthInput, validateYarnLengthInput } from "../domain/yarnLengthInput.js";
-import { preflightYarnLengthBatch } from "../domain/yarnLengthBatch.js";
+import { planYarnLengthBatchByFeeds, preflightYarnLengthBatch } from "../domain/yarnLengthBatch.js";
 import { PREVIEW_VALIDITY } from "../simulation/previewValidity.js";
 
 const DEFAULT_TRACK_COUNT = 4;
@@ -282,6 +282,32 @@ export function setSingleJerseyFeedYarnLengths(selection, value) {
   dispatch({ singleJerseyCamProgram: { ...camProgram, feeds }, yarnLengthSolverResults: [],
     previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
   return { ok: true, operation: "SET", value: preflight.value, updatedCount: preflight.targets.length };
+}
+
+export function applyYarnLengthBatchByFeeds(request) {
+  const camProgram = GLOBAL_STATE.singleJerseyCamProgram;
+  const plan = planYarnLengthBatchByFeeds(camProgram, request, GLOBAL_STATE.feedYarnStructureRevision);
+  if (!plan.ok) return plan;
+  const changes = new Map();
+  for (const change of plan.changes) {
+    if (!changes.has(change.feedIndex)) changes.set(change.feedIndex, new Map());
+    changes.get(change.feedIndex).set(change.yarnIndex, change.after);
+  }
+  const feeds = camProgram.feeds.map((feed, feedIndex) => !changes.has(feedIndex) ? feed : {
+    ...feed,
+    yarns: feed.yarns.map((yarn, yarnIndex) => {
+      const after = changes.get(feedIndex).get(yarnIndex);
+      if (!after) return yarn;
+      const { yarnLengthCmPer100Needles, relaxedLengthCmPer100Needles, draftRatio, ...remaining } = yarn;
+      return { ...remaining, lengthInputMode: after.lengthInputMode,
+        ...(after.lengthInputMode === "directTarget"
+          ? { yarnLengthCmPer100Needles: after.directTarget }
+          : { relaxedLengthCmPer100Needles: after.relaxedLength, draftRatio: after.draftRatio }) };
+    }),
+  });
+  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds }, yarnLengthSolverResults: [],
+    previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
+  return { ok: true, updatedCount: plan.changes.length };
 }
 
 export function cycleSingleJerseyCamOperation(trackIndex, feedIndex) {

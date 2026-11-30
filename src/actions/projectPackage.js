@@ -1,5 +1,6 @@
 import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
 import { normalizeYarnLengthFields } from "../domain/yarnLengthInput.js";
+import { normalizeKnittabilitySettings } from "../domain/knittabilitySettings.js";
 import { YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
 import { YarnAssetRegistry, yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 
@@ -10,6 +11,7 @@ const MAX_MANIFEST_BYTES = 16 * 1024 ** 2;
 const PROJECT_FIELDS = ["width", "height", "repeats", "yarnPalette", "yarnSequence",
   "yarnPlies", "yarnLibrary", "singleJerseyCamProgram", "needleArrangement",
   "needleArrangementInputs", "machineGauge"];
+const OPTIONAL_PROJECT_FIELDS = ["knittabilitySettings"];
 const RELAXED_LENGTH_CAPABILITY = "relaxed-yarn-length-with-draft-v1";
 
 function projectYarns(project) {
@@ -41,8 +43,9 @@ export function assertProjectCompatibility(project, { packageRequired = false } 
 
 export function prepareProjectForSave(project) {
   // Use the same fact whitelist for JSON and direct package callers.
-  const captured = structuredClone(Object.fromEntries(PROJECT_FIELDS
+  const captured = structuredClone(Object.fromEntries([...PROJECT_FIELDS, ...OPTIONAL_PROJECT_FIELDS]
     .filter(key => Object.hasOwn(project, key)).map(key => [key, project[key]])));
+  captured.knittabilitySettings = normalizeKnittabilitySettings(project.knittabilitySettings);
   const cam = captured.singleJerseyCamProgram;
   if (cam) captured.singleJerseyCamProgram = {
     tracks: cam.tracks,
@@ -185,6 +188,9 @@ export async function readProjectPackage(blob) {
     const project = JSON.parse(await manifest.getData(new TextWriter(), { checkSignature: true }));
     assertProjectCompatibility(project, { packageRequired: true });
     validateProjectFields(project);
+    if (Object.hasOwn(project, "knittabilitySettings")) {
+      project.knittabilitySettings = normalizeKnittabilitySettings(project.knittabilitySettings);
+    }
     project.yarnLibrary = mapAssets(project.yarnLibrary, (map, id, slot) => {
       if (!map.assetRef || map.assetRef !== assetPath(id, slot)) {
         throw new TypeError("Invalid project asset reference.");

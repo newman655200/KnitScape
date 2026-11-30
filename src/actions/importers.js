@@ -4,6 +4,7 @@ import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
 import { normalizeSingleJerseyCamProgram } from "./singleJerseyCamProgram.js";
 import { resolveSingleJerseyOperations } from "../domain/singleJerseyMachine.js";
 import { validateMachineGauge } from "../domain/machineGauge.js";
+import { normalizeKnittabilitySettings } from "../domain/knittabilitySettings.js";
 import { YarnAssetRegistry, yarnAssetRegistry, getYarnPbrAssetRefs } from "../yarnTexture/yarnAssetRegistry.js";
 import { assertProjectCompatibility, migrateYarnLibraryAssets, readProjectPackage } from "./projectPackage.js";
 import { cancelYarnPbrImports } from "./yarnLibrary.js";
@@ -71,6 +72,7 @@ export function loadJSON(patternJSON, assetRegistry = null) {
     validatePreviewDimensions(project);
     action = {
       ...yarnProjectFields(project),
+      knittabilitySettings: normalizeKnittabilitySettings(project.knittabilitySettings),
       workspaceMode: "machine",
       previewNeedleCount: project.width,
       previewCourseCount: project.height,
@@ -117,6 +119,7 @@ export function newPattern() {
     needleArrangement: [],
     needleArrangementInputs: ["", "", "", ""],
     machineGauge: DEFAULT_MACHINE_GAUGE,
+    knittabilitySettings: normalizeKnittabilitySettings(),
     previewNeedleCount: 48,
     previewCourseCount: 60,
     workspaceMode: "machine",

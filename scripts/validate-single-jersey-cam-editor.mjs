@@ -516,10 +516,10 @@ try {
   const dispatchLines = actionSource
     .split(/\r?\n/)
     .filter((line) => line.includes("dispatch("));
-  assert.equal(dispatchLines.length, 7);
+  assert.equal(dispatchLines.length, 8);
   assert.ok(
     dispatchLines.every((line) => line.includes("singleJerseyCamProgram")),
-    "every Cam action dispatch must update only singleJerseyCamProgram."
+    "every Cam action dispatch, including applyYarnLengthBatchByFeeds, must update singleJerseyCamProgram."
   );
 
   assert.match(

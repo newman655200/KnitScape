@@ -363,3 +363,15 @@ ui-preview：<提交 SHA、文件数、无 CNAME>（U-2、U-3）
 - 状态：停止，触发 §8 第 3 条。新 `validate:u1u2-domain` 在读取真实 `public/current-SOP.knitscape` 时失败：`TypeError: Project is missing knittabilitySettings.`，退出 1；旧包缺省设置被新增必填白名单错误拒绝。未调整断言，未自行修复后继续。
 - 实现与新检查草稿已完整保存到 U-1 外档并从工作区恢复，只提交批准原文和停止报告。全量 validate / build 未跑，U-1 未完成；U-2 未开始，ui-preview 未更新。
 - 详见 [U-1 停止报告](archive/u1u2-classic2d-ios-2026-11-30/U-1_STOP_REPORT.md)。等待架构师或用户的继续指令。
+
+### 架构师裁定（2026-11-30，U-1 停止 @ c21e65e）
+
+1. 停止正确：新检查 (b) 在读取真实 SOP 包时失败，没有调整断言。原因是任务书 §3.1 只写了“加入 `PROJECT_FIELDS`”和“缺失 → 默认值”，没有注意到 `PROJECT_FIELDS` 同时是 `validateProjectFields` 的必填清单（架构师疏漏），草稿按字面实现后旧包在 `loadJSON` 之前被拒。
+2. 修正（以本条为准，取代 §3.1 中 `projectPackage.js` 的写法）：
+   - `src/actions/projectPackage.js` 新增 `OPTIONAL_PROJECT_FIELDS = ["knittabilitySettings"]`。`PROJECT_FIELDS` 不变，仍是必填清单，`validateProjectFields` 只检查它。
+   - 保存时捕获 `PROJECT_FIELDS` 与 `OPTIONAL_PROJECT_FIELDS` 中存在的键；`knittabilitySettings` 写入 `normalizeKnittabilitySettings` 的结果。读取时可选字段缺失照常放行；存在时用 `normalizeKnittabilitySettings` 校验，不合法与其他非法字段同样拒绝。`loadJSON` 缺失时取默认值（与 §3.1 相同）。
+   - 不升 `version`、不加 `requiredCapabilities`；R2 的导出白名单断言按批准只增这一个键。
+   - §3.4 (b) 增补两条断言：SOP 包 `readProjectPackage` 成功且读出的 project 不含该键；不含该键的旧版纯 JSON 经 `loadJSON` 得到默认值。其余 (b) 断言不变。
+3. 双份模块实例：同一进程里 `.../knitscape/src/state.js` 与 `.../KnitScape/src/state.js` 被当成两个模块，是工作目录大小写与磁盘不一致造成的。所有命令在大小写与磁盘一致的仓库路径下运行（以 `git rev-parse --show-toplevel` 的输出为准）；新检查对 `src/` 的模块统一经同一个 Vite `ssrLoadModule` 加载，不与直接 `import` 混用。处理后仍出现两份实例时停下回报。
+4. 停止条件 §8 第 3 条补充（本任务 U-1～U-4 适用）：新检查失败时，如果原因是本步自己写的实现有错，并且不改断言、不碰 §2 禁止范围、与任务书和批准文件不冲突就能修好，直接修复后重跑，在回报“偏离任务书”下逐条写明失败现象、原因和修法；只有需要改断言、碰禁止范围，或任务书 / 批准文件本身有矛盾时才停下。现有检查的失败仍按 §8 第 2 条处理。
+5. 回报补充：U-1 回报写明本次失败的修法、修正后 (b) 全部断言的结果，以及全量 validate 51/51、build 退出 0 的实测输出。

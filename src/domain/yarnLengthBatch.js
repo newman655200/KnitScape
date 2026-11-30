@@ -63,3 +63,77 @@ export function preflightYarnLengthBatch(camProgram, selection, value, currentSt
   }
   return { ...targets, value: validation.value };
 }
+
+function selectedFeeds(camProgram, feedIndices) {
+  if (!Array.isArray(feedIndices) || !feedIndices.length) return { ok: false, reason: "NO_FEEDS" };
+  const indices = [...feedIndices];
+  const feedCount = camProgram?.tracks?.[0]?.length ?? 0;
+  if (indices.some(index => !Number.isSafeInteger(index) || index < 0 || index >= feedCount ||
+    !Array.isArray(camProgram?.feeds?.[index]?.yarns))) {
+    return { ok: false, reason: "INVALID_FEED" };
+  }
+  return { ok: true, feedIndices: [...new Set(indices)].sort((a, b) => a - b) };
+}
+
+function lengthSnapshot(yarn) {
+  const input = resolveYarnLengthInput(yarn);
+  return { lengthInputMode: input.lengthInputMode, directTarget: input.directTargetLengthCmPer100Needles,
+    relaxedLength: input.relaxedLengthCmPer100Needles, draftRatio: input.draftRatio,
+    effectiveTarget: input.effectiveTargetLengthCmPer100Needles };
+}
+
+function summarizeCurrent(values) {
+  // Zero is the legacy direct-target unset marker, never a target to prefill.
+  const current = values.map(value => value > 0 ? value : null);
+  if (current.every(value => value === null)) return { state: "unset" };
+  if (current.every(value => value === current[0])) return { state: "same", value: current[0] };
+  return { state: "mixed" };
+}
+
+export function listYarnLengthBatchChoices(camProgram, feedIndices) {
+  const selection = selectedFeeds(camProgram, feedIndices);
+  if (!selection.ok) return [];
+  const choices = new Map();
+  for (const feedIndex of selection.feedIndices) {
+    camProgram.feeds[feedIndex].yarns.forEach((yarn, yarnIndex) => {
+      if (!choices.has(yarn.yarnId)) choices.set(yarn.yarnId, { yarnId: yarn.yarnId, feedIndices: [], slots: [] });
+      const choice = choices.get(yarn.yarnId);
+      if (!choice.feedIndices.includes(feedIndex)) choice.feedIndices.push(feedIndex);
+      choice.slots.push({ feedIndex, yarnIndex });
+    });
+  }
+  return [...choices.values()].map(choice => {
+    const inputs = choice.slots.map(({ feedIndex, yarnIndex }) => lengthSnapshot(camProgram.feeds[feedIndex].yarns[yarnIndex]));
+    const modes = new Set(inputs.map(input => input.lengthInputMode));
+    return { ...choice, lengthInputMode: modes.size === 1 ? inputs[0].lengthInputMode : "MIXED",
+      current: Object.fromEntries(["directTarget", "relaxedLength", "draftRatio"]
+        .map(field => [field, summarizeCurrent(inputs.map(input => input[field]))])) };
+  });
+}
+
+export function planYarnLengthBatchByFeeds(camProgram, request, currentStructureRevision) {
+  if (!Number.isSafeInteger(request?.structureRevision) || request.structureRevision < 0 ||
+    !Number.isSafeInteger(currentStructureRevision) || request.structureRevision !== currentStructureRevision) {
+    return { ok: false, reason: "STALE_ASSIGNMENT_STRUCTURE" };
+  }
+  const selection = selectedFeeds(camProgram, request.feedIndices);
+  if (!selection.ok) return selection;
+  const choice = listYarnLengthBatchChoices(camProgram, selection.feedIndices).find(item => item.yarnId === request.yarnId);
+  if (!choice) return { ok: false, reason: "YARN_NOT_IN_FEEDS" };
+  const mode = request.lengthInputMode;
+  if (mode !== "directTarget" && mode !== "relaxedWithDraft") return { ok: false, reason: "INVALID_LENGTH_INPUT_MODE" };
+  const length = validateYarnLengthInput(mode === "directTarget" ? request.targetLength : request.relaxedLength);
+  if (!length.ok) return { ok: false, reason: "INVALID_YARN_LENGTH" };
+  const next = { lengthInputMode: mode };
+  if (mode === "directTarget") next.yarnLengthCmPer100Needles = length.value;
+  else {
+    const draft = validateYarnLengthInput(request.draftRatio);
+    if (!draft.ok) return { ok: false, reason: "INVALID_DRAFT_RATIO" };
+    next.relaxedLengthCmPer100Needles = length.value;
+    next.draftRatio = draft.value;
+  }
+  const after = lengthSnapshot(next);
+  if (after.effectiveTarget === null) return { ok: false, reason: "INVALID_EFFECTIVE_YARN_LENGTH" };
+  return { ok: true, changes: choice.slots.map(({ feedIndex, yarnIndex }) => ({ feedIndex, yarnIndex,
+    before: lengthSnapshot(camProgram.feeds[feedIndex].yarns[yarnIndex]), after: { ...after } })) };
+}

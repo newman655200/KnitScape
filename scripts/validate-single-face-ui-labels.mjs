@@ -42,7 +42,7 @@ if (!taskbar.includes("companyLogo")) {
   failures.push("taskbar must render the company logo.");
 }
 expectTranslation("针织实验室（单面布）", "taskbar title");
-if (!taskbar.includes('t("taskbar.title"')) {
+if (!/const label = key => t\(key, language\)/.test(taskbar) || !taskbar.includes('label("taskbar.title")')) {
   failures.push("taskbar title must use the taskbar.title translation key.");
 }
 if (/github|源码|branchwelder/i.test(taskbar)) {
@@ -68,7 +68,7 @@ for (const [key, label] of [
   expectTranslation(label, key);
 }
 const camEditor = read("src/views/singleJerseyCamProgramEditor.js");
-if (!camEditor.includes('class="symbol-preview-image"')) failures.push("machine K/T/M controls must use image icons.");
+if (!/<img src=\$\{OPERATION_ICON_URLS\[operation\]\}/.test(camEditor)) failures.push("machine K/T/M controls must use image icons.");
 for (const [key, label] of [["camProgram.knit", "成圈（下）"], ["camProgram.tuck", "半针"], ["camProgram.miss", "平针"]]) {
   if (!translations.includes(`"${key}": "${label}"`)) failures.push(`translation label mismatch for ${key}: ${label}`);
 }

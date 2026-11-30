@@ -1,51 +1,21 @@
 // Replay through the Codex computer-use browser API on a disposable local tab.
 // All edits use visible controls; observations only read DOM, never app state.
 // Invoke setup(), rejectCase() for A/B/C, clear(), change(), pair() in order.
+import { readYarnLengthBrowserState, selectYarnInputMode, useYarnRowMenu } from "./browser-yarn-length-feedback.mjs";
 export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) {
   const check = (condition, message) => { if (!condition) throw new Error(message); };
   const readings = [];
-  const inputFor = (feed, yarn = 0) => tab.playwright.locator(`input[data-feed-index="${feed}"][data-yarn-index="${yarn}"]`);
-  const ratioFor = (feed, yarn = 0) => tab.playwright.locator(`input[data-draft-feed-index="${feed}"][data-draft-yarn-index="${yarn}"]`);
-  const modeFor = (feed, yarn = 0) => tab.playwright.locator(`select[data-length-mode-feed="${feed}"][data-length-mode-yarn="${yarn}"]`);
-  const blur = () => tab.playwright.getByRole("heading", { name: "Cam Program（三角座）", exact: true }).click();
+  const inputFor = (feed, yarn = 0) => tab.playwright.locator(`input[data-feed-index="${feed}"][data-yarn-index="${yarn}"]:not([data-length-field="draftRatio"])`);
+  const ratioFor = (feed, yarn = 0) => tab.playwright.locator(`input[data-feed-index="${feed}"][data-yarn-index="${yarn}"][data-length-field="draftRatio"]`);
+  const blur = () => tab.playwright.getByRole("heading", { name: "三角", exact: true }).click();
   async function commit(feed, yarn, value) {
     await inputFor(feed, yarn).fill("");
     await inputFor(feed, yarn).pressSequentially(String(value));
     await blur();
   }
-  async function read() {
-    return tab.playwright.evaluate(() => ({
-      validity: document.querySelector("[data-preview-validity]").dataset.previewValidity,
-      rows: Array.from(document.querySelectorAll("[data-solver-feed]")).map(row => ({
-        feed: Number(row.dataset.solverFeed), yarn: Number(row.dataset.solverYarn),
-        target: row.querySelector(".solver-target").textContent.trim(),
-        solved: row.querySelector(".solver-length").textContent.trim(),
-        status: row.querySelector(".solver-status").textContent.trim(),
-        applied: row.querySelector(".solver-applied").textContent.trim(),
-        mode: row.querySelector(".solver-input-mode")?.textContent.trim(),
-        relaxed: row.querySelector(".solver-relaxed-length")?.textContent.trim(),
-        draftRatio: row.querySelector(".solver-draft-ratio")?.textContent.trim(),
-      })),
-      inputs: Array.from(document.querySelectorAll("input[data-feed-index]")).map(input => ({
-        feed: Number(input.dataset.feedIndex), yarn: Number(input.dataset.yarnIndex),
-        value: input.value, valid: input.validity.valid,
-        notice: input.closest(".cam-feed-yarn-slot").querySelector(".cam-yarn-length-feedback").textContent.trim(),
-      })),
-      draftInputs: Array.from(document.querySelectorAll("input[data-draft-feed-index]")).map(input => ({
-        feed: Number(input.dataset.draftFeedIndex), yarn: Number(input.dataset.draftYarnIndex),
-        value: input.value, valid: input.validity.valid,
-        notice: input.closest(".cam-feed-yarn-slot").querySelector(".cam-yarn-length-feedback").textContent.trim(),
-      })),
-      modes: Array.from(document.querySelectorAll("select[data-length-mode-feed]")).map(input => ({
-        feed: Number(input.dataset.lengthModeFeed), yarn: Number(input.dataset.lengthModeYarn), value: input.value,
-      })),
-      derived: Array.from(document.querySelectorAll("[data-derived-feed]")).map(output => ({
-        feed: Number(output.dataset.derivedFeed), yarn: Number(output.dataset.derivedYarn), text: output.textContent.trim(),
-      })),
-    }));
-  }
+  const read = () => readYarnLengthBrowserState(tab);
   async function observe(name, validity) {
-    await tab.playwright.locator(`[data-preview-validity="${validity}"]`).waitFor({ state: "visible", timeoutMs: 30000 });
+    await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"]`).waitFor({ state: "visible", timeoutMs: 30000 });
     const reading = await read();
     readings.push({ testCase: name, ...reading });
     await capture(name, reading, await tab.screenshot({ fullPage: true }));
@@ -56,9 +26,9 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
     async setup() {
       await tab.reload();
       await tab.playwright.domSnapshot();
-      await tab.playwright.getByRole("button", { name: "三角座 / 排针", exact: true }).click();
-      await tab.playwright.getByRole("button", { name: "创建 Cam Program", exact: true }).click();
-      await tab.playwright.getByRole("textbox", { name: "输入框1", exact: true }).fill("1234");
+      await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+      await tab.playwright.getByRole("button", { name: "新建三角", exact: true }).click();
+      await tab.playwright.getByRole("textbox", { name: "排针第 1 段", exact: true }).fill("1234");
       await tab.playwright.getByRole("button", { name: "确认排针", exact: true }).click();
       for (let feed = 0; feed < 4; feed++) await commit(feed, 0, 23);
       const success = await observe("initial-23", "VALIDATED");
@@ -83,7 +53,7 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
     },
     async rejectEmptyCase(name, enter = false) {
       const before = await read();
-      // Real Backspace events ensure that an empty value goes through @change.
+      // Real Backspace events retain the invalid draft until blur/Enter.
       await inputFor(0).press("End");
       for (let index = 0; index < before.inputs[0].value.length; index++) await inputFor(0).press("Backspace");
       const draft = await read();
@@ -97,12 +67,12 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
       return rejected;
     },
     async clear() {
-      await tab.playwright.getByRole("button", { name: "清除 Feed 1 / Yarn 1 的目标纱长", exact: true }).click();
+      await useYarnRowMenu(tab, 0, 0, "清除纱长");
       const first = await observe("D-one-clear", "VALIDATED");
       check(first.inputs[0].value === "" && first.inputs[0].notice === "目标已清除" &&
         first.rows[0].status === "NOT_SET" && first.rows[0].applied === "未应用", "D: explicit clear single target");
       for (let feed = 2; feed <= 4; feed++) {
-        await tab.playwright.getByRole("button", { name: `清除 Feed ${feed} / Yarn 1 的目标纱长`, exact: true }).click();
+        await useYarnRowMenu(tab, feed - 1, 0, "清除纱长");
       }
       const none = await observe("D-all-clear", "DESIGN_PREVIEW");
       check(none.inputs.every(input => input.value === "") && none.rows.every(row => row.status === "NOT_SET" &&
@@ -124,11 +94,11 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
     },
     async pair() {
       await commit(0, 0, 23);
-      await tab.playwright.getByRole("button", { name: "纱线库", exact: true }).click();
+      await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
       await tab.playwright.domSnapshot();
       await tab.playwright.getByRole("button", { name: "Yarn 1", exact: true }).click();
-      await tab.playwright.getByRole("button", { name: "三角座 / 排针", exact: true }).first().click();
-      await tab.playwright.getByRole("button", { name: "+ Yarn", exact: true }).first().click();
+      await tab.playwright.getByRole("radio", { name: "三角座 / 排针", exact: true }).click();
+      await tab.playwright.getByRole("button", { name: "在第 1 路添加纱线", exact: true }).click();
       await commit(0, 1, 18);
       const before = await observe("F-pair-23-18", "VALIDATED");
       check(before.rows.length === 5 && before.inputs[0].value === "23" && before.inputs[1].value === "18",
@@ -137,7 +107,7 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
       return readings.at(-1);
     },
     async relaxed(feed = 0, yarn = 0) {
-      await modeFor(feed, yarn).selectOption("relaxedWithDraft");
+      await selectYarnInputMode(tab, feed, yarn, "relaxedWithDraft");
       const switched = await observe("relaxed-mode-incomplete", "PARTIAL");
       const selected = readings => readings.find(item => item.feed === feed && item.yarn === yarn);
       check(selected(switched.inputs).value === "" && selected(switched.draftInputs).value === "",
@@ -151,7 +121,8 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
       await ratioFor(feed, yarn).pressSequentially("3.0");
       await ratioFor(feed, yarn).press("Enter");
       const ready = await observe("relaxed-8-times-3", "VALIDATED");
-      check(selected(ready.derived).text === "8 × 3.0 = 24", "Read-only reference must show its source facts");
+      check(selected(ready.derived).relaxed === "8" && selected(ready.derived).draftRatio === "3" &&
+        selected(ready.derived).target === "24", "Read-only reference must show the same 8 × 3 = 24 source facts");
       check(selected(ready.rows).target === "24.0000" && selected(ready.rows).relaxed === "8.0000" &&
         selected(ready.rows).draftRatio === "3.0000" && selected(ready.rows).status === "CONVERGED",
         "Feedback must publish relaxed sources and the converged effective target");
@@ -192,20 +163,19 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
       return updated;
     },
     async clearRelaxedFacts(feed = 0, yarn = 0) {
-      const slot = `第 ${feed + 1} 路第 ${yarn + 1} 根纱线`;
-      await tab.playwright.getByRole("button", { name: `清除${slot}的牵伸倍率`, exact: true }).click();
+      await useYarnRowMenu(tab, feed, yarn, "清除牵伸倍率");
       const ratioCleared = await observe("relaxed-ratio-clear", "PARTIAL");
       check(ratioCleared.inputs.find(item => item.feed === feed && item.yarn === yarn).value !== "" &&
         ratioCleared.draftInputs.find(item => item.feed === feed && item.yarn === yarn).value === "",
         "Ratio Clear must preserve the relaxed length");
-      await tab.playwright.getByRole("button", { name: `清除${slot}的放松实测长度`, exact: true }).click();
+      await useYarnRowMenu(tab, feed, yarn, "清除纱长");
       const lengthCleared = await observe("relaxed-length-clear", "PARTIAL");
       check(lengthCleared.inputs.find(item => item.feed === feed && item.yarn === yarn).value === "",
         "Explicit relaxed Clear must clear only its field");
       return lengthCleared;
     },
     async returnToDirect(feed = 0, yarn = 0) {
-      await modeFor(feed, yarn).selectOption("directTarget");
+      await selectYarnInputMode(tab, feed, yarn, "directTarget");
       const direct = await observe("return-to-direct-unset", "VALIDATED");
       check(direct.inputs.find(item => item.feed === feed && item.yarn === yarn).value === "" &&
         !direct.draftInputs.some(item => item.feed === feed && item.yarn === yarn) &&

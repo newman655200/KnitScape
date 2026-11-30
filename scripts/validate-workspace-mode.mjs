@@ -51,7 +51,9 @@ try {
   const stateSource = read("src/state.js"), viewSource = read("src/views/view.js");
   const taskbarSource = read("src/views/taskbar.js"), stylesSource = read("styles.css");
   assert.match(stateSource, /workspaceMode:\s*"machine"/);
-  for (const mode of ["machine", "yarns"]) assert.match(taskbarSource, new RegExp(`workspaceMode:\\s*"${mode}"`));
+  assert.match(taskbarSource, /id: "fabric-mode-controls",[\s\S]*?value: GLOBAL_STATE\.workspaceMode/);
+  for (const mode of ["machine", "yarns"]) assert.match(taskbarSource, new RegExp(`value: "${mode}", label: label\\("workspace\\.${mode}"\\)`));
+  assert.match(taskbarSource, /onChange: workspaceMode => dispatch\(\{ workspaceMode \}\)/);
   assert.doesNotMatch(taskbarSource + viewSource, /workspaceMode:\s*"pattern"|showLibrary|repeatCanvas|id="pattern-workspace"/);
   for (const forbidden of ["generateChart", "resolveSingleJerseyOperations", "createSingleJerseySimulationInput",
     "createSingleJerseyCamProgram", "deleteSingleJerseyCamProgram", "needleArrangement: []"])

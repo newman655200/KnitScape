@@ -489,8 +489,11 @@ try {
 
   const actionSource = fs.readFileSync(actionPath, "utf8");
   const viewSource = fs.readFileSync(viewPath, "utf8");
+  const feedSource = fs.readFileSync("src/views/feedYarnTable.js", "utf8");
+  const batchSource = fs.readFileSync("src/views/yarnLengthBatchSheet.js", "utf8");
+  const detailsSource = fs.readFileSync("src/views/yarnLengthDetailsSheet.js", "utf8");
   const stylesSource = fs.readFileSync(stylesPath, "utf8");
-  const editorSource = `${actionSource}\n${viewSource}`;
+  const editorSource = `${actionSource}\n${viewSource}\n${feedSource}\n${batchSource}\n${detailsSource}`;
   for (const forbidden of [
     "repeats",
     "repeat.bitmap",
@@ -527,22 +530,22 @@ try {
     /camProgram\.tracks\.map\(\s*\(track,\s*trackIndex\)\s*=>\s*html`<tr>/s,
     "outer UI iteration must create Type rows from tracks."
   );
-  assert.match(viewSource, /@change=\$\{commitYarnLength\}/);
-  assert.match(viewSource, /event\.currentTarget\.blur\(\)/);
+  assert.match(feedSource, /@blur=\$\{event\s*=>[\s\S]*?setSingleJerseyFeedYarnLength/);
+  assert.match(feedSource, /event\.currentTarget\.blur\(\)/);
   assert.doesNotMatch(
-    viewSource,
+    feedSource,
     /@input=\$\{[^}]*setSingleJerseyFeedYarnLength/,
     "typing a partial number must not run the Solver before blur or Enter."
   );
-  assert.match(viewSource, /name="selected-feed"/);
-  assert.match(viewSource, /camProgram\.batchAll/);
-  assert.match(viewSource, /camProgram\.batchOdd/);
-  assert.match(viewSource, /camProgram\.batchEven/);
-  assert.match(viewSource, /camProgram\.batchSelected/);
-  assert.match(viewSource, /name="yarnLength"/);
-  assert.match(viewSource, /form\.elements\.yarnLength\.value/);
+  assert.match(feedSource, /name="selected-feed"/);
+  assert.match(feedSource, /\["all", "odd", "even", "clear"\]/);
+  assert.match(feedSource, /getSingleJerseyFeedIndices\(scope,/);
+  assert.match(feedSource, /selectedFeeds\.add\(index\)/,
+    "R10: quick selection must select feeds, rather than only filter candidate slots.");
+  assert.match(batchSource, /fieldInput\("targetLength"/);
+  assert.match(batchSource, /targetLength:\s*session\.targetLength/);
   assert.doesNotMatch(
-    viewSource,
+    batchSource,
     /form\.elements\.length\.value/,
     "the batch input name must not collide with form.elements.length."
   );
@@ -587,8 +590,8 @@ try {
   assert.doesNotMatch(viewSource, /purlIconUrl|symbols\/purl\.svg/);
   assert.match(
     viewSource,
-    /const OPERATION_ORDER = \["K", "M", "T"\];/,
-    "the Cam legend must preserve the Pattern toolbar's remaining K/M/T visual order."
+    /const OPERATION_ORDER = \["K", "T", "M"\];/,
+    "R3: the Cam legend must match the unchanged K/T/M click cycle."
   );
   assert.match(
     viewSource,
@@ -597,7 +600,7 @@ try {
   );
   assert.match(
     viewSource,
-    /class="symbol-preview-image"[\s\S]*?src=\$\{OPERATION_ICON_URLS\[operation\]\}/,
+    /class="ios-cam-cell[\s\S]*?<img src=\$\{OPERATION_ICON_URLS\[operation\]\}/,
     "each Cam cell must render the mapped toolbar symbol image."
   );
   assert.doesNotMatch(
@@ -616,10 +619,8 @@ try {
     "Feed labels must display the zero-based feed index plus one."
   );
 
-  const nullBranchStart = viewSource.indexOf("if (camProgram === null)");
-  const nullBranchEnd = viewSource.indexOf("const trackCount", nullBranchStart);
-  assert.ok(nullBranchStart >= 0 && nullBranchEnd > nullBranchStart);
-  const nullBranchSource = viewSource.slice(nullBranchStart, nullBranchEnd);
+  const nullBranchSource = viewSource.match(/:\s*html`<div class="ios-cam-empty">([\s\S]*?)<\/div>`\}/)?.[1];
+  assert.ok(nullBranchSource, "null Cam must render the empty branch.");
   assert.match(nullBranchSource, /createSingleJerseyCamProgram\(\)/);
   assert.doesNotMatch(
     nullBranchSource,
@@ -647,7 +648,7 @@ try {
   const translationsSource = fs.readFileSync("src/i18n/translations.js", "utf8");
   assert.equal(
     translations["zh-CN"]["camProgram.empty"],
-    "尚未创建 Cam Program。创建后得到可调整尺寸的 4×4 全成圈（下）草稿；4×4 不是固定机器标准。"
+    "还没有三角。新建后得到 4 个针道 × 4 路、全部成圈（下）的草稿，再按工艺改格子和尺寸。"
   );
   assert.equal(translations["zh-CN"]["camProgram.knit"], "成圈（下）");
   assert.equal(translations["zh-CN"]["camProgram.miss"], "平针");
@@ -658,7 +659,7 @@ try {
   );
   assert.equal(
     translations["zh-TW"]["camProgram.empty"],
-    "尚未建立 Cam Program。建立後得到可調整尺寸的 4×4 全成圈（下）草稿；4×4 不是固定機器標準。"
+    "還沒有三角。新增後得到 4 個針道 × 4 路、全部成圈（下）的草稿，再依製程修改格子和尺寸。"
   );
   assert.equal(translations["zh-TW"]["camProgram.knit"], "成圈（下）");
   assert.equal(translations["zh-TW"]["camProgram.miss"], "平針");
@@ -747,22 +748,13 @@ try {
     /createSingleJerseyCamProgram|resizeSingleJerseyCamProgram|setSingleJerseyCamOperation|cycleSingleJerseyCamOperation|deleteSingleJerseyCamProgram/,
     "the coordinator and renderer host must not own or mutate Cam Program editing actions.");
 
-  const machineWorkspaceMatches = [
-    ...stylesSource.matchAll(/#machine-workspace\s*\{([^}]*)\}/g),
-  ];
-  const machineWorkspaceStyles = machineWorkspaceMatches.at(-1)?.[1];
-  const camEditorStyles = stylesSource.match(
-    /#single-jersey-cam-editor\s*\{([^}]*)\}/
-  )?.[1];
-  const camGridScrollerStyles = stylesSource.match(
-    /\.cam-program-grid-scroller\s*\{([^}]*)\}/
-  )?.[1];
-  const camLegendItemStyles = stylesSource.match(
-    /\.cam-program-legend\s*>\s*span\s*\{([^}]*)\}/
-  )?.[1];
-  const camLegendIconStyles = stylesSource.match(
-    /\.cam-program-legend\s+\.symbol-preview-image\s*\{([^}]*)\}/
-  )?.[1];
+  // U-2 moved column scrolling to the central pane and split off the feed table.
+  const machineWorkspaceStyles = stylesSource.match(/\.ios-classic-main\s*\{([^}]*)\}/)?.[1];
+  const camEditorStyles = stylesSource.match(/\[data-ui="ios"\]\.ios-cam-card\s*\{([^}]*)\}/)?.[1];
+  const camGridScrollerStyles = stylesSource.match(/\.ios-cam-grid-scroller\s*\{([^}]*)\}/)?.[1];
+  const camLegendItemStyles = stylesSource.match(/\.ios-cam-legend-icon\s*\{([^}]*)\}/)?.[1];
+  const camLegendIconStyles = stylesSource.match(/\.ios-cam-legend img\s*\{([^}]*)\}/)?.[1];
+  const camCellStyles = stylesSource.match(/\.ios-cam-cell\s*\{([^}]*)\}/)?.[1];
   assert.ok(machineWorkspaceStyles, "Machine workspace styles must exist.");
   assert.ok(camEditorStyles, "Cam editor styles must exist.");
   assert.ok(camGridScrollerStyles, "Cam grid scroller styles must exist.");
@@ -770,38 +762,41 @@ try {
   assert.ok(camLegendIconStyles, "Cam legend icon styles must exist.");
   assert.match(machineWorkspaceStyles, /display:\s*flex/);
   assert.match(machineWorkspaceStyles, /flex-direction:\s*column/);
-  assert.match(machineWorkspaceStyles, /overflow:\s*hidden/);
-  assert.match(camEditorStyles, /flex:\s*1 1 auto/);
-  assert.match(camEditorStyles, /min-height:\s*0/);
-  assert.match(camEditorStyles, /overflow:\s*hidden/);
+  assert.match(machineWorkspaceStyles, /min-height:\s*0/);
+  assert.match(machineWorkspaceStyles, /overflow-y:\s*auto/);
+  assert.match(camEditorStyles, /flex:\s*0 0 auto/);
+  assert.match(camEditorStyles, /min-width:\s*0/);
   assert.doesNotMatch(
     camEditorStyles,
     /max-height/,
     "Cam editor must not keep the legacy fixed-height cap."
   );
-  assert.match(camGridScrollerStyles, /flex:\s*1 1 auto/);
-  assert.match(camGridScrollerStyles, /min-height:\s*0/);
+  assert.doesNotMatch(camGridScrollerStyles, /max-height/);
+  assert.match(camGridScrollerStyles, /min-width:\s*0/);
   assert.match(camGridScrollerStyles, /overflow:\s*auto/);
   assert.match(camLegendItemStyles, /box-sizing:\s*border-box/);
-  assert.match(camLegendItemStyles, /flex:\s*0 0 6\.25rem/);
-  assert.match(camLegendItemStyles, /width:\s*6\.25rem/);
-  assert.match(camLegendItemStyles, /height:\s*2rem/);
-  assert.match(camLegendItemStyles, /justify-content:\s*flex-start/);
+  assert.match(camLegendItemStyles, /flex:\s*0 0 26px/);
+  assert.match(camLegendItemStyles, /width:\s*26px/);
+  assert.match(camLegendItemStyles, /height:\s*22px/);
+  assert.match(camLegendItemStyles, /justify-content:\s*center/);
   assert.match(camLegendItemStyles, /align-items:\s*center/);
-  assert.match(camLegendItemStyles, /gap:\s*0\.3rem/);
-  assert.match(camLegendItemStyles, /padding:\s*0\.28rem 0\.42rem/);
-  assert.match(camLegendItemStyles, /border:\s*1px solid/);
+  assert.match(camLegendItemStyles, /gap:\s*0(?:;|\s)/);
+  assert.match(camLegendItemStyles, /padding:\s*0(?:;|\s)/);
+  assert.match(camLegendItemStyles, /border:\s*0(?:;|\s)/);
   assert.match(camLegendIconStyles, /display:\s*block/);
-  assert.match(camLegendIconStyles, /flex:\s*0 0 1\.25rem/);
-  assert.match(camLegendIconStyles, /width:\s*1\.25rem/);
-  assert.match(camLegendIconStyles, /height:\s*1\.25rem/);
+  assert.match(camLegendIconStyles, /flex-shrink:\s*0/);
+  assert.match(camLegendIconStyles, /width:\s*14px/);
+  assert.match(camLegendIconStyles, /height:\s*14px/);
   assert.match(camLegendIconStyles, /padding:\s*0/);
   assert.match(camLegendIconStyles, /object-fit:\s*contain/);
+  assert.match(camLegendIconStyles, /transform:\s*none\s*;/);
   assert.doesNotMatch(
     camLegendIconStyles,
-    /transform|scale/,
+    /transform:\s*(?!\s*none\b)[^;]+|\bscale\s*\(/,
     "Cam legend icons must share one unscaled display rule."
   );
+  assert.ok(camCellStyles, "Cam cell styles must exist.");
+  assert.match(camCellStyles, /height:\s*34px/);
 
   console.log(
     "PASS: Single Jersey Cam Program editor owns explicit, dynamic K/T/M machine data."

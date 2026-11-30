@@ -161,7 +161,7 @@ try {
       const change = templateValue(machinePreviewSettings(), "@change=");
       change({ target: input });
       assert.equal(state.GLOBAL_STATE.machineGauge, 32);
-      assert.match(input.message, /Gauge/i);
+      assert.equal(input.message, "请输入 1～120 之间的有限数值（当前软件支持的机号范围）。");
       assert.equal(input.reports, 1);
       input.value = "32.5";
       change({ target: input });
@@ -171,7 +171,7 @@ try {
     });
     await check("UI pitch follows current canonical Gauge even with stale preview metrics", () => {
       state.dispatch({ machineGauge: 32, yarnLengthMetrics: { needlePitchMm: 25.4 / 64 } });
-      assert.ok(machinePreviewSettings().values.includes("0.794"));
+      assert.ok(machinePreviewSettings().values.some(value => typeof value === "string" && value.includes("0.794 mm")));
     });
     console.log(`${passed}/${passed + failures.length} Gauge authority cases passed.`);
     if (failures.length) process.exitCode = 1;

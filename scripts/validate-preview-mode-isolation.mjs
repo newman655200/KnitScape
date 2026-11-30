@@ -140,25 +140,26 @@ try {
     regressions.push("Settling a cached preview-range input must refresh the app exactly once with pending=false.");
 
   function findTemplate(value, id) {
-    if (value?.strings?.join("").includes(id)) return value;
+    if (value?.strings?.join("").includes(id) || value?.strings?.some((text, index) => /\bid=$/.test(text) && value.values[index] === id)) return value;
     for (const child of Array.isArray(value) ? value : value?.values ?? []) {
       const found = findTemplate(child, id); if (found) return found;
     }
     return null;
   }
-  const trialTemplate = findTemplate(runner.simulationView(), 'id="structure-line-trial-toggle"');
+  const trialTemplate = findTemplate(runner.simulationView(), "structure-line-trial-toggle");
   assert.ok(trialTemplate);
   const trialClick = trialTemplate.values[trialTemplate.strings.findIndex(text => text.trimEnd().endsWith("@click="))];
   assert.equal(typeof trialClick, "function");
   const sceneStart = globalThis.__previewScenes.length;
-  trialClick();
+  const menuEvent = { currentTarget: { closest: () => ({ matches: () => false }) } };
+  trialClick(menuEvent);
   const trialScenes = globalThis.__previewScenes.slice(sceneStart);
   const machineTrial = trialScenes.find(scene => scene.target === "front-arranged");
   assert.ok(machineTrial, "Observe the real Classic Machine target update.");
   assert.ok(trialScenes.every(scene => scene.target === "front-arranged"), "No design comparison target remains.");
   assert.equal(machineTrial.scope, "machine");
   assert.equal(machineTrial.trial, true);
-  trialClick(); flushAppFrames();
+  trialClick(menuEvent); flushAppFrames();
   assertUnchanged("Machine-only structure-line trial");
   assert.deepEqual(counts(), before);
   assert.deepEqual(regressions, [], "Quality-review regression cases");

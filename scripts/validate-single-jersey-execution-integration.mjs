@@ -246,6 +246,10 @@ function templates(value) {
 function yarnSelect(view) {
   return templates(view).find(([strings]) => strings.join("").includes('id="simulation-yarn-select"'));
 }
+function templateWithId(view, id) {
+  return templates(view).find(([strings, ...values]) => strings.join("").includes(`id="${id}"`) ||
+    strings.some((text, index) => /\bid=$/.test(text) && values[index] === id));
+}
 function binding(template, attribute, after = "") {
   const [strings, ...values] = template;
   let reached = !after;
@@ -283,14 +287,13 @@ function assertClassicEmptyState(simulationView, reason) {
   for (const [language, text] of Object.entries(emptyStateText)) {
     runtimeState.language = language;
     const markup = renderedMarkup(simulationView());
-    const emptyState = markup.match(/<div\b[^>]*\bid="sim-after-container"[^>]*>\s*<p\b[^>]*\bclass="simulation-empty-state"[^>]*>([\s\S]*?)<\/p>/);
+    const emptyState = markup.match(/<div\b[^>]*\bid="sim-after-container"[^>]*>[\s\S]*?<p\b[^>]*\bclass="simulation-empty-state"[^>]*>([\s\S]*?)<\/p>/);
     assert.ok(emptyState, `${reason} (${language}): Classic must render an empty-state paragraph inside the final-fabric viewport.`);
     assert.equal(emptyState[1].trim(), text, `${reason} (${language}): show the machineNotConfigured translation.`);
     assert.doesNotMatch(markup, /class="yarn-solver-feedback"/, `${reason} (${language}): do not render solver feedback.`);
-    const checkbox = markup.match(/<input\b[^>]*\bid="operation-demo-toggle"[^>]*>/)?.[0];
-    const disabledFieldset = markup.match(/<fieldset\b[^>]*\bdisabled(?=\s|>)[^>]*>(?:(?!<\/fieldset>)[\s\S])*?<input\b[^>]*\bid="operation-demo-toggle"[^>]*>/);
-    assert.ok(checkbox && (/\bdisabled(?:\s|>|\/)/.test(checkbox) || disabledFieldset),
-      `${reason} (${language}): the demo checkbox must be disabled, directly or by its fieldset.`);
+    const checkbox = templateWithId(simulationView(), "operation-demo-toggle");
+    assert.ok(checkbox && binding(checkbox, "role") === "menuitemcheckbox" && binding(checkbox, "?disabled"),
+      `${reason} (${language}): the demo menu checkbox must be disabled.`);
   }
   runtimeState.language = originalLanguage;
 }
@@ -367,7 +370,7 @@ const server = await createServer({
       name: "single-jersey-runner-boundaries",
       enforce: "pre",
       resolveId(source, importer) {
-        if (source === "../state.js" && importer?.replaceAll("\\", "/").endsWith("/src/views/yarnLengthSolverFeedback.js"))
+        if (source === "../state.js" && /\/src\/views\/(?:yarnLengthSolverFeedback|feedYarnTable|yarnLengthBatchSheet|yarnLengthDetailsSheet)\.js$/.test(importer?.replaceAll("\\", "/") ?? ""))
           return virtualModules.get("../state").id;
         const isRunnerImport = importer
           ?.replaceAll("\\", "/")
@@ -385,6 +388,7 @@ try {
   const runnerModule = await server.ssrLoadModule(
     "/src/components/runSimulation.js"
   );
+  const { feedYarnTable } = await server.ssrLoadModule("/src/views/feedYarnTable.js");
   // Match the unminified directive used by Vite's development module transform.
   const { _$LH } = await import("../node_modules/lit-html/node/development/lit-html.js");
   globalThis.window = {
@@ -465,9 +469,8 @@ try {
     assert.equal(stopped, 1);
   }
 
-  const trialControl = () => templates(simulationView()).find(([strings]) =>
-    strings.join("").includes('id="structure-line-trial-toggle"'));
-  assert.ok(trialControl(), "A visible structure-line trial switch must sit beside the Yarn selector");
+  const trialControl = () => templateWithId(simulationView(), "structure-line-trial-toggle");
+  assert.ok(trialControl(), "The structure-line trial switch must be available in the final-fabric menu");
   const trialClick = binding(trialControl(), "@click");
   const trialKey = binding(trialControl(), "@keydown");
   assert.equal(typeof trialClick, "function");
@@ -475,8 +478,9 @@ try {
   assert.equal(binding(trialControl(), "?disabled"), false);
   function assertTrialState(enabled) {
     const control = trialControl();
-    assert.equal(binding(control, "aria-pressed"), enabled, "The control reflects the shared trial state");
-    assert.ok(control.includes(enabled ? "开启" : "关闭"), "The current state must be visibly named");
+    assert.equal(binding(control, "aria-checked"), String(enabled), "The control reflects the shared trial state");
+    assert.equal(renderedMarkup(control).includes('stroke-width="2"'), enabled,
+      "The checked menu indicator visibly identifies the enabled state");
     assert.equal(JSON.stringify(simulationView()).includes("结构线试验已开启"), enabled,
       "The active canvas marker must disappear completely when closed");
     assert.equal(simulationCalls[0].trials.at(-1) ?? false, enabled,
@@ -487,7 +491,8 @@ try {
   const beforeTrialCalls = simulationCalls.length;
   const beforeTrialDispatches = dispatchCalls.length;
   const trialEvent = { code: "KeyL", altKey: true, shiftKey: true, ctrlKey: false, metaKey: false,
-    repeat: false, stopPropagation() {}, preventDefault() {} };
+    repeat: false, stopPropagation() {}, preventDefault() {},
+    currentTarget: { closest: () => ({ matches: () => false }) } };
   for (const invalid of [{ repeat: true }, { altKey: false }, { shiftKey: false },
     { ctrlKey: true }, { metaKey: true }, { isComposing: true }, { code: "KeyK" }]) {
     trialKey({ ...trialEvent, ...invalid });
@@ -554,7 +559,7 @@ try {
   assert.equal(machineExecutionErrorElement.textContent, mismatchMessage);
   assert.doesNotMatch(renderedMarkup(simulationView()), /class="simulation-empty-state"/,
     "A machine configuration error must retain invalid feedback, not an empty state.");
-  assert.match(renderedMarkup(simulationView()), /data-preview-validity=INVALID/,
+  assert.match(renderedMarkup(feedYarnTable({ machineExecutionError: runnerModule.getCurrentSimulationSnapshots().machineExecutionError })), /data-preview-validity=INVALID/,
     "A machine configuration error must retain its INVALID solver feedback.");
   assert.ok(!JSON.stringify(simulationView()).includes("Assigned elastic"),
     "A failed machine preview must not expose stale Yarn choices.");

@@ -15,6 +15,9 @@ const tilePaths = {
   o_packing: svg`<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/><path d="M12 12L6.5 17.5"/>`,
   o_calc: svg`<path d="M8 5l11 7-11 7z" fill="#fff"/>`,
   o_recalc: svg`<path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4v4h-4"/>`,
+  b_gauge: svg`<path d="M3 5h18"/><path d="M6 5v12a2 2 0 0 0 3 0M11 5v12a2 2 0 0 0 3 0M16 5v12a2 2 0 0 0 3 0"/>`,
+  b_needles: svg`<path d="M3 12h18M6.5 8.5L3 12l3.5 3.5M17.5 8.5L21 12l-3.5 3.5"/>`,
+  b_courses: svg`<path d="M12 3v18M8.5 6.5L12 3l3.5 3.5M8.5 17.5L12 21l3.5-3.5"/>`,
   b_yarn: svg`<path d="M7 4h10M7 20h10"/><rect x="8" y="6" width="8" height="12" rx="2"/><path d="M8 9l8 3M8 13l8 3"/>`,
   b_fuzz: svg`<path d="M3 15h18"/><path d="M6 15l-1.5-5M10 15l1-6M14 15l-1-5M18 15l1.5-6M8 15l-2 4M16 15l2 4"/>`,
   b_src: svg`<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6c5 0 4 6 8 6M8 18c5 0 4-6 8-6"/>`,
@@ -55,6 +58,17 @@ export function iconTile(name) {
 }
 
 const glyphPaths = {
+  new: svg`<path d="M6 3h8l4 4v14H6z"/><path d="M12 10.5v7M8.5 14h7"/>`,
+  import: svg`<path d="M4 15v5h16v-5"/><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/>`,
+  export: svg`<path d="M4 15v5h16v-5"/><path d="M12 4v12M7.5 11.5L12 16l4.5-4.5"/>`,
+  settings: svg`<path d="M10.3 3h3.4l.5 2.6 2.2 1.3 2.5-.9 1.7 2.9-2 1.7v2.6l2 1.7-1.7 2.9-2.5-.9-2.2 1.3-.5 2.6h-3.4l-.5-2.6-2.2-1.3-2.5.9-1.7-2.9 2-1.7v-2.6l-2-1.7 1.7-2.9 2.5.9 2.2-1.3z"/><circle cx="12" cy="12" r="3"/>`,
+  fullscreen: svg`<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`,
+  fit: svg`<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>`,
+  machine: svg`<path d="M2 16h5l5-10 5 10h5"/><path d="M5 20h14"/>`,
+  yarns: svg`<circle cx="12" cy="11" r="8"/><path d="M5 7l13 9M4 11l11 8M8 4l12 9M18 16c-1 5 1 6 4 5"/>`,
+  plus: svg`<path d="M5 12h14M12 5v14"/>`,
+  minus: svg`<path d="M5 12h14"/>`,
+  close: svg`<path d="M6 6l12 12M18 6L6 18"/>`,
   face: svg`<path d="M4 6l4 12 4-12M12 6l4 12 4-12"/>`,
   back: svg`<path d="M3 11a4.5 4.5 0 0 1 9 0M12 11a4.5 4.5 0 0 1 9 0M7.5 18a4.5 4.5 0 0 1 9 0"/>`,
   strand: svg`<path d="M3 12c3-4 6 4 9 0s6 4 9 0"/>`,

@@ -36,6 +36,7 @@ const translations = read("src/i18n/translations.js");
 const preview = read("src/views/needleArrangementBar.js");
 const keyboard = read("src/events/keypressEvents.js");
 const camEditor = read("src/views/singleJerseyCamProgramEditor.js");
+const iosControls = read("src/ui/iosControls.js");
 
 if (!styles.includes("--preview-background: #4a5055")) {
   failures.push("the yarn preview must use the approved darker #4A5055 background token.");
@@ -73,8 +74,10 @@ if (!preview.includes('min="5" max="500" step="1"') ||
   !preview.includes('Math.max(5, Math.min(500, Math.floor(Number(value) || 5)))')) {
   failures.push("preview edits must retain the previous 5–500 integer normalization.");
 }
-if (!taskbar.includes('<dialog id="new-project-dialog"') || !taskbar.includes('.showModal()') ||
-  !/\#new-project-dialog\s*\{[^}]*margin:\s*auto;/.test(styles)) {
+if (!taskbar.includes('iosDialog({ id: "new-project-dialog"') ||
+  !iosControls.includes('<dialog id=${id}') || !iosControls.includes('.showModal()') ||
+  !iosControls.includes('class="ios-sheet ios-classic-sheet') ||
+  !/\[data-ui="ios"\]\.ios-classic-sheet\s*\{[^}]*margin:\s*auto;/.test(styles)) {
   failures.push("new project must use a centered native modal dialog.");
 }
 if (failures.length) {

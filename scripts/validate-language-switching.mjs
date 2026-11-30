@@ -74,7 +74,7 @@ if (!stateSource.includes("language: getInitialLanguage()")) {
 }
 const taskbarSource = read("src/views/taskbar.js");
 const settingsSource = read("src/views/settingsModal.js");
-if (!settingsSource.includes("LANGUAGES") || !settingsSource.includes("language-select")) {
+if (!settingsSource.includes("LANGUAGES") || !/data-code-guide-key="settings.language"[\s\S]*?<select class="ios-select"/.test(settingsSource)) {
   failures.push("settings must render a language selector from LANGUAGES.");
 }
 if (!settingsSource.includes("setStoredLanguage") || !settingsSource.includes("dispatch({ language")) {
@@ -84,13 +84,13 @@ if (settingsSource.indexOf('settings.language') > settingsSource.indexOf('settin
   failures.push("language must be the first settings row.");
 }
 if (taskbarSource.includes("language-select")) failures.push("language selector must move out of the taskbar.");
-if (!taskbarSource.includes('t("taskbar.title"')) {
+if (!/const label = key => t\(key, language\)/.test(taskbarSource) || !taskbarSource.includes('label("taskbar.title")')) {
   failures.push("taskbar title must use the i18n translation helper.");
 }
 
 const sourceExpectations = [
   ["src/views/texturePerformanceControls.js", ["texturePerformance.label"]],
-  ["src/views/needleArrangementBar.js", ["machine.gauge", "machine.needlePitch", "machine.previewNeedles", "machine.previewCourses"]],
+  ["src/views/needleArrangementBar.js", ["machine.gauge", "machine.previewHelp", "machine.previewNeedles", "machine.previewCourses"]],
   ["src/views/settingsModal.js", ["settings.title", "settings.language"]],
   ["src/views/downloadModal.js", ["download.title", "download.projectPackage", "download.saving"]],
   ["src/views/taskbar.js", ["newProject.confirmation", "newProject.cancel"]],

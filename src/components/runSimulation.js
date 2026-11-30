@@ -12,8 +12,8 @@ import {
   beginTexturePreviewInteraction,
   endTexturePreviewInteraction,
 } from "../actions/texturePerformance";
-import { buttonIcon } from "../views/uiButton";
-import { yarnLengthSolverFeedback } from "../views/yarnLengthSolverFeedback.js";
+import { glyph } from "../ui/iosIcons.js";
+import { iosMenu, iosSegment } from "../ui/iosControls.js";
 import { t } from "../i18n";
 import { machineOperationDemo, operationPreviewOverlay } from "../views/machineOperationDemo.js";
 let coordinator = null, previewHost = null, calculationTimer = null;
@@ -33,9 +33,9 @@ function toggleStructureLineTrial() {
 
 // Only the trial button owns this shortcut; editing controls keep their native keys.
 function structureLineTrialKeydown(event) {
-  event.stopPropagation();
   if (!import.meta.env.DEV || event.code !== "KeyL" || !event.altKey || !event.shiftKey ||
     event.ctrlKey || event.metaKey || event.repeat || event.isComposing || !machinePreview) return;
+  event.stopPropagation();
   event.preventDefault();
   toggleStructureLineTrial();
 }
@@ -118,129 +118,102 @@ export function simulationView() {
     ? machinePreview?.getOperationPreview?.(operationCursor.row, operationCursor.needle) ?? null : null;
   const operationDemo = machineOperationDemo({ enabled: operationDemoEnabled, preview: operationPreview,
     camProgram: GLOBAL_STATE.singleJerseyCamProgram, arrangement: GLOBAL_STATE.needleArrangement,
-    language, onChange: changeOperationDemo, onFocus: () => focusOperationPreview() });
+    language, onChange: changeOperationDemo, onFocus: () => focusOperationPreview(), showToggle: false });
+  const stop = event => event.stopPropagation();
+  const menuItems = [{ id: "operation-demo-toggle", label: t("operationDemo.title", language),
+    checked: operationDemoEnabled, disabled: !machinePreview,
+    action: () => changeOperationDemo({ enabled: !operationDemoEnabled }) }];
+  if (import.meta.env.DEV) menuItems.push({ id: "structure-line-trial-toggle",
+    label: t("classic.structureTrial", language), checked: structureLineTrial, disabled: !machinePreview,
+    description: t("classic.structureTrialHint", language), action: toggleStructureLineTrial,
+    onKeydown: structureLineTrialKeydown });
 
-  return html`<div id="sim-pane">
+  return html`<div id="sim-pane" data-ui="ios">
     <div id="sim-container" data-code-guide-key="simulation.canvas">
       <div class="simulation-preview-grid">
         <section class="simulation-preview-panel">
-          <h2>${t("needleArrangement.after", language)}</h2>
-          <div class="simulation-yarn-view"
-            @pointerdown=${e => e.stopPropagation()}
-            @touchstart=${e => e.stopPropagation()}
-            @wheel=${e => e.stopPropagation()}
-            @keydown=${e => e.stopPropagation()}
-            @keyup=${e => e.stopPropagation()}>
-            <label for="simulation-yarn-select">${t("simulation.yarnView", language)}</label>
-            <select id="simulation-yarn-select" ?disabled=${!yarnIds.length}
-              .value=${live(visibleYarnId ?? "")}
-              aria-describedby="simulation-yarn-hint"
-              @change=${e => {
-                visibleYarnId = machinePreview?.setVisibleYarnId(e.target.value || null) ?? null;
-                e.target.value = visibleYarnId ?? "";
-                if (operationDemoEnabled) {
-                  dispatch({});
-                  focusOperationPreview(true);
-                }
-              }}>
-              <option value="" .selected=${visibleYarnId === null}>${t("simulation.allYarns", language)}</option>
-              ${yarnIds.map(id => html`<option value=${id} .selected=${visibleYarnId === id}>${yarnNames.get(id) || id}</option>`)}
-            </select>
-            ${import.meta.env.DEV ? html`
-              <button id="structure-line-trial-toggle" type="button"
-                class=${structureLineTrial ? "btn solid" : "btn"}
-                aria-label="结构线试验" aria-pressed=${structureLineTrial}
-                aria-keyshortcuts="Alt+Shift+L" ?disabled=${!machinePreview}
-                title="切换临时显示；此开关获得焦点时可按 Alt+Shift+L"
-                @click=${toggleStructureLineTrial} @keydown=${structureLineTrialKeydown}>
-                结构线试验：${structureLineTrial ? "开启" : "关闭"}
-              </button>` : ""}
-            <p id="simulation-yarn-hint">${t("yarnLibrary.rendererLimit", language)}</p>
-          </div>
-          ${machineNotConfigured ? null : yarnLengthSolverFeedback()}
-          ${machineNotConfigured
-            ? html`<fieldset disabled style="border:0;margin:0;padding:0;min-width:0">${operationDemo}</fieldset>`
-            : operationDemo}
-          <div id="sim-after-container" class="simulation-preview-canvas">
-            ${machineNotConfigured
-              ? html`<p class="simulation-empty-state">${t("simulation.machineNotConfigured", language)}</p>` : null}
-            ${import.meta.env.DEV && structureLineTrial ? html`
-              <span role="status" style="position:absolute;top:4px;right:4px;z-index:4;pointer-events:none;background:#202020;color:#fff;padding:2px 6px;font-size:11px">
-                结构线试验已开启
-              </span>` : ""}
-            <div
-              id="sim-after-transform-group"
-              class="sim-transform-group ${GLOBAL_STATE.flipped ? "mirrored" : ""}"
-              style="transform: translate(${previewPan.x}px, ${previewPan
-                .y}px) scale(${previewRatio})">
-              <canvas
-                id="back-arranged"
-                class=${GLOBAL_STATE.flipped ? "top" : "bottom"}></canvas>
-              <canvas id="mid-arranged" class="mid"></canvas>
-              <canvas
-                id="front-arranged"
-                class=${GLOBAL_STATE.flipped ? "bottom" : "top"}></canvas>
-              ${operationDemoEnabled && operationPreview ? operationPreviewOverlay(operationPreview) : ""}
+          <header class="ios-final-header" @pointerdown=${stop} @touchstart=${stop}
+            @wheel=${stop} @keyup=${stop} @keydown=${stop}>
+            <h2>${t("classic.finalTitle", language)}</h2>
+            <div class="simulation-yarn-view">
+              <select id="simulation-yarn-select" ?disabled=${!yarnIds.length}
+                aria-label=${t("simulation.yarnView", language)} .value=${live(visibleYarnId ?? "")}
+                @change=${e => {
+                  visibleYarnId = machinePreview?.setVisibleYarnId(e.target.value || null) ?? null;
+                  e.target.value = visibleYarnId ?? "";
+                  if (operationDemoEnabled) { dispatch({}); focusOperationPreview(true); }
+                }}>
+                <option value="" .selected=${visibleYarnId === null}>${t("simulation.allYarns", language)}</option>
+                ${yarnIds.map(id => html`<option value=${id} .selected=${visibleYarnId === id}>${yarnNames.get(id) || id}</option>`)}
+              </select>
+            </div>
+            <div data-code-guide-key="simulation.flip">
+              ${iosSegment({ label: t("simulation.flip", language), value: GLOBAL_STATE.flipped ? "back" : "front",
+                options: [{ value: "front", label: t("classic.front", language), icon: glyph("face", 15) },
+                  { value: "back", label: t("classic.back", language), icon: glyph("back", 15) }],
+                onChange: value => dispatch({ flipped: value === "back" }) })}
+            </div>
+            ${iosMenu({ id: "final-fabric-menu", label: t("classic.more", language),
+              triggerContent: glyph("more", 18), items: menuItems })}
+          </header>
+          <div class="ios-final-well">
+            ${snapshots.pending ? html`<p class="ios-final-updating" role="status">${t("classic.updating", language)}</p>` : null}
+            <div id="sim-after-container" class="simulation-preview-canvas">
+              ${machineNotConfigured ? html`<div class="ios-final-empty">
+                ${glyph("fabric", 52)}<h3>${t("classic.emptyTitle", language)}</h3>
+                <p class="simulation-empty-state">${t("simulation.machineNotConfigured", language)}</p>
+              </div>` : null}
+              ${import.meta.env.DEV && structureLineTrial ? html`
+                <span role="status" style="position:absolute;top:4px;right:4px;z-index:4;pointer-events:none;background:#202020;color:#fff;padding:2px 6px;font-size:11px">
+                  ${t("classic.structureTrialActive", language)}
+                </span>` : ""}
+              <div
+                id="sim-after-transform-group"
+                class="sim-transform-group ${GLOBAL_STATE.flipped ? "mirrored" : ""}"
+                style="opacity:${snapshots.pending ? 0.35 : 1};transform: translate(${previewPan.x}px, ${previewPan
+                  .y}px) scale(${previewRatio})">
+                <canvas
+                  id="back-arranged"
+                  class=${GLOBAL_STATE.flipped ? "top" : "bottom"}></canvas>
+                <canvas id="mid-arranged" class="mid"></canvas>
+                <canvas
+                  id="front-arranged"
+                  class=${GLOBAL_STATE.flipped ? "bottom" : "top"}></canvas>
+                ${operationDemoEnabled && operationPreview ? operationPreviewOverlay(operationPreview) : ""}
+              </div>
+            </div>
+            <div id="sim-controls" class="panzoom-controls" @pointerdown=${stop} @touchstart=${stop}
+              @wheel=${stop} @keydown=${stop} @keyup=${stop}>
+              <button data-code-guide-key="simulation.zoom-out" type="button"
+                aria-label=${t("simulation.zoomOut", language)} title=${t("simulation.zoomOut", language)}
+                @click=${() => runPreviewInteraction(() => centerZoomSimulation(GLOBAL_STATE.simScale * 0.9))}>−</button>
+              <input data-code-guide-key="simulation.zoom-range" type="range"
+                aria-label=${t("simulation.zoom", language)} min=${MIN_SIM_SCALE} max=${MAX_SIM_SCALE} step="0.1"
+                .value=${String(GLOBAL_STATE.simScale)}
+                @input=${e => runPreviewInteraction(() => centerZoomSimulation(Number(e.target.value)))} />
+              <button data-code-guide-key="simulation.zoom-in" type="button"
+                aria-label=${t("simulation.zoomIn", language)} title=${t("simulation.zoomIn", language)}
+                @click=${() => runPreviewInteraction(() => centerZoomSimulation(GLOBAL_STATE.simScale * 1.1))}>+</button>
+              <button data-code-guide-key="simulation.fit" type="button"
+                aria-label=${t("simulation.fit", language)} title=${t("simulation.fit", language)}
+                @click=${() => runPreviewInteraction(() => dispatch({ simPan: { x: 0, y: 0 }, simScale: 1 }))}>
+                ${glyph("fit", 18)}</button>
             </div>
           </div>
-          <div
-            id="machine-execution-error"
-            class="machine-execution-error"
-            role="alert"
-            aria-live="polite"
-            hidden></div>
+          <footer class="ios-final-footer" @pointerdown=${stop} @touchstart=${stop}
+            @wheel=${stop} @keydown=${stop} @keyup=${stop}>
+            <p>${t("classic.pathHint", language)}</p>
+            ${operationDemoEnabled ? operationDemo : null}
+            <details ?hidden=${!snapshots.machineExecutionError}>
+              <summary>${t("classic.technicalDetails", language)}</summary>
+              <div id="machine-execution-error" class="machine-execution-error" role="alert" aria-live="polite" hidden></div>
+            </details>
+          </footer>
         </section>
       </div>
     </div>
-    <div id="sim-controls" class="panzoom-controls">
-      <button
-        data-code-guide-key="simulation.flip"
-        @click=${() => dispatch({ flipped: !GLOBAL_STATE.flipped })}
-        class="btn solid">
-        ${buttonIcon("flip", t("simulation.flip", language))}
-      </button>
-      <button
-        data-code-guide-key="simulation.zoom-out"
-        class="btn icon"
-        @click=${() =>
-          runPreviewInteraction(() =>
-            centerZoomSimulation(GLOBAL_STATE.simScale * 0.9)
-          )}>
-        ${buttonIcon("zoomOut", t("simulation.zoomOut", language))}
-      </button>
-      <input
-        data-code-guide-key="simulation.zoom-range"
-        type="range"
-        min=${MIN_SIM_SCALE}
-        max=${MAX_SIM_SCALE}
-        step="0.1"
-        .value=${String(GLOBAL_STATE.simScale)}
-        @input=${(e) =>
-          runPreviewInteraction(() =>
-            centerZoomSimulation(Number(e.target.value))
-          )} />
-      <button
-        data-code-guide-key="simulation.zoom-in"
-        class="btn icon"
-        @click=${() =>
-          runPreviewInteraction(() =>
-            centerZoomSimulation(GLOBAL_STATE.simScale * 1.1)
-          )}>
-        ${buttonIcon("zoomIn", t("simulation.zoomIn", language))}
-      </button>
-      <button
-        data-code-guide-key="simulation.fit"
-        @click=${() =>
-          runPreviewInteraction(() =>
-            dispatch({ simPan: { x: 0, y: 0 }, simScale: 1 })
-          )}
-        class="btn icon">
-        ${buttonIcon("fit", t("simulation.fit", language))}
-      </button>
-    </div>
   </div>`;
 }
-
 export function getCurrentSimulationSnapshots() {
   return coordinator?.read() ?? Object.freeze({ machine: null, machineExecutionError: null, pending: false });
 }
@@ -334,6 +307,10 @@ export function runSimulation() {
     return {
       syncState(state, changes) {
         if (previewHost !== ownedHost) return;
+        if (changes.includes("projectGeneration") || !state.singleJerseyCamProgram || !state.needleArrangement?.length) {
+          operationDemoEnabled = false;
+          operationCursor = { row: 0, needle: 0 };
+        }
         if (changes.includes("language") && operationDemoEnabled) focusOperationPreview(true);
         if (["previewNeedleCount", "previewCourseCount", "needleArrangement", "singleJerseyCamProgram"].some(key => changes.includes(key)))
           operationCursor = { row: 0, needle: 0 };

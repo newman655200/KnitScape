@@ -12,6 +12,14 @@ import { t } from "../i18n/index.js";
 let editingYarnId = null;
 let appearanceYarnId = null;
 
+// Classic's assignment table can reveal an existing asset in the current library.
+export function openYarnLibraryForAsset(id = null) {
+  const asset = GLOBAL_STATE.yarnLibrary.find(yarn => String(yarn.id) === String(id));
+  editingYarnId = asset?.id ?? null;
+  dispatch({ workbenchMode: "classic2d", workspaceMode: "yarns",
+    ...(asset ? { yarnLibraryQuery: { ...GLOBAL_STATE.yarnLibraryQuery, search: "", category: "ALL" } } : {}) });
+}
+
 function toggleYarnEditor(event, id) {
   if (event.currentTarget.open) editingYarnId = id;
   else if (editingYarnId === id) editingYarnId = null;

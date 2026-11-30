@@ -418,10 +418,12 @@ assert.match(coordinatorSource, /computeYarnSimulation\(\{ \.\.\.common,/);
 const leftBarSource = read("src/views/needleArrangementBar.js");
 for (const token of [
   "machine.gauge",
-  "machine.needlePitch",
+  "machine.previewHelp",
 ]) {
   assert.match(leftBarSource, new RegExp(token));
 }
+assert.match(leftBarSource, /needlePitchMm = gaugeToNeedlePitchMm\(gauge\)/);
+assert.match(leftBarSource, /t\("machine\.previewHelp", language, \{ pitch: needlePitchMm\.toFixed\(3\) \}\)/);
 
 const translationsSource = read("src/i18n/translations.js");
 for (const token of [

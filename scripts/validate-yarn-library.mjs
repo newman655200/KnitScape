@@ -252,7 +252,8 @@ try {
   const taskbar = fs.readFileSync("src/views/taskbar.js", "utf8");
   const yarnView = fs.readFileSync("src/views/yarnLibrary.js", "utf8");
   assert.match(viewSource, /id="yarn-library-workspace"/);
-  assert.match(taskbar, /workspaceMode:\s*"yarns"/);
+  assert.match(taskbar, /value:\s*"yarns",\s*label:\s*label\("workspace.yarns"\)/);
+  assert.match(taskbar, /onChange:\s*workspaceMode\s*=>\s*dispatch\(\{\s*workspaceMode\s*\}\)/);
   assert.match(yarnView, /queryYarnLibrary/);
   for (const language of Object.values(translations)) {
     assert.ok(language["workspace.yarns"]);

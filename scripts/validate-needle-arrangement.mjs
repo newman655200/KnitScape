@@ -147,7 +147,7 @@ assert.match(
 );
 assert.match(stateSource, /needleArrangement:\s*\[\]/);
 assert.equal(
-  (barSource.match(/class="needle-arrangement-input"/g) || []).length,
+  (barSource.match(/class="ios-arrangement-input"/g) || []).length,
   1,
   "the four inputs must be rendered from one mapped template."
 );

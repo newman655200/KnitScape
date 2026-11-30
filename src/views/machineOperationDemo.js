@@ -25,7 +25,7 @@ function operationControls({ preview, camProgram, arrangement, language, onChang
 
   return html`
     <div class="operation-demo-controls">
-      <label for="operation-feed-select">Feed
+      <label for="operation-feed-select">${t("operationDemo.feed", language)}
         <select id="operation-feed-select" .value=${live(String(feed))}
           @change=${event => {
             const nextFeed = Number(event.target.value);
@@ -70,7 +70,7 @@ function operationControls({ preview, camProgram, arrangement, language, onChang
       <span>${t("operationDemo.cam", language, { feed: feed + 1 })}</span>
       ${camProgram.tracks.map((track, index) => html`
         <span class="operation-demo-chip ${index + 1 === needleType ? "is-current" : ""}">
-          Type ${index + 1}: ${track[feed]}
+          ${t("operationDemo.type", language, { type: index + 1 })}: ${t(OPERATION_LABELS[track[feed]], language)}
         </span>`)}
     </div>
     <div class="operation-demo-neighbors" aria-label=${t("operationDemo.neighbors", language)}>
@@ -82,7 +82,7 @@ function operationControls({ preview, camProgram, arrangement, language, onChang
             needle: index + 1, type: getNeedleTypeAtPosition(arrangement, index), operation: operations[index],
           })}
           @click=${() => onChange({ row, needle: index })}>
-          <span>${index + 1}</span><span>Type ${getNeedleTypeAtPosition(arrangement, index)}</span>
+          <span>${index + 1}</span><span>${t("operationDemo.type", language, { type: getNeedleTypeAtPosition(arrangement, index) })}</span>
           <strong>${operations[index]}</strong>
         </button>`)}
     </div>
@@ -94,15 +94,15 @@ function operationControls({ preview, camProgram, arrangement, language, onChang
   `;
 }
 
-export function machineOperationDemo({ enabled, preview, camProgram, arrangement, language, onChange, onFocus }) {
+export function machineOperationDemo({ enabled, preview, camProgram, arrangement, language, onChange, onFocus, showToggle = true }) {
   return html`<section id="machine-operation-demo"
     @pointerdown=${stopPropagation} @touchstart=${stopPropagation} @wheel=${stopPropagation}
     @keydown=${stopPropagation} @keyup=${stopPropagation}>
-    <label class="operation-demo-toggle" for="operation-demo-toggle">
+    ${showToggle ? html`<label class="operation-demo-toggle" for="operation-demo-toggle">
       <input id="operation-demo-toggle" type="checkbox" .checked=${live(enabled)}
         @change=${event => onChange({ enabled: event.target.checked })} />
       ${t("operationDemo.title", language)}
-    </label>
+    </label>` : null}
     ${enabled ? html`
       <p class="operation-demo-hint">${t("operationDemo.logicalHint", language)}</p>
       ${preview ? operationControls({ preview, camProgram, arrangement, language, onChange, onFocus })

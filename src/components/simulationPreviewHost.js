@@ -142,7 +142,7 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
       request();
     },
     invalidate() {
-      for (const [name, entry] of renderers) { entry.renderer.suspend(); clearTarget(name); }
+      for (const entry of renderers.values()) entry.renderer.suspend();
       setStatus("pending");
     },
     projection(name) {

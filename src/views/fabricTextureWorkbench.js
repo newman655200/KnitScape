@@ -615,7 +615,8 @@ export function fabricTextureWorkbench() {
         ${numericRow("o_loop", "纱长", "mm/圈", c.input.loopLengthMm, changeLoop, { id: "ft-loop-length", min: 0.01, step: 0.01 }, true)}
         <button id="ft-more-parameters" type="button" class="ios-row" @click=${event => openSheet(c, "ft-parameters-sheet", event)}>
           ${rowLabel("o_more", "更多参数")}<span class="ios-row-value">精度 · 材料 · 假设值${glyph("chevron")}</span></button>
-      </div><p class="ios-section-footer">纱线库目前只管外观，计算用的线密度在这里填。</p></section>
+      </div><p class="ios-section-footer">目前只按纬平针计算，不读取三角座 / 排针设置。</p>
+      <p class="ios-section-footer">纱线库目前只管外观，计算用的线密度在这里填。</p></section>
       <div><button id="ft-calculate" type="button" class=${`ios-btn-primary ${c.calculating ? "ios-stop" : ""}`}
         ?disabled=${!c.calculating && (!c.material && !c.materialLoading || calculationUnchanged)}
         @click=${() => c.calculating ? cancel(c) : calculate(c)}>${glyph(c.calculating ? "stop" : structureChanged ? "recalculate" : "calculate", 18)}

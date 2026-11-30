@@ -14,7 +14,11 @@ let solverResultCache = null;
 
 // Numerical reference coordinates are explicit. This module never reads a
 // viewport, renders, loads images, or interprets Machine Domain instructions.
-export function computeYarnSimulation({
+export function computeYarnSimulation(args) {
+  return createSimulationSnapshot(computeYarnSimulationData(args));
+}
+
+export function computeYarnSimulationData({
   pattern, yarnSequence, palette, yarnPlies, canvasWidth, canvasHeight,
   machineGauge = DEFAULT_MACHINE_GAUGE, feeds = null, yarnLibrary = null,
   scope = feeds === null ? "pattern" : "machine", inputSignature = null,
@@ -247,7 +251,7 @@ export function computeYarnSimulation({
   const assignments = [...feedYarnIds].flatMap(([feedIndex, ids]) => ids.map((yarnId, yarnIndex) => ({
     id: `feed:${feedIndex}:yarn:${yarnIndex}`, feedIndex, yarnIndex, yarnId,
   })));
-  return createSimulationSnapshot({
+  return {
     scope, inputSignature, projectGeneration, feedYarnStructureRevision,
     referenceViewport: { canvasWidth, canvasHeight }, canvasWidth, canvasHeight,
     machineGauge, primaryLengthScaleY,
@@ -267,5 +271,5 @@ export function computeYarnSimulation({
     originalSolverResults: yarnLengthSolverResults,
     previewValidity: derivePreviewValidity(requiredTargets, yarnLengthSolverResults),
     yarnLengthMetrics: geometry.yarnLengthMetrics,
-  });
+  };
 }

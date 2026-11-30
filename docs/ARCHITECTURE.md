@@ -1,6 +1,6 @@
 # KnitScape 当前架构与边界
 
-核对日期：2026-11-30（Asia/Shanghai）。**FACT**：分支 `main`；本次任务栏与 Classic 2D 文档核对基线为 U-3 提交 `73135efd4707e5179a8a1c4a63fe8e878b1bae76`。Layer 3 保留 R4 后的说明；Layer 4 与面料纹理工作台生命周期保留 T6a-3d 提交 `e2174be8f605ae5eabb97a385cde622a0db4f4a0` 的核对记录。历史报告的 HEAD、工作区状态和验收结果仍只代表各自记录时点。本轮 U-4 为纯文档，不运行 validate/build。
+核对日期：2026-11-30（Asia/Shanghai）。**FACT**：分支 `main`；W1-1 从停止记录 `577175d` 按架构师第二次裁定继续，机器预览 Worker 分工与生命周期见下文。任务栏与 Classic 2D 布局保留 U-3 提交 `73135efd4707e5179a8a1c4a63fe8e878b1bae76` 的核对记录；Layer 3 保留 R4 后的说明，Layer 4 与面料纹理工作台生命周期保留 T6a-3d 提交 `e2174be8f605ae5eabb97a385cde622a0db4f4a0` 的核对记录。历史报告的 HEAD、工作区状态和验收结果仍只代表各自记录时点；U-4 当时为纯文档，未运行 validate/build。
 
 **当前阶段（2026-11-29）**：SOP-001 工艺已确认，纱长已闭合（16 槽收敛）。2026-11-21 移除了此前的三维试验实现；随后建立独立的 T1 普通纬平针周期求解器，完成 R1/R4 重构与 T6a 纹理链。当前实现与扩展边界见下文 Layer 3、Layer 4 和 [NEXT_TASK](NEXT_TASK.md)。T6a 只读第 3 层结果，交付两面面料贴图、带毛羽单根纱线贴图及独立工作台，不表示 T2 氨纶、T3 集圈或罗纹几何已经实现。证据分类与物理数据来源原则统一见 [PROCESS_VALIDATION.md](PROCESS_VALIDATION.md)。
 
@@ -25,22 +25,45 @@ Renderer
 ## 二维仿真执行链 — FACT
 
 ```text
-Pattern / Repeat → generateChart() → chart → 排针前 simulate()
-
-Needle Arrangement + singleJerseyCamProgram.tracks
+Needle Arrangement + singleJerseyCamProgram.tracks + 预览范围
     ↓ createSingleJerseyExecutionInput() 调用
 resolveSingleJerseyOperations()                 ← 唯一机器动作计算
     ↓ K/T/M 矩阵
 createSingleJerseySimulationInput()             ← K/M/T → 0/2/3
     ↓
-runSimulation() 调度排针后 simulate()
+runSimulation 量取 referenceViewport；simulationCoordinator 生成机器输入（主线程）
+    ↓ { id, args }，pattern 为 Bimp JSON
+yarnSimulationWorker：Bimp.fromJSON → computeYarnSimulationData
     ↓
 Pattern / ProcessModel / YarnModel → XY 路径模板
     ↓ 每 Feed × Yarn 的有界 loopHeight 求解、成功路径应用
-分层 ribbon / stroke → front / mid / back → Canvas / WebGL
+    ↓ { id, data }
+主线程：读取结果 → 立即终止本任务 Worker → createSimulationSnapshot → 共享只读机器快照
+    ↓ simulationPreviewHost
+分层 ribbon / stroke → front / mid / back → Canvas / WebGL（主线程绘制）
 ```
 
-入口与证据：[Machine Domain](../src/domain/singleJerseyMachine.js)、[调用包装](../src/components/singleJerseyExecutionInput.js)、[Adapter](../src/adapters/singleJerseySimulationInput.js)、[调度](../src/components/runSimulation.js)、[Simulation](../src/simulation/yarnSimulation.js)。调用包装先调用 Domain，再将其输出交给 Adapter；不能把文件依赖列表误读为第二套执行逻辑。
+入口与证据：[Machine Domain](../src/domain/singleJerseyMachine.js)、[调用包装](../src/components/singleJerseyExecutionInput.js)、[Adapter](../src/adapters/singleJerseySimulationInput.js)、[调度](../src/components/runSimulation.js)、[协调器](../src/components/simulationCoordinator.js)、[Worker](../src/simulation/yarnSimulationWorker.js)、[计算](../src/simulation/computeYarnSimulation.js)。调用包装先调用 Domain，再将其输出交给 Adapter；Worker 只消费机器动作输入，不另行解释三角或排针。
+
+### 机器预览计算与生命周期（W1-1）
+
+浏览器中，每次机器预览任务新建一个模块 Worker，几何与纱长求解在该 Worker 内执行；主线程负责机器配置错误判断、输入准备、收结果、只读快照包装、结果发布和绘制。主线程读取当前任务的结果或错误后立即终止该 Worker，成功结果在终止之后才包装快照；浏览器不跨任务保留 Worker 求解缓存。`computeYarnSimulationData` 返回可 structuredClone 的普通数据；同步入口 `computeYarnSimulation` 仅在其外包装同一 `createSimulationSnapshot`，没有第二套算法。Node/Vite SSR 无 Worker 时保持原同步调用、dispatch 时序和求解缓存行为。Worker 创建失败或收到结果前触发加载 error 时，本次任务警告一次并同步计算一次；后续任务重新尝试新 Worker。正常任务错误按原方式报告并保持 pending，不发布部分结果。
+
+| 事件 | 协调器 / 预览行为 |
+|---|---|
+| 计算输入改变 | 立即 pending；正在运行的 Worker 立即终止，取消任务不发布；150 ms 防抖后按最新输入发新任务。 |
+| 颜色、贴图、缩放、翻面、工作区、查看纱线等外观改变 | 不终止、不发计算任务；pending 时不重绘旧快照，结果到达后按最新外观绘制。 |
+| 结果或错误到达 | 任务序号及 Worker 实例必须匹配；读取消息后立即终止 Worker。成功时再包装快照并发布，错误时报告且保持 pending。runner 另检查计算版本，覆盖 Promise 结果已完成但发布回调前又编辑输入的竞态。 |
+| 下一次计算 | 新建 Worker，不复用已完成任务的 Worker 或其求解缓存；Node 同步路径缓存不变。 |
+| stopSimulation / 重新挂载 | 终止 Worker，取消防抖，丢弃未完成结果，释放渲染。 |
+| 等待期间画面 | invalidate 只挂起渲染，不清空旧图；Classic 由已有 opacity 0.35 变淡，PBR 保留旧图及已有等待状态。纱线表仍显示待更新与 `—`，不保留上一份求解数值。 |
+| 切换工作台 / projectGeneration 改变 / 无可用快照或机器配置错误 | 沿用释放与清空逻辑，旧图不会跨工作台或项目冒充当前结果。 |
+
+计算参数 referenceViewport 在发任务时量取，不作为计算触发条件。绘制仍在主线程，接收大结果时的反序列化、快照包装和 Canvas 绘制也仍有主线程开销。完整输入清单、错误规则和裁定原文见 [W1 任务书 §3.3、§8](W1_YARN_SIMULATION_WORKER_TASK.md)。面料纹理实验页仍只按纬平针计算，不读取三角座 / 排针；本轮补充明确脚注，显示平铺默认 8×8，范围保持 2～8。
+
+第二次裁定的大范围浏览器验收已完成：300×300 改范围后连续修改 3 次纱长，四次计算全部完成且页面不崩溃；500×500 改范围的单次计算完成。全量 validate 53/53（含 golden-eval 7/7）及 build 通过，独立 Worker 产物为 `yarnSimulationWorker-0fe4bb3a.js`（44,909 bytes）。架构师已在同步版本复现 500×500 连续计算的内存耗尽，因此该既有问题及大范围绘制的主线程卡顿仅记录，不在 W1 扩大处理范围；本机本轮 500×500 绘制为 27.1 s。实测环境、分段耗时和证据口径见 [W1-1 执行结果](W1_1_RESULT.md)。
+
+当前仍使用 `createSimulationSnapshot` 的原复制边界。300×300 的上述流程没有崩溃，未触发第二次裁定的条件方案；`simulationSnapshot.js`、原只读包装函数及其他调用方均未修改。
 
 Pattern / Repeat、Needle Arrangement、Cam Program 保持独立。排针不改 Pattern；Cam 不向 Pattern 写机器结果。Simulation 消费 Adapter 输出，不解释 Cam/排针规则。软件 Feed 是 Cam 列的循环角色，course 按 `row % feedCount` 对应；与 SOP 的 96 个生产口如何对应仍待工艺确认。
 

@@ -137,3 +137,28 @@
 ### 第二次执行记录（Codex，2026-11-30）
 
 已核对 `main @ df0a940`、已跟踪文件干净和裁定 SHA-256，并从草稿继续实现。§4(a)–(e)、全量 validate 53/53（golden-eval 7/7）和 build 均通过；独立 Worker 为 `yarnSimulationWorker-0fe4bb3a.js`，44,909 bytes。500 × 500 连续计算发生 Chrome renderer OOM，实际浏览器验收未通过；完整耗时、Crashpad 证据和需要调整的传输/快照所有权边界见 [W1_1_MEMORY_STOP_REPORT](W1_1_MEMORY_STOP_REPORT.md)。按 §4 范围限制停止，草稿存 W1-1 归档 `implementation-draft-after-ruling/`，本次只交付文档记录，不交付功能、不更新 ui-preview，等待架构师裁定，不开始后续任务。
+
+### 架构师第二次裁定（2026-11-30，W1-1 第二次停止记录 @ 577175d）
+
+1. 结论：停止合理，证据充分。**500 × 500 连续计算的内存耗尽在改动之前就存在，不是 W1 引入的问题。** 架构师在 ui-preview `7f42e15`（同步计算的现有版本，headless Chrome，`public/current-SOP.knitscape`）复现：预览改为 500 × 500，94 s 完成，主线程 JS 堆已用 1304 MB / 总 1840 MB；随后改一个纱长，约 19 s 后页面崩溃（Playwright 报 Target crashed）。同一流程改为 300 × 300：范围计算 32.8 s，随后连续改 3 次纱长都完成（每次约 31～33 s），已用堆最高约 1906 MB。所以 500 × 500 下的连续计算不作为 W1 的验收条件。
+2. 原因判断：Chrome 同一渲染进程里，主线程与 Worker 共用一个 4 GB 的 V8 地址区（转储中 `isolate-count=2`、`main-cage-size=4096MB`）。Worker 方案比同步方案多出 Worker 内的结果和缓存，以及传输中的一份副本，所以要把 Worker 一侧的常驻内存降下来。
+3. **改为“一次任务一个 Worker”**：主线程收到结果（或错误）并读取后，立即终止这个 Worker；下一次任务新建 Worker。任务书 §3.3 中“空闲的 Worker 复用（模块内的求解结果缓存因此保留）”一句作废：浏览器里不再跨任务保留求解缓存。同步路径（Node）的缓存行为不变。§4 (d) 中“空闲复用”一项改为检查“结果到达后 Worker 被终止、下一次任务新建 Worker”。
+4. **新的大范围验收**（浏览器，执行者实测并回报每步耗时与崩溃与否；可以的话附主线程 `JSHeapUsedSize`）：
+   - 300 × 300：改范围，然后连续改 3 次纱长，全部完成、页面不崩溃。现有版本能完成这个流程，W1 不得变差。
+   - 500 × 500：只要求改范围这一次计算完成（现有版本也只能做到这一步）；之后的连续计算若崩溃，只记录，不算失败。
+   - §3.5 的数字补测 300 × 300 两行（改范围、改一个纱长）；500 × 500 只报改范围一行。
+5. 如果做了第 3 条之后 300 × 300 流程仍然崩溃，允许再做一项：在 `src/simulation/simulationSnapshot.js` 新增一个导出函数，专用于包装从 Worker 收到的数据（这份数据只归主线程所有），在不做第二次完整复制的前提下得到与 `createSimulationSnapshot` 相同结构、相同只读规则的快照；`createSimulationSnapshot` 本身和其他调用方不变，§4 (a)(b) 的逐项相同检查必须对新函数的结果照样通过。做了这一项仍然崩溃，就停下回报，不要再扩大改动。
+6. 不在本任务处理、只记录：500 × 500 下连续计算的内存耗尽（现有问题，另行立项：减少快照副本、PBR 缓存、或调整预览范围上限，由用户决定）；500 × 500 绘制约 7 s 的主线程卡顿。
+7. 其余要求不变：第一次裁定的各条（保留旧织物、表格沿用待更新显示、字面 `new Worker(new URL(...))`）、§4 (a)–(e)、全量 validate 53 项与 build、提交信息内容、ui-preview 更新后停下。
+
+### 第三次执行记录（Codex，2026-11-30）
+
+已核对 `main @ 577175d625c01ebed44e05272f4cc1c3617c03e9`、已跟踪文件无改动，第二次裁定附件为 24 行、SHA-256 `526fa42af10ca9f28372ef1d7e804e7ee15171391005fe9b5733d9bd3eec36d6`，与用户给定值一致；附件已存 W1-1 外部归档，本节按其头部要求追加“以下为原文”之后的全部原文。从 `implementation-draft-after-ruling/` 按 manifest 恢复功能草稿，保留当前任务书与两次停止记录。
+
+本轮改为每任务新建 Worker，读取当前任务结果或错误后立即 terminate，成功结果随后才包装快照；浏览器不跨任务保留求解缓存，Node 同步路径不变。§4(a)–(e) 全部通过；全量 `npm run validate` 为 53/53（golden-eval 7/7），`npm run build` 退出 0，独立 Worker 为 `yarnSimulationWorker-0fe4bb3a.js`、44,909 bytes。未运行 `golden:fabric-form-solve`。
+
+真实浏览器中，300×300 范围计算及连续三次纱长修改全部成功且无崩溃，从发任务至绘制完成依次为 37.156、34.909、35.829、37.104 s；500×500 单次范围计算成功且无崩溃，103.400 s。300 流程通过，未触发条件性 owned-data 快照包装，`simulationSnapshot.js` 未修改。200×200 待更新时旧画布像素保持、opacity 为 0.35、表格显示 `—`，新结果到达后重绘；外观修改不重新计算或重绘旧图；取消旧 500 任务后仅发布最新 96×120，PBR 最终显示 `Machine · VALIDATED`；待更新期间实际导出的项目包含新输入且不含求解结果。菜单及滚动可在 Worker 计算期间响应。
+
+§3.5 全部分段数字、测量限制、浏览器操作证据和文件清单见 [W1_1_RESULT](W1_1_RESULT.md) 及本提交正文。500 连续计算 OOM 按第二次裁定归为已存在问题，本轮未复测、不作为失败；大范围主线程复制和绘制仍会阻塞，本机 500 绘制 27.081 s，仅记录。原 52 项检查的断言、禁止修改的算法与领域路径、两份停止报告均未改动，无未获授权的范围扩展。按任务书以一个 feat 提交推送 main，再更新 ui-preview，之后停下等架构师复核。
+
+本轮完整日志和 JSON 证据在 `C:/Users/liuchen/Documents/KnitScape/archives/w1-yarn-simulation-worker-2026-11-30/W1-1/`，主要文件为 `ruling2-browser-acceptance.json`、三份 `ruling2-browser-*.json`、`ruling2-functional-assertions.json`、`ruling2-pending-export-check.json`、`ruling2-validate.log`、`ruling2-build.log`。

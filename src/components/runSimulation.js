@@ -262,6 +262,7 @@ function snapshotPreview(snapshot) {
 
 export function stopSimulation() {
   window.clearTimeout(calculationTimer); calculationTimer = null;
+  coordinator?.dispose();
   const previousHost = previewHost;
   previewHost = null;
   previousHost?.dispose();
@@ -277,9 +278,11 @@ export function runSimulation() {
       getSnapshots: () => ownedCoordinator.read(), getClassicView: classicView,
       onViewportChange: () => { if (operationDemoEnabled) dispatch({}); } });
     const ownedHost = previewHost;
+    let calculationRevision = 0;
     function run() {
       calculationTimer = null;
       if (coordinator !== ownedCoordinator || previewHost !== ownedHost) return;
+      const revision = calculationRevision;
       const bounds = document.getElementById("sim-after-container")?.getBoundingClientRect();
       // Classic DOM stays measurable even when the advanced workbench is open.
       const dpi = globalThis.devicePixelRatio || 1;
@@ -288,20 +291,31 @@ export function runSimulation() {
         canvasWidth: Math.max(1, (bounds?.width || 1) * dpi * GLOBAL_STATE.simScale),
         canvasHeight: Math.max(1, (bounds?.height || 1) * dpi * GLOBAL_STATE.simScale),
       });
-      setMachineExecutionError(result.machineExecutionError);
-      if (result.machineChanged) {
-        machinePreview = result.machine ? snapshotPreview(result.machine) : null;
-        if (!result.machine) visibleYarnId = null;
+      if (result instanceof Promise) {
+        dispatch({});
+        result.then(publish).catch(error => {
+          if (revision !== calculationRevision || coordinator !== ownedCoordinator || previewHost !== ownedHost) return;
+          if (globalThis.reportError) globalThis.reportError(error);
+          else window.setTimeout(() => { throw error; }, 0);
+        });
+      } else publish(result);
+      function publish(result) {
+        if (!result || revision !== calculationRevision || coordinator !== ownedCoordinator || previewHost !== ownedHost) return;
+        setMachineExecutionError(result.machineExecutionError);
+        if (result.machineChanged) {
+          machinePreview = result.machine ? snapshotPreview(result.machine) : null;
+          if (!result.machine) visibleYarnId = null;
+        }
+        const outputs = {};
+        if (result.machineChanged) Object.assign(outputs, {
+          yarnLengthSolverResults: result.machine ? copySolverResults(result.machine) : [],
+          previewValidity: result.machineExecutionError ? PREVIEW_VALIDITY.INVALID
+            : result.machine?.previewValidity ?? PREVIEW_VALIDITY.DESIGN_PREVIEW,
+        });
+        if (Object.keys(outputs).length || wasPending) dispatch(outputs);
+        ownedHost.sync();
+        if (operationDemoEnabled) focusOperationPreview(true);
       }
-      const outputs = {};
-      if (result.machineChanged) Object.assign(outputs, {
-        yarnLengthSolverResults: result.machine ? copySolverResults(result.machine) : [],
-        previewValidity: result.machineExecutionError ? PREVIEW_VALIDITY.INVALID
-          : result.machine?.previewValidity ?? PREVIEW_VALIDITY.DESIGN_PREVIEW,
-      });
-      if (Object.keys(outputs).length || wasPending) dispatch(outputs);
-      ownedHost.sync();
-      if (operationDemoEnabled) focusOperationPreview(true);
     }
     run();
     return {
@@ -318,6 +332,7 @@ export function runSimulation() {
           "machineGauge", "needleArrangement", "singleJerseyCamProgram", "projectGeneration", "feedYarnStructureRevision"]
           .some(key => changes.includes(key));
         if (calculationInputChanged && ownedCoordinator.invalidate(state)) {
+          calculationRevision++;
           ownedHost.invalidate();
           if (ownedCoordinator.read().pendingMachine &&
             (GLOBAL_STATE.yarnLengthSolverResults.length || GLOBAL_STATE.previewValidity !== PREVIEW_VALIDITY.DESIGN_PREVIEW))

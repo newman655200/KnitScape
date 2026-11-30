@@ -70,9 +70,9 @@ for (const removed of ["activeSymbol", "activeTool", "symbolSwitch", "toolData",
 for (const label of ['"machine.previewNeedles": "预览针数"', '"machine.previewCourses": "预览行数"']) {
   if (!translations.includes(label)) failures.push(`Simplified Chinese preview label missing: ${label}.`);
 }
-if (!preview.includes('min="5" max="500" step="1"') ||
-  !preview.includes('Math.max(5, Math.min(500, Math.floor(Number(value) || 5)))')) {
-  failures.push("preview edits must retain the previous 5–500 integer normalization.");
+if (!preview.includes('min="5" max="300" step="1"') ||
+  !preview.includes('Math.max(5, Math.min(300, Math.floor(Number(value) || 5)))')) {
+  failures.push("preview edits must retain the previous 5–300 integer normalization.");
 }
 if (!taskbar.includes('iosDialog({ id: "new-project-dialog"') ||
   !iosControls.includes('<dialog id=${id}') || !iosControls.includes('.showModal()') ||

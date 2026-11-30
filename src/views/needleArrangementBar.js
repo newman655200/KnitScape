@@ -14,7 +14,7 @@ import { iosStepper, needleTypeColor } from "../ui/iosControls.js";
 import { iconTile } from "../ui/iosIcons.js";
 
 function updatePreviewRange(field, value) {
-  const count = Math.max(5, Math.min(500, Math.floor(Number(value) || 5)));
+  const count = Math.max(5, Math.min(300, Math.floor(Number(value) || 5)));
   dispatch({ [field]: count });
   return count;
 }
@@ -24,7 +24,7 @@ export function machinePreviewSettings() {
   const gauge = GLOBAL_STATE.machineGauge;
   const needlePitchMm = gaugeToNeedlePitchMm(gauge);
   const stepper = (field, labelKey) => iosStepper({ label: t(labelKey, language), value: GLOBAL_STATE[field],
-    min: 5, max: 500, onChange: value => updatePreviewRange(field, value),
+    min: 5, max: 300, onChange: value => updatePreviewRange(field, value),
     decreaseLabel: t("common.decrease", language, { label: t(labelKey, language) }),
     increaseLabel: t("common.increase", language, { label: t(labelKey, language) }) });
   return html`<section id="machine-preview-settings" class="ios-machine-settings"
@@ -49,13 +49,13 @@ export function machinePreviewSettings() {
     </label>
     <div class="ios-row" data-code-guide-key="machine.preview-needles">
       <label class="ios-row-label" for="preview-needle-count">${iconTile("b_needles")}${t("machine.previewNeedles", language)}</label>
-      <span class="ios-row-value"><input class="ios-input" id="preview-needle-count" type="number" min="5" max="500" step="1" .value=${String(GLOBAL_STATE.previewNeedleCount)}
+      <span class="ios-row-value"><input class="ios-input" id="preview-needle-count" type="number" min="5" max="300" step="1" .value=${String(GLOBAL_STATE.previewNeedleCount)}
         @change=${event => { event.target.value = updatePreviewRange("previewNeedleCount", event.target.value); }} />
         ${stepper("previewNeedleCount", "machine.previewNeedles")}</span>
     </div>
     <div class="ios-row" data-code-guide-key="machine.preview-courses">
       <label class="ios-row-label" for="preview-course-count">${iconTile("b_courses")}${t("machine.previewCourses", language)}</label>
-      <span class="ios-row-value"><input class="ios-input" id="preview-course-count" type="number" min="5" max="500" step="1" .value=${String(GLOBAL_STATE.previewCourseCount)}
+      <span class="ios-row-value"><input class="ios-input" id="preview-course-count" type="number" min="5" max="300" step="1" .value=${String(GLOBAL_STATE.previewCourseCount)}
         @change=${event => { event.target.value = updatePreviewRange("previewCourseCount", event.target.value); }} />
         ${stepper("previewCourseCount", "machine.previewCourses")}</span>
     </div>

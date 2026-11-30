@@ -205,3 +205,5 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-11-30：W1-1 按裁定继续实现，草稿全量 validate 53/53（golden-eval 7/7）及 build 通过，但 500 × 500 连续计算触发 Chrome V8 4 GB 地址区 OOM；按范围边界再次停止，见 [W1_1_MEMORY_STOP_REPORT](W1_1_MEMORY_STOP_REPORT.md)。草稿与测量证据已归档，功能未交付、ui-preview 未更新，等待架构师裁定传输/快照所有权，不开始后续任务。
 
 2026-11-30：W1-1 按第二次裁定完成每任务独立 Worker、旧织物待更新保留和面料纹理范围说明；本轮 validate 53/53（golden-eval 7/7）、build、300×300 范围及连续三次纱长修改、500×500 单次范围计算全部通过，未启用条件性快照包装。详细耗时与现有大范围内存/绘制限制见 [W1_1_RESULT](W1_1_RESULT.md)；按任务书以同一 feat 提交交付，更新 ui-preview 后停下等待架构师复核，不自动开始后续任务。
+
+2026-11-30：W2-1 完成预览针数/行数编辑上限 500→300，四语说明同步更新；旧项目尺寸原值导入，编辑时再夹取，默认与新建 48×60 不变。本轮 validate 53/53（golden-eval 7/7）、build 退出 0，输入/步进器/四语/400×400 导入浏览器验收通过；详见 [W2_PREVIEW_RANGE_300_TASK](W2_PREVIEW_RANGE_300_TASK.md) §6。按任务书更新 ui-preview 后停下等架构师复核，不自动开始后续任务。

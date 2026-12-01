@@ -281,3 +281,11 @@ color / PBR / physicalRepeatLengthMm → 绘制与 UV
 **PREDICTION**：有来源的材料与实物测量可能要求扩展模型和几何表示；当前 T1 平衡不预设等同于真实干燥放松状态，也不能保证只改材质或增加一个能量项就能复现实物布面。
 
 取值、单位、来源、测量/推导原理、置信度、适用状态六项要求适用于全部物理输入；未知项保持 UNKNOWN。2026-10-17 的文档审计属于历史快照，见 [历史提交中的报告](https://github.com/newman655200/KnitScape/blob/24c51b908b00f0386c61b068f4242e1f5898bc6a/reports/doc-alignment-2026-10-17/REPORT.md)。
+
+## FT-1：给定尺寸的结构几何（2026-12-01）
+
+`src/fabricGeometry/index.js` 的纯计算入口 `buildStructureGeometry({ project | camProgram + needleArrangement, size, yarnParameters, options })` 返回周期单元、每路主纱/添纱中心线、检查、轨迹和来源元数据。机器动作仅由 `resolveSingleJerseyOperations` 产生，穿套引用仅来自 `compileKnitGraph`；每路支持一根主纱或主纱加添纱，K/T/M 均支持，整针无 K 明确报错。尺寸和纱线物性必须由调用者提供来源记录，工艺纱长经既有解析器取得后只用于对照报告。
+
+这条计算链是**模板 + 几何松弛，不是力学平衡**：给定 W/H、不约束到工艺纱长、采用圆形参考纱径。按 FT-1 停止裁定，模板振幅计入添纱直径；模板按腿/头窗口验穿套，松弛后按完整针位材料区间的交叉带号和验收。每步保留组织平移对称性，1×1 全 K 另投影镜像对称。带号和保持可能有正负抵消，不等同于证明每个投影交叉都存在。
+
+`fabricForm` 继续负责既有力学模型和平衡计算，`fabricTexture` 继续负责既有纹理烘焙；FT-1 不修改、替代或接入这两条运行路径。`scripts/run-fabric-geometry-review.mjs` 和新 `scripts/lib/fabric-geometry-review.mjs` 只生成审查用周期高度场 PNG，未接 UI 或产品贴图链。运行 `npm run review:fabric-geometry -- --out <外部归档目录>`；`--case reference|loose|all-k`、`--kb 0.0002|0.002`，以及 `--project`、`--size`、`--yarn-parameters` JSON 文件覆盖输入。全量 `validate` 自动包含新增的 `validate:fabric-geometry`。高刚度的 (c) 超限按任务书保留为报告，不冒称通过，详见 [审查报告](archive/ft1-structure-geometry-2026-12-01/REPORT.md)。

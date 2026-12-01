@@ -211,3 +211,5 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-12-01：SA-1 冻结中心线截面一阶估计完成，七输入核对通过；主判读效应 1 占主导，但只在 k_s=1e-3 的共同有效采样点达到阈值，幅值上限 0.2 时不显著。summary/方法、敏感性与局限见 [SA REPORT](archive/section-stage-a-2026-11-30/REPORT.md)；本轮 validate 53/53（golden-eval 7/7）、build 退出 0，不改 src、不重新求中心线平衡、不作参数建议、不更新 ui-preview；study 提交推送后停下等架构师审查。
 
 2026-12-01：FT-1 触发 §8.3，SOP 交叉不变量在步长上限减半后仍有 8/112 对改变；已归档实现草稿并提交停止证据，等待架构师裁定，未更新 ui-preview。见 docs/archive/ft1-structure-geometry-2026-12-01/STOP_REPORT.md。
+
+2026-12-01：FT-1 按停止裁定完成结构模板、给定尺寸几何松弛及审查图；默认刚度三组验收通过，高刚度两组应变超限按规定报告；本轮 validate 54/54、build 通过，18 张图待架构师看图审查，不改界面、不更新 ui-preview。见 docs/archive/ft1-structure-geometry-2026-12-01/REPORT.md。

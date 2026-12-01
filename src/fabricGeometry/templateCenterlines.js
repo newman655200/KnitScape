@@ -1,3 +1,5 @@
+import { applyCrossingOrderTemplate } from "./crossingOrderTemplate.js";
+
 const SAMPLES_PER_NEEDLE = 48;
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
@@ -144,7 +146,7 @@ export function buildTemplateCenterlines(input, options = {}) {
       });
     }
   }
-  return { cell: { ...input.cell }, yarns, operations: input.operations, graph: input.graph,
+  return applyCrossingOrderTemplate({ cell: { ...input.cell }, yarns, operations: input.operations, graph: input.graph,
     symmetryGroup: input.symmetryGroup, metadata: { ...input.metadata, template: {
       constants: { aCombinedDiameter: 0.62, eCourse: 0.45, eDiameter: 0.5, lowerLegWale: 0.17,
         upperLegWale: 0.34, headWale: 0.18, headLiftCourse: 0.15, headShoulderE: 0.55,
@@ -157,5 +159,5 @@ export function buildTemplateCenterlines(input, options = {}) {
       constantChangesFromTask: [{ parameter: "a", before: "0.62 * d", after: "0.62 * (d + d_p)",
         source: "FT-1 architect ruling 2026-12-01 at cb32c16, §9 item 3",
         reason: "Include plating thickness between the new loop leg and held loop head; all other template constants remain unchanged." }],
-    } } };
+    } } });
 }

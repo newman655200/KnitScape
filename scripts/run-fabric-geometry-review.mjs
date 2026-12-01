@@ -14,14 +14,15 @@ export function geometryReviewAccepted(result) {
   const checks = result.checks;
   if (result.report.stopCondition || !checks.templateIntent.pass || !checks.templatePeriodicity.pass ||
       !checks.templateSymmetry.pass || !checks.periodicity.pass || !checks.symmetry.pass) return false;
-  // FT-1 explicitly permits reporting an unmet (c) only for the higher kb.
+  if (result.report.crossingTracking.maxFlips !== 0 || !result.report.crossingTracking.finalVerification.pass) return false;
+  // High kb is report-only for the other relaxed metrics, never for crossing flips.
   return checks.pass || result.report.parameters.kb === 2e-3;
 }
 
 export function geometryArtifacts(result) {
   return {
     summary: {
-      format: 'FT-1 structure geometry review v1', cell: result.cell,
+      format: 'FT-1b crossing-order geometry review v1', cell: result.cell,
       operations: result.operations, symmetryGroup: result.symmetryGroup,
       metadata: result.metadata, checks: result.checks, report: result.report,
       yarns: result.yarns.map(({ id, yarnId, feed, role, diameterMm, targetLengthMmPerNeedle, relaxedLengthMmPerNeedle }) =>

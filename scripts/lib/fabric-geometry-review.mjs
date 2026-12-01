@@ -66,9 +66,12 @@ const mod = (value, period) => ((value % period) + period) % period;
  * The second cell is an exact tiled copy. Back view mirrors x and reverses z.
  */
 export async function renderGeometryReview(geometry, { back = false, pxPerMm = 200 } = {}) {
-  const { W, H } = geometry.cell;
-  const nx = Math.max(1, Math.round(W * pxPerMm));
-  const ny = Math.max(1, Math.round(H * pxPerMm));
+  const { W, H, m = 1, n = 1 } = geometry.cell;
+  // Integer pixels per needle/feed preserve every organization translation on
+  // the raster. Independent rounding can place equivalent cell edges at
+  // different sampling phases (e.g. 635 columns across four needles).
+  const nx = Math.max(m, Math.round(W * pxPerMm / m) * m);
+  const ny = Math.max(n, Math.round(H * pxPerMm / n) * n);
   const dx = W / nx, dy = H / ny, sign = back ? -1 : 1;
   const surface = new Float64Array(nx * ny).fill(-Infinity);
   const material = new Uint8Array(nx * ny);
@@ -135,6 +138,7 @@ export async function renderGeometryReview(geometry, { back = false, pxPerMm = 2
       maxXSeamDifferenceMm: maxXSeamDifference, maxYSeamDifferenceMm: maxYSeamDifference,
       maxInteriorDifferenceMm: maxInteriorDifference,
     },
-    resolution: { width, height, requestedPxPerMm: pxPerMm, cellPixels: [nx, ny], actualPxPerMm: [nx / W, ny / H], tiles: [2, 2] },
+    resolution: { width, height, requestedPxPerMm: pxPerMm, cellPixels: [nx, ny],
+      cellPixelMultiples: [m, n], actualPxPerMm: [nx / W, ny / H], tiles: [2, 2] },
   };
 }

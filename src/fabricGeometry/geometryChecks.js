@@ -1,41 +1,11 @@
 /** Geometry-only diagnostics. Topological references come from compileKnitGraph. */
 import { evaluateGeometryEnergy } from "./relaxGeometry.js";
 
-const PARAMETER_EPSILON = 1e-10;
-const cross2 = (ax, ay, bx, by) => ax * by - ay * bx;
+import { intersectXYSegments } from "./crossingTracking.js";
+export { intersectXYSegments };
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const translated = (p, dx, dy) => [p[0] + dx, p[1] + dy, p[2]];
 const modulo = (x, n) => ((x % n) + n) % n;
-
-/**
- * Transverse XY intersections of half-open segments [a,b), [c,d).
- * End vertices belong to the following segment, so subdivision cannot count
- * the same crossing twice. Parallel/collinear projected segments have no
- * transverse crossing; a zero z gap is reported and fails the invariant.
- */
-export function intersectXYSegments(a, b, c, d) {
-  if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) ||
-      Math.max(c[0], d[0]) < Math.min(a[0], b[0]) ||
-      Math.max(a[1], b[1]) < Math.min(c[1], d[1]) ||
-      Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return null;
-  const ax = b[0] - a[0], ay = b[1] - a[1];
-  const bx = d[0] - c[0], by = d[1] - c[1];
-  const determinant = cross2(ax, ay, bx, by);
-  if (Math.abs(determinant) <= 1e-12 * Math.hypot(ax, ay) * Math.hypot(bx, by)) return null;
-  const dx = c[0] - a[0], dy = c[1] - a[1];
-  let u = cross2(dx, dy, bx, by) / determinant;
-  let v = cross2(dx, dy, ax, ay) / determinant;
-  if (Math.abs(u) <= PARAMETER_EPSILON) u = 0;
-  if (Math.abs(v) <= PARAMETER_EPSILON) v = 0;
-  if (Math.abs(u - 1) <= PARAMETER_EPSILON) u = 1;
-  if (Math.abs(v - 1) <= PARAMETER_EPSILON) v = 1;
-  if (u < 0 || u >= 1 || v < 0 || v >= 1) return null;
-  const zA = a[2] + u * (b[2] - a[2]);
-  const zB = c[2] + v * (d[2] - c[2]);
-  return { u, v, x: a[0] + u * ax, y: a[1] + u * ay,
-    zA, zB, zDifference: zA - zB,
-    sign: Math.sign(determinant) * Math.sign(zA - zB) };
-}
 
 function yarnSegments(yarn, cell, predicate = () => true) {
   return yarn.points.flatMap((a, index) => {
@@ -58,34 +28,6 @@ function segmentCrossings(segmentsA, segmentsB, dx, dy) {
   return result;
 }
 
-/** Every K/reference pair is reported, including absent or reversed crossings. */
-export function checkInterlockIntent(geometry) {
-  const { cell, graph, yarns } = geometry;
-  const mains = new Map(yarns.filter(y => y.role === "main").map(y => [y.feed, y]));
-  const actions = new Map(graph.actions.map(action => [action.id, action]));
-  const pairs = [];
-  for (const loop of graph.loops) {
-    const yarn = mains.get(loop.feed);
-    const legs = yarnSegments(yarn, cell, label => label?.itemId === loop.id &&
-      (label.segment === "legLeft" || label.segment === "legRight"));
-    for (const reference of loop.passesThrough) {
-      const heldAction = actions.get(reference.itemId);
-      const heldYarn = mains.get(heldAction.feed);
-      const head = yarnSegments(heldYarn, cell, label =>
-        label?.itemId === reference.itemId && label.segment === "head");
-      const crossings = segmentCrossings(legs, head, reference.p * cell.W, reference.q * cell.H);
-      const pass = crossings.length >= 2 && crossings.every(hit => hit.zDifference > 0);
-      pairs.push({ loopId: loop.id, heldItemId: reference.itemId, kind: reference.kind,
-        image: [reference.p, reference.q], yarnId: yarn.id, heldYarnId: heldYarn.id,
-        crossingCount: crossings.length,
-        minimumZDifferenceMm: crossings.length ? Math.min(...crossings.map(hit => hit.zDifference)) : null,
-        pass, crossings });
-    }
-  }
-  return { pass: pairs.every(pair => pair.pass), pairCount: pairs.length,
-    pairs, failures: pairs.filter(pair => !pair.pass) };
-}
-
 /** The complete material interval from this needle's sinker to the next sinker. */
 function needleMaterialSegments(yarn, cell, itemId) {
   const action = yarn.actions.find(item => item.itemId === itemId);
@@ -97,72 +39,29 @@ function needleMaterialSegments(yarn, cell, itemId) {
     index >= action.startIndex && index < action.startIndex + action.count);
 }
 
-/**
- * Post-relaxation interlocks use complete needle material sections, not the
- * template's leg/head windows. As for whole-strand invariants, L is in the
- * base cell and h ranges over 3x3 images. The identical material section in
- * image (0,0) is excluded. The graph-referenced image is also reported alone.
- */
-export function materialSectionInvariants(geometry) {
+/** Ordered over/under word on each complete needle interval and graph image. */
+export function checkInterlockSignatures(geometry, expected = "UOOU") {
   const { cell, graph, yarns } = geometry;
   const mains = new Map(yarns.filter(yarn => yarn.role === "main").map(yarn => [yarn.feed, yarn]));
   const actions = new Map(graph.actions.map(action => [action.id, action]));
   const pairs = [];
   for (const loop of graph.loops) {
     const yarn = mains.get(loop.feed);
-    const material = needleMaterialSegments(yarn, cell, loop.id);
     for (const reference of loop.passesThrough) {
-      const heldYarn = mains.get(actions.get(reference.itemId).feed);
-      const heldMaterial = needleMaterialSegments(heldYarn, cell, reference.itemId);
-      const crossings = [];
-      for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) {
-        if (yarn.id === heldYarn.id && loop.id === reference.itemId && p === 0 && q === 0) continue;
-        crossings.push(...segmentCrossings(material, heldMaterial, p * cell.W, q * cell.H)
-          .map(hit => ({ ...hit, image: [p, q] })));
-      }
-      const referencedCrossings = crossings.filter(hit =>
-        hit.image[0] === reference.p && hit.image[1] === reference.q);
+      const held = mains.get(actions.get(reference.itemId).feed);
+      const crossings = segmentCrossings(needleMaterialSegments(yarn, cell, loop.id),
+        needleMaterialSegments(held, cell, reference.itemId), reference.p * cell.W, reference.q * cell.H)
+        .sort((a, b) => a.segmentA + a.u - b.segmentA - b.u);
+      const signature = crossings.map(hit => hit.zDifference > 0 ? "O" : hit.zDifference < 0 ? "U" : "?").join("");
       pairs.push({ loopId: loop.id, heldItemId: reference.itemId, kind: reference.kind,
-        image: [reference.p, reference.q], yarnId: yarn.id, heldYarnId: heldYarn.id,
-        signedSum: crossings.reduce((sum, hit) => sum + hit.sign, 0),
-        crossingCount: crossings.length,
-        unresolvedCount: crossings.filter(hit => hit.zDifference === 0).length,
-        referencedImage: {
-          signedSum: referencedCrossings.reduce((sum, hit) => sum + hit.sign, 0),
-          crossingCount: referencedCrossings.length,
-          unresolvedCount: referencedCrossings.filter(hit => hit.zDifference === 0).length,
-        },
-        crossings });
+        image: [reference.p, reference.q], yarnId: yarn.id, heldYarnId: held.id,
+        signature, crossingCount: crossings.length, pass: signature === expected,
+        crossings: crossings.map(hit => ({ materialA: hit.segmentA + hit.u,
+          materialB: hit.segmentB + hit.v, zDifferenceMm: hit.zDifference })) });
     }
   }
-  return pairs;
-}
-
-/** Compare exactly the same graph reference and complete material intervals. */
-export function checkMaterialSectionInvariant(template, relaxed) {
-  const before = materialSectionInvariants(template), after = materialSectionInvariants(relaxed);
-  const key = row => JSON.stringify([row.loopId, row.heldItemId, row.image, row.yarnId, row.heldYarnId]);
-  const afterByPair = new Map(after.map(row => [key(row), row]));
-  const pairs = before.map(row => {
-    const next = afterByPair.get(key(row));
-    return { loopId: row.loopId, heldItemId: row.heldItemId, kind: row.kind, image: row.image,
-      yarnId: row.yarnId, heldYarnId: row.heldYarnId,
-      before: row.signedSum, after: next?.signedSum ?? null,
-      delta: next ? next.signedSum - row.signedSum : null,
-      crossingsBefore: row.crossingCount, crossingsAfter: next?.crossingCount ?? null,
-      unresolvedBefore: row.unresolvedCount, unresolvedAfter: next?.unresolvedCount ?? null,
-      referencedImageDiagnostic: { before: row.referencedImage.signedSum,
-        after: next?.referencedImage.signedSum ?? null,
-        delta: next ? next.referencedImage.signedSum - row.referencedImage.signedSum : null,
-        crossingsBefore: row.referencedImage.crossingCount,
-        crossingsAfter: next?.referencedImage.crossingCount ?? null },
-      pass: Boolean(next && next.signedSum === row.signedSum &&
-        row.unresolvedCount === 0 && next.unresolvedCount === 0) };
-  });
-  const failures = pairs.filter(pair => !pair.pass);
-  return { pass: before.length === after.length && failures.length === 0,
-    method: "complete needle material sections; L in base cell, h in 3x3 images, identical section at (0,0) excluded; graph-reference image reported separately without an extra acceptance threshold",
-    pairCount: pairs.length, pairs, failures };
+  return { pass: pairs.every(pair => pair.pass), expected, pairCount: pairs.length,
+    passedCount: pairs.filter(pair => pair.pass).length, pairs, failures: pairs.filter(pair => !pair.pass) };
 }
 
 function closestPointOnSegment(point, a, b) {
@@ -210,47 +109,9 @@ export function checkPlatingBackside(geometry, minimumRatio = 1) {
 }
 
 export function checkTemplateIntent(geometry, { platingMinimumRatio = 1 } = {}) {
-  const interlocks = checkInterlockIntent(geometry);
+  const interlocks = checkInterlockSignatures(geometry);
   const plating = checkPlatingBackside(geometry, platingMinimumRatio);
   return { pass: interlocks.pass && plating.pass, interlocks, plating };
-}
-
-/** Unordered distinct strands; A in the fundamental cell, B in all 3x3 images. */
-export function crossingInvariants(geometry) {
-  const rows = [];
-  const segments = geometry.yarns.map(yarn => yarnSegments(yarn, geometry.cell));
-  for (let a = 0; a < geometry.yarns.length; a++) {
-    for (let b = a + 1; b < geometry.yarns.length; b++) {
-      const yarnA = geometry.yarns[a], yarnB = geometry.yarns[b];
-      if (yarnA.feed === yarnB.feed && yarnA.role !== yarnB.role) continue;
-      let signedSum = 0, crossingCount = 0, unresolvedCount = 0;
-      for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) {
-        for (const hit of segmentCrossings(segments[a], segments[b], p * geometry.cell.W, q * geometry.cell.H)) {
-          signedSum += hit.sign;
-          crossingCount++;
-          if (hit.zDifference === 0) unresolvedCount++;
-        }
-      }
-      rows.push({ yarnA: yarnA.id, yarnB: yarnB.id, signedSum, crossingCount, unresolvedCount });
-    }
-  }
-  return rows;
-}
-
-export function checkCrossingInvariant(template, relaxed) {
-  const before = crossingInvariants(template), after = crossingInvariants(relaxed);
-  const afterByPair = new Map(after.map(row => [JSON.stringify([row.yarnA, row.yarnB]), row]));
-  const pairs = before.map(row => {
-    const next = afterByPair.get(JSON.stringify([row.yarnA, row.yarnB]));
-    return { yarnA: row.yarnA, yarnB: row.yarnB, before: row.signedSum,
-      after: next?.signedSum ?? null, delta: next ? next.signedSum - row.signedSum : null,
-      crossingsBefore: row.crossingCount, crossingsAfter: next?.crossingCount ?? null,
-      unresolvedBefore: row.unresolvedCount, unresolvedAfter: next?.unresolvedCount ?? null,
-      pass: Boolean(next && next.signedSum === row.signedSum &&
-        row.unresolvedCount === 0 && next.unresolvedCount === 0) };
-  });
-  return { pass: before.length === after.length && pairs.every(pair => pair.pass),
-    pairCount: pairs.length, pairs, changes: pairs.filter(pair => !pair.pass) };
 }
 
 /** Samples exclude a duplicate endpoint; the explicit endpoint is first + W. */
@@ -340,18 +201,27 @@ export function yarnLengthReport(geometry) {
   });
 }
 
+export function thicknessMm(geometry) {
+  let low = Infinity, high = -Infinity, diameter = 0;
+  for (const yarn of geometry.yarns) {
+    diameter = Math.max(diameter, yarn.diameterMm);
+    for (const point of yarn.points) { low = Math.min(low, point[2]); high = Math.max(high, point[2]); }
+  }
+  return high - low + diameter;
+}
+
 export function checkGeometry(template, relaxed = null) {
   const current = relaxed ? { ...template, ...relaxed } : template;
   const templateIntent = checkTemplateIntent(template);
   let currentIntent = templateIntent;
   if (relaxed) {
-    const interlocks = checkMaterialSectionInvariant(template, current);
+    const interlocks = checkInterlockSignatures(current);
     const plating = checkPlatingBackside(current, 0.90);
     currentIntent = { pass: interlocks.pass && plating.pass, interlocks, plating };
   }
   const templatePeriodicity = checkPeriodicity(template), templateSymmetry = checkSymmetry(template);
   const periodicity = checkPeriodicity(current), symmetry = checkSymmetry(current);
-  const crossingInvariant = relaxed ? checkCrossingInvariant(template, current) : null;
+  const crossingTracking = relaxed ? current.report.crossingTracking : null;
   const metrics = relaxed ? evaluateGeometryEnergy(template, current.yarns,
     current.report?.parameters ?? {}) : null;
   const separation = metrics ? { rhoMin: metrics.rhoMin, minimumRho: 0.90,
@@ -360,9 +230,10 @@ export function checkGeometry(template, relaxed = null) {
     pass: metrics.maxSegmentStrain <= 0.03 } : null;
   return { pass: templateIntent.pass && currentIntent.pass && templatePeriodicity.pass &&
       templateSymmetry.pass && periodicity.pass && symmetry.pass &&
-      (crossingInvariant?.pass ?? true) && (separation?.pass ?? true) && (strain?.pass ?? true),
-    templateIntent, currentIntent, crossingInvariant, templatePeriodicity, templateSymmetry,
+      (crossingTracking ? crossingTracking.maxFlips === 0 && crossingTracking.finalVerification.pass : true) && (separation?.pass ?? true) && (strain?.pass ?? true),
+    templateIntent, currentIntent, crossingTracking, templatePeriodicity, templateSymmetry,
     periodicity, symmetry, separation, strain,
     curvature: { template: curvatureReport(template), relaxed: relaxed ? curvatureReport(current) : null },
-    lengths: yarnLengthReport(current) };
+    lengths: yarnLengthReport(current),
+    thicknessMm: thicknessMm(current), templateThicknessMm: thicknessMm(template) };
 }

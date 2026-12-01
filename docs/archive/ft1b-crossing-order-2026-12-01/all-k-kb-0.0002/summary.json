@@ -1,0 +1,864 @@
+{
+  "format": "FT-1b crossing-order geometry review v1",
+  "cell": {
+    "W": 0.7558578987150415,
+    "H": 0.4997501249375312,
+    "S": 0,
+    "m": 1,
+    "n": 1,
+    "w": 0.7558578987150415,
+    "c": 0.4997501249375312
+  },
+  "operations": [
+    [
+      "K"
+    ]
+  ],
+  "symmetryGroup": [],
+  "metadata": {
+    "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+    "units": {
+      "positions": "mm",
+      "wpc": "wales/cm",
+      "cpc": "feeds/cm",
+      "tex": "g/km",
+      "densityGPerCm3": "g/cm^3",
+      "phi0": "1"
+    },
+    "size": {
+      "wpc": {
+        "value": 13.23,
+        "source": "userEntered",
+        "description": "FT-1 all-K fixture; T1 reference",
+        "unit": "wales/cm",
+        "principle": "FT-1 all-K fixture; T1 reference",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      },
+      "cpc": {
+        "value": 20.01,
+        "source": "userEntered",
+        "description": "FT-1 all-K fixture; T1 reference",
+        "unit": "feeds/cm",
+        "principle": "FT-1 all-K fixture; T1 reference",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      }
+    },
+    "yarnParameters": {
+      "all-k-main": {
+        "tex": {
+          "value": 20,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "g/km",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.31,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "g/cm^3",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 0.5,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "1",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.1971738911486305,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      }
+    },
+    "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+    "platingAssumption": "Feed yarn order defines main then plating; plating is placed on the technical back (negative z), including parallel placement assignments.",
+    "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+    "template": {
+      "constants": {
+        "aCombinedDiameter": 0.62,
+        "eCourse": 0.45,
+        "eDiameter": 0.5,
+        "lowerLegWale": 0.17,
+        "upperLegWale": 0.34,
+        "headWale": 0.18,
+        "headLiftCourse": 0.15,
+        "headShoulderE": 0.55,
+        "sinkerA": -0.2,
+        "tuckShoulderWale": 0.3,
+        "tuckHeadLiftCourse": 0.1
+      },
+      "interpolation": "periodic centripetal Catmull-Rom alpha=0.5; x displacement +W",
+      "sampling": "48 arc-length samples per needle material section; no repeated endpoint; local rather than whole-yarn spacing preserves integer symmetry correspondence",
+      "samplesPerNeedle": 48,
+      "denseSamplesPerSegment": 128,
+      "topology": "next knit, held loop, and tuck order are obtained by inverting KnitGraph passesThrough references",
+      "amplitudeFormula": "a = 0.62 * (d + d_p); d_p = 0 without plating",
+      "constantChangesFromTask": [
+        {
+          "parameter": "a",
+          "before": "0.62 * d",
+          "after": "0.62 * (d + d_p)",
+          "source": "FT-1 architect ruling 2026-12-01 at cb32c16, §9 item 3",
+          "reason": "Include plating thickness between the new loop leg and held loop head; all other template constants remain unchanged."
+        }
+      ],
+      "crossingOrder": {
+        "counts": {
+          "interlock": 4,
+          "hierarchy": 0,
+          "total": 4
+        },
+        "qp": {
+          "minimumSlackMm": -1.4432899320127035e-15,
+          "kktResidual": 8.526512829121202e-14,
+          "dualKktResidual": 1.942890293094024e-15,
+          "stationarityResidual": 8.526512829121202e-14,
+          "zRangeMm": [
+            -0.1649939730106901,
+            0.11752736678255918
+          ],
+          "activeConstraints": 4,
+          "iterations": 5
+        },
+        "fitWeight": 0.001,
+        "gapFactor": 1.05,
+        "secondDifferenceLength": "h_j = (L0_(j-1) + L0_j) / 2; periodic FT-1 three-dimensional segment lengths",
+        "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+        "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+      }
+    },
+    "lengthAllowance": 1.1,
+    "lengthAllowanceSource": "FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments"
+  },
+  "checks": {
+    "pass": true,
+    "templateIntent": {
+      "pass": true,
+      "interlocks": {
+        "pass": true,
+        "expected": "UOOU",
+        "pairCount": 1,
+        "passedCount": 1,
+        "pairs": [
+          {
+            "loopId": 0,
+            "heldItemId": 0,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:all-k-main",
+            "heldYarnId": "feed-0:main:all-k-main",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.2342135373865135,
+                "materialB": 15.090051612318645,
+                "zDifferenceMm": -0.20703258570606287
+              },
+              {
+                "materialA": 9.718208420019323,
+                "materialB": 21.344540257296536,
+                "zDifferenceMm": 0.2070325857060606
+              },
+              {
+                "materialA": 38.281791579980705,
+                "materialB": 26.655459742703506,
+                "zDifferenceMm": 0.20703258570606117
+              },
+              {
+                "materialA": 44.76578646261349,
+                "materialB": 32.90994838768137,
+                "zDifferenceMm": -0.207032585706064
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "plating": {
+        "pass": true,
+        "minimumRatio": 1,
+        "pointCount": 0,
+        "backsideCount": 0,
+        "backsideRatio": 1,
+        "yarns": []
+      }
+    },
+    "currentIntent": {
+      "pass": true,
+      "interlocks": {
+        "pass": true,
+        "expected": "UOOU",
+        "pairCount": 1,
+        "passedCount": 1,
+        "pairs": [
+          {
+            "loopId": 0,
+            "heldItemId": 0,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:all-k-main",
+            "heldYarnId": "feed-0:main:all-k-main",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 2.839589545157839,
+                "materialB": 14.27454362407305,
+                "zDifferenceMm": -0.2543719863554634
+              },
+              {
+                "materialA": 10.325174336161991,
+                "materialB": 21.606659016017755,
+                "zDifferenceMm": 0.24660211524149167
+              },
+              {
+                "materialA": 37.67482566383801,
+                "materialB": 26.393340983982245,
+                "zDifferenceMm": 0.24660211524149167
+              },
+              {
+                "materialA": 45.160410454842165,
+                "materialB": 33.72545637592695,
+                "zDifferenceMm": -0.2543719863554634
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "plating": {
+        "pass": true,
+        "minimumRatio": 0.9,
+        "pointCount": 0,
+        "backsideCount": 0,
+        "backsideRatio": 1,
+        "yarns": []
+      }
+    },
+    "crossingTracking": {
+      "initialCount": 4,
+      "currentCount": 4,
+      "currentFlips": 0,
+      "births": 0,
+      "deaths": 0,
+      "maxFlips": 0,
+      "minGapRatio": 1.0499999999999927,
+      "firstFlip": null,
+      "finalVerification": {
+        "pass": true,
+        "exhaustiveCount": 4,
+        "trackedCount": 4,
+        "matched": 4,
+        "minGapRatio": 1.2506834135337013,
+        "failures": []
+      }
+    },
+    "templatePeriodicity": {
+      "pass": true,
+      "convention": "unique material samples; explicit endpoint = first sample + [W,0,0]",
+      "yarns": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "endpointErrorMm": 0,
+          "pass": true
+        }
+      ]
+    },
+    "templateSymmetry": {
+      "pass": true,
+      "translations": [],
+      "mirror": {
+        "maxPointDifferenceMm": 8.005643404333015e-15,
+        "pass": true
+      }
+    },
+    "periodicity": {
+      "pass": true,
+      "convention": "unique material samples; explicit endpoint = first sample + [W,0,0]",
+      "yarns": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "endpointErrorMm": 0,
+          "pass": true
+        }
+      ]
+    },
+    "symmetry": {
+      "pass": true,
+      "translations": [],
+      "mirror": {
+        "maxPointDifferenceMm": 1.1102230246251565e-16,
+        "pass": true
+      }
+    },
+    "separation": {
+      "rhoMin": 0.9533630968753768,
+      "minimumRho": 0.9,
+      "pairsBelow095": 0,
+      "pass": true
+    },
+    "strain": {
+      "maxSegmentStrain": 0.0019862976141253254,
+      "maximumStrain": 0.03,
+      "pass": true
+    },
+    "curvature": {
+      "template": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "feed": 0,
+          "maxCurvaturePerMm": 13.97024771095111,
+          "p99CurvaturePerMm": 10.660763175716042
+        }
+      ],
+      "relaxed": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "feed": 0,
+          "maxCurvaturePerMm": 8.568125233493692,
+          "p99CurvaturePerMm": 7.643526741302478
+        }
+      ]
+    },
+    "lengths": [
+      {
+        "id": "feed-0:main:all-k-main",
+        "yarnId": "all-k-main",
+        "feed": 0,
+        "role": "main",
+        "geometryLengthMm": 2.9613050979548623,
+        "geometricMmPerNeedle": 2.9613050979548623,
+        "processMmPerNeedle": 2.84,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.0427130626601628,
+        "geometryToRelaxedRatio": null
+      }
+    ],
+    "thicknessMm": 0.49346604914576964,
+    "templateThicknessMm": 0.47969523094187977
+  },
+  "report": {
+    "iterations": 8000,
+    "reason": "iterationLimit",
+    "parameters": {
+      "ks": 1,
+      "kb": 0.0002,
+      "kc": 4,
+      "kx": 100,
+      "lengthAllowance": 1.1,
+      "eta": 0.002,
+      "stepCap": 0.002,
+      "maxIterations": 8000,
+      "relativeEnergyTolerance": 0.000001,
+      "stableSteps": 100,
+      "targetRho": 0.95,
+      "traceEvery": 500
+    },
+    "trace": [
+      {
+        "iteration": 0,
+        "totalEnergy": 0.5183277455290108,
+        "stretchEnergy": 0.024481883755266998,
+        "bendingEnergy": 0.0005757847449167305,
+        "contactEnergy": 0.4932700770288271,
+        "crossingEnergy": 0,
+        "rhoMin": 0.3797393618242046,
+        "pairsBelow095": 64,
+        "overlapPairs": 74,
+        "maxSegmentStrain": 0.09090909090909108,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 500,
+        "totalEnergy": 0.001719626471328349,
+        "stretchEnergy": 0.000026599790418147916,
+        "bendingEnergy": 0.0011365312691766956,
+        "contactEnergy": 0.0005564954117335055,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9560512441639397,
+        "pairsBelow095": 0,
+        "overlapPairs": 18,
+        "maxSegmentStrain": 0.004691933131083773,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 1000,
+        "totalEnergy": 0.001606638572041232,
+        "stretchEnergy": 0.000018880521096398093,
+        "bendingEnergy": 0.001040036435642813,
+        "contactEnergy": 0.0005477216153020209,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9550868669612587,
+        "pairsBelow095": 0,
+        "overlapPairs": 14,
+        "maxSegmentStrain": 0.004151300604673889,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 1500,
+        "totalEnergy": 0.0015356368516562082,
+        "stretchEnergy": 0.000015288955744663404,
+        "bendingEnergy": 0.0009761838445603935,
+        "contactEnergy": 0.0005441640513511514,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9548179069379347,
+        "pairsBelow095": 0,
+        "overlapPairs": 14,
+        "maxSegmentStrain": 0.003992424520722317,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 2000,
+        "totalEnergy": 0.0014791138996208758,
+        "stretchEnergy": 0.000011887354233369888,
+        "bendingEnergy": 0.0009257865113947717,
+        "contactEnergy": 0.0005414400339927342,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9546905718398526,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0038111857716969684,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 2500,
+        "totalEnergy": 0.0014330156575329287,
+        "stretchEnergy": 0.000009215557388406546,
+        "bendingEnergy": 0.0008843561365824347,
+        "contactEnergy": 0.0005394439635620875,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9545531976848121,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.003629540967740179,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 3000,
+        "totalEnergy": 0.001395171302468819,
+        "stretchEnergy": 0.00000724266156887308,
+        "bendingEnergy": 0.0008500173563368843,
+        "contactEnergy": 0.0005379112845630617,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9544008843993431,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0034529123962863915,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 3500,
+        "totalEnergy": 0.0013639362721298448,
+        "stretchEnergy": 0.0000058032735552857185,
+        "bendingEnergy": 0.0008214465708568296,
+        "contactEnergy": 0.0005366864277177296,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9542421101575663,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.003280254297663877,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 4000,
+        "totalEnergy": 0.0013379392582798747,
+        "stretchEnergy": 0.000004729959938675442,
+        "bendingEnergy": 0.0007974998049507172,
+        "contactEnergy": 0.0005357094933904822,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9541028964512419,
+        "pairsBelow095": 0,
+        "overlapPairs": 14,
+        "maxSegmentStrain": 0.003110110892561215,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 4500,
+        "totalEnergy": 0.0013159914073533293,
+        "stretchEnergy": 0.000003860439817903455,
+        "bendingEnergy": 0.0007771568508022574,
+        "contactEnergy": 0.0005349741167331684,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9538921959821959,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0029422724107945933,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 5000,
+        "totalEnergy": 0.0012972655669608378,
+        "stretchEnergy": 0.0000031453630859590202,
+        "bendingEnergy": 0.0007596807509122099,
+        "contactEnergy": 0.0005344394529626687,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9536829892636607,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.002777813753241177,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 5500,
+        "totalEnergy": 0.0012808679597569406,
+        "stretchEnergy": 0.000002666365928446556,
+        "bendingEnergy": 0.0007442837121845414,
+        "contactEnergy": 0.0005339178816439527,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9535585410101585,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0026230478200733355,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 6000,
+        "totalEnergy": 0.001266245625085133,
+        "stretchEnergy": 0.0000023256597905252113,
+        "bendingEnergy": 0.0007305329896938231,
+        "contactEnergy": 0.0005333869756007846,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9534709923819082,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0024784799810495884,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 6500,
+        "totalEnergy": 0.0012530341491235847,
+        "stretchEnergy": 0.0000020699044791659885,
+        "bendingEnergy": 0.0007181138591389544,
+        "contactEnergy": 0.0005328503855054642,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9534124731103599,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0023434803305843917,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 7000,
+        "totalEnergy": 0.0012409900643103422,
+        "stretchEnergy": 0.0000018691782789705649,
+        "bendingEnergy": 0.0007068063304351879,
+        "contactEnergy": 0.0005323145555961838,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9533778262808045,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0022170283355613975,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 7500,
+        "totalEnergy": 0.0012299471805773234,
+        "stretchEnergy": 0.0000017062165252532785,
+        "bendingEnergy": 0.0006964557755282296,
+        "contactEnergy": 0.0005317851885238405,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9533626445757922,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0020982137137247757,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      },
+      {
+        "iteration": 8000,
+        "totalEnergy": 0.0012197879249217503,
+        "stretchEnergy": 0.0000015707291704524492,
+        "bendingEnergy": 0.0006869504595103311,
+        "contactEnergy": 0.0005312667362409668,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9533630968753768,
+        "pairsBelow095": 0,
+        "overlapPairs": 16,
+        "maxSegmentStrain": 0.0019862976141253254,
+        "crossingCount": 4,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.0499999999999927
+      }
+    ],
+    "final": {
+      "iteration": 8000,
+      "totalEnergy": 0.0012197879249217503,
+      "stretchEnergy": 0.0000015707291704524492,
+      "bendingEnergy": 0.0006869504595103311,
+      "contactEnergy": 0.0005312667362409668,
+      "crossingEnergy": 0,
+      "rhoMin": 0.9533630968753768,
+      "pairsBelow095": 0,
+      "overlapPairs": 16,
+      "maxSegmentStrain": 0.0019862976141253254,
+      "crossingCount": 4,
+      "crossingBirths": 0,
+      "crossingDeaths": 0,
+      "crossingFlips": 0,
+      "maxCrossingFlips": 0,
+      "minCrossingGapRatio": 1.0499999999999927
+    },
+    "crossingTracking": {
+      "initialCount": 4,
+      "currentCount": 4,
+      "currentFlips": 0,
+      "births": 0,
+      "deaths": 0,
+      "maxFlips": 0,
+      "minGapRatio": 1.0499999999999927,
+      "firstFlip": null,
+      "finalVerification": {
+        "pass": true,
+        "exhaustiveCount": 4,
+        "trackedCount": 4,
+        "matched": 4,
+        "minGapRatio": 1.2506834135337013,
+        "failures": []
+      }
+    },
+    "symmetryProjection": {
+      "translations": false,
+      "allK1x1Reflection": true,
+      "reflectionReason": "FT-1 (g); outgoing L0_k bending weights alone do not preserve point reflection."
+    },
+    "elapsedTime": "Measured externally by the review command; omitted from deterministic geometry output.",
+    "attempts": [
+      {
+        "parameters": {
+          "ks": 1,
+          "kb": 0.0002,
+          "kc": 4,
+          "kx": 100,
+          "lengthAllowance": 1.1,
+          "eta": 0.002,
+          "stepCap": 0.002,
+          "maxIterations": 8000,
+          "relativeEnergyTolerance": 0.000001,
+          "stableSteps": 100,
+          "targetRho": 0.95,
+          "traceEvery": 500
+        },
+        "iterations": 8000,
+        "final": {
+          "iteration": 8000,
+          "totalEnergy": 0.0012197879249217503,
+          "stretchEnergy": 0.0000015707291704524492,
+          "bendingEnergy": 0.0006869504595103311,
+          "contactEnergy": 0.0005312667362409668,
+          "crossingEnergy": 0,
+          "rhoMin": 0.9533630968753768,
+          "pairsBelow095": 0,
+          "overlapPairs": 16,
+          "maxSegmentStrain": 0.0019862976141253254,
+          "crossingCount": 4,
+          "crossingBirths": 0,
+          "crossingDeaths": 0,
+          "crossingFlips": 0,
+          "maxCrossingFlips": 0,
+          "minCrossingGapRatio": 1.0499999999999927
+        },
+        "crossingTracking": {
+          "initialCount": 4,
+          "currentCount": 4,
+          "currentFlips": 0,
+          "births": 0,
+          "deaths": 0,
+          "maxFlips": 0,
+          "minGapRatio": 1.0499999999999927,
+          "firstFlip": null,
+          "finalVerification": {
+            "pass": true,
+            "exhaustiveCount": 4,
+            "trackedCount": 4,
+            "matched": 4,
+            "minGapRatio": 1.2506834135337013,
+            "failures": []
+          }
+        }
+      }
+    ],
+    "templateContact": {
+      "rhoMin": 0.3797393618242046,
+      "pairsBelow095": 64,
+      "overlapPairs": 74,
+      "energy": 0.49327007702882714
+    },
+    "method": "simultaneous",
+    "stopCondition": null
+  },
+  "yarns": [
+    {
+      "id": "feed-0:main:all-k-main",
+      "yarnId": "all-k-main",
+      "feed": 0,
+      "role": "main",
+      "diameterMm": 0.1971738911486305,
+      "targetLengthMmPerNeedle": 2.84,
+      "relaxedLengthMmPerNeedle": null
+    }
+  ],
+  "timingPolicy": "Wall time is recorded separately in timing.json and execution logs; summary/centerlines contain deterministic data only.",
+  "images": [
+    {
+      "file": "relaxed-front.png",
+      "width": 302,
+      "height": 200,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        151,
+        100
+      ],
+      "cellPixelMultiples": [
+        1,
+        1
+      ],
+      "actualPxPerMm": [
+        199.77300000000002,
+        200.10000000000002
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 5.745404152435185e-15,
+        "maxYSeamDifferenceMm": 0.21752848226031568,
+        "maxInteriorDifferenceMm": 0.5203246481234238
+      }
+    },
+    {
+      "file": "relaxed-back.png",
+      "width": 302,
+      "height": 200,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        151,
+        100
+      ],
+      "cellPixelMultiples": [
+        1,
+        1
+      ],
+      "actualPxPerMm": [
+        199.77300000000002,
+        200.10000000000002
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 1.817990202823694e-15,
+        "maxYSeamDifferenceMm": 0.01456498984615956,
+        "maxInteriorDifferenceMm": 0.5248201102195637
+      }
+    }
+  ]
+}

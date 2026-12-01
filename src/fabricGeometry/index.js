@@ -1,15 +1,11 @@
 import { prepareStructureInput } from './structureInput.js';
 import { buildTemplateCenterlines } from './templateCenterlines.js';
 import { relaxGeometry, evaluateGeometryContacts } from './relaxGeometry.js';
-import { checkGeometry, checkTemplateIntent, checkCrossingInvariant } from './geometryChecks.js';
+import { checkGeometry, checkTemplateIntent } from './geometryChecks.js';
 
 export { prepareStructureInput, buildTemplateCenterlines, relaxGeometry, checkGeometry };
 
-/** Pure, deterministic FT-1 construction. Callers measure elapsed wall time.
- * A failed topology check is returned as a stop condition, never silently fixed
- * by changing the acceptance thresholds. The prescribed one half-step retry
- * always restarts from the same template.
- */
+/** Pure deterministic crossing-order construction, with only FT-1b's prescribed retries. */
 export function buildStructureGeometry(args) {
   const options = args.options ?? {};
   const template = buildTemplateCenterlines(prepareStructureInput(args), options);
@@ -18,19 +14,38 @@ export function buildStructureGeometry(args) {
   if (!templateIntent.pass) {
     return { ...template, template, checks: checkGeometry(template), report: {
       stopCondition: 'TEMPLATE_INTENT_FAILED', iterations: 0, templateContact,
-      note: 'Review template constants and detailed failed loop crossings before proceeding.',
+      note: 'Review failed ordered material signatures; do not adjust the template constants.',
     } };
   }
-  let result = relaxGeometry(template, options);
-  let invariant = checkCrossingInvariant(template, result);
-  const attempts = [{ stepCap: result.report.parameters.stepCap, report: result.report, invariant }];
-  if (!invariant.pass) {
-    result = relaxGeometry(template, { ...options, stepCap: (options.stepCap ?? 0.002) / 2 });
-    invariant = checkCrossingInvariant(template, result);
-    attempts.push({ stepCap: result.report.parameters.stepCap, report: result.report, invariant });
+  const attempts = [];
+  function run(parameters) {
+    const result = relaxGeometry(template, parameters);
+    attempts.push({ parameters: result.report.parameters, iterations: result.report.iterations,
+      final: result.report.final, crossingTracking: result.report.crossingTracking });
+    return result;
   }
-  return { ...result, template, checks: checkGeometry(template, result), report: {
-    ...result.report, attempts, templateContact, method: 'simultaneous',
-    stopCondition: invariant.pass ? null : 'CROSSING_INVARIANT_CHANGED_AFTER_HALF_STEP_RETRY',
+  let result = run(options);
+  const lowBending = result.report.parameters.kb === 2e-4;
+  if (lowBending && result.report.crossingTracking.maxFlips > 0) {
+    result = run({ ...result.report.parameters, kx: 400 });
+  }
+  let stopCondition = result.report.crossingTracking.maxFlips > 0 ? 'CROSSING_FLIPPED' : null;
+  const referenceSize = Math.abs(template.cell.w - 10 / 22.6) < 1e-12 &&
+    Math.abs(template.cell.c - 10 / 44.5) < 1e-12;
+  if (!stopCondition && lowBending && referenceSize &&
+      (result.report.final.rhoMin < 0.90 || result.report.final.maxSegmentStrain > 0.03)) {
+    result = run({ ...result.report.parameters, lengthAllowance: 1.15 });
+    if (result.report.crossingTracking.maxFlips > 0) stopCondition = 'CROSSING_FLIPPED';
+    else if (result.report.final.rhoMin < 0.90 || result.report.final.maxSegmentStrain > 0.03) {
+      stopCondition = 'REFERENCE_METRICS_FAILED_AFTER_ALLOWANCE_RETRY';
+    }
+  }
+  const checks = checkGeometry(template, result);
+  if (!stopCondition && !checks.crossingTracking.finalVerification.pass) stopCondition = 'FINAL_CROSSING_ENUMERATION_MISMATCH';
+  return { ...result, template, checks, metadata: { ...result.metadata,
+    lengthAllowance: result.report.parameters.lengthAllowance,
+    lengthAllowanceSource: 'FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments',
+  }, report: {
+    ...result.report, attempts, templateContact, method: 'simultaneous', stopCondition,
   } };
 }

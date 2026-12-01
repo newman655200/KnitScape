@@ -1,0 +1,169 @@
+[
+  {
+    "name": "reference",
+    "crossingOrder": {
+      "counts": {
+        "interlock": 128,
+        "hierarchy": 24,
+        "total": 152
+      },
+      "qp": {
+        "minimumSlackMm": -3.917061119906862e-12,
+        "kktResidual": 3.917061119906862e-12,
+        "dualKktResidual": 3.917061119906862e-12,
+        "stationarityResidual": 9.094947017729282e-13,
+        "zRangeMm": [
+          -0.8612653157240804,
+          0.22161108827889653
+        ],
+        "activeConstraints": 120,
+        "iterations": 166
+      },
+      "fitWeight": 0.001,
+      "gapFactor": 1.05,
+      "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+      "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+    },
+    "signature": {
+      "pass": true,
+      "pairCount": 32,
+      "passedCount": 32
+    },
+    "negativeControl": {
+      "pass": true,
+      "pairCount": 32
+    },
+    "symmetry": {
+      "pass": true,
+      "translations": [
+        {
+          "di": 3,
+          "df": 2,
+          "maxPointDifferenceMm": 3.743783225957422e-12,
+          "pass": true
+        },
+        {
+          "di": 2,
+          "df": 4,
+          "maxPointDifferenceMm": 3.987810391241826e-12,
+          "pass": true
+        },
+        {
+          "di": 1,
+          "df": 6,
+          "maxPointDifferenceMm": 3.743783285220236e-12,
+          "pass": true
+        }
+      ],
+      "mirror": null
+    },
+    "platingBacksideRatio": 1,
+    "rhoMin": 0.10770072559415321
+  },
+  {
+    "name": "loose",
+    "crossingOrder": {
+      "counts": {
+        "interlock": 128,
+        "hierarchy": 40,
+        "total": 168
+      },
+      "qp": {
+        "minimumSlackMm": -3.031769280070762e-12,
+        "kktResidual": 3.031769280070762e-12,
+        "dualKktResidual": 3.031769280070762e-12,
+        "stationarityResidual": 7.958078640513122e-13,
+        "zRangeMm": [
+          -0.8568655835695675,
+          0.23076929088586803
+        ],
+        "activeConstraints": 120,
+        "iterations": 147
+      },
+      "fitWeight": 0.001,
+      "gapFactor": 1.05,
+      "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+      "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+    },
+    "signature": {
+      "pass": true,
+      "pairCount": 32,
+      "passedCount": 32
+    },
+    "negativeControl": {
+      "pass": true,
+      "pairCount": 32
+    },
+    "symmetry": {
+      "pass": true,
+      "translations": [
+        {
+          "di": 3,
+          "df": 2,
+          "maxPointDifferenceMm": 2.564393219184408e-12,
+          "pass": true
+        },
+        {
+          "di": 2,
+          "df": 4,
+          "maxPointDifferenceMm": 2.5088709824231537e-12,
+          "pass": true
+        },
+        {
+          "di": 1,
+          "df": 6,
+          "maxPointDifferenceMm": 2.5643931807317974e-12,
+          "pass": true
+        }
+      ],
+      "mirror": null
+    },
+    "platingBacksideRatio": 1,
+    "rhoMin": 0.14877046294193527
+  },
+  {
+    "name": "all-k",
+    "crossingOrder": {
+      "counts": {
+        "interlock": 4,
+        "hierarchy": 0,
+        "total": 4
+      },
+      "qp": {
+        "minimumSlackMm": -1.5265566588595902e-15,
+        "kktResidual": 9.237055564881302e-14,
+        "dualKktResidual": 1.5265566588595902e-15,
+        "stationarityResidual": 9.237055564881302e-14,
+        "zRangeMm": [
+          -0.164995059947853,
+          0.1176184695143454
+        ],
+        "activeConstraints": 4,
+        "iterations": 5
+      },
+      "fitWeight": 0.001,
+      "gapFactor": 1.05,
+      "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+      "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+    },
+    "signature": {
+      "pass": true,
+      "pairCount": 1,
+      "passedCount": 1
+    },
+    "negativeControl": {
+      "pass": true,
+      "pairCount": 1
+    },
+    "symmetry": {
+      "pass": false,
+      "translations": [],
+      "mirror": {
+        "maxPointDifferenceMm": 0.0002932047070369065,
+        "pass": false
+      }
+    },
+    "platingBacksideRatio": 1,
+    "rhoMin": 0.3796547990918884
+  }
+]

@@ -213,3 +213,5 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-12-01：FT-1 触发 §8.3，SOP 交叉不变量在步长上限减半后仍有 8/112 对改变；已归档实现草稿并提交停止证据，等待架构师裁定，未更新 ui-preview。见 docs/archive/ft1-structure-geometry-2026-12-01/STOP_REPORT.md。
 
 2026-12-01：FT-1 按停止裁定完成结构模板、给定尺寸几何松弛及审查图；默认刚度三组验收通过，高刚度两组应变超限按规定报告；本轮 validate 54/54、build 通过，18 张图待架构师看图审查，不改界面、不更新 ui-preview。见 docs/archive/ft1-structure-geometry-2026-12-01/REPORT.md。
+
+2026-12-01：FT-1b 因 §2.4 精确 QP 与 §5(g) 1×1 模板镜像验收冲突暂停交付；原文 A/B 已入库，草稿和独立 KKT 证据已归档，只提交文档回报，等待架构师裁定，未运行全量 validate/build 或更新 ui-preview。见 [FT-1b 停止回报](archive/ft1b-crossing-order-2026-12-01/STOP_REPORT.md)。

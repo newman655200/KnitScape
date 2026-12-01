@@ -1,0 +1,57 @@
+{
+  "method": "Independent NumPy direct full primal/dual KKT solve; crossings enumerated only from loop reference image, fixed UOOU signs",
+  "crossingCount": 4,
+  "crossingMaterialPositions": [
+    [
+      3.234213537386513,
+      15.090051612318645
+    ],
+    [
+      9.718208420019323,
+      21.344540257296536
+    ],
+    [
+      38.281791579980705,
+      26.655459742703506
+    ],
+    [
+      44.76578646261349,
+      32.90994838768137
+    ]
+  ],
+  "baselineMirrorMaxMm": 1.1102230246251565e-15,
+  "baselineXYMirrorMaxMm": 2.220446049250313e-15,
+  "L0MinMaxMm": [
+    0.05391323285172727,
+    0.05491084869413321
+  ],
+  "L0MirrorCenteredMaxDifferenceMm": 0.0009281778246980343,
+  "L0MirrorEdgeMaxDifferenceMm": 8.951173136040325e-16,
+  "QReflectionMaxDifference": 46.80276792818654,
+  "directKktResidual": 7.395580187748857e-14,
+  "directLambda": [
+    0.8626289433223318,
+    0.8999208733113642,
+    0.9005429364194047,
+    0.8627720969617149
+  ],
+  "directSlack": [
+    -1.5515366769136563e-14,
+    1.6514567491299204e-14,
+    1.0158540675320182e-14,
+    -1.2490009027033011e-15
+  ],
+  "directVsJsMaxMm": 1.1684306300274727e-11,
+  "jsStationarityResidual": 1.4554240516766181e-13,
+  "directMirrorMaxMm": 0.0002932047070470095,
+  "jsMirrorMaxMm": 0.0002932047070369065,
+  "jsZRangeMm": [
+    -0.164995059947853,
+    0.1176184695143454
+  ],
+  "objectiveOptimum": 0.7302928163705075,
+  "objectiveReflected": 0.7303849288821245,
+  "objectiveProjected": 0.7303158444984115,
+  "projectedSlackMinMm": -2.275957200481571e-15,
+  "projectedStationarityResidual": 0.08876687290185371
+}

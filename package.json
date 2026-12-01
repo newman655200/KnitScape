@@ -8,6 +8,7 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "study:fabric-form-section-a": "node scripts/run-fabric-form-section-stage-a.mjs",
     "validate:yarn-simulation-worker": "node scripts/validate-yarn-simulation-worker.mjs",
     "validate:classic2d-ios-ui": "node scripts/validate-classic2d-ios-ui.mjs",
     "validate:u1u2-domain": "node scripts/validate-u1u2-domain.mjs",

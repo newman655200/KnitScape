@@ -1,8 +1,9 @@
 /** FT-1b crossing-tracked relaxation: geometry construction, not mechanical equilibrium. */
 import { createCrossingContext, crossingCandidates, enumerateCrossings, matchCrossings,
   crossingEnergy, verifyFinalCrossings } from "./crossingTracking.js";
+import { pointStepSizes, templateStability } from "./stableStep.js";
 
-const DEFAULTS = Object.freeze({ ks: 1, kb: 2e-4, kc: 4, kx: 100, lengthAllowance: 1.1, eta: 2e-3,
+const DEFAULTS = Object.freeze({ ks: 1, kb: 2e-3, kc: 4, kx: 100, lengthAllowance: 1.1, eta: 2e-3,
   stepCap: 0.002, maxIterations: 8000, relativeEnergyTolerance: 1e-6,
   stableSteps: 100, targetRho: 0.95, traceEvery: 500 });
 
@@ -287,11 +288,33 @@ export function evaluateGeometryEnergy(template, yarns = template.yarns, options
       Array.from(result.gradient.slice(3 * (ctx.starts[yi] + j), 3 * (ctx.starts[yi] + j) + 3)))) };
 }
 
+/** Pure template step diagnostics, including arrays for symmetry verification. */
+export function evaluateGeometryStepSizes(template, options = {}) {
+  const params = parameters(options), ctx = context(template);
+  const reflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
+  const steps = pointStepSizes(template, ctx, params, symmetryOrbits(template, ctx), reflection);
+  return { ...steps.summary,
+    etaByYarn: template.yarns.map((yarn, yi) => Array.from(steps.eta.slice(ctx.starts[yi], ctx.starts[yi] + yarn.points.length))),
+    stiffnessByYarn: template.yarns.map((yarn, yi) => Array.from(steps.stiffness.slice(ctx.starts[yi], ctx.starts[yi] + yarn.points.length))) };
+}
+
+/** Same Hessian and power iteration for scaled steps and the negative control. */
+export function evaluateGeometryStability(template, options = {}) {
+  const params = parameters(options), ctx = context(template);
+  const reflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
+  const steps = pointStepSizes(template, ctx, params, symmetryOrbits(template, ctx), reflection);
+  return { pointStep: steps.summary, ...templateStability(template, ctx, params, steps) };
+}
+
 export function relaxGeometry(template, options = {}) {
   const params = parameters(options), ctx = context(template), positions = ctx.initial.slice();
   const crossingCtx = createCrossingContext(template), orbits = symmetryOrbits(template, ctx);
   const motionSkin = 2 * 10 * Math.sqrt(3) * params.stepCap;
   const allKReflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
+  const pointSteps = pointStepSizes(template, ctx, params, orbits, allKReflection);
+  const stability = templateStability(template, ctx, params, pointSteps);
+  const previousPositions = new Float64Array(positions.length);
+  let maxPointDisplacementMm = 0, lastDisplacementCoordinate = 0;
   let pairs = gridPairs(ctx, positions, ctx.maxDiameter + motionSkin);
   let candidates = crossingCandidates(crossingCtx, positions, params.stepCap);
   const initialCrossings = matchCrossings([], enumerateCrossings(crossingCtx, positions, candidates));
@@ -305,11 +328,17 @@ export function relaxGeometry(template, options = {}) {
   const trace = [{ ...snapshot(current, 0, exactContacts(ctx, positions, params.kc)), ...trackingSnapshot() }];
   for (let iteration = 1; iteration <= params.maxIterations; iteration++) {
     const previousEnergy = current.totalEnergy;
+    previousPositions.set(positions);
     for (let k = 0; k < positions.length; k++) {
-      positions[k] -= Math.max(-params.stepCap, Math.min(params.stepCap, params.eta * current.gradient[k]));
+      positions[k] -= Math.max(-params.stepCap, Math.min(params.stepCap, pointSteps.eta[Math.floor(k / 3)] * current.gradient[k]));
     }
     projectSymmetry(positions, orbits);
     if (allKReflection) projectAllKReflection(positions, template, ctx);
+    maxPointDisplacementMm = 0;
+    for (let k = 0; k < positions.length; k++) {
+      const displacement = Math.abs(positions[k] - previousPositions[k]);
+      if (displacement > maxPointDisplacementMm) { maxPointDisplacementMm = displacement; lastDisplacementCoordinate = k; }
+    }
     if (iteration % 10 === 0) {
       pairs = gridPairs(ctx, positions, ctx.maxDiameter + motionSkin);
       candidates = crossingCandidates(crossingCtx, positions, params.stepCap);
@@ -331,13 +360,18 @@ export function relaxGeometry(template, options = {}) {
     // The candidate radius covers all overlaps; an empty candidate set also certifies rho >= 1.
     if (current.rhoMin >= params.targetRho && stable >= params.stableSteps) { reason = "converged"; break; }
   }
-  const final = { ...snapshot(current, iterations, exactContacts(ctx, positions, params.kc)), ...trackingSnapshot() };
+  const displacementPoint = Math.floor(lastDisplacementCoordinate / 3);
+  const displacementYarn = ctx.yarnIndex[displacementPoint];
+  const final = { ...snapshot(current, iterations, exactContacts(ctx, positions, params.kc)), ...trackingSnapshot(),
+    maxPointDisplacementMm, lastDisplacementLocation: { yarnId: template.yarns[displacementYarn].id,
+      pointIndex: displacementPoint - ctx.starts[displacementYarn], axis: "xyz"[lastDisplacementCoordinate % 3] } };
   tracking.finalVerification = verifyFinalCrossings(crossingCtx, positions, tracked);
   const yarns = template.yarns.map((yarn, yi) => {
     const points = yarn.points.map((_, j) => Array.from(positions.slice(3 * (ctx.starts[yi] + j), 3 * (ctx.starts[yi] + j) + 3)));
     return { ...yarn, points, periodicEndpoint: [points[0][0] + ctx.W, points[0][1], points[0][2]] };
   });
   return { ...template, yarns, report: { iterations, reason, parameters: params, trace, final, crossingTracking: tracking,
+    pointStep: pointSteps.summary, stability,
     symmetryProjection: { translations: orbits.length > 0, allK1x1Reflection: allKReflection,
       reflectionReason: allKReflection ? "FT-1 (g); outgoing L0_k bending weights alone do not preserve point reflection." : null },
     elapsedTime: "Measured externally by the review command; omitted from deterministic geometry output." } };

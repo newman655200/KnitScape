@@ -289,3 +289,5 @@ color / PBR / physicalRepeatLengthMm → 绘制与 UV
 这条计算链是**交叉顺序模板 + 交叉跟踪松弛；几何构造，不是力学平衡**：给定 W/H，不约束到工艺纱长，采用圆形参考纱径。保留 FT-1 的 XY 与每针 48 点采样，主纱 z 由严格凸 QP 满足穿套及层级交叉顺序，添纱由主纱向反面偏移。模板和松弛后均按完整针位材料区间的 UOOU 签名检查串套，并用原 FT-1 z0 的 OOOO 作负对照；带号和不再作为通过条件。松弛包含 1.1 倍段长余量和逐交叉 z 间隙项，每步按材料位置一一跟踪交叉，记录新生、消失和翻转，结束时用完整枚举核对候选集。每步保留组织平移对称性，1×1 全 K 另投影镜像对称。
 
 `fabricForm` 继续负责既有力学模型和平衡计算，`fabricTexture` 继续负责既有纹理烘焙；FT-1b 不修改、替代或接入这两条运行路径。`scripts/run-fabric-geometry-review.mjs` 和新 `scripts/lib/fabric-geometry-review.mjs` 只生成审查用周期高度场 PNG，未接 UI 或产品贴图链。运行 `npm run review:fabric-geometry -- --out <外部归档目录>`；`--case reference|loose|all-k`、`--kb 0.0002|0.002`，以及 `--project`、`--size`、`--yarn-parameters` JSON 文件覆盖输入。全量 `validate` 自动包含新增的 `validate:fabric-geometry`。高刚度仍要求全程翻转为 0，其他松弛指标超限按任务书保留为报告；任务与验收口径见 [FT-1b](FT1B_CROSSING_ORDER_TASK.md)，审查产物在 `docs/archive/ft1b-crossing-order-2026-12-01/`。
+
+FT-1c 按模板局部刚度计算每点步长并对对称轨道取保守值，主档 k_b = 2e-3、对照档 k_b = 2e-4，验收增加稳定性谱检查、末步位移以及峰值与局部厚度报告，当前标准见 [FT-1c](FT1C_STABLE_STEP_TASK.md)。

@@ -15,8 +15,9 @@ export function geometryReviewAccepted(result) {
   if (result.report.stopCondition || !checks.templateIntent.pass || !checks.templatePeriodicity.pass ||
       !checks.templateSymmetry.pass || !checks.periodicity.pass || !checks.symmetry.pass) return false;
   if (result.report.crossingTracking.maxFlips !== 0 || !result.report.crossingTracking.finalVerification.pass) return false;
-  // High kb is report-only for the other relaxed metrics, never for crossing flips.
-  return checks.pass || result.report.parameters.kb === 2e-3;
+  if (!(result.report.final.maxPointDisplacementMm <= 1e-4) ||
+      !(result.report.stability.scaledLambdaMax <= 1)) return false;
+  return checks.pass;
 }
 
 export function geometryArtifacts(result) {
@@ -94,7 +95,7 @@ async function main() {
   }
   if (flags.size) input.size = JSON.parse(await readFile(flags.size, 'utf8'));
   if (flags['yarn-parameters']) input.yarnParameters = JSON.parse(await readFile(flags['yarn-parameters'], 'utf8'));
-  input.options = { kb: Number(flags.kb ?? 2e-4) };
+  input.options = { kb: Number(flags.kb ?? 2e-3) };
   if (![2e-4, 2e-3].includes(input.options.kb)) throw new Error('FT-1 review uses kb 0.0002 or 0.002.');
   const result = await writeGeometryReview(input, path.resolve(flags.out), { includeTemplateImages: caseName !== 'all-k' });
   if (!geometryReviewAccepted(result) || !result.reviewImagesPass) process.exitCode = 2;

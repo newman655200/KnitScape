@@ -1,0 +1,4841 @@
+{
+  "format": "FT-1b crossing-order geometry review v1",
+  "cell": {
+    "W": 3.176,
+    "H": 3.6,
+    "S": 0,
+    "m": 4,
+    "n": 8,
+    "w": 0.794,
+    "c": 0.45
+  },
+  "operations": [
+    [
+      "K",
+      "K",
+      "K",
+      "T"
+    ],
+    [
+      "K",
+      "K",
+      "K",
+      "T"
+    ],
+    [
+      "K",
+      "K",
+      "T",
+      "K"
+    ],
+    [
+      "K",
+      "K",
+      "T",
+      "K"
+    ],
+    [
+      "K",
+      "T",
+      "K",
+      "K"
+    ],
+    [
+      "K",
+      "T",
+      "K",
+      "K"
+    ],
+    [
+      "T",
+      "K",
+      "K",
+      "K"
+    ],
+    [
+      "T",
+      "K",
+      "K",
+      "K"
+    ]
+  ],
+  "symmetryGroup": [
+    {
+      "deltaNeedle": 3,
+      "deltaFeed": 2
+    },
+    {
+      "deltaNeedle": 2,
+      "deltaFeed": 4
+    },
+    {
+      "deltaNeedle": 1,
+      "deltaFeed": 6
+    }
+  ],
+  "metadata": {
+    "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+    "units": {
+      "positions": "mm",
+      "wpc": "wales/cm",
+      "cpc": "feeds/cm",
+      "tex": "g/km",
+      "densityGPerCm3": "g/cm^3",
+      "phi0": "1"
+    },
+    "size": {
+      "wpc": {
+        "value": 12.594458438287154,
+        "source": "userEntered",
+        "description": "FT-1 loose geometry: exact wale pitch 0.794 mm (12.594 is rounded)",
+        "unit": "wales/cm",
+        "principle": "FT-1 loose geometry: exact wale pitch 0.794 mm (12.594 is rounded)",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      },
+      "cpc": {
+        "value": 22.22222222222222,
+        "source": "userEntered",
+        "description": "FT-1 loose geometry: exact feed pitch 0.45 mm (22.222 is rounded)",
+        "unit": "feeds/cm",
+        "principle": "FT-1 loose geometry: exact feed pitch 0.45 mm (22.222 is rounded)",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      }
+    },
+    "yarnParameters": {
+      "yarn-1793283489150": {
+        "tex": {
+          "value": 8,
+          "source": "INFERRED",
+          "description": "SOP N6/W(6040), inferred from mass ratio; not measured",
+          "unit": "g/km",
+          "principle": "SOP N6/W(6040), inferred from mass ratio; not measured",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.202415459,
+          "source": "ASSUMPTION",
+          "description": "ALGORITHM_DESIGN §10.4 SOP reference density",
+          "unit": "g/cm^3",
+          "principle": "ALGORITHM_DESIGN §10.4 SOP reference density",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 0.5,
+          "source": "ASSUMPTION",
+          "description": "FT-1 reference packing fraction",
+          "unit": "1",
+          "principle": "FT-1 reference packing fraction",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.13016306755008594,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      },
+      "yarn-1793283489292": {
+        "tex": {
+          "value": 2.22,
+          "source": "FACT",
+          "description": "SOP spandex 20D converted to tex, FT-1 rounded value",
+          "unit": "g/km",
+          "principle": "SOP spandex 20D converted to tex, FT-1 rounded value",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.21,
+          "source": "ASSUMPTION",
+          "description": "FT-1 reference spandex density",
+          "unit": "g/cm^3",
+          "principle": "FT-1 reference spandex density",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 1,
+          "source": "ASSUMPTION",
+          "description": "FT-1 solid spandex reference",
+          "unit": "1",
+          "principle": "FT-1 solid spandex reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.04833245568103,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      }
+    },
+    "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+    "platingAssumption": "Feed yarn order defines main then plating; plating is placed on the technical back (negative z), including parallel placement assignments.",
+    "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+    "template": {
+      "constants": {
+        "aCombinedDiameter": 0.62,
+        "eCourse": 0.45,
+        "eDiameter": 0.5,
+        "lowerLegWale": 0.17,
+        "upperLegWale": 0.34,
+        "headWale": 0.18,
+        "headLiftCourse": 0.15,
+        "headShoulderE": 0.55,
+        "sinkerA": -0.2,
+        "tuckShoulderWale": 0.3,
+        "tuckHeadLiftCourse": 0.1
+      },
+      "interpolation": "periodic centripetal Catmull-Rom alpha=0.5; x displacement +W",
+      "sampling": "48 arc-length samples per needle material section; no repeated endpoint; local rather than whole-yarn spacing preserves integer symmetry correspondence",
+      "samplesPerNeedle": 48,
+      "denseSamplesPerSegment": 128,
+      "topology": "next knit, held loop, and tuck order are obtained by inverting KnitGraph passesThrough references",
+      "amplitudeFormula": "a = 0.62 * (d + d_p); d_p = 0 without plating",
+      "constantChangesFromTask": [
+        {
+          "parameter": "a",
+          "before": "0.62 * d",
+          "after": "0.62 * (d + d_p)",
+          "source": "FT-1 architect ruling 2026-12-01 at cb32c16, §9 item 3",
+          "reason": "Include plating thickness between the new loop leg and held loop head; all other template constants remain unchanged."
+        }
+      ],
+      "crossingOrder": {
+        "counts": {
+          "interlock": 128,
+          "hierarchy": 40,
+          "total": 168
+        },
+        "qp": {
+          "minimumSlackMm": -1.5015766408055242e-12,
+          "kktResidual": 1.5236978345711805e-12,
+          "dualKktResidual": 1.5236978345711805e-12,
+          "stationarityResidual": 5.684341886080801e-13,
+          "zRangeMm": [
+            -0.8590063379527062,
+            0.2288526047143584
+          ],
+          "activeConstraints": 120,
+          "iterations": 147
+        },
+        "fitWeight": 0.001,
+        "gapFactor": 1.05,
+        "secondDifferenceLength": "h_j = (L0_(j-1) + L0_j) / 2; periodic FT-1 three-dimensional segment lengths",
+        "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+        "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+      }
+    },
+    "lengthAllowance": 1.1,
+    "lengthAllowanceSource": "FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments"
+  },
+  "checks": {
+    "pass": true,
+    "acceptance": {
+      "bendingRole": "control",
+      "mainKb": 0.002,
+      "controlMetricsAreReportOnly": true
+    },
+    "templateIntent": {
+      "pass": true,
+      "interlocks": {
+        "pass": true,
+        "expected": "UOOU",
+        "pairCount": 32,
+        "passedCount": 32,
+        "pairs": [
+          {
+            "loopId": 0,
+            "heldItemId": 20,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.2108844390908287,
+                "materialB": 18.653271147647285,
+                "zDifferenceMm": -0.572638019396891
+              },
+              {
+                "materialA": 9.565027933855674,
+                "materialB": 22.229838964483235,
+                "zDifferenceMm": 0.18742029939162924
+              },
+              {
+                "materialA": 38.513850249373235,
+                "materialB": 25.748869990896836,
+                "zDifferenceMm": 0.18742029939198124
+              },
+              {
+                "materialA": 45.05253965867296,
+                "materialB": 29.344645193870647,
+                "zDifferenceMm": -0.47319946544154046
+              }
+            ]
+          },
+          {
+            "loopId": 0,
+            "heldItemId": 24,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 5.410889205509782,
+                "materialB": 18.592033529773047,
+                "zDifferenceMm": -0.22722914231138125
+              },
+              {
+                "materialA": 9.115668030812161,
+                "materialB": 21.583976689231037,
+                "zDifferenceMm": 0.18742029939117016
+              },
+              {
+                "materialA": 38.95661718038193,
+                "materialB": 26.408874902182774,
+                "zDifferenceMm": 0.18742029939174032
+              },
+              {
+                "materialA": 42.79512115925952,
+                "materialB": 29.46235807197759,
+                "zDifferenceMm": -0.18742029939372334
+              }
+            ]
+          },
+          {
+            "loopId": 0,
+            "heldItemId": 28,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 5.3789616044891435,
+                "materialB": 17.263368288881516,
+                "zDifferenceMm": -0.1874202993941954
+              },
+              {
+                "materialA": 9.197216806926567,
+                "materialB": 21.059295764016532,
+                "zDifferenceMm": 0.4130156516705472
+              },
+              {
+                "materialA": 38.87749720264424,
+                "materialB": 26.93375726748221,
+                "zDifferenceMm": 0.4151000145865059
+              },
+              {
+                "materialA": 42.832903061745824,
+                "materialB": 30.80850958687398,
+                "zDifferenceMm": -0.1874202993935281
+              }
+            ]
+          },
+          {
+            "loopId": 1,
+            "heldItemId": 29,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.297342094977715,
+                "materialB": 63.127733526466095,
+                "zDifferenceMm": -0.3732952866103326
+              },
+              {
+                "materialA": 57.5731822424927,
+                "materialB": 69.0845415389533,
+                "zDifferenceMm": 0.18742029939192711
+              },
+              {
+                "materialA": 86.41720167840899,
+                "materialB": 74.97164973810314,
+                "zDifferenceMm": 0.18742029939179566
+              },
+              {
+                "materialA": 92.71147053521358,
+                "materialB": 80.93163135846541,
+                "zDifferenceMm": -0.18742029939347432
+              }
+            ]
+          },
+          {
+            "loopId": 2,
+            "heldItemId": 30,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.28641019669921,
+                "materialB": 111.087055260928,
+                "zDifferenceMm": -0.1874202993931025
+              },
+              {
+                "materialA": 105.56387185569541,
+                "materialB": 117.05296680820412,
+                "zDifferenceMm": 0.18742029939236296
+              },
+              {
+                "materialA": 134.36291930872952,
+                "materialB": 122.94676491299937,
+                "zDifferenceMm": 0.18742029939246185
+              },
+              {
+                "materialA": 140.46760439080688,
+                "materialB": 128.87951177193312,
+                "zDifferenceMm": -0.1874202993929981
+              }
+            ]
+          },
+          {
+            "loopId": 4,
+            "heldItemId": 0,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.645173778944219,
+                "materialB": 15.328749641008436,
+                "zDifferenceMm": -0.18742029939193236
+              },
+              {
+                "materialA": 9.616951235267594,
+                "materialB": 21.093880018780887,
+                "zDifferenceMm": 0.18742029939314325
+              },
+              {
+                "materialA": 38.427188341704024,
+                "materialB": 26.97898587650831,
+                "zDifferenceMm": 0.18742029939298213
+              },
+              {
+                "materialA": 44.71632540124206,
+                "materialB": 32.93724289344935,
+                "zDifferenceMm": -0.18742029939228805
+              }
+            ]
+          },
+          {
+            "loopId": 5,
+            "heldItemId": 1,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.291504548672094,
+                "materialB": 63.087140199043766,
+                "zDifferenceMm": -0.18742029939232727
+              },
+              {
+                "materialA": 57.57849578570446,
+                "materialB": 69.0530072074137,
+                "zDifferenceMm": 0.18742029939312488
+              },
+              {
+                "materialA": 86.42150421429554,
+                "materialB": 74.94699279258627,
+                "zDifferenceMm": 0.18742029939376068
+              },
+              {
+                "materialA": 92.70849545132793,
+                "materialB": 80.91285980095623,
+                "zDifferenceMm": -0.18742029939138866
+              }
+            ]
+          },
+          {
+            "loopId": 6,
+            "heldItemId": 2,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 97.94077314501867,
+                "materialB": 110.93586074855922,
+                "zDifferenceMm": -0.1874202993919567
+              },
+              {
+                "materialA": 101.73522175835778,
+                "materialB": 117.51028918882855,
+                "zDifferenceMm": 0.1874202993934225
+              },
+              {
+                "materialA": 138.24339868040218,
+                "materialB": 122.41509361333658,
+                "zDifferenceMm": 0.18742029939343008
+              },
+              {
+                "materialA": 141.86677906027825,
+                "materialB": 128.8035846141439,
+                "zDifferenceMm": -0.18742029939205554
+              }
+            ]
+          },
+          {
+            "loopId": 8,
+            "heldItemId": 4,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.2973420949777115,
+                "materialB": 15.127733526466102,
+                "zDifferenceMm": -0.3732952866084516
+              },
+              {
+                "materialA": 9.573182242492685,
+                "materialB": 21.084541538953328,
+                "zDifferenceMm": 0.18742029939347346
+              },
+              {
+                "materialA": 38.417201678409015,
+                "materialB": 26.971649738103146,
+                "zDifferenceMm": 0.18742029939331142
+              },
+              {
+                "materialA": 44.711470535213586,
+                "materialB": 32.93163135846543,
+                "zDifferenceMm": -0.18742029939189103
+              }
+            ]
+          },
+          {
+            "loopId": 9,
+            "heldItemId": 5,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.28641019669922,
+                "materialB": 63.087055260928004,
+                "zDifferenceMm": -0.18742029939198335
+              },
+              {
+                "materialA": 57.56387185569545,
+                "materialB": 69.05296680820409,
+                "zDifferenceMm": 0.18742029939309202
+              },
+              {
+                "materialA": 86.36291930872956,
+                "materialB": 74.94676491299933,
+                "zDifferenceMm": 0.18742029939250623
+              },
+              {
+                "materialA": 92.46760439080688,
+                "materialB": 80.87951177193302,
+                "zDifferenceMm": -0.18742029939313015
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 31,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.21088443909082,
+                "materialB": 162.65327114764733,
+                "zDifferenceMm": -0.5726380193960318
+              },
+              {
+                "materialA": 153.56502793385565,
+                "materialB": 166.22983896448326,
+                "zDifferenceMm": 0.18742029939264493
+              },
+              {
+                "materialA": 182.51385024937312,
+                "materialB": 169.74886999089685,
+                "zDifferenceMm": 0.1874202993924034
+              },
+              {
+                "materialA": 189.05253965867294,
+                "materialB": 173.34464519387066,
+                "zDifferenceMm": -0.4731994654408133
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 3,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 149.41088920550976,
+                "materialB": 162.59203352977303,
+                "zDifferenceMm": -0.22722914230910618
+              },
+              {
+                "materialA": 153.11566803081215,
+                "materialB": 165.58397668923104,
+                "zDifferenceMm": 0.18742029939350102
+              },
+              {
+                "materialA": 182.95661718038184,
+                "materialB": 170.40887490218282,
+                "zDifferenceMm": 0.18742029939337745
+              },
+              {
+                "materialA": 186.79512115925945,
+                "materialB": 173.46235807197766,
+                "zDifferenceMm": -0.18742029939190685
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 7,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 149.37896160448912,
+                "materialB": 161.26336828888154,
+                "zDifferenceMm": -0.18742029939211363
+              },
+              {
+                "materialA": 153.19721680692655,
+                "materialB": 165.05929576401655,
+                "zDifferenceMm": 0.413015651672648
+              },
+              {
+                "materialA": 182.87749720264415,
+                "materialB": 170.93375726748224,
+                "zDifferenceMm": 0.4151000145879589
+              },
+              {
+                "materialA": 186.83290306174575,
+                "materialB": 174.80850958687395,
+                "zDifferenceMm": -0.18742029939185373
+              }
+            ]
+          },
+          {
+            "loopId": 12,
+            "heldItemId": 8,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.2915045486720835,
+                "materialB": 15.087140199043754,
+                "zDifferenceMm": -0.18742029939314714
+              },
+              {
+                "materialA": 9.578495785704444,
+                "materialB": 21.053007207413707,
+                "zDifferenceMm": 0.18742029939229884
+              },
+              {
+                "materialA": 38.42150421429557,
+                "materialB": 26.946992792586308,
+                "zDifferenceMm": 0.18742029939221277
+              },
+              {
+                "materialA": 44.708495451327934,
+                "materialB": 32.91285980095625,
+                "zDifferenceMm": -0.18742029939302826
+              }
+            ]
+          },
+          {
+            "loopId": 13,
+            "heldItemId": 9,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 49.94077314501867,
+                "materialB": 62.93586074855925,
+                "zDifferenceMm": -0.1874202993930594
+              },
+              {
+                "materialA": 53.73522175835778,
+                "materialB": 69.51028918882855,
+                "zDifferenceMm": 0.18742029939224414
+              },
+              {
+                "materialA": 90.24339868040221,
+                "materialB": 74.4150936133366,
+                "zDifferenceMm": 0.18742029939186394
+              },
+              {
+                "materialA": 93.86677906027825,
+                "materialB": 80.80358461414389,
+                "zDifferenceMm": -0.18742029939322985
+              }
+            ]
+          },
+          {
+            "loopId": 15,
+            "heldItemId": 11,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.64517377894418,
+                "materialB": 159.32874964100841,
+                "zDifferenceMm": -0.18742029939367705
+              },
+              {
+                "materialA": 153.61695123526758,
+                "materialB": 165.09388001878085,
+                "zDifferenceMm": 0.18742029939152588
+              },
+              {
+                "materialA": 182.42718834170398,
+                "materialB": 170.97898587650823,
+                "zDifferenceMm": 0.18742029939172639
+              },
+              {
+                "materialA": 188.71632540124202,
+                "materialB": 176.93724289344922,
+                "zDifferenceMm": -0.18742029939351618
+              }
+            ]
+          },
+          {
+            "loopId": 16,
+            "heldItemId": 12,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.2864101966992036,
+                "materialB": 15.087055260927983,
+                "zDifferenceMm": -0.18742029939193414
+              },
+              {
+                "materialA": 9.563871855695428,
+                "materialB": 21.05296680820409,
+                "zDifferenceMm": 0.1874202993934118
+              },
+              {
+                "materialA": 38.36291930872955,
+                "materialB": 26.946764912999353,
+                "zDifferenceMm": 0.18742029939274482
+              },
+              {
+                "materialA": 44.46760439080689,
+                "materialB": 32.8795117719331,
+                "zDifferenceMm": -0.18742029939287103
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 6,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.21088443909083,
+                "materialB": 114.6532711476473,
+                "zDifferenceMm": -0.5726380193966882
+              },
+              {
+                "materialA": 105.56502793385567,
+                "materialB": 118.22983896448324,
+                "zDifferenceMm": 0.18742029939184213
+              },
+              {
+                "materialA": 134.51385024937315,
+                "materialB": 121.74886999089686,
+                "zDifferenceMm": 0.18742029939204302
+              },
+              {
+                "materialA": 141.05253965867294,
+                "materialB": 125.34464519387069,
+                "zDifferenceMm": -0.47319946544107017
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 10,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 101.41088920550978,
+                "materialB": 114.59203352977306,
+                "zDifferenceMm": -0.22722914230963176
+              },
+              {
+                "materialA": 105.11566803081216,
+                "materialB": 117.58397668923104,
+                "zDifferenceMm": 0.1874202993927362
+              },
+              {
+                "materialA": 134.95661718038187,
+                "materialB": 122.4088749021828,
+                "zDifferenceMm": 0.18742029939284327
+              },
+              {
+                "materialA": 138.79512115925948,
+                "materialB": 125.46235807197762,
+                "zDifferenceMm": -0.1874202993924024
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 14,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 101.37896160448915,
+                "materialB": 113.26336828888157,
+                "zDifferenceMm": -0.18742029939241028
+              },
+              {
+                "materialA": 105.19721680692658,
+                "materialB": 117.05929576401657,
+                "zDifferenceMm": 0.4130156516721144
+              },
+              {
+                "materialA": 134.87749720264418,
+                "materialB": 122.93375726748224,
+                "zDifferenceMm": 0.4151000145875221
+              },
+              {
+                "materialA": 138.8329030617458,
+                "materialB": 126.80850958687401,
+                "zDifferenceMm": -0.18742029939242633
+              }
+            ]
+          },
+          {
+            "loopId": 19,
+            "heldItemId": 15,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.2973420949777,
+                "materialB": 159.1277335264661,
+                "zDifferenceMm": -0.3732952866088633
+              },
+              {
+                "materialA": 153.5731822424927,
+                "materialB": 165.08454153895332,
+                "zDifferenceMm": 0.18742029939337834
+              },
+              {
+                "materialA": 182.417201678409,
+                "materialB": 170.97164973810314,
+                "zDifferenceMm": 0.18742029939361654
+              },
+              {
+                "materialA": 188.71147053521358,
+                "materialB": 176.93163135846538,
+                "zDifferenceMm": -0.1874202993917939
+              }
+            ]
+          },
+          {
+            "loopId": 20,
+            "heldItemId": 16,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 1.9407731450186607,
+                "materialB": 14.935860748559218,
+                "zDifferenceMm": -0.187420299393183
+              },
+              {
+                "materialA": 5.735221758357786,
+                "materialB": 21.510289188828523,
+                "zDifferenceMm": 0.18742029939239724
+              },
+              {
+                "materialA": 42.24339868040214,
+                "materialB": 26.41509361333657,
+                "zDifferenceMm": 0.18742029939276042
+              },
+              {
+                "materialA": 45.86677906027822,
+                "materialB": 32.8035846141439,
+                "zDifferenceMm": -0.18742029939236893
+              }
+            ]
+          },
+          {
+            "loopId": 22,
+            "heldItemId": 18,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.64517377894423,
+                "materialB": 111.32874964100843,
+                "zDifferenceMm": -0.1874202993930305
+              },
+              {
+                "materialA": 105.6169512352676,
+                "materialB": 117.09388001878087,
+                "zDifferenceMm": 0.18742029939245758
+              },
+              {
+                "materialA": 134.427188341704,
+                "materialB": 122.97898587650826,
+                "zDifferenceMm": 0.18742029939331495
+              },
+              {
+                "materialA": 140.71632540124207,
+                "materialB": 128.93724289344925,
+                "zDifferenceMm": -0.18742029939206867
+              }
+            ]
+          },
+          {
+            "loopId": 23,
+            "heldItemId": 19,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.29150454867207,
+                "materialB": 159.08714019904374,
+                "zDifferenceMm": -0.18742029939282773
+              },
+              {
+                "materialA": 153.57849578570443,
+                "materialB": 165.05300720741369,
+                "zDifferenceMm": 0.18742029939239863
+              },
+              {
+                "materialA": 182.42150421429554,
+                "materialB": 170.94699279258626,
+                "zDifferenceMm": 0.18742029939193175
+              },
+              {
+                "materialA": 188.7084954513279,
+                "materialB": 176.91285980095623,
+                "zDifferenceMm": -0.18742029939338184
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 13,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.21088443909083,
+                "materialB": 66.6532711476473,
+                "zDifferenceMm": -0.5726380193959041
+              },
+              {
+                "materialA": 57.56502793385566,
+                "materialB": 70.22983896448326,
+                "zDifferenceMm": 0.18742029939288518
+              },
+              {
+                "materialA": 86.51385024937312,
+                "materialB": 73.74886999089689,
+                "zDifferenceMm": 0.18742029939221955
+              },
+              {
+                "materialA": 93.05253965867293,
+                "materialB": 77.34464519387069,
+                "zDifferenceMm": -0.47319946544104363
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 17,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 53.410889205509775,
+                "materialB": 66.59203352977303,
+                "zDifferenceMm": -0.22722914230946534
+              },
+              {
+                "materialA": 57.11566803081216,
+                "materialB": 69.58397668923101,
+                "zDifferenceMm": 0.18742029939308447
+              },
+              {
+                "materialA": 86.95661718038184,
+                "materialB": 74.40887490218277,
+                "zDifferenceMm": 0.18742029939200733
+              },
+              {
+                "materialA": 90.79512115925945,
+                "materialB": 77.46235807197756,
+                "zDifferenceMm": -0.187420299393522
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 21,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 53.37896160448915,
+                "materialB": 65.26336828888157,
+                "zDifferenceMm": -0.1874202993932123
+              },
+              {
+                "materialA": 57.19721680692657,
+                "materialB": 69.05929576401655,
+                "zDifferenceMm": 0.4130156516716738
+              },
+              {
+                "materialA": 86.87749720264414,
+                "materialB": 74.93375726748222,
+                "zDifferenceMm": 0.4151000145863083
+              },
+              {
+                "materialA": 90.83290306174574,
+                "materialB": 78.80850958687392,
+                "zDifferenceMm": -0.18742029939357663
+              }
+            ]
+          },
+          {
+            "loopId": 26,
+            "heldItemId": 22,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.29734209497771,
+                "materialB": 111.1277335264661,
+                "zDifferenceMm": -0.3732952866101772
+              },
+              {
+                "materialA": 105.57318224249269,
+                "materialB": 117.08454153895335,
+                "zDifferenceMm": 0.18742029939188326
+              },
+              {
+                "materialA": 134.417201678409,
+                "materialB": 122.97164973810315,
+                "zDifferenceMm": 0.1874202993923511
+              },
+              {
+                "materialA": 140.71147053521355,
+                "materialB": 128.93163135846544,
+                "zDifferenceMm": -0.1874202993929936
+              }
+            ]
+          },
+          {
+            "loopId": 27,
+            "heldItemId": 23,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.2864101966992,
+                "materialB": 159.08705526092797,
+                "zDifferenceMm": -0.1874202993930626
+              },
+              {
+                "materialA": 153.56387185569542,
+                "materialB": 165.05296680820408,
+                "zDifferenceMm": 0.1874202993925007
+              },
+              {
+                "materialA": 182.36291930872952,
+                "materialB": 170.9467649129993,
+                "zDifferenceMm": 0.1874202993929416
+              },
+              {
+                "materialA": 188.46760439080688,
+                "materialB": 176.87951177193307,
+                "zDifferenceMm": -0.18742029939235008
+              }
+            ]
+          },
+          {
+            "loopId": 29,
+            "heldItemId": 25,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.64517377894421,
+                "materialB": 63.328749641008415,
+                "zDifferenceMm": -0.1874202993920588
+              },
+              {
+                "materialA": 57.61695123526761,
+                "materialB": 69.09388001878085,
+                "zDifferenceMm": 0.18742029939330637
+              },
+              {
+                "materialA": 86.42718834170401,
+                "materialB": 74.97898587650823,
+                "zDifferenceMm": 0.1874202993934571
+              },
+              {
+                "materialA": 92.71632540124205,
+                "materialB": 80.93724289344925,
+                "zDifferenceMm": -0.18742029939183746
+              }
+            ]
+          },
+          {
+            "loopId": 30,
+            "heldItemId": 26,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.29150454867208,
+                "materialB": 111.08714019904376,
+                "zDifferenceMm": -0.18742029939181948
+              },
+              {
+                "materialA": 105.57849578570443,
+                "materialB": 117.05300720741373,
+                "zDifferenceMm": 0.18742029939327573
+              },
+              {
+                "materialA": 134.4215042142956,
+                "materialB": 122.9469927925863,
+                "zDifferenceMm": 0.18742029939367782
+              },
+              {
+                "materialA": 140.70849545132793,
+                "materialB": 128.91285980095623,
+                "zDifferenceMm": -0.1874202993917199
+              }
+            ]
+          },
+          {
+            "loopId": 31,
+            "heldItemId": 27,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 145.94077314501865,
+                "materialB": 158.9358607485592,
+                "zDifferenceMm": -0.18742029939215382
+              },
+              {
+                "materialA": 149.7352217583578,
+                "materialB": 165.51028918882855,
+                "zDifferenceMm": 0.18742029939308774
+              },
+              {
+                "materialA": 186.24339868040218,
+                "materialB": 170.41509361333658,
+                "zDifferenceMm": 0.18742029939314642
+              },
+              {
+                "materialA": 189.86677906027825,
+                "materialB": 176.80358461414386,
+                "zDifferenceMm": -0.18742029939220098
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "plating": {
+        "pass": true,
+        "minimumRatio": 1,
+        "pointCount": 1536,
+        "backsideCount": 1536,
+        "backsideRatio": 1,
+        "yarns": [
+          {
+            "id": "feed-0:plating:yarn-1793283489292",
+            "mainId": "feed-0:main:yarn-1793283489150",
+            "feed": 0,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.015534284266195852,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-1:plating:yarn-1793283489292",
+            "mainId": "feed-1:main:yarn-1793283489150",
+            "feed": 1,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.03097716349236107,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-2:plating:yarn-1793283489292",
+            "mainId": "feed-2:main:yarn-1793283489150",
+            "feed": 2,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.015534284266191745,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-3:plating:yarn-1793283489292",
+            "mainId": "feed-3:main:yarn-1793283489150",
+            "feed": 3,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.030977163492312387,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-4:plating:yarn-1793283489292",
+            "mainId": "feed-4:main:yarn-1793283489150",
+            "feed": 4,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.015534284266196463,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-5:plating:yarn-1793283489292",
+            "mainId": "feed-5:main:yarn-1793283489150",
+            "feed": 5,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.030977163492374005,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-6:plating:yarn-1793283489292",
+            "mainId": "feed-6:main:yarn-1793283489150",
+            "feed": 6,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.015534284266194576,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-7:plating:yarn-1793283489292",
+            "mainId": "feed-7:main:yarn-1793283489150",
+            "feed": 7,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.030977163492337922,
+            "pass": true,
+            "failures": []
+          }
+        ]
+      }
+    },
+    "currentIntent": {
+      "pass": true,
+      "interlocks": {
+        "pass": true,
+        "expected": "UOOU",
+        "pairCount": 32,
+        "passedCount": 32,
+        "pairs": [
+          {
+            "loopId": 0,
+            "heldItemId": 20,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 2.8195654022086103,
+                "materialB": 17.73502647530553,
+                "zDifferenceMm": -0.650112743373455
+              },
+              {
+                "materialA": 11.946516623766156,
+                "materialB": 21.978303905574275,
+                "zDifferenceMm": 0.3072295651407417
+              },
+              {
+                "materialA": 35.840984174645634,
+                "materialB": 26.091231766585434,
+                "zDifferenceMm": 0.2857231416055507
+              },
+              {
+                "materialA": 45.9922382066736,
+                "materialB": 30.274117132773235,
+                "zDifferenceMm": -0.5452746241247953
+              }
+            ]
+          },
+          {
+            "loopId": 0,
+            "heldItemId": 24,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 5.672718354653488,
+                "materialB": 18.18305208604533,
+                "zDifferenceMm": -0.23646494435119908
+              },
+              {
+                "materialA": 10.298092521710002,
+                "materialB": 21.841581202265605,
+                "zDifferenceMm": 0.3119218895082673
+              },
+              {
+                "materialA": 37.65772851777505,
+                "materialB": 26.236217755781546,
+                "zDifferenceMm": 0.29002221400573036
+              },
+              {
+                "materialA": 42.74163181276672,
+                "materialB": 29.810289137216568,
+                "zDifferenceMm": -0.19153590353436634
+              }
+            ]
+          },
+          {
+            "loopId": 0,
+            "heldItemId": 28,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.8503459022172244,
+                "materialB": 15.687118280108244,
+                "zDifferenceMm": -0.3925883485634231
+              },
+              {
+                "materialA": 10.258617756245625,
+                "materialB": 21.346550435038367,
+                "zDifferenceMm": 0.5299989734847869
+              },
+              {
+                "materialA": 37.834312424164736,
+                "materialB": 26.510101875636558,
+                "zDifferenceMm": 0.5128432363804142
+              },
+              {
+                "materialA": 44.416306751725756,
+                "materialB": 32.67931579848303,
+                "zDifferenceMm": -0.3734115949254221
+              }
+            ]
+          },
+          {
+            "loopId": 1,
+            "heldItemId": 29,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.32910857423884,
+                "materialB": 62.637123537942145,
+                "zDifferenceMm": -0.4010335946186172
+              },
+              {
+                "materialA": 58.363641486479786,
+                "materialB": 69.41569108489973,
+                "zDifferenceMm": 0.26257978243428615
+              },
+              {
+                "materialA": 85.78409303229247,
+                "materialB": 74.67045515057177,
+                "zDifferenceMm": 0.22818715527994093
+              },
+              {
+                "materialA": 93.04490780505284,
+                "materialB": 81.64794194019144,
+                "zDifferenceMm": -0.23456202852196836
+              }
+            ]
+          },
+          {
+            "loopId": 2,
+            "heldItemId": 30,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-0:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 98.96062175003146,
+                "materialB": 110.32838741102103,
+                "zDifferenceMm": -0.2335847772162059
+              },
+              {
+                "materialA": 106.09353697915263,
+                "materialB": 117.39422643363916,
+                "zDifferenceMm": 0.2297321438448421
+              },
+              {
+                "materialA": 133.7644544494222,
+                "materialB": 122.60733067896153,
+                "zDifferenceMm": 0.23079471356732
+              },
+              {
+                "materialA": 140.67968342185645,
+                "materialB": 129.5583453784681,
+                "zDifferenceMm": -0.2190978939573965
+              }
+            ]
+          },
+          {
+            "loopId": 4,
+            "heldItemId": 0,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.542262076961613,
+                "materialB": 14.960829287093873,
+                "zDifferenceMm": -0.2218431319073242
+              },
+              {
+                "materialA": 10.057686888045543,
+                "materialB": 21.433313203140035,
+                "zDifferenceMm": 0.22332622798387666
+              },
+              {
+                "materialA": 37.89678193834128,
+                "materialB": 26.61605019598082,
+                "zDifferenceMm": 0.22854441230011097
+              },
+              {
+                "materialA": 44.76875104396254,
+                "materialB": 33.18931545206914,
+                "zDifferenceMm": -0.21286390663097707
+              }
+            ]
+          },
+          {
+            "loopId": 5,
+            "heldItemId": 1,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 50.99929287208105,
+                "materialB": 62.401737680278444,
+                "zDifferenceMm": -0.2300625002381253
+              },
+              {
+                "materialA": 58.15033110235065,
+                "materialB": 69.38720635850643,
+                "zDifferenceMm": 0.23141780769537731
+              },
+              {
+                "materialA": 85.81780270747315,
+                "materialB": 74.60814116632399,
+                "zDifferenceMm": 0.23322069077565855
+              },
+              {
+                "materialA": 92.99045560282786,
+                "materialB": 81.52182305323215,
+                "zDifferenceMm": -0.2262576500797356
+              }
+            ]
+          },
+          {
+            "loopId": 6,
+            "heldItemId": 2,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-1:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 97.8393608399197,
+                "materialB": 109.99662803321259,
+                "zDifferenceMm": -0.25728631989400985
+              },
+              {
+                "materialA": 102.4485071318689,
+                "materialB": 118.23339373402561,
+                "zDifferenceMm": 0.25476532294361354
+              },
+              {
+                "materialA": 137.51740385945416,
+                "materialB": 121.69578499209216,
+                "zDifferenceMm": 0.25454608051715366
+              },
+              {
+                "materialA": 142.01476756465965,
+                "materialB": 129.89300588723452,
+                "zDifferenceMm": -0.24635561500119604
+              }
+            ]
+          },
+          {
+            "loopId": 8,
+            "heldItemId": 4,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 3.3291085742388367,
+                "materialB": 14.637123537942145,
+                "zDifferenceMm": -0.4010335946186172
+              },
+              {
+                "materialA": 10.36364148647978,
+                "materialB": 21.41569108489973,
+                "zDifferenceMm": 0.26257978243428615
+              },
+              {
+                "materialA": 37.784093032292475,
+                "materialB": 26.67045515057177,
+                "zDifferenceMm": 0.22818715527994093
+              },
+              {
+                "materialA": 45.044907805052844,
+                "materialB": 33.64794194019145,
+                "zDifferenceMm": -0.23456202852196834
+              }
+            ]
+          },
+          {
+            "loopId": 9,
+            "heldItemId": 5,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 50.96062175003146,
+                "materialB": 62.32838741102103,
+                "zDifferenceMm": -0.23358477721620596
+              },
+              {
+                "materialA": 58.09353697915263,
+                "materialB": 69.39422643363916,
+                "zDifferenceMm": 0.2297321438448421
+              },
+              {
+                "materialA": 85.7644544494222,
+                "materialB": 74.60733067896152,
+                "zDifferenceMm": 0.23079471356732
+              },
+              {
+                "materialA": 92.67968342185644,
+                "materialB": 81.55834537846808,
+                "zDifferenceMm": -0.21909789395739643
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 31,
+            "kind": "loop",
+            "image": [
+              0,
+              -1
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-7:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 146.8195654022086,
+                "materialB": 161.73502647530552,
+                "zDifferenceMm": -0.6501127433734548
+              },
+              {
+                "materialA": 155.94651662376617,
+                "materialB": 165.97830390557428,
+                "zDifferenceMm": 0.3072295651407418
+              },
+              {
+                "materialA": 179.84098417464563,
+                "materialB": 170.09123176658542,
+                "zDifferenceMm": 0.28572314160555085
+              },
+              {
+                "materialA": 189.9922382066736,
+                "materialB": 174.27411713277323,
+                "zDifferenceMm": -0.5452746241247954
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 3,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-0:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 149.67271835465348,
+                "materialB": 162.18305208604534,
+                "zDifferenceMm": -0.23646494435119925
+              },
+              {
+                "materialA": 154.29809252171,
+                "materialB": 165.84158120226562,
+                "zDifferenceMm": 0.3119218895082671
+              },
+              {
+                "materialA": 181.65772851777507,
+                "materialB": 170.23621775578155,
+                "zDifferenceMm": 0.2900222140057301
+              },
+              {
+                "materialA": 186.7416318127667,
+                "materialB": 173.81028913721656,
+                "zDifferenceMm": -0.1915359035343664
+              }
+            ]
+          },
+          {
+            "loopId": 11,
+            "heldItemId": 7,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-2:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.8503459022172,
+                "materialB": 159.68711828010825,
+                "zDifferenceMm": -0.3925883485634229
+              },
+              {
+                "materialA": 154.25861775624563,
+                "materialB": 165.34655043503838,
+                "zDifferenceMm": 0.5299989734847868
+              },
+              {
+                "materialA": 181.83431242416475,
+                "materialB": 170.51010187563656,
+                "zDifferenceMm": 0.512843236380414
+              },
+              {
+                "materialA": 188.41630675172576,
+                "materialB": 176.67931579848303,
+                "zDifferenceMm": -0.37341159492542225
+              }
+            ]
+          },
+          {
+            "loopId": 12,
+            "heldItemId": 8,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 2.999292872081049,
+                "materialB": 14.401737680278448,
+                "zDifferenceMm": -0.23006250023812536
+              },
+              {
+                "materialA": 10.150331102350654,
+                "materialB": 21.38720635850644,
+                "zDifferenceMm": 0.23141780769537731
+              },
+              {
+                "materialA": 37.81780270747315,
+                "materialB": 26.608141166323993,
+                "zDifferenceMm": 0.23322069077565852
+              },
+              {
+                "materialA": 44.99045560282787,
+                "materialB": 33.521823053232154,
+                "zDifferenceMm": -0.22625765007973558
+              }
+            ]
+          },
+          {
+            "loopId": 13,
+            "heldItemId": 9,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 49.8393608399197,
+                "materialB": 61.99662803321259,
+                "zDifferenceMm": -0.2572863198940099
+              },
+              {
+                "materialA": 54.4485071318689,
+                "materialB": 70.23339373402561,
+                "zDifferenceMm": 0.25476532294361354
+              },
+              {
+                "materialA": 89.51740385945416,
+                "materialB": 73.69578499209216,
+                "zDifferenceMm": 0.25454608051715366
+              },
+              {
+                "materialA": 94.01476756465964,
+                "materialB": 81.89300588723452,
+                "zDifferenceMm": -0.24635561500119607
+              }
+            ]
+          },
+          {
+            "loopId": 15,
+            "heldItemId": 11,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-3:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.5422620769616,
+                "materialB": 158.96082928709387,
+                "zDifferenceMm": -0.2218431319073242
+              },
+              {
+                "materialA": 154.05768688804554,
+                "materialB": 165.43331320314005,
+                "zDifferenceMm": 0.22332622798387664
+              },
+              {
+                "materialA": 181.8967819383413,
+                "materialB": 170.61605019598082,
+                "zDifferenceMm": 0.22854441230011102
+              },
+              {
+                "materialA": 188.76875104396254,
+                "materialB": 177.18931545206914,
+                "zDifferenceMm": -0.2128639066309771
+              }
+            ]
+          },
+          {
+            "loopId": 16,
+            "heldItemId": 12,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 2.96062175003146,
+                "materialB": 14.32838741102103,
+                "zDifferenceMm": -0.23358477721620594
+              },
+              {
+                "materialA": 10.093536979152633,
+                "materialB": 21.394226433639158,
+                "zDifferenceMm": 0.2297321438448421
+              },
+              {
+                "materialA": 37.76445444942222,
+                "materialB": 26.60733067896152,
+                "zDifferenceMm": 0.23079471356732
+              },
+              {
+                "materialA": 44.67968342185644,
+                "materialB": 33.558345378468076,
+                "zDifferenceMm": -0.21909789395739643
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 6,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-1:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 98.81956540220861,
+                "materialB": 113.73502647530553,
+                "zDifferenceMm": -0.6501127433734548
+              },
+              {
+                "materialA": 107.94651662376616,
+                "materialB": 117.97830390557428,
+                "zDifferenceMm": 0.3072295651407419
+              },
+              {
+                "materialA": 131.84098417464563,
+                "materialB": 122.09123176658544,
+                "zDifferenceMm": 0.2857231416055508
+              },
+              {
+                "materialA": 141.9922382066736,
+                "materialB": 126.27411713277324,
+                "zDifferenceMm": -0.5452746241247953
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 10,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-2:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 101.67271835465348,
+                "materialB": 114.18305208604534,
+                "zDifferenceMm": -0.2364649443511993
+              },
+              {
+                "materialA": 106.29809252171,
+                "materialB": 117.84158120226562,
+                "zDifferenceMm": 0.31192188950826716
+              },
+              {
+                "materialA": 133.65772851777504,
+                "materialB": 122.23621775578154,
+                "zDifferenceMm": 0.2900222140057304
+              },
+              {
+                "materialA": 138.7416318127667,
+                "materialB": 125.81028913721657,
+                "zDifferenceMm": -0.1915359035343665
+              }
+            ]
+          },
+          {
+            "loopId": 18,
+            "heldItemId": 14,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.85034590221723,
+                "materialB": 111.68711828010825,
+                "zDifferenceMm": -0.39258834856342284
+              },
+              {
+                "materialA": 106.25861775624563,
+                "materialB": 117.34655043503837,
+                "zDifferenceMm": 0.5299989734847865
+              },
+              {
+                "materialA": 133.83431242416472,
+                "materialB": 122.51010187563655,
+                "zDifferenceMm": 0.5128432363804144
+              },
+              {
+                "materialA": 140.41630675172576,
+                "materialB": 128.67931579848303,
+                "zDifferenceMm": -0.37341159492542175
+              }
+            ]
+          },
+          {
+            "loopId": 19,
+            "heldItemId": 15,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-4:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 147.32910857423883,
+                "materialB": 158.63712353794216,
+                "zDifferenceMm": -0.401033594618617
+              },
+              {
+                "materialA": 154.3636414864798,
+                "materialB": 165.41569108489972,
+                "zDifferenceMm": 0.2625797824342862
+              },
+              {
+                "materialA": 181.78409303229247,
+                "materialB": 170.67045515057177,
+                "zDifferenceMm": 0.22818715527994102
+              },
+              {
+                "materialA": 189.04490780505284,
+                "materialB": 177.64794194019146,
+                "zDifferenceMm": -0.23456202852196853
+              }
+            ]
+          },
+          {
+            "loopId": 20,
+            "heldItemId": 16,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 1.8393608399196997,
+                "materialB": 13.996628033212588,
+                "zDifferenceMm": -0.25728631989400985
+              },
+              {
+                "materialA": 6.448507131868898,
+                "materialB": 22.23339373402561,
+                "zDifferenceMm": 0.2547653229436135
+              },
+              {
+                "materialA": 41.51740385945416,
+                "materialB": 25.695784992092154,
+                "zDifferenceMm": 0.25454608051715366
+              },
+              {
+                "materialA": 46.01476756465964,
+                "materialB": 33.893005887234516,
+                "zDifferenceMm": -0.24635561500119602
+              }
+            ]
+          },
+          {
+            "loopId": 22,
+            "heldItemId": 18,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.54226207696162,
+                "materialB": 110.96082928709387,
+                "zDifferenceMm": -0.22184313190732413
+              },
+              {
+                "materialA": 106.05768688804554,
+                "materialB": 117.43331320314003,
+                "zDifferenceMm": 0.2233262279838767
+              },
+              {
+                "materialA": 133.8967819383413,
+                "materialB": 122.61605019598082,
+                "zDifferenceMm": 0.22854441230011086
+              },
+              {
+                "materialA": 140.76875104396254,
+                "materialB": 129.18931545206914,
+                "zDifferenceMm": -0.2128639066309771
+              }
+            ]
+          },
+          {
+            "loopId": 23,
+            "heldItemId": 19,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-5:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 146.99929287208104,
+                "materialB": 158.40173768027844,
+                "zDifferenceMm": -0.2300625002381253
+              },
+              {
+                "materialA": 154.15033110235066,
+                "materialB": 165.38720635850643,
+                "zDifferenceMm": 0.23141780769537718
+              },
+              {
+                "materialA": 181.81780270747313,
+                "materialB": 170.608141166324,
+                "zDifferenceMm": 0.23322069077565852
+              },
+              {
+                "materialA": 188.99045560282786,
+                "materialB": 177.52182305323214,
+                "zDifferenceMm": -0.22625765007973558
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 13,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-3:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 50.81956540220861,
+                "materialB": 65.73502647530553,
+                "zDifferenceMm": -0.650112743373455
+              },
+              {
+                "materialA": 59.94651662376616,
+                "materialB": 69.97830390557428,
+                "zDifferenceMm": 0.3072295651407416
+              },
+              {
+                "materialA": 83.84098417464563,
+                "materialB": 74.09123176658544,
+                "zDifferenceMm": 0.2857231416055507
+              },
+              {
+                "materialA": 93.9922382066736,
+                "materialB": 78.27411713277323,
+                "zDifferenceMm": -0.5452746241247952
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 17,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-4:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 53.67271835465348,
+                "materialB": 66.18305208604534,
+                "zDifferenceMm": -0.2364649443511994
+              },
+              {
+                "materialA": 58.29809252171,
+                "materialB": 69.84158120226562,
+                "zDifferenceMm": 0.31192188950826705
+              },
+              {
+                "materialA": 85.65772851777506,
+                "materialB": 74.23621775578154,
+                "zDifferenceMm": 0.29002221400573036
+              },
+              {
+                "materialA": 90.74163181276671,
+                "materialB": 77.81028913721656,
+                "zDifferenceMm": -0.19153590353436667
+              }
+            ]
+          },
+          {
+            "loopId": 25,
+            "heldItemId": 21,
+            "kind": "tuckArc",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.85034590221722,
+                "materialB": 63.687118280108244,
+                "zDifferenceMm": -0.3925883485634231
+              },
+              {
+                "materialA": 58.25861775624562,
+                "materialB": 69.34655043503837,
+                "zDifferenceMm": 0.5299989734847865
+              },
+              {
+                "materialA": 85.83431242416474,
+                "materialB": 74.51010187563656,
+                "zDifferenceMm": 0.5128432363804143
+              },
+              {
+                "materialA": 92.41630675172576,
+                "materialB": 80.67931579848303,
+                "zDifferenceMm": -0.3734115949254221
+              }
+            ]
+          },
+          {
+            "loopId": 26,
+            "heldItemId": 22,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 99.32910857423883,
+                "materialB": 110.63712353794214,
+                "zDifferenceMm": -0.4010335946186173
+              },
+              {
+                "materialA": 106.36364148647978,
+                "materialB": 117.41569108489973,
+                "zDifferenceMm": 0.26257978243428604
+              },
+              {
+                "materialA": 133.78409303229247,
+                "materialB": 122.67045515057177,
+                "zDifferenceMm": 0.22818715527994082
+              },
+              {
+                "materialA": 141.04490780505284,
+                "materialB": 129.64794194019143,
+                "zDifferenceMm": -0.23456202852196814
+              }
+            ]
+          },
+          {
+            "loopId": 27,
+            "heldItemId": 23,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-6:main:yarn-1793283489150",
+            "heldYarnId": "feed-5:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 146.96062175003146,
+                "materialB": 158.32838741102103,
+                "zDifferenceMm": -0.2335847772162059
+              },
+              {
+                "materialA": 154.09353697915265,
+                "materialB": 165.39422643363915,
+                "zDifferenceMm": 0.22973214384484214
+              },
+              {
+                "materialA": 181.7644544494222,
+                "materialB": 170.60733067896152,
+                "zDifferenceMm": 0.23079471356732
+              },
+              {
+                "materialA": 188.67968342185642,
+                "materialB": 177.55834537846806,
+                "zDifferenceMm": -0.21909789395739634
+              }
+            ]
+          },
+          {
+            "loopId": 29,
+            "heldItemId": 25,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 51.54226207696161,
+                "materialB": 62.96082928709387,
+                "zDifferenceMm": -0.22184313190732427
+              },
+              {
+                "materialA": 58.05768688804554,
+                "materialB": 69.43331320314003,
+                "zDifferenceMm": 0.22332622798387675
+              },
+              {
+                "materialA": 85.89678193834128,
+                "materialB": 74.61605019598082,
+                "zDifferenceMm": 0.22854441230011094
+              },
+              {
+                "materialA": 92.76875104396254,
+                "materialB": 81.18931545206914,
+                "zDifferenceMm": -0.2128639066309771
+              }
+            ]
+          },
+          {
+            "loopId": 30,
+            "heldItemId": 26,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 98.99929287208106,
+                "materialB": 110.40173768027844,
+                "zDifferenceMm": -0.2300625002381253
+              },
+              {
+                "materialA": 106.15033110235065,
+                "materialB": 117.38720635850643,
+                "zDifferenceMm": 0.23141780769537731
+              },
+              {
+                "materialA": 133.81780270747313,
+                "materialB": 122.60814116632399,
+                "zDifferenceMm": 0.23322069077565855
+              },
+              {
+                "materialA": 140.99045560282786,
+                "materialB": 129.52182305323214,
+                "zDifferenceMm": -0.22625765007973558
+              }
+            ]
+          },
+          {
+            "loopId": 31,
+            "heldItemId": 27,
+            "kind": "loop",
+            "image": [
+              0,
+              0
+            ],
+            "yarnId": "feed-7:main:yarn-1793283489150",
+            "heldYarnId": "feed-6:main:yarn-1793283489150",
+            "signature": "UOOU",
+            "crossingCount": 4,
+            "pass": true,
+            "crossings": [
+              {
+                "materialA": 145.8393608399197,
+                "materialB": 157.99662803321257,
+                "zDifferenceMm": -0.2572863198940099
+              },
+              {
+                "materialA": 150.4485071318689,
+                "materialB": 166.2333937340256,
+                "zDifferenceMm": 0.2547653229436136
+              },
+              {
+                "materialA": 185.51740385945416,
+                "materialB": 169.69578499209214,
+                "zDifferenceMm": 0.25454608051715366
+              },
+              {
+                "materialA": 190.01476756465965,
+                "materialB": 177.89300588723452,
+                "zDifferenceMm": -0.24635561500119613
+              }
+            ]
+          }
+        ],
+        "failures": []
+      },
+      "plating": {
+        "pass": true,
+        "minimumRatio": 0.9,
+        "pointCount": 1536,
+        "backsideCount": 1536,
+        "backsideRatio": 1,
+        "yarns": [
+          {
+            "id": "feed-0:plating:yarn-1793283489292",
+            "mainId": "feed-0:main:yarn-1793283489150",
+            "feed": 0,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.01256477378138382,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-1:plating:yarn-1793283489292",
+            "mainId": "feed-1:main:yarn-1793283489150",
+            "feed": 1,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.016422473282357353,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-2:plating:yarn-1793283489292",
+            "mainId": "feed-2:main:yarn-1793283489150",
+            "feed": 2,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.01256477378138382,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-3:plating:yarn-1793283489292",
+            "mainId": "feed-3:main:yarn-1793283489150",
+            "feed": 3,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.016422473282357353,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-4:plating:yarn-1793283489292",
+            "mainId": "feed-4:main:yarn-1793283489150",
+            "feed": 4,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.01256477378138382,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-5:plating:yarn-1793283489292",
+            "mainId": "feed-5:main:yarn-1793283489150",
+            "feed": 5,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.016422473282357353,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-6:plating:yarn-1793283489292",
+            "mainId": "feed-6:main:yarn-1793283489150",
+            "feed": 6,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.012564773781383765,
+            "pass": true,
+            "failures": []
+          },
+          {
+            "id": "feed-7:plating:yarn-1793283489292",
+            "mainId": "feed-7:main:yarn-1793283489150",
+            "feed": 7,
+            "pointCount": 192,
+            "backsideCount": 192,
+            "backsideRatio": 1,
+            "minimumZGapMm": 0.016422473282357353,
+            "pass": true,
+            "failures": []
+          }
+        ]
+      }
+    },
+    "crossingTracking": {
+      "initialCount": 672,
+      "currentCount": 656,
+      "currentFlips": 0,
+      "births": 276,
+      "deaths": 292,
+      "maxFlips": 0,
+      "minGapRatio": 0.23956955004872293,
+      "firstFlip": null,
+      "finalVerification": {
+        "pass": true,
+        "exhaustiveCount": 656,
+        "trackedCount": 656,
+        "matched": 656,
+        "minGapRatio": 1.0825266274859282,
+        "failures": []
+      }
+    },
+    "templatePeriodicity": {
+      "pass": true,
+      "convention": "unique material samples; explicit endpoint = first sample + [W,0,0]",
+      "yarns": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        }
+      ]
+    },
+    "templateSymmetry": {
+      "pass": true,
+      "translations": [
+        {
+          "di": 3,
+          "df": 2,
+          "maxPointDifferenceMm": 2.392197561464953e-12,
+          "pass": true
+        },
+        {
+          "di": 2,
+          "df": 4,
+          "maxPointDifferenceMm": 2.1982418130452784e-12,
+          "pass": true
+        },
+        {
+          "di": 1,
+          "df": 6,
+          "maxPointDifferenceMm": 2.3921975511598248e-12,
+          "pass": true
+        }
+      ],
+      "mirror": null
+    },
+    "periodicity": {
+      "pass": true,
+      "convention": "unique material samples; explicit endpoint = first sample + [W,0,0]",
+      "yarns": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "endpointErrorMm": 0,
+          "pass": true
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "endpointErrorMm": 0,
+          "pass": true
+        }
+      ]
+    },
+    "symmetry": {
+      "pass": true,
+      "translations": [
+        {
+          "di": 3,
+          "df": 2,
+          "maxPointDifferenceMm": 1.2560739669470201e-15,
+          "pass": true
+        },
+        {
+          "di": 2,
+          "df": 4,
+          "maxPointDifferenceMm": 8.881784197001252e-16,
+          "pass": true
+        },
+        {
+          "di": 1,
+          "df": 6,
+          "maxPointDifferenceMm": 9.930136612989092e-16,
+          "pass": true
+        }
+      ],
+      "mirror": null
+    },
+    "separation": {
+      "rhoMin": 0.9935171099585446,
+      "minimumRho": 0.9,
+      "pairsBelow095": 0,
+      "pass": true
+    },
+    "strain": {
+      "maxSegmentStrain": 0.010684871830339197,
+      "maximumStrain": 0.08,
+      "pass": true,
+      "location": {
+        "yarnId": "feed-7:plating:yarn-1793283489292",
+        "feed": 7,
+        "role": "plating",
+        "segmentIndex": 191,
+        "nextPointIndex": 0,
+        "templateLengthMm": 0.06989992031992001,
+        "restLengthMm": 0.07688991235191202,
+        "lengthMm": 0.07606835349338582,
+        "signedStrain": -0.010684871830339197
+      }
+    },
+    "lastStepDisplacement": {
+      "maxComponentMm": 0.00000396253312012762,
+      "maximumMm": 0.0001,
+      "location": {
+        "yarnId": "feed-0:plating:yarn-1793283489292",
+        "pointIndex": 174,
+        "axis": "z"
+      },
+      "pass": true
+    },
+    "stability": {
+      "scaledLambdaMax": 0.5047464119382469,
+      "unscaledLambdaMax": 0.5047464119382469,
+      "yarns": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          }
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          }
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          }
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          }
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          }
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          }
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          }
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          }
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          }
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          }
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          }
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          }
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          }
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          }
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          }
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          }
+        }
+      ],
+      "method": "Per-yarn QP-template stretch+bending Hessian; deterministic power iteration on sqrt(P) H sqrt(P); contact and crossing excluded.",
+      "relativeRayleighTolerance": 1e-9,
+      "maxIterations": 2000,
+      "maximumScaledLambda": 1,
+      "pass": true
+    },
+    "thickness": {
+      "template": {
+        "peakMm": 1.3072697718327086,
+        "local": {
+          "medianMm": 0.5254685383851576,
+          "p90Mm": 1.1524917036959796,
+          "maxMm": 1.3072697718327086,
+          "grid": {
+            "columns": 8,
+            "rows": 8
+          },
+          "occupiedCellCount": 64,
+          "emptyCellCount": 0,
+          "definition": "All yarn samples folded into x mod W, y mod H; per occupied cell z range plus global maximum yarn diameter; linear quantiles; empty cells omitted."
+        }
+      },
+      "relaxed": {
+        "peakMm": 1.3761846330571417,
+        "local": {
+          "medianMm": 0.7751573701013226,
+          "p90Mm": 1.3098247505328684,
+          "maxMm": 1.3761846330571417,
+          "grid": {
+            "columns": 8,
+            "rows": 8
+          },
+          "occupiedCellCount": 64,
+          "emptyCellCount": 0,
+          "definition": "All yarn samples folded into x mod W, y mod H; per occupied cell z range plus global maximum yarn diameter; linear quantiles; empty cells omitted."
+        }
+      }
+    },
+    "curvature": {
+      "template": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "feed": 0,
+          "maxCurvaturePerMm": 15.405590528709409,
+          "p99CurvaturePerMm": 11.348196886023157
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "feed": 1,
+          "maxCurvaturePerMm": 18.13110253317256,
+          "p99CurvaturePerMm": 15.070957545589575
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "feed": 2,
+          "maxCurvaturePerMm": 15.405590528686163,
+          "p99CurvaturePerMm": 11.34819688602178
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "feed": 3,
+          "maxCurvaturePerMm": 18.13110253316794,
+          "p99CurvaturePerMm": 15.070957545589643
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "feed": 4,
+          "maxCurvaturePerMm": 15.405590528691125,
+          "p99CurvaturePerMm": 11.348196886022839
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "feed": 5,
+          "maxCurvaturePerMm": 18.131102533171976,
+          "p99CurvaturePerMm": 15.070957545602477
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "feed": 6,
+          "maxCurvaturePerMm": 15.405590528704382,
+          "p99CurvaturePerMm": 11.348196886022958
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "feed": 7,
+          "maxCurvaturePerMm": 18.1311025331657,
+          "p99CurvaturePerMm": 15.070957545583811
+        }
+      ],
+      "relaxed": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "feed": 0,
+          "maxCurvaturePerMm": 11.09177875942267,
+          "p99CurvaturePerMm": 9.645268228496601
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "feed": 1,
+          "maxCurvaturePerMm": 15.364143885084395,
+          "p99CurvaturePerMm": 14.31592555761064
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "feed": 2,
+          "maxCurvaturePerMm": 11.091778759422683,
+          "p99CurvaturePerMm": 9.645268228496608
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "feed": 3,
+          "maxCurvaturePerMm": 15.364143885084681,
+          "p99CurvaturePerMm": 14.315925557610516
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "feed": 4,
+          "maxCurvaturePerMm": 11.09177875942262,
+          "p99CurvaturePerMm": 9.645268228496654
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "feed": 5,
+          "maxCurvaturePerMm": 15.364143885084681,
+          "p99CurvaturePerMm": 14.315925557610516
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "feed": 6,
+          "maxCurvaturePerMm": 11.09177875942262,
+          "p99CurvaturePerMm": 9.64526822849667
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "feed": 7,
+          "maxCurvaturePerMm": 15.364143885084285,
+          "p99CurvaturePerMm": 14.31592555761051
+        }
+      ]
+    },
+    "lengths": [
+      {
+        "id": "feed-0:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 0,
+        "role": "main",
+        "geometryLengthMm": 12.784909015780928,
+        "geometricMmPerNeedle": 3.196227253945232,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.3896640234544488,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-0:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 0,
+        "role": "plating",
+        "geometryLengthMm": 12.781761966219653,
+        "geometricMmPerNeedle": 3.1954404915549133,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3314335381478806,
+        "geometryToRelaxedRatio": 3.9943006144436413
+      },
+      {
+        "id": "feed-1:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 1,
+        "role": "main",
+        "geometryLengthMm": 12.92910217868172,
+        "geometricMmPerNeedle": 3.23227554467043,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.4053371933349696,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-1:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 1,
+        "role": "plating",
+        "geometryLengthMm": 12.923884996680602,
+        "geometricMmPerNeedle": 3.2309712491701505,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3462380204875628,
+        "geometryToRelaxedRatio": 4.038714061462688
+      },
+      {
+        "id": "feed-2:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 2,
+        "role": "main",
+        "geometryLengthMm": 12.784909015780933,
+        "geometricMmPerNeedle": 3.196227253945233,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.3896640234544493,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-2:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 2,
+        "role": "plating",
+        "geometryLengthMm": 12.781761966219658,
+        "geometricMmPerNeedle": 3.1954404915549146,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3314335381478812,
+        "geometryToRelaxedRatio": 3.994300614443643
+      },
+      {
+        "id": "feed-3:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 3,
+        "role": "main",
+        "geometryLengthMm": 12.92910217868172,
+        "geometricMmPerNeedle": 3.23227554467043,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.4053371933349696,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-3:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 3,
+        "role": "plating",
+        "geometryLengthMm": 12.923884996680593,
+        "geometricMmPerNeedle": 3.2309712491701483,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.346238020487562,
+        "geometryToRelaxedRatio": 4.038714061462685
+      },
+      {
+        "id": "feed-4:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 4,
+        "role": "main",
+        "geometryLengthMm": 12.784909015780924,
+        "geometricMmPerNeedle": 3.196227253945231,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.3896640234544484,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-4:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 4,
+        "role": "plating",
+        "geometryLengthMm": 12.781761966219653,
+        "geometricMmPerNeedle": 3.1954404915549133,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3314335381478806,
+        "geometryToRelaxedRatio": 3.9943006144436413
+      },
+      {
+        "id": "feed-5:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 5,
+        "role": "main",
+        "geometryLengthMm": 12.929102178681719,
+        "geometricMmPerNeedle": 3.2322755446704297,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.4053371933349694,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-5:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 5,
+        "role": "plating",
+        "geometryLengthMm": 12.923884996680595,
+        "geometricMmPerNeedle": 3.2309712491701488,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3462380204875621,
+        "geometryToRelaxedRatio": 4.038714061462685
+      },
+      {
+        "id": "feed-6:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 6,
+        "role": "main",
+        "geometryLengthMm": 12.784909015780924,
+        "geometricMmPerNeedle": 3.196227253945231,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.3896640234544484,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-6:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 6,
+        "role": "plating",
+        "geometryLengthMm": 12.781761966219653,
+        "geometricMmPerNeedle": 3.1954404915549133,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3314335381478806,
+        "geometryToRelaxedRatio": 3.9943006144436413
+      },
+      {
+        "id": "feed-7:main:yarn-1793283489150",
+        "yarnId": "yarn-1793283489150",
+        "feed": 7,
+        "role": "main",
+        "geometryLengthMm": 12.929102178681717,
+        "geometricMmPerNeedle": 3.232275544670429,
+        "processMmPerNeedle": 2.3,
+        "relaxedMmPerNeedle": null,
+        "geometryToProcessRatio": 1.4053371933349694,
+        "geometryToRelaxedRatio": null
+      },
+      {
+        "id": "feed-7:plating:yarn-1793283489292",
+        "yarnId": "yarn-1793283489292",
+        "feed": 7,
+        "role": "plating",
+        "geometryLengthMm": 12.923884996680595,
+        "geometricMmPerNeedle": 3.2309712491701488,
+        "processMmPerNeedle": 2.4,
+        "relaxedMmPerNeedle": 0.8,
+        "geometryToProcessRatio": 1.3462380204875621,
+        "geometryToRelaxedRatio": 4.038714061462685
+      }
+    ],
+    "thicknessMm": 1.3761846330571417,
+    "templateThicknessMm": 1.3072697718327086
+  },
+  "report": {
+    "iterations": 8000,
+    "reason": "iterationLimit",
+    "parameters": {
+      "ks": 1,
+      "kb": 0.0002,
+      "kc": 4,
+      "kx": 100,
+      "lengthAllowance": 1.1,
+      "eta": 0.002,
+      "stepCap": 0.002,
+      "maxIterations": 8000,
+      "relativeEnergyTolerance": 0.000001,
+      "stableSteps": 100,
+      "targetRho": 0.95,
+      "traceEvery": 500
+    },
+    "trace": [
+      {
+        "iteration": 0,
+        "totalEnergy": 6.207507965877426,
+        "stretchEnergy": 1.7018529302654355,
+        "bendingEnergy": 0.03829981597698005,
+        "contactEnergy": 4.46735521963501,
+        "crossingEnergy": 0,
+        "rhoMin": 0.14995592699882082,
+        "pairsBelow095": 2296,
+        "overlapPairs": 3008,
+        "maxSegmentStrain": 0.09090909090909108,
+        "crossingCount": 672,
+        "crossingBirths": 0,
+        "crossingDeaths": 0,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 1.099999999983175
+      },
+      {
+        "iteration": 500,
+        "totalEnergy": 0.20387509374940796,
+        "stretchEnergy": 0.044576463517015746,
+        "bendingEnergy": 0.14863482722177854,
+        "contactEnergy": 0.01062307782633204,
+        "crossingEnergy": 0.00004072518428162963,
+        "rhoMin": 0.8107198046284171,
+        "pairsBelow095": 72,
+        "overlapPairs": 940,
+        "maxSegmentStrain": 0.049056658829099195,
+        "crossingCount": 696,
+        "crossingBirths": 228,
+        "crossingDeaths": 204,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 1000,
+        "totalEnergy": 0.14128473852419035,
+        "stretchEnergy": 0.008339377886793413,
+        "bendingEnergy": 0.1308440077833846,
+        "contactEnergy": 0.0021002465525701897,
+        "crossingEnergy": 0.0000011063014421376918,
+        "rhoMin": 0.9437058931838569,
+        "pairsBelow095": 8,
+        "overlapPairs": 756,
+        "maxSegmentStrain": 0.0137905050047314,
+        "crossingCount": 696,
+        "crossingBirths": 236,
+        "crossingDeaths": 212,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 1500,
+        "totalEnergy": 0.12082682774538701,
+        "stretchEnergy": 0.005053945414637575,
+        "bendingEnergy": 0.11500969149819804,
+        "contactEnergy": 0.000762190555000635,
+        "crossingEnergy": 0.0000010002775507599028,
+        "rhoMin": 0.9684998414549867,
+        "pairsBelow095": 0,
+        "overlapPairs": 704,
+        "maxSegmentStrain": 0.013081797088314747,
+        "crossingCount": 696,
+        "crossingBirths": 244,
+        "crossingDeaths": 220,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 2000,
+        "totalEnergy": 0.10781451968707365,
+        "stretchEnergy": 0.0038453063998519508,
+        "bendingEnergy": 0.10358113094242825,
+        "contactEnergy": 0.00038669088970973235,
+        "crossingEnergy": 0.000001391455083708394,
+        "rhoMin": 0.9768108423634561,
+        "pairsBelow095": 0,
+        "overlapPairs": 660,
+        "maxSegmentStrain": 0.012655285185421633,
+        "crossingCount": 712,
+        "crossingBirths": 260,
+        "crossingDeaths": 220,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 2500,
+        "totalEnergy": 0.0981998746703587,
+        "stretchEnergy": 0.003116658990260889,
+        "bendingEnergy": 0.09483325839615277,
+        "contactEnergy": 0.00024825441246825833,
+        "crossingEnergy": 0.0000017028714767888472,
+        "rhoMin": 0.9755944886902164,
+        "pairsBelow095": 0,
+        "overlapPairs": 648,
+        "maxSegmentStrain": 0.012399488720058275,
+        "crossingCount": 696,
+        "crossingBirths": 260,
+        "crossingDeaths": 236,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 3000,
+        "totalEnergy": 0.09064330294400699,
+        "stretchEnergy": 0.002578383611634979,
+        "bendingEnergy": 0.0878804495036772,
+        "contactEnergy": 0.0001823977528652838,
+        "crossingEnergy": 0.0000020720758295280542,
+        "rhoMin": 0.9730555376448916,
+        "pairsBelow095": 0,
+        "overlapPairs": 608,
+        "maxSegmentStrain": 0.012188338216602855,
+        "crossingCount": 680,
+        "crossingBirths": 268,
+        "crossingDeaths": 260,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 3500,
+        "totalEnergy": 0.08453981500773419,
+        "stretchEnergy": 0.0021475822902240044,
+        "bendingEnergy": 0.08224491036028396,
+        "contactEnergy": 0.00014464096753578944,
+        "crossingEnergy": 0.0000026813896904319313,
+        "rhoMin": 0.9682903412513292,
+        "pairsBelow095": 0,
+        "overlapPairs": 612,
+        "maxSegmentStrain": 0.011985881981100534,
+        "crossingCount": 680,
+        "crossingBirths": 268,
+        "crossingDeaths": 260,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 4000,
+        "totalEnergy": 0.07958099622903128,
+        "stretchEnergy": 0.0017840236209654132,
+        "bendingEnergy": 0.07766333920491875,
+        "contactEnergy": 0.00012989480958940474,
+        "crossingEnergy": 0.000003738593557726682,
+        "rhoMin": 0.961069133091149,
+        "pairsBelow095": 0,
+        "overlapPairs": 628,
+        "maxSegmentStrain": 0.011778851764897375,
+        "crossingCount": 672,
+        "crossingBirths": 268,
+        "crossingDeaths": 268,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 4500,
+        "totalEnergy": 0.0755580558547232,
+        "stretchEnergy": 0.0014786158728899625,
+        "bendingEnergy": 0.07394370677891315,
+        "contactEnergy": 0.0001318282172678036,
+        "crossingEnergy": 0.000003904985652283035,
+        "rhoMin": 0.9520238819033607,
+        "pairsBelow095": 0,
+        "overlapPairs": 624,
+        "maxSegmentStrain": 0.011555844927587816,
+        "crossingCount": 672,
+        "crossingBirths": 268,
+        "crossingDeaths": 268,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 5000,
+        "totalEnergy": 0.0721589977898061,
+        "stretchEnergy": 0.0012446985502990132,
+        "bendingEnergy": 0.0708199163932097,
+        "contactEnergy": 0.00009268300611935176,
+        "crossingEnergy": 0.0000016998401780341768,
+        "rhoMin": 0.9679697055033026,
+        "pairsBelow095": 0,
+        "overlapPairs": 588,
+        "maxSegmentStrain": 0.011317706755127905,
+        "crossingCount": 664,
+        "crossingBirths": 276,
+        "crossingDeaths": 284,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 5500,
+        "totalEnergy": 0.06929339044045871,
+        "stretchEnergy": 0.0010727562868211213,
+        "bendingEnergy": 0.06815763005642866,
+        "contactEnergy": 0.00006300409720893184,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9909782263306678,
+        "pairsBelow095": 0,
+        "overlapPairs": 556,
+        "maxSegmentStrain": 0.011191154571405697,
+        "crossingCount": 664,
+        "crossingBirths": 276,
+        "crossingDeaths": 284,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 6000,
+        "totalEnergy": 0.06692790102714354,
+        "stretchEnergy": 0.0009080395381634047,
+        "bendingEnergy": 0.06596430331518038,
+        "contactEnergy": 0.000055558173799756466,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9921903333845817,
+        "pairsBelow095": 0,
+        "overlapPairs": 536,
+        "maxSegmentStrain": 0.011109132577919905,
+        "crossingCount": 664,
+        "crossingBirths": 276,
+        "crossingDeaths": 284,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 6500,
+        "totalEnergy": 0.064963272051219,
+        "stretchEnergy": 0.0007753757003235132,
+        "bendingEnergy": 0.064139341472115,
+        "contactEnergy": 0.0000485548787804833,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9931671086274789,
+        "pairsBelow095": 0,
+        "overlapPairs": 544,
+        "maxSegmentStrain": 0.01101328547022089,
+        "crossingCount": 664,
+        "crossingBirths": 276,
+        "crossingDeaths": 284,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 7000,
+        "totalEnergy": 0.06330406979742985,
+        "stretchEnergy": 0.0006733170713651537,
+        "bendingEnergy": 0.06258789234149638,
+        "contactEnergy": 0.000042860384568311684,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9932651887538562,
+        "pairsBelow095": 0,
+        "overlapPairs": 528,
+        "maxSegmentStrain": 0.010910805919899172,
+        "crossingCount": 656,
+        "crossingBirths": 276,
+        "crossingDeaths": 292,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 7500,
+        "totalEnergy": 0.06187995244786019,
+        "stretchEnergy": 0.0005940821155847564,
+        "bendingEnergy": 0.06124738948962539,
+        "contactEnergy": 0.00003848084265004188,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9934105869408908,
+        "pairsBelow095": 0,
+        "overlapPairs": 512,
+        "maxSegmentStrain": 0.010799910151114818,
+        "crossingCount": 656,
+        "crossingBirths": 276,
+        "crossingDeaths": 292,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      },
+      {
+        "iteration": 8000,
+        "totalEnergy": 0.06064094047087082,
+        "stretchEnergy": 0.0005316541473720675,
+        "bendingEnergy": 0.06007402753037087,
+        "contactEnergy": 0.00003525879312788578,
+        "crossingEnergy": 0,
+        "rhoMin": 0.9935171099585446,
+        "pairsBelow095": 0,
+        "overlapPairs": 488,
+        "maxSegmentStrain": 0.010684871830339197,
+        "crossingCount": 656,
+        "crossingBirths": 276,
+        "crossingDeaths": 292,
+        "crossingFlips": 0,
+        "maxCrossingFlips": 0,
+        "minCrossingGapRatio": 0.23956955004872293
+      }
+    ],
+    "final": {
+      "iteration": 8000,
+      "totalEnergy": 0.06064094047087082,
+      "stretchEnergy": 0.0005316541473720675,
+      "bendingEnergy": 0.06007402753037087,
+      "contactEnergy": 0.00003525879312788578,
+      "crossingEnergy": 0,
+      "rhoMin": 0.9935171099585446,
+      "pairsBelow095": 0,
+      "overlapPairs": 488,
+      "maxSegmentStrain": 0.010684871830339197,
+      "crossingCount": 656,
+      "crossingBirths": 276,
+      "crossingDeaths": 292,
+      "crossingFlips": 0,
+      "maxCrossingFlips": 0,
+      "minCrossingGapRatio": 0.23956955004872293,
+      "maxPointDisplacementMm": 0.00000396253312012762,
+      "lastDisplacementLocation": {
+        "yarnId": "feed-0:plating:yarn-1793283489292",
+        "pointIndex": 174,
+        "axis": "z"
+      }
+    },
+    "crossingTracking": {
+      "initialCount": 672,
+      "currentCount": 656,
+      "currentFlips": 0,
+      "births": 276,
+      "deaths": 292,
+      "maxFlips": 0,
+      "minGapRatio": 0.23956955004872293,
+      "firstFlip": null,
+      "finalVerification": {
+        "pass": true,
+        "exhaustiveCount": 656,
+        "trackedCount": 656,
+        "matched": 656,
+        "minGapRatio": 1.0825266274859282,
+        "failures": []
+      }
+    },
+    "pointStep": {
+      "pointCount": 3072,
+      "reducedPointCount": 0,
+      "minEta": 0.002,
+      "maxEta": 0.002,
+      "orbitRule": "Maximum local stiffness on the existing translation projection orbits; 1x1 all-K also takes the maximum over j and -j.",
+      "formula": "eta_i = min(eta, 1/G_i); G_i uses QP-template L0, stretch, bending, kx + kc"
+    },
+    "stability": {
+      "scaledLambdaMax": 0.5047464119382469,
+      "unscaledLambdaMax": 0.5047464119382469,
+      "yarns": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          }
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869682360356,
+            "iterations": 1219,
+            "converged": true,
+            "relativeChange": 9.939387362836375e-10
+          }
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          }
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464117690069,
+            "iterations": 143,
+            "converged": true,
+            "relativeChange": 9.550317427627936e-10
+          }
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          }
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869680418665,
+            "iterations": 921,
+            "converged": true,
+            "relativeChange": 9.97939484052707e-10
+          }
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          }
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119382469,
+            "iterations": 141,
+            "converged": true,
+            "relativeChange": 9.191440642010987e-10
+          }
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          }
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869687996553,
+            "iterations": 1057,
+            "converged": true,
+            "relativeChange": 9.93036451084114e-10
+          }
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          }
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464118560686,
+            "iterations": 171,
+            "converged": true,
+            "relativeChange": 9.365696857348476e-10
+          }
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          }
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.33566869689044326,
+            "iterations": 1033,
+            "converged": true,
+            "relativeChange": 9.937333405559378e-10
+          }
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "scaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          }
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "scaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          },
+          "unscaled": {
+            "lambdaMax": 0.5047464119048519,
+            "iterations": 182,
+            "converged": true,
+            "relativeChange": 9.262257868175871e-10
+          }
+        }
+      ],
+      "method": "Per-yarn QP-template stretch+bending Hessian; deterministic power iteration on sqrt(P) H sqrt(P); contact and crossing excluded.",
+      "relativeRayleighTolerance": 1e-9,
+      "maxIterations": 2000
+    },
+    "symmetryProjection": {
+      "translations": true,
+      "allK1x1Reflection": false,
+      "reflectionReason": null
+    },
+    "elapsedTime": "Measured externally by the review command; omitted from deterministic geometry output.",
+    "attempts": [
+      {
+        "parameters": {
+          "ks": 1,
+          "kb": 0.0002,
+          "kc": 4,
+          "kx": 100,
+          "lengthAllowance": 1.1,
+          "eta": 0.002,
+          "stepCap": 0.002,
+          "maxIterations": 8000,
+          "relativeEnergyTolerance": 0.000001,
+          "stableSteps": 100,
+          "targetRho": 0.95,
+          "traceEvery": 500
+        },
+        "iterations": 8000,
+        "final": {
+          "iteration": 8000,
+          "totalEnergy": 0.06064094047087082,
+          "stretchEnergy": 0.0005316541473720675,
+          "bendingEnergy": 0.06007402753037087,
+          "contactEnergy": 0.00003525879312788578,
+          "crossingEnergy": 0,
+          "rhoMin": 0.9935171099585446,
+          "pairsBelow095": 0,
+          "overlapPairs": 488,
+          "maxSegmentStrain": 0.010684871830339197,
+          "crossingCount": 656,
+          "crossingBirths": 276,
+          "crossingDeaths": 292,
+          "crossingFlips": 0,
+          "maxCrossingFlips": 0,
+          "minCrossingGapRatio": 0.23956955004872293,
+          "maxPointDisplacementMm": 0.00000396253312012762,
+          "lastDisplacementLocation": {
+            "yarnId": "feed-0:plating:yarn-1793283489292",
+            "pointIndex": 174,
+            "axis": "z"
+          }
+        },
+        "crossingTracking": {
+          "initialCount": 672,
+          "currentCount": 656,
+          "currentFlips": 0,
+          "births": 276,
+          "deaths": 292,
+          "maxFlips": 0,
+          "minGapRatio": 0.23956955004872293,
+          "firstFlip": null,
+          "finalVerification": {
+            "pass": true,
+            "exhaustiveCount": 656,
+            "trackedCount": 656,
+            "matched": 656,
+            "minGapRatio": 1.0825266274859282,
+            "failures": []
+          }
+        },
+        "pointStep": {
+          "pointCount": 3072,
+          "reducedPointCount": 0,
+          "minEta": 0.002,
+          "maxEta": 0.002,
+          "orbitRule": "Maximum local stiffness on the existing translation projection orbits; 1x1 all-K also takes the maximum over j and -j.",
+          "formula": "eta_i = min(eta, 1/G_i); G_i uses QP-template L0, stretch, bending, kx + kc"
+        },
+        "stability": {
+          "scaledLambdaMax": 0.5047464119382469,
+          "unscaledLambdaMax": 0.5047464119382469,
+          "yarns": [
+            {
+              "id": "feed-0:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.33566869682360356,
+                "iterations": 1219,
+                "converged": true,
+                "relativeChange": 9.939387362836375e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869682360356,
+                "iterations": 1219,
+                "converged": true,
+                "relativeChange": 9.939387362836375e-10
+              }
+            },
+            {
+              "id": "feed-0:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.33566869682360356,
+                "iterations": 1219,
+                "converged": true,
+                "relativeChange": 9.939387362836375e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869682360356,
+                "iterations": 1219,
+                "converged": true,
+                "relativeChange": 9.939387362836375e-10
+              }
+            },
+            {
+              "id": "feed-1:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.5047464117690069,
+                "iterations": 143,
+                "converged": true,
+                "relativeChange": 9.550317427627936e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464117690069,
+                "iterations": 143,
+                "converged": true,
+                "relativeChange": 9.550317427627936e-10
+              }
+            },
+            {
+              "id": "feed-1:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.5047464117690069,
+                "iterations": 143,
+                "converged": true,
+                "relativeChange": 9.550317427627936e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464117690069,
+                "iterations": 143,
+                "converged": true,
+                "relativeChange": 9.550317427627936e-10
+              }
+            },
+            {
+              "id": "feed-2:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.33566869680418665,
+                "iterations": 921,
+                "converged": true,
+                "relativeChange": 9.97939484052707e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869680418665,
+                "iterations": 921,
+                "converged": true,
+                "relativeChange": 9.97939484052707e-10
+              }
+            },
+            {
+              "id": "feed-2:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.33566869680418665,
+                "iterations": 921,
+                "converged": true,
+                "relativeChange": 9.97939484052707e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869680418665,
+                "iterations": 921,
+                "converged": true,
+                "relativeChange": 9.97939484052707e-10
+              }
+            },
+            {
+              "id": "feed-3:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.5047464119382469,
+                "iterations": 141,
+                "converged": true,
+                "relativeChange": 9.191440642010987e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464119382469,
+                "iterations": 141,
+                "converged": true,
+                "relativeChange": 9.191440642010987e-10
+              }
+            },
+            {
+              "id": "feed-3:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.5047464119382469,
+                "iterations": 141,
+                "converged": true,
+                "relativeChange": 9.191440642010987e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464119382469,
+                "iterations": 141,
+                "converged": true,
+                "relativeChange": 9.191440642010987e-10
+              }
+            },
+            {
+              "id": "feed-4:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.33566869687996553,
+                "iterations": 1057,
+                "converged": true,
+                "relativeChange": 9.93036451084114e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869687996553,
+                "iterations": 1057,
+                "converged": true,
+                "relativeChange": 9.93036451084114e-10
+              }
+            },
+            {
+              "id": "feed-4:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.33566869687996553,
+                "iterations": 1057,
+                "converged": true,
+                "relativeChange": 9.93036451084114e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869687996553,
+                "iterations": 1057,
+                "converged": true,
+                "relativeChange": 9.93036451084114e-10
+              }
+            },
+            {
+              "id": "feed-5:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.5047464118560686,
+                "iterations": 171,
+                "converged": true,
+                "relativeChange": 9.365696857348476e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464118560686,
+                "iterations": 171,
+                "converged": true,
+                "relativeChange": 9.365696857348476e-10
+              }
+            },
+            {
+              "id": "feed-5:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.5047464118560686,
+                "iterations": 171,
+                "converged": true,
+                "relativeChange": 9.365696857348476e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464118560686,
+                "iterations": 171,
+                "converged": true,
+                "relativeChange": 9.365696857348476e-10
+              }
+            },
+            {
+              "id": "feed-6:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.33566869689044326,
+                "iterations": 1033,
+                "converged": true,
+                "relativeChange": 9.937333405559378e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869689044326,
+                "iterations": 1033,
+                "converged": true,
+                "relativeChange": 9.937333405559378e-10
+              }
+            },
+            {
+              "id": "feed-6:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.33566869689044326,
+                "iterations": 1033,
+                "converged": true,
+                "relativeChange": 9.937333405559378e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.33566869689044326,
+                "iterations": 1033,
+                "converged": true,
+                "relativeChange": 9.937333405559378e-10
+              }
+            },
+            {
+              "id": "feed-7:main:yarn-1793283489150",
+              "scaled": {
+                "lambdaMax": 0.5047464119048519,
+                "iterations": 182,
+                "converged": true,
+                "relativeChange": 9.262257868175871e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464119048519,
+                "iterations": 182,
+                "converged": true,
+                "relativeChange": 9.262257868175871e-10
+              }
+            },
+            {
+              "id": "feed-7:plating:yarn-1793283489292",
+              "scaled": {
+                "lambdaMax": 0.5047464119048519,
+                "iterations": 182,
+                "converged": true,
+                "relativeChange": 9.262257868175871e-10
+              },
+              "unscaled": {
+                "lambdaMax": 0.5047464119048519,
+                "iterations": 182,
+                "converged": true,
+                "relativeChange": 9.262257868175871e-10
+              }
+            }
+          ],
+          "method": "Per-yarn QP-template stretch+bending Hessian; deterministic power iteration on sqrt(P) H sqrt(P); contact and crossing excluded.",
+          "relativeRayleighTolerance": 1e-9,
+          "maxIterations": 2000
+        }
+      }
+    ],
+    "templateContact": {
+      "rhoMin": 0.14995592699882082,
+      "pairsBelow095": 2296,
+      "overlapPairs": 3008,
+      "energy": 4.467355219635008
+    },
+    "method": "simultaneous",
+    "stopCondition": null
+  },
+  "yarns": [
+    {
+      "id": "feed-0:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 0,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-0:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 0,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-1:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 1,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-1:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 1,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-2:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 2,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-2:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 2,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-3:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 3,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-3:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 3,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-4:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 4,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-4:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 4,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-5:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 5,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-5:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 5,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-6:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 6,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-6:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 6,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    },
+    {
+      "id": "feed-7:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "feed": 7,
+      "role": "main",
+      "diameterMm": 0.13016306755008594,
+      "targetLengthMmPerNeedle": 2.3,
+      "relaxedLengthMmPerNeedle": null
+    },
+    {
+      "id": "feed-7:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "feed": 7,
+      "role": "plating",
+      "diameterMm": 0.04833245568103,
+      "targetLengthMmPerNeedle": 2.4,
+      "relaxedLengthMmPerNeedle": 0.8
+    }
+  ],
+  "timingPolicy": "Wall time is recorded separately in timing.json and execution logs; summary/centerlines contain deterministic data only.",
+  "images": [
+    {
+      "file": "template-front.png",
+      "width": 1272,
+      "height": 1440,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        636,
+        720
+      ],
+      "cellPixelMultiples": [
+        4,
+        8
+      ],
+      "actualPxPerMm": [
+        200.25188916876573,
+        200
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 0.9880925414194921,
+        "maxYSeamDifferenceMm": 1.2600025401649761,
+        "maxInteriorDifferenceMm": 1.3246740397222578
+      }
+    },
+    {
+      "file": "template-back.png",
+      "width": 1272,
+      "height": 1440,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        636,
+        720
+      ],
+      "cellPixelMultiples": [
+        4,
+        8
+      ],
+      "actualPxPerMm": [
+        200.25188916876573,
+        200
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 1.2767871598965526,
+        "maxYSeamDifferenceMm": 1.2608934310167403,
+        "maxInteriorDifferenceMm": 1.2767871598959566
+      }
+    },
+    {
+      "file": "relaxed-front.png",
+      "width": 1272,
+      "height": 1440,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        636,
+        720
+      ],
+      "cellPixelMultiples": [
+        4,
+        8
+      ],
+      "actualPxPerMm": [
+        200.25188916876573,
+        200
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 0.960354038995002,
+        "maxYSeamDifferenceMm": 1.334190508619491,
+        "maxInteriorDifferenceMm": 1.3948147465395335
+      }
+    },
+    {
+      "file": "relaxed-back.png",
+      "width": 1272,
+      "height": 1440,
+      "requestedPxPerMm": 200,
+      "cellPixels": [
+        636,
+        720
+      ],
+      "cellPixelMultiples": [
+        4,
+        8
+      ],
+      "actualPxPerMm": [
+        200.25188916876573,
+        200
+      ],
+      "tiles": [
+        2,
+        2
+      ],
+      "seam": {
+        "passed": true,
+        "maxXSeamDifferenceMm": 1.3302550923736076,
+        "maxYSeamDifferenceMm": 1.3334369824869754,
+        "maxInteriorDifferenceMm": 1.344951762574314
+      }
+    }
+  ]
+}

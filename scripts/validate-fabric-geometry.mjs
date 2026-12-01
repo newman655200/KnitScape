@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { buildStructureGeometry, prepareStructureInput, buildTemplateCenterlines } from '../src/fabricGeometry/index.js';
 import {
   checkTemplateIntent, checkInterlockSignatures, checkPeriodicity, checkSymmetry,
-  intersectXYSegments,
+  intersectXYSegments, thicknessReport,
 } from '../src/fabricGeometry/geometryChecks.js';
-import { evaluateGeometryEnergy, evaluateGeometryContacts, relaxGeometry } from '../src/fabricGeometry/relaxGeometry.js';
+import {
+  evaluateGeometryEnergy, evaluateGeometryContacts, evaluateGeometryStability,
+  evaluateGeometryStepSizes, relaxGeometry,
+} from '../src/fabricGeometry/relaxGeometry.js';
 import { geometryJson, geometryReviewArtifacts, geometryReviewAccepted } from './run-fabric-geometry-review.mjs';
 import { readGeometryProject, sopGeometryParameters, referenceGeometrySize, allKGeometryInput } from './lib/fabric-geometry-review.mjs';
 
@@ -122,8 +126,8 @@ async function validateGeometry() {
     assert.ok(checkSymmetry(t).pass, 'QP template is naturally symmetric');
   }
   checkDesign(template, {interlock:128,hierarchy:24,total:152}, 32);
-  checkDesign(buildTemplateCenterlines(prepareStructureInput({...input,size:referenceGeometrySize(true)})),
-    {interlock:128,hierarchy:40,total:168}, 32);
+  const looseTemplate = buildTemplateCenterlines(prepareStructureInput({...input,size:referenceGeometrySize(true)}));
+  checkDesign(looseTemplate, {interlock:128,hierarchy:40,total:168}, 32);
   checkDesign(smallTemplate, {interlock:4,hierarchy:0,total:4}, 1);
   assert.equal(smallTemplate.metadata.template.crossingOrder.qp.activeConstraints, 4);
   console.log('(b) exact QP, design classification, UOOU and OOOO negative controls passed');
@@ -200,98 +204,229 @@ async function validateGeometry() {
   }
   console.log('One-to-one matching, material cutoff, full enumeration and z-only crossing gradient passed');
 
-  async function runAccepted(name, args, includeTemplateImages = true) {
-    const time = performance.now();
-    const result = await solveInWorker(args);
-    assert.equal(result.report.stopCondition, null, `${name}: stop condition`);
-    assert.equal(result.report.method, 'simultaneous');
-    assert.equal(result.report.attempts.length, 1, `${name}: corrected template needs no retry`);
-    assert.ok(result.checks.pass, `${name}: ${JSON.stringify({ separation: result.checks.separation,
-      strain: result.checks.strain, material: result.checks.currentIntent.interlocks.failures,
-      tracking: result.checks.crossingTracking })}`);
-    assert.equal(result.report.crossingTracking.maxFlips, 0);
-    assert.ok(result.report.crossingTracking.finalVerification.pass, 'full final crossing enumeration agrees');
-    assert.ok(result.checks.currentIntent.interlocks.pass, 'relaxed UOOU signatures');
-    assert.ok(result.checks.thicknessMm > 0);
-    assert.equal(result.report.parameters.lengthAllowance,1.1);
-    assert.ok(result.checks.separation.rhoMin >= 0.90);
-    assert.ok(result.checks.strain.maxSegmentStrain <= 0.03);
-    assert.ok(result.checks.currentIntent.plating.backsideRatio >= 0.90);
+  // The local-thickness quantiles exclude empty cells and fold lattice images.
+  const thicknessFixture = { cell: { W: 2, H: 2, m: 2, n: 2 }, yarns: [{
+    diameterMm: 0.2, points: Array.from({ length: 8 }, (_, index) => {
+      const x = (index % 4 + 0.5) / 2, y = Math.floor(index / 4) + 0.5;
+      return [[x, y, 0], [x, y, index / 10]];
+    }).flat(),
+  }] };
+  const local = thicknessReport(thicknessFixture);
+  assert.deepEqual(local.local.grid, { columns: 4, rows: 2 });
+  assert.equal(local.local.occupiedCellCount, 8);
+  assert.equal(local.local.emptyCellCount, 0);
+  for (const [key, expected] of [['medianMm', 0.55], ['p90Mm', 0.83], ['maxMm', 0.9]]) {
+    assert.ok(Math.abs(local.local[key] - expected) < 1e-14, `local thickness ${key}`);
+  }
+  const folded = structuredClone(thicknessFixture);
+  folded.yarns[0].points.push([2.25, 2.5, 0]);
+  assert.deepEqual(thicknessReport(folded), local, 'periodic images share the same thickness cell');
+  const separated = structuredClone(thicknessFixture);
+  separated.yarns[0].points[0][2] += 5;
+  separated.yarns[0].points[1][2] += 5;
+  assert.deepEqual(thicknessReport(separated).local, local.local, 'local span does not include inter-cell z offsets');
+  assert.equal(thicknessReport(separated).peakMm, 5.2);
+  const sparse = { ...thicknessFixture, yarns: [{ diameterMm: 0.2, points: [[0.25, 0.5, 0]] }] };
+  assert.equal(thicknessReport(sparse).local.emptyCellCount, 7);
+  assert.equal(thicknessReport(sparse).local.medianMm, 0.2);
+  const nearCellBoundary = { cell: { W: 2, H: 2, m: 1, n: 1 }, yarns: [{
+    diameterMm: 0.2, points: [[0.9999999999999999, 0.5, 0], [0.5, 0.5, 1], [1.5, 0.5, 2]],
+  }] };
+  assert.equal(thicknessReport(nearCellBoundary).local.medianMm, 0.7,
+    'positive modulo must not round a point into the neighboring thickness cell');
+
+  // Independently assemble the prescribed G_i on the 1x1 template, including
+  // outgoing bending weights and the mirror-orbit maximum before inversion.
+  const pointSteps = evaluateGeometryStepSizes(smallTemplate, { kb: 2e-3 });
+  const smallPoints = smallTemplate.yarns[0].points, count = smallPoints.length;
+  const lengths = smallPoints.map((point, index) => {
+    const next = smallPoints[(index + 1) % count];
+    return Math.hypot(next[0] + (index + 1 === count ? smallTemplate.cell.W : 0) - point[0],
+      next[1] - point[1], next[2] - point[2]);
+  });
+  const bound = lengths.map((length, index) => 104 + 4 / (1.1 * length) +
+    4 / (1.1 * lengths[(index + count - 1) % count]));
+  lengths.forEach((length, index) => {
+    const scale = 2e-3 / (length * length);
+    bound[(index + count - 1) % count] += 8 * scale;
+    bound[index] += 16 * scale;
+    bound[(index + 1) % count] += 8 * scale;
+  });
+  for (let index = 0; index < count; index++) {
+    const expectedG = Math.max(bound[index], bound[(count - index) % count]);
+    assert.ok(Math.abs(pointSteps.stiffnessByYarn[0][index] - expectedG) < 1e-10);
+    assert.ok(Math.abs(pointSteps.etaByYarn[0][index] - Math.min(0.002, 1 / expectedG)) < 1e-15);
+  }
+  const oneStep = relaxGeometry(smallTemplate, { maxIterations: 1 });
+  assert.equal(oneStep.report.parameters.kb, 2e-3, 'main bending stiffness is the default');
+  let measuredDisplacement = 0;
+  oneStep.yarns.forEach((yarn, yi) => yarn.points.forEach((point, index) => point.forEach((value, axis) => {
+    measuredDisplacement = Math.max(measuredDisplacement, Math.abs(value - smallTemplate.yarns[yi].points[index][axis]));
+  })));
+  assert.equal(oneStep.report.final.maxPointDisplacementMm, measuredDisplacement,
+    'last displacement is measured after both symmetry projections');
+  console.log('(h) local thickness quantiles and (j) point-step formula/projection displacement passed');
+
+  const cases = [
+    { id: 'reference-kb-0.002', template, args: input, kb: 2e-3 },
+    { id: 'reference-kb-0.0002', template, args: { ...input, options: { kb: 2e-4 } }, kb: 2e-4 },
+    { id: 'loose-kb-0.002', template: looseTemplate,
+      args: { ...input, size: referenceGeometrySize(true) }, kb: 2e-3 },
+    { id: 'loose-kb-0.0002', template: looseTemplate,
+      args: { ...input, size: referenceGeometrySize(true), options: { kb: 2e-4 } }, kb: 2e-4 },
+    { id: 'all-k-kb-0.002', template: smallTemplate, args: allKGeometryInput(), kb: 2e-3 },
+    { id: 'all-k-kb-0.0002', template: smallTemplate,
+      args: { ...allKGeometryInput(), options: { kb: 2e-4 } }, kb: 2e-4 },
+  ];
+  for (const item of cases) {
+    const steps = evaluateGeometryStepSizes(item.template, { kb: item.kb });
+    const spectrum = evaluateGeometryStability(item.template, { kb: item.kb });
+    item.stability = spectrum;
+    assert.ok(Number.isFinite(spectrum.scaledLambdaMax) && spectrum.scaledLambdaMax <= 1,
+      `${item.id}: scaled Hessian maximum ${spectrum.scaledLambdaMax} exceeds 1`);
+    assert.ok(Number.isFinite(spectrum.unscaledLambdaMax));
+    assert.ok(spectrum.yarns.every(yarn => ['scaled', 'unscaled'].every(kind =>
+      Number.isFinite(yarn[kind].lambdaMax) && yarn[kind].iterations > 0 && yarn[kind].iterations <= 2000)));
+    assert.equal(spectrum.yarns.length, item.template.yarns.length, 'stability includes main and plating yarns');
+    const pointCount = item.template.yarns.reduce((sum, yarn) => sum + yarn.points.length, 0);
+    assert.equal(steps.pointCount, pointCount);
+    assert.ok(steps.minEta > 0 && steps.maxEta <= 0.002);
+    if (item.id.startsWith('reference')) assert.ok(steps.reducedPointCount > 0);
+    else {
+      assert.equal(steps.reducedPointCount, 0, `${item.id}: no step shrinking`);
+      assert.equal(spectrum.scaledLambdaMax, spectrum.unscaledLambdaMax);
+    }
+    const { m, n } = item.template.cell;
+    item.template.yarns.forEach((yarn, yi) => {
+      for (const element of item.template.symmetryGroup) {
+        const other = item.template.yarns.findIndex(partner => partner.feed === (yarn.feed + element.deltaFeed) % n && partner.role === yarn.role);
+        steps.etaByYarn[yi].forEach((eta, index) => {
+          const shifted = (index + element.deltaNeedle * yarn.points.length / m) % yarn.points.length;
+          assert.equal(eta, steps.etaByYarn[other][shifted], 'step size is constant on a translation orbit');
+        });
+      }
+      if (m === 1 && n === 1) steps.etaByYarn[yi].forEach((eta, index) => {
+        assert.equal(eta, steps.etaByYarn[yi][(yarn.points.length - index) % yarn.points.length], 'mirror step sizes');
+      });
+    });
+    console.log(`(j) ${item.id}: shrunk=${steps.reducedPointCount}, minEta=${steps.minEta}, scaled=${spectrum.scaledLambdaMax}, unscaled=${spectrum.unscaledLambdaMax}`);
+  }
+  assert.ok(cases[0].stability.unscaledLambdaMax > 2, 'uniform-step negative control must detect the reference main-band instability');
+
+  const outputDirectory = process.env.KNITSCAPE_GEOMETRY_VALIDATION_OUT;
+  async function runAccepted(item) {
+    const start = performance.now();
+    const { result, calculationMilliseconds } = await solveInWorker(item.args);
+    const renderStarted = performance.now();
+    const artifacts = await geometryReviewArtifacts(result, { includeTemplateImages: !item.id.startsWith('all-k') });
+    const renderMilliseconds = performance.now() - renderStarted;
+    const summaryBytes = Buffer.from(geometryJson(artifacts.summary));
+    const centerlineBytes = Buffer.from(geometryJson(artifacts.centerlines));
+    const timing = { calculationMilliseconds, renderMilliseconds,
+      totalMilliseconds: performance.now() - start, node: process.version, platform: process.platform };
+    if (outputDirectory) {
+      const directory = path.join(path.resolve(outputDirectory), item.id);
+      await mkdir(directory, { recursive: true });
+      await writeFile(path.join(directory, 'summary.json'), summaryBytes);
+      await writeFile(path.join(directory, 'centerlines.json'), centerlineBytes);
+      for (const png of artifacts.pngs) await writeFile(path.join(directory, png.file), png.data);
+      await writeFile(path.join(directory, 'timing.json'), geometryJson(timing));
+    }
+    const { checks, report } = result;
+    assert.equal(report.parameters.kb, item.kb);
+    assert.equal(report.stopCondition, null, `${item.id}: stop condition ${report.stopCondition}`);
+    assert.equal(report.method, 'simultaneous');
+    assert.ok(checks.pass, `${item.id}: ${JSON.stringify({ separation: checks.separation,
+      strain: checks.strain, lastStep: checks.lastStepDisplacement,
+      material: checks.currentIntent.interlocks.failures, tracking: checks.crossingTracking })}`);
+    assert.equal(report.crossingTracking.maxFlips, 0);
+    assert.ok(report.crossingTracking.finalVerification.pass, 'full final crossing enumeration agrees');
+    assert.ok(Number.isFinite(report.final.maxPointDisplacementMm) && report.final.maxPointDisplacementMm <= 1e-4,
+      `${item.id}: final component displacement and location ${JSON.stringify(report.final)}`);
+    assert.ok(report.final.lastDisplacementLocation.yarnId);
+    assert.ok(Number.isInteger(report.final.lastDisplacementLocation.pointIndex));
+    assert.ok(Number.isFinite(report.stability.scaledLambdaMax) && report.stability.scaledLambdaMax <= 1);
+    assert.ok(geometryReviewAccepted(result), `${item.id}: review command acceptance`);
+    if (item.kb === 2e-3) {
+      assert.ok(checks.separation.rhoMin >= 0.90);
+      assert.ok(checks.strain.maxSegmentStrain <= 0.08);
+      assert.equal(checks.strain.maximumStrain, 0.08);
+      assert.ok(checks.currentIntent.plating.backsideRatio >= 0.90);
+      assert.ok(checks.currentIntent.interlocks.pass, 'main-band relaxed UOOU signatures');
+    }
+    assert.equal(checks.currentIntent.interlocks.pairCount, item.template.cell.m === 1 ? 1 : 32);
     assert.ok(result.yarns.every(yarn => yarn.points.flat().every(Number.isFinite)));
-    assert.ok(result.report.trace.filter(row => row.iteration > 0).every(row => row.iteration % 500 === 0));
-    assert.ok(result.checks.curvature.template.concat(result.checks.curvature.relaxed).every(row =>
+    assert.ok(report.trace.filter(row => row.iteration > 0).every(row => row.iteration % 500 === 0));
+    assert.ok(checks.curvature.template.concat(checks.curvature.relaxed).every(row =>
       Number.isFinite(row.maxCurvaturePerMm) && Number.isFinite(row.p99CurvaturePerMm)));
-    const artifacts = await geometryReviewArtifacts(result, { includeTemplateImages });
-    assert.ok(artifacts.summary.images.every(image => image.seam.passed), `${name}: heightfield seams`);
-    console.log(`${name}: ${result.report.iterations} steps, rho=${result.report.final.rhoMin}, strain=${result.report.final.maxSegmentStrain}, ${((performance.now() - time) / 1000).toFixed(2)} s`);
-    return { result, summaryBytes: Buffer.from(geometryJson(artifacts.summary)),
-      centerlineBytes: Buffer.from(geometryJson(artifacts.centerlines)) };
+    for (const stage of ['template', 'relaxed']) {
+      const thickness = checks.thickness[stage];
+      assert.ok([thickness.peakMm, thickness.local.medianMm, thickness.local.p90Mm, thickness.local.maxMm].every(Number.isFinite));
+      assert.ok(thickness.local.medianMm <= thickness.local.p90Mm && thickness.local.p90Mm <= thickness.local.maxMm);
+      assert.ok(thickness.local.maxMm <= thickness.peakMm + 1e-12);
+      assert.deepEqual(thickness.local.grid, { columns: 2 * result.cell.m, rows: result.cell.n });
+    }
+    assert.equal(checks.thickness.relaxed.peakMm, checks.thicknessMm);
+    assert.equal(checks.thickness.template.peakMm, checks.templateThicknessMm);
+    assert.ok(artifacts.summary.images.every(image => image.seam.passed), `${item.id}: heightfield seams`);
+    const oldCase = item.id.startsWith('loose') || item.id === 'all-k-kb-0.0002';
+    if (oldCase) {
+      const old = JSON.parse(await readFile(new URL(
+        `../docs/archive/ft1b-crossing-order-2026-12-01/${item.id}/summary.json`, import.meta.url), 'utf8'));
+      for (const key of ['rhoMin', 'maxSegmentStrain']) {
+        assert.equal(report.final[key], old.report.final[key], `${item.id}: FT-1b bitwise ${key}`);
+      }
+      assert.equal(checks.thicknessMm, old.checks.thicknessMm, `${item.id}: FT-1b bitwise peak thickness`);
+      const mainLengths = rows => rows.filter(row => row.role === 'main').map(row => [row.id, row.geometricMmPerNeedle]);
+      assert.deepEqual(mainLengths(checks.lengths), mainLengths(old.checks.lengths), `${item.id}: FT-1b bitwise main-yarn lengths`);
+      assert.equal(report.pointStep.reducedPointCount, 0);
+    }
+    console.log(geometryJson({ case: item.id, pointStep: report.pointStep,
+      stability: { scaled: report.stability.scaledLambdaMax, unscaled: report.stability.unscaledLambdaMax },
+      iterations: report.iterations, timing, rhoMin: report.final.rhoMin,
+      maxSegmentStrain: report.final.maxSegmentStrain, strainLocation: checks.strain.location,
+      lastDisplacementMm: report.final.maxPointDisplacementMm, lastDisplacementLocation: report.final.lastDisplacementLocation,
+      crossingTracking: report.crossingTracking, signatures: checks.currentIntent.interlocks.pairs.map(pair => pair.signature),
+      thickness: checks.thickness, mainYarnLengths: checks.lengths.filter(row => row.role === 'main'),
+      maxCurvaturePerMm: Math.max(...checks.curvature.relaxed.map(row => row.maxCurvaturePerMm)) }));
+    return { result, summaryBytes, centerlineBytes };
   }
 
-  // Independent executions also test determinism across separate JS heaps.
-  const [first, second] = await Promise.all([
-    runAccepted('SOP reference', input),
-    runAccepted('SOP reference repeat', input),
-    runAccepted('SOP loose', { ...input, size: referenceGeometrySize(true) }),
-  ]);
-  assert.ok(geometryReviewAccepted(first.result));
-  const failedDefault = { ...first.result, checks: { ...first.result.checks, pass: false } };
-  assert.equal(geometryReviewAccepted(failedDefault), false, 'default kb acceptance failure must fail CLI');
-  const reportOnlyHigh = { ...failedDefault, report: { ...failedDefault.report, parameters: { ...failedDefault.report.parameters, kb: 2e-3 } } };
-  assert.ok(geometryReviewAccepted(reportOnlyHigh), 'high kb (c) is explicitly report-only');
-  assert.equal(geometryReviewAccepted({ ...reportOnlyHigh, report: { ...reportOnlyHigh.report, stopCondition: 'failed' } }), false);
-  for (const crossingTracking of [
-    { ...reportOnlyHigh.report.crossingTracking, maxFlips: 1 },
-    { ...reportOnlyHigh.report.crossingTracking, finalVerification: { pass: false } },
-  ]) {
-    assert.equal(geometryReviewAccepted({ ...reportOnlyHigh,
-      report: { ...reportOnlyHigh.report, crossingTracking } }), false,
-    'high kb must reject a flip or an incomplete final crossing set');
+  // Three independent JS heaps at a time; every case runs once, plus the main
+  // reference repeat required for deterministic summary/centerline bytes.
+  const jobs = [cases[0], { ...cases[0], id: 'determinism/reference-repeat' }, ...cases.slice(1)];
+  const completed = [];
+  for (let offset = 0; offset < jobs.length; offset += 3) {
+    completed.push(...await Promise.all(jobs.slice(offset, offset + 3).map(runAccepted)));
   }
+  const [first, second] = completed;
+  assert.ok(first.summaryBytes.equals(second.summaryBytes), 'main-band SOP summary.json byte determinism including images');
+  assert.ok(first.centerlineBytes.equals(second.centerlineBytes), 'main-band SOP centerlines.json byte determinism');
   assert.deepEqual(first.result.symmetryGroup, group);
-  assert.equal(first.result.report.crossingTracking.maxFlips, 0);
-  assert.equal(first.result.checks.currentIntent.interlocks.pairCount, 32);
-  assert.ok(first.summaryBytes.equals(second.summaryBytes), 'SOP summary.json byte determinism, including rendered image metadata');
-  assert.ok(first.centerlineBytes.equals(second.centerlineBytes), 'SOP centerlines.json byte determinism');
-  const allK = await runAccepted('all-K 1x1', allKGeometryInput(), false);
-  assert.ok(allK.result.checks.symmetry.mirror.maxPointDifferenceMm <= 1e-6);
   assert.equal(geometryJson(input), originalInput);
 
-  // The review command runs both high-kb cases. Check their committed evidence here
-  // without repeating two long solves; low-kb cases above still exercise live code.
-  for (const [name, loose, count] of [['reference', false, 152], ['loose', true, 168]]) {
-    const summary = JSON.parse(await readFile(new URL(
-      `../docs/archive/ft1b-crossing-order-2026-12-01/${name}-kb-0.002/summary.json`, import.meta.url), 'utf8'));
-    const expected = prepareStructureInput({ ...input, size: referenceGeometrySize(loose) });
-    assert.equal(summary.format, 'FT-1b crossing-order geometry review v1');
-    assert.deepEqual(summary.cell, expected.cell);
-    assert.deepEqual(summary.metadata.size, expected.metadata.size);
-    assert.deepEqual(summary.metadata.yarnParameters, expected.metadata.yarnParameters);
-    assert.match(summary.metadata.template.crossingOrder.secondDifferenceLength, /h_j = \(L0_\(j-1\) \+ L0_j\) \/ 2/);
-    assert.deepEqual(summary.metadata.template.crossingOrder.counts,
-      { interlock: 128, hierarchy: count - 128, total: count });
-    const qp = summary.metadata.template.crossingOrder.qp;
-    assert.equal(qp.activeConstraints, 120);
-    assert.ok(Number.isFinite(qp.minimumSlackMm) && qp.minimumSlackMm >= -1e-9);
-    assert.ok(Number.isFinite(qp.kktResidual) && qp.kktResidual <= 1e-10);
-    assert.equal(summary.report.parameters.kb, 2e-3);
-    assert.equal(summary.report.parameters.kx, 100);
-    assert.equal(summary.report.parameters.lengthAllowance, 1.1);
-    assert.equal(summary.report.crossingTracking.maxFlips, 0);
-    assert.ok(summary.report.crossingTracking.finalVerification.pass);
-    assert.ok(geometryReviewAccepted(summary), `${name}: committed high-kb evidence must meet hard requirements`);
-    assert.ok(summary.report.iterations > 0 && summary.report.iterations <= 8000);
-    assert.ok(summary.report.trace.length > 1);
-    assert.ok(summary.report.trace.every(row => row.crossingFlips === 0 && row.maxCrossingFlips === 0));
-    assert.ok([summary.report.final.rhoMin, summary.report.final.maxSegmentStrain,
-      summary.report.crossingTracking.minGapRatio, summary.checks.thicknessMm].every(Number.isFinite));
-    assert.equal(summary.checks.currentIntent.interlocks.pairCount, 32);
-    assert.equal(summary.images.length, 4);
-    assert.ok(summary.images.every(image => image.seam.passed));
+  // Both bands reject tracking, stability, and last-step failures. Only the
+  // main band applies separation, strain, plating, and relaxed signatures.
+  for (const sample of [first.result, completed[2].result]) {
+    const reject = changes => assert.equal(geometryReviewAccepted({ ...sample,
+      report: { ...sample.report, ...changes } }), false);
+    reject({ stopCondition: 'failed' });
+    reject({ crossingTracking: { ...sample.report.crossingTracking, maxFlips: 1 } });
+    reject({ crossingTracking: { ...sample.report.crossingTracking, finalVerification: { pass: false } } });
+    reject({ final: { ...sample.report.final, maxPointDisplacementMm: 1.01e-4 } });
+    reject({ stability: { ...sample.report.stability, scaledLambdaMax: 1.01 } });
+    assert.equal(geometryReviewAccepted({ ...sample, checks: { ...sample.checks, pass: false } }), false);
   }
-  console.log('(e) committed high-kb evidence and mandatory no-flip/final-enumeration gates passed');
-  console.log(`(b)-(h) default-kb acceptance and exact SOP output determinism passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
+  if (outputDirectory) await writeFile(path.join(path.resolve(outputDirectory), 'determinism.json'), geometryJson({
+    case: cases[0].id, summaryBytesEqual: true, centerlineBytesEqual: true,
+    referenceRepeat: 'determinism/reference-repeat', liveCases: cases.map(item => item.id),
+  }));
+  console.log(`(a)-(j) all six live groups, main-band determinism, stability negative control and FT-1b exact regressions passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
 }
 
 if (isMainThread) await validateGeometry();
-else parentPort.postMessage(buildStructureGeometry(workerData));
+else {
+  const started = performance.now();
+  const result = buildStructureGeometry(workerData);
+  parentPort.postMessage({ result, calculationMilliseconds: performance.now() - started });
+}

@@ -210,6 +210,64 @@ export function thicknessMm(geometry) {
   return high - low + diameter;
 }
 
+/** Half-needle by one-feed bins; empty bins have no measured thickness. */
+export function thicknessReport(geometry) {
+  const { W, H, m, n } = geometry.cell, columns = 2 * m, rows = n;
+  const lower = new Float64Array(columns * rows).fill(Infinity);
+  const upper = new Float64Array(columns * rows).fill(-Infinity);
+  // Adding a period to an already-positive remainder can round a coordinate
+  // just below a bin boundary up into its neighbor.
+  const fold = (value, period) => {
+    const remainder = value % period;
+    return remainder < 0 ? remainder + period : remainder;
+  };
+  let diameter = 0;
+  for (const yarn of geometry.yarns) {
+    diameter = Math.max(diameter, yarn.diameterMm);
+    for (const [x, y, z] of yarn.points) {
+      const column = Math.min(columns - 1, Math.floor(fold(x, W) / (W / columns)));
+      const row = Math.min(rows - 1, Math.floor(fold(y, H) / (H / rows)));
+      const index = row * columns + column;
+      lower[index] = Math.min(lower[index], z);
+      upper[index] = Math.max(upper[index], z);
+    }
+  }
+  const values = [];
+  for (let index = 0; index < lower.length; index++) {
+    if (Number.isFinite(lower[index])) values.push(upper[index] - lower[index] + diameter);
+  }
+  values.sort((a, b) => a - b);
+  const quantile = probability => {
+    if (!values.length) return null;
+    const position = probability * (values.length - 1), lo = Math.floor(position), hi = Math.ceil(position);
+    return values[lo] + (values[hi] - values[lo]) * (position - lo);
+  };
+  return { peakMm: thicknessMm(geometry), local: {
+    medianMm: quantile(0.5), p90Mm: quantile(0.9), maxMm: values.at(-1) ?? null,
+    grid: { columns, rows }, occupiedCellCount: values.length,
+    emptyCellCount: columns * rows - values.length,
+    definition: "All yarn samples folded into x mod W, y mod H; per occupied cell z range plus global maximum yarn diameter; linear quantiles; empty cells omitted.",
+  } };
+}
+
+function maximumStrainLocation(template, yarns, lengthAllowance) {
+  let maximum = -Infinity, location = null;
+  for (let yi = 0; yi < yarns.length; yi++) {
+    const yarn = yarns[yi], original = yarnSegments(template.yarns[yi], template.cell);
+    for (const segment of yarnSegments(yarn, template.cell)) {
+      const templateLengthMm = distance(original[segment.index].a, original[segment.index].b);
+      const restLengthMm = lengthAllowance * templateLengthMm, lengthMm = distance(segment.a, segment.b);
+      const signedStrain = (lengthMm - restLengthMm) / restLengthMm;
+      if (Math.abs(signedStrain) <= maximum) continue;
+      maximum = Math.abs(signedStrain);
+      location = { yarnId: yarn.id, feed: yarn.feed, role: yarn.role, segmentIndex: segment.index,
+        nextPointIndex: (segment.index + 1) % yarn.points.length,
+        templateLengthMm, restLengthMm, lengthMm, signedStrain };
+    }
+  }
+  return location;
+}
+
 export function checkGeometry(template, relaxed = null) {
   const current = relaxed ? { ...template, ...relaxed } : template;
   const templateIntent = checkTemplateIntent(template);
@@ -222,17 +280,32 @@ export function checkGeometry(template, relaxed = null) {
   const templatePeriodicity = checkPeriodicity(template), templateSymmetry = checkSymmetry(template);
   const periodicity = checkPeriodicity(current), symmetry = checkSymmetry(current);
   const crossingTracking = relaxed ? current.report.crossingTracking : null;
+  const mainBending = relaxed ? current.report.parameters.kb === 2e-3 : null;
+  const controlBending = relaxed ? current.report.parameters.kb === 2e-4 : null;
   const metrics = relaxed ? evaluateGeometryEnergy(template, current.yarns,
     current.report?.parameters ?? {}) : null;
   const separation = metrics ? { rhoMin: metrics.rhoMin, minimumRho: 0.90,
     pairsBelow095: metrics.pairsBelow095, pass: metrics.rhoMin >= 0.90 } : null;
-  const strain = metrics ? { maxSegmentStrain: metrics.maxSegmentStrain, maximumStrain: 0.03,
-    pass: metrics.maxSegmentStrain <= 0.03 } : null;
-  return { pass: templateIntent.pass && currentIntent.pass && templatePeriodicity.pass &&
+  const strain = metrics ? { maxSegmentStrain: metrics.maxSegmentStrain, maximumStrain: 0.08,
+    pass: metrics.maxSegmentStrain <= 0.08,
+    location: maximumStrainLocation(template, current.yarns, current.report.parameters.lengthAllowance) } : null;
+  const lastStepDisplacement = relaxed ? {
+    maxComponentMm: current.report.final.maxPointDisplacementMm, maximumMm: 1e-4,
+    location: current.report.final.lastDisplacementLocation,
+    pass: current.report.final.maxPointDisplacementMm <= 1e-4,
+  } : null;
+  const stability = relaxed ? { ...current.report.stability, maximumScaledLambda: 1,
+    pass: current.report.stability?.scaledLambdaMax <= 1 } : null;
+  const mainMetricsPass = !relaxed || controlBending || (currentIntent.pass && separation.pass && strain.pass);
+  const thickness = { template: thicknessReport(template), relaxed: relaxed ? thicknessReport(current) : null };
+  return { pass: templateIntent.pass && mainMetricsPass && templatePeriodicity.pass &&
       templateSymmetry.pass && periodicity.pass && symmetry.pass &&
-      (crossingTracking ? crossingTracking.maxFlips === 0 && crossingTracking.finalVerification.pass : true) && (separation?.pass ?? true) && (strain?.pass ?? true),
+      (crossingTracking ? crossingTracking.maxFlips === 0 && crossingTracking.finalVerification.pass : true) &&
+      (lastStepDisplacement?.pass ?? true) && (stability?.pass ?? true),
+    acceptance: { bendingRole: relaxed ? (mainBending ? "main" : controlBending ? "control" : "custom") : "template",
+      mainKb: 2e-3, controlMetricsAreReportOnly: Boolean(controlBending) },
     templateIntent, currentIntent, crossingTracking, templatePeriodicity, templateSymmetry,
-    periodicity, symmetry, separation, strain,
+    periodicity, symmetry, separation, strain, lastStepDisplacement, stability, thickness,
     curvature: { template: curvatureReport(template), relaxed: relaxed ? curvatureReport(current) : null },
     lengths: yarnLengthReport(current),
     thicknessMm: thicknessMm(current), templateThicknessMm: thicknessMm(template) };

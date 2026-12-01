@@ -1,0 +1,5385 @@
+{
+  "method": "Independent orientation-straddle proper crossings with strict open endpoints, no production imports; 3x3 vs5x5 images; +/-1e-9 mm XY B perturbations; material cuts37/100",
+  "all112Agree": true,
+  "allFailureVariantsAgree": true,
+  "allPairs": [
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-1:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-1:plating:yarn-1793283489292",
+      "before": 0,
+      "after": -2,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-2:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-2:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-1:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-1:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-2:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-2:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": -2,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-0:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-2:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-2:plating:yarn-1793283489292",
+      "before": -2,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-2:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-2:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-1:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": -2,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-3:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-3:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-2:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": -2,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-4:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-4:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-3:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": -2,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-5:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-5:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-4:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:main:yarn-1793283489150",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:main:yarn-1793283489150",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": -2,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:plating:yarn-1793283489292",
+      "yarnB": "feed-6:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:plating:yarn-1793283489292",
+      "yarnB": "feed-6:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-5:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-6:main:yarn-1793283489150",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-6:main:yarn-1793283489150",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": -2,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-6:plating:yarn-1793283489292",
+      "yarnB": "feed-7:main:yarn-1793283489150",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    },
+    {
+      "yarnA": "feed-6:plating:yarn-1793283489292",
+      "yarnB": "feed-7:plating:yarn-1793283489292",
+      "before": 0,
+      "after": 0,
+      "sameAsProduction": true
+    }
+  ],
+  "rows": [
+    {
+      "pair": {
+        "yarnA": "feed-0:main:yarn-1793283489150",
+        "yarnB": "feed-1:plating:yarn-1793283489292",
+        "before": 0,
+        "after": -2,
+        "delta": -2,
+        "crossingsBefore": 18,
+        "crossingsAfter": 12,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.0098904806061728,
+            "minAbsZGapMm": 0.0015381814405862823
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827666999,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890398558777824,
+            "minAbsZGapMm": 0.0015381798110840825
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493089308264403,
+            "minAbsZGapMm": 0.08796853646090536
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890421725788887,
+            "minAbsZGapMm": 0.001538180201836152
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493127245075554,
+            "minAbsZGapMm": 0.08796853664892842
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.0098904806061728,
+            "minAbsZGapMm": 0.0015381814405862823
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827666999,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.0098904806061728,
+            "minAbsZGapMm": 0.0015381814405862823
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827666556,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.0098904806061728,
+            "minAbsZGapMm": 0.0015381814405858937
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827666556,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 15,
+          "j": 4,
+          "p": 0,
+          "q": 0,
+          "t": 0.5504581358521196,
+          "u": 0.020189829022330425,
+          "xy": [
+            0.07365343169889613,
+            0.28361480978656767
+          ],
+          "zGap": -0.032471431958620775,
+          "sign": 1
+        },
+        {
+          "i": 21,
+          "j": 9,
+          "p": 0,
+          "q": 0,
+          "t": 0.1805179057143576,
+          "u": 0.9470628421965296,
+          "xy": [
+            0.13942818189138384,
+            0.4223753364290813
+          ],
+          "zGap": -0.04879966005963078,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 38,
+          "p": 0,
+          "q": 0,
+          "t": 0.9202789615602979,
+          "u": 0.10904819674747043,
+          "xy": [
+            0.30339954329043817,
+            0.4226383909876711
+          ],
+          "zGap": -0.048159647803981666,
+          "sign": 1
+        },
+        {
+          "i": 32,
+          "j": 44,
+          "p": 0,
+          "q": 0,
+          "t": 0.9100341737878275,
+          "u": 0.5023833571544615,
+          "xy": [
+            0.36661682187265177,
+            0.2758850563458855
+          ],
+          "zGap": 0.0015671502834513698,
+          "sign": 1
+        },
+        {
+          "i": 63,
+          "j": 51,
+          "p": 0,
+          "q": 0,
+          "t": 0.12034713342627908,
+          "u": 0.5075454399453697,
+          "xy": [
+            0.5184118491638877,
+            0.2759645987391037
+          ],
+          "zGap": 0.0015381814405863656,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 57,
+          "p": 0,
+          "q": 0,
+          "t": 0.12219878148922023,
+          "u": 0.8979733515288602,
+          "xy": [
+            0.5816624697490128,
+            0.42249006756294594
+          ],
+          "zGap": -0.048398466916830356,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 86,
+          "p": 0,
+          "q": 0,
+          "t": 0.8778012185107723,
+          "u": 0.10202664847113879,
+          "xy": [
+            0.7457711585695711,
+            0.42249006756294594
+          ],
+          "zGap": -0.04839846691683036,
+          "sign": 1
+        },
+        {
+          "i": 80,
+          "j": 92,
+          "p": 0,
+          "q": 0,
+          "t": 0.8796528665737311,
+          "u": 0.4924545600546265,
+          "xy": [
+            0.8090217791546962,
+            0.2759645987391037
+          ],
+          "zGap": 0.0015381814405862823,
+          "sign": 1
+        },
+        {
+          "i": 110,
+          "j": 98,
+          "p": 0,
+          "q": 0,
+          "t": 0.9128181242235962,
+          "u": 0.25140264609434865,
+          "xy": [
+            0.96229324025894,
+            0.2725546864063329
+          ],
+          "zGap": 0.0067511732451308246,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 102,
+          "p": 0,
+          "q": 0,
+          "t": 0.5287150386073297,
+          "u": 0.3462923267277775,
+          "xy": [
+            1.0361309569120885,
+            0.4281525207030147
+          ],
+          "zGap": -0.07081540678079898,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 137,
+          "p": 0,
+          "q": 0,
+          "t": 0.37847459505302083,
+          "u": 0.6258364786020986,
+          "xy": [
+            1.1763032354790273,
+            0.42814970317034723
+          ],
+          "zGap": -0.07081713853759254,
+          "sign": 1
+        },
+        {
+          "i": 128,
+          "j": 141,
+          "p": 0,
+          "q": 0,
+          "t": 0.632360481367824,
+          "u": 0.45121155019835324,
+          "xy": [
+            1.252571314496981,
+            0.27984884982335306
+          ],
+          "zGap": -0.024986043320481453,
+          "sign": -1
+        },
+        {
+          "i": 164,
+          "j": 164,
+          "p": 0,
+          "q": 0,
+          "t": 0.913724260673963,
+          "u": 0.7912434197877981,
+          "xy": [
+            1.4551940621636943,
+            0.6196231033407695
+          ],
+          "zGap": 0.2687289773359053,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 164,
+          "p": 0,
+          "q": 0,
+          "t": 0.0098904806061728,
+          "u": 0.8916968992336904,
+          "xy": [
+            1.4565339819881031,
+            0.6226470821324153
+          ],
+          "zGap": 0.26851116671052416,
+          "sign": 1
+        },
+        {
+          "i": 165,
+          "j": 165,
+          "p": 0,
+          "q": 0,
+          "t": 0.5814256884922426,
+          "u": 0.49962097799442895,
+          "xy": [
+            1.4707065471499627,
+            0.6363269580993253
+          ],
+          "zGap": 0.26791663764669515,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 170,
+          "p": 0,
+          "q": 0,
+          "t": 0.41857431150779745,
+          "u": 0.5003790220056764,
+          "xy": [
+            1.6266385855934016,
+            0.6363269580993238
+          ],
+          "zGap": 0.2679166376466952,
+          "sign": 1
+        },
+        {
+          "i": 170,
+          "j": 171,
+          "p": 0,
+          "q": 0,
+          "t": 0.9901095193937918,
+          "u": 0.10830310076634173,
+          "xy": [
+            1.6408111507552592,
+            0.6226470821324153
+          ],
+          "zGap": 0.2685111667105241,
+          "sign": -1
+        },
+        {
+          "i": 171,
+          "j": 171,
+          "p": 0,
+          "q": 0,
+          "t": 0.0862757393263034,
+          "u": 0.20875658021254814,
+          "xy": [
+            1.6421510705796722,
+            0.6196231033407602
+          ],
+          "zGap": 0.2687289773359059,
+          "sign": 1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 18,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.3909482355202004,
+          "u": 0.7405869348916018,
+          "xy": [
+            0.08959938673876576,
+            0.3461489763388547
+          ],
+          "zGap": -0.10759370769823329,
+          "sign": 1
+        },
+        {
+          "i": 19,
+          "j": 7,
+          "p": 0,
+          "q": 0,
+          "t": 0.07582435086492864,
+          "u": 0.31379069327582265,
+          "xy": [
+            0.09921287916047929,
+            0.3596564559559858
+          ],
+          "zGap": -0.11523787543045778,
+          "sign": -1
+        },
+        {
+          "i": 28,
+          "j": 40,
+          "p": 0,
+          "q": 0,
+          "t": 0.4681033948237464,
+          "u": 0.5980360622561867,
+          "xy": [
+            0.33560423655048366,
+            0.36500135316732174
+          ],
+          "zGap": -0.117373907261273,
+          "sign": 1
+        },
+        {
+          "i": 30,
+          "j": 42,
+          "p": 0,
+          "q": 0,
+          "t": 0.2909460634453986,
+          "u": 0.01749310827666999,
+          "xy": [
+            0.36019208182340107,
+            0.3316909845816903
+          ],
+          "zGap": -0.10375133812582685,
+          "sign": -1
+        },
+        {
+          "i": 65,
+          "j": 54,
+          "p": 0,
+          "q": 0,
+          "t": 0.8114079705364396,
+          "u": 0.1169488990233156,
+          "xy": [
+            0.5253525421071341,
+            0.33442240940757517
+          ],
+          "zGap": -0.10557471719845668,
+          "sign": 1
+        },
+        {
+          "i": 67,
+          "j": 55,
+          "p": 0,
+          "q": 0,
+          "t": 0.3796879058126827,
+          "u": 0.3534545950367774,
+          "xy": [
+            0.5466221817091548,
+            0.36350226623282345
+          ],
+          "zGap": -0.12009193919736356,
+          "sign": -1
+        },
+        {
+          "i": 76,
+          "j": 88,
+          "p": 0,
+          "q": 0,
+          "t": 0.49729850496031297,
+          "u": 0.5750567000459461,
+          "xy": [
+            0.7802577713511618,
+            0.363345740250433
+          ],
+          "zGap": -0.11996892146745103,
+          "sign": 1
+        },
+        {
+          "i": 78,
+          "j": 89,
+          "p": 0,
+          "q": 0,
+          "t": 0.28712331815765885,
+          "u": 0.9429344699025165,
+          "xy": [
+            0.8031929315765112,
+            0.3307789329076747
+          ],
+          "zGap": -0.10365405333773645,
+          "sign": -1
+        },
+        {
+          "i": 109,
+          "j": 97,
+          "p": 0,
+          "q": 0,
+          "t": 0.2868250180518798,
+          "u": 0.9557468375195891,
+          "xy": [
+            0.9903786604526007,
+            0.27703836141602056
+          ],
+          "zGap": 0.10454175527277763,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 102,
+          "p": 0,
+          "q": 0,
+          "t": 0.6294669091227134,
+          "u": 0.27438955525735076,
+          "xy": [
+            1.0383780298134015,
+            0.42841831736193897
+          ],
+          "zGap": -0.08796853655491689,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 165,
+          "p": 0,
+          "q": 0,
+          "t": 0.345413672999294,
+          "u": 0.2627479043241453,
+          "xy": [
+            1.4692420774406303,
+            0.6242814319088344
+          ],
+          "zGap": 0.26683185412635707,
+          "sign": -1
+        },
+        {
+          "i": 169,
+          "j": 169,
+          "p": 0,
+          "q": 0,
+          "t": 0.692505892079996,
+          "u": 0.684705905982571,
+          "xy": [
+            1.6015634864126167,
+            0.6466153638254099
+          ],
+          "zGap": 0.26684296944273084,
+          "sign": 1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-0:plating:yarn-1793283489292",
+        "yarnB": "feed-7:main:yarn-1793283489150",
+        "before": -2,
+        "after": 0,
+        "delta": 2,
+        "crossingsBefore": 14,
+        "crossingsAfter": 20,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085939734,
+            "minAbsZGapMm": 0.0014935182336507646
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382991847,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296514698022075,
+            "minAbsZGapMm": 0.0014935169993353231
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.02219128802513748,
+            "minAbsZGapMm": 0.10505494152944342
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296583473857394,
+            "minAbsZGapMm": 0.0014935194679661992
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191456740846216,
+            "minAbsZGapMm": 0.1050549428444406
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085939734,
+            "minAbsZGapMm": 0.0014935182336507646
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382991847,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085939734,
+            "minAbsZGapMm": 0.0014935182336507646
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382991847,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085939734,
+            "minAbsZGapMm": 0.0014935182336509381
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382991847,
+            "minAbsZGapMm": 0.10505494218694202
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 5,
+          "j": 18,
+          "p": 0,
+          "q": -1,
+          "t": 0.7107761895614368,
+          "u": 0.3538327550035676,
+          "xy": [
+            0.10678250350368791,
+            0.09302802283956807
+          ],
+          "zGap": 0.43122524973903503,
+          "sign": 1
+        },
+        {
+          "i": 9,
+          "j": 21,
+          "p": 0,
+          "q": -1,
+          "t": 0.44649065380226843,
+          "u": 0.500410505067233,
+          "xy": [
+            0.14329303218700248,
+            0.18690522144297333
+          ],
+          "zGap": 0.41609091002237614,
+          "sign": -1
+        },
+        {
+          "i": 38,
+          "j": 26,
+          "p": 0,
+          "q": -1,
+          "t": 0.6480885783894912,
+          "u": 0.4935769639991303,
+          "xy": [
+            0.2990316735251242,
+            0.1870306128040441
+          ],
+          "zGap": 0.4162048386006406,
+          "sign": 1
+        },
+        {
+          "i": 42,
+          "j": 29,
+          "p": 0,
+          "q": -1,
+          "t": 0.6371942384576255,
+          "u": 0.7674286346281859,
+          "xy": [
+            0.33627201322874956,
+            0.08904876015072943
+          ],
+          "zGap": 0.4172085358562053,
+          "sign": -1
+        },
+        {
+          "i": 51,
+          "j": 63,
+          "p": 0,
+          "q": -1,
+          "t": 0.5138976493294891,
+          "u": 0.17458641384730358,
+          "xy": [
+            0.5185217044241589,
+            0.051366607756954355
+          ],
+          "zGap": -0.0014935182336507646,
+          "sign": -1
+        },
+        {
+          "i": 57,
+          "j": 69,
+          "p": 0,
+          "q": -1,
+          "t": 0.8899261808973457,
+          "u": 0.16521194584945892,
+          "xy": [
+            0.5817270110029569,
+            0.19760676506071717
+          ],
+          "zGap": 0.04860056572334623,
+          "sign": -1
+        },
+        {
+          "i": 86,
+          "j": 74,
+          "p": 0,
+          "q": -1,
+          "t": 0.09532092505424407,
+          "u": 0.9116391541981315,
+          "xy": [
+            0.7458249409258485,
+            0.1979077957772887
+          ],
+          "zGap": 0.04823470325736184,
+          "sign": 1
+        },
+        {
+          "i": 92,
+          "j": 80,
+          "p": 0,
+          "q": -1,
+          "t": 0.49588587365951886,
+          "u": 0.904775317064002,
+          "xy": [
+            0.8090811203738443,
+            0.05118007677515078
+          ],
+          "zGap": -0.0015622070297186819,
+          "sign": 1
+        },
+        {
+          "i": 99,
+          "j": 111,
+          "p": 0,
+          "q": -1,
+          "t": 0.5006103405351398,
+          "u": 0.12038667141056161,
+          "xy": [
+            0.96088948570997,
+            0.05124632804918067
+          ],
+          "zGap": -0.0015375511801181338,
+          "sign": -1
+        },
+        {
+          "i": 105,
+          "j": 117,
+          "p": 0,
+          "q": -1,
+          "t": 0.8795239311684833,
+          "u": 0.12042359790659671,
+          "xy": [
+            1.0240929249840764,
+            0.1977485701698247
+          ],
+          "zGap": 0.04835264194526234,
+          "sign": -1
+        },
+        {
+          "i": 134,
+          "j": 122,
+          "p": 0,
+          "q": -1,
+          "t": 0.031296549085939734,
+          "u": 0.8697562592762657,
+          "xy": [
+            1.1880341279028257,
+            0.19787246415322324
+          ],
+          "zGap": 0.04860573699312984,
+          "sign": 1
+        },
+        {
+          "i": 140,
+          "j": 128,
+          "p": 0,
+          "q": -1,
+          "t": 0.10979396826131901,
+          "u": 0.754855666291904,
+          "xy": [
+            1.2522557998109058,
+            0.05386666809806196
+          ],
+          "zGap": 0.022445187114995407,
+          "sign": -1
+        },
+        {
+          "i": 156,
+          "j": 158,
+          "p": 0,
+          "q": -1,
+          "t": 0.4537532633451394,
+          "u": 0.4521224546934109,
+          "xy": [
+            1.4194187148633097,
+            0.32902587097916414
+          ],
+          "zGap": -0.33190111882284495,
+          "sign": -1
+        },
+        {
+          "i": 179,
+          "j": 177,
+          "p": 0,
+          "q": -1,
+          "t": 0.5462856472354477,
+          "u": 0.5198171593436356,
+          "xy": [
+            1.6779266129180894,
+            0.32902456082655085
+          ],
+          "zGap": -0.33190079204477313,
+          "sign": 1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 5,
+          "j": 17,
+          "p": 0,
+          "q": -1,
+          "t": 0.5771974931578361,
+          "u": 0.8378977482360718,
+          "xy": [
+            0.10029394388254818,
+            0.07649512699434914
+          ],
+          "zGap": 0.4420825375204273,
+          "sign": 1
+        },
+        {
+          "i": 8,
+          "j": 20,
+          "p": 0,
+          "q": -1,
+          "t": 0.5353074444531566,
+          "u": 0.357873557380754,
+          "xy": [
+            0.12560025681819795,
+            0.1562781164693248
+          ],
+          "zGap": 0.4299225608997827,
+          "sign": -1
+        },
+        {
+          "i": 39,
+          "j": 27,
+          "p": 0,
+          "q": -1,
+          "t": 0.5482780697881986,
+          "u": 0.47075367413434116,
+          "xy": [
+            0.3141730602480455,
+            0.16012943307060856
+          ],
+          "zGap": 0.42939320746454646,
+          "sign": 1
+        },
+        {
+          "i": 42,
+          "j": 30,
+          "p": 0,
+          "q": -1,
+          "t": 0.7775871519355138,
+          "u": 0.17720744423551343,
+          "xy": [
+            0.3427680683509904,
+            0.07497743434990019
+          ],
+          "zGap": 0.4356616208098853,
+          "sign": -1
+        },
+        {
+          "i": 54,
+          "j": 66,
+          "p": 0,
+          "q": -1,
+          "t": 0.47151060381409104,
+          "u": 0.48560359083115584,
+          "xy": [
+            0.5324574382571258,
+            0.1197107326203507
+          ],
+          "zGap": 0.11358808137345401,
+          "sign": 1
+        },
+        {
+          "i": 55,
+          "j": 67,
+          "p": 0,
+          "q": -1,
+          "t": 0.1215321369662631,
+          "u": 0.2632515204995352,
+          "xy": [
+            0.5439926367302899,
+            0.1348078449422145
+          ],
+          "zGap": 0.12152721977375495,
+          "sign": -1
+        },
+        {
+          "i": 88,
+          "j": 76,
+          "p": 0,
+          "q": -1,
+          "t": 0.7375494980359778,
+          "u": 0.6464027241371635,
+          "xy": [
+            0.782429598874525,
+            0.13718138120203258
+          ],
+          "zGap": 0.12073217022498217,
+          "sign": 1
+        },
+        {
+          "i": 89,
+          "j": 78,
+          "p": 0,
+          "q": -1,
+          "t": 0.9308792952414523,
+          "u": 0.21437127536895517,
+          "xy": [
+            0.8029786007550596,
+            0.10898785287537974
+          ],
+          "zGap": 0.105054942186942,
+          "sign": -1
+        },
+        {
+          "i": 102,
+          "j": 113,
+          "p": 0,
+          "q": -1,
+          "t": 0.22915522726349277,
+          "u": 0.8611444786156225,
+          "xy": [
+            0.9704928447767817,
+            0.11264683489513277
+          ],
+          "zGap": 0.10693410850192092,
+          "sign": 1
+        },
+        {
+          "i": 103,
+          "j": 115,
+          "p": 0,
+          "q": -1,
+          "t": 0.36069647558235823,
+          "u": 0.23525669327773738,
+          "xy": [
+            0.9906183470980044,
+            0.1388455633623929
+          ],
+          "zGap": 0.12010992425495234,
+          "sign": -1
+        },
+        {
+          "i": 136,
+          "j": 124,
+          "p": 0,
+          "q": -1,
+          "t": 0.34719067913506413,
+          "u": 0.6132014450585667,
+          "xy": [
+            1.2184387246223436,
+            0.14156027917617153
+          ],
+          "zGap": 0.11879438374283052,
+          "sign": 1
+        },
+        {
+          "i": 137,
+          "j": 126,
+          "p": 0,
+          "q": -1,
+          "t": 0.6761001085624384,
+          "u": 0.2710459410866062,
+          "xy": [
+            1.2412062765237208,
+            0.11058007685068016
+          ],
+          "zGap": 0.10557997816367341,
+          "sign": -1
+        },
+        {
+          "i": 157,
+          "j": 158,
+          "p": 0,
+          "q": -1,
+          "t": 0.19955550929708488,
+          "u": 0.9778086276170082,
+          "xy": [
+            1.4457146984680693,
+            0.35245571205773635
+          ],
+          "zGap": -0.3253405460591486,
+          "sign": -1
+        },
+        {
+          "i": 158,
+          "j": 160,
+          "p": 0,
+          "q": -1,
+          "t": 0.5574882041138473,
+          "u": 0.28707755290218195,
+          "xy": [
+            1.4479921774402758,
+            0.3995988073725868
+          ],
+          "zGap": -0.29252896890067837,
+          "sign": 1
+        },
+        {
+          "i": 160,
+          "j": 162,
+          "p": 0,
+          "q": -1,
+          "t": 0.7583434517490384,
+          "u": 0.2672549312745242,
+          "xy": [
+            1.4394581738588765,
+            0.47556014047025025
+          ],
+          "zGap": -0.256543427841744,
+          "sign": -1
+        },
+        {
+          "i": 163,
+          "j": 165,
+          "p": 0,
+          "q": -1,
+          "t": 0.834751417203027,
+          "u": 0.2896049999058539,
+          "xy": [
+            1.4422606894381056,
+            0.5817568469017115
+          ],
+          "zGap": -0.25747596760988295,
+          "sign": 1
+        },
+        {
+          "i": 172,
+          "j": 170,
+          "p": 0,
+          "q": -1,
+          "t": 0.15781726979907273,
+          "u": 0.8007478097465005,
+          "xy": [
+            1.6555414779084467,
+            0.5820515494698413
+          ],
+          "zGap": -0.25515154203041623,
+          "sign": -1
+        },
+        {
+          "i": 175,
+          "j": 173,
+          "p": 0,
+          "q": -1,
+          "t": 0.4143741519170156,
+          "u": 0.7323024976839666,
+          "xy": [
+            1.656873268904364,
+            0.46971088786607534
+          ],
+          "zGap": -0.2497240136036886,
+          "sign": 1
+        },
+        {
+          "i": 177,
+          "j": 175,
+          "p": 0,
+          "q": -1,
+          "t": 0.4127465642149478,
+          "u": 0.5561685742730412,
+          "xy": [
+            1.64892107635346,
+            0.4008221622907339
+          ],
+          "zGap": -0.2851965174633519,
+          "sign": -1
+        },
+        {
+          "i": 178,
+          "j": 176,
+          "p": 0,
+          "q": -1,
+          "t": 0.23543836569352317,
+          "u": 0.37840933415412253,
+          "xy": [
+            1.6491989142176218,
+            0.37222378120394173
+          ],
+          "zGap": -0.30706955452568335,
+          "sign": 1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-1:main:yarn-1793283489150",
+        "yarnB": "feed-2:plating:yarn-1793283489292",
+        "before": -2,
+        "after": 0,
+        "delta": 2,
+        "crossingsBefore": 14,
+        "crossingsAfter": 20,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085990076,
+            "minAbsZGapMm": 0.001493518233650619
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.10505494218694195
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129658347390559,
+            "minAbsZGapMm": 0.001493519467966102
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.02219145674084455,
+            "minAbsZGapMm": 0.10505494284444059
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296514698074575,
+            "minAbsZGapMm": 0.0014935169993351496
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191288025135925,
+            "minAbsZGapMm": 0.10505494152944334
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085990076,
+            "minAbsZGapMm": 0.001493518233650619
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.10505494218694195
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085990076,
+            "minAbsZGapMm": 0.0014935182336505218
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.031296549085994316,
+            "minAbsZGapMm": 0.0014935182336505218
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 15,
+          "j": 3,
+          "p": 0,
+          "q": 0,
+          "t": 0.1745864138472584,
+          "u": 0.5138976493294883,
+          "xy": [
+            0.07604382831796418,
+            0.5008048100041453
+          ],
+          "zGap": 0.001493518233650619,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 9,
+          "p": 0,
+          "q": 0,
+          "t": 0.1652119458494202,
+          "u": 0.8899261808973384,
+          "xy": [
+            0.13924913489676224,
+            0.6470449673079083
+          ],
+          "zGap": -0.048600565723346215,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 38,
+          "p": 0,
+          "q": 0,
+          "t": 0.911639154198053,
+          "u": 0.09532092505430198,
+          "xy": [
+            0.30334706481965373,
+            0.6473459980244792
+          ],
+          "zGap": -0.04823470325736237,
+          "sign": 1
+        },
+        {
+          "i": 32,
+          "j": 44,
+          "p": 0,
+          "q": 0,
+          "t": 0.9047753170639451,
+          "u": 0.4958858736595498,
+          "xy": [
+            0.36660324426764956,
+            0.5006182790223418
+          ],
+          "zGap": 0.0015622070297186888,
+          "sign": 1
+        },
+        {
+          "i": 63,
+          "j": 51,
+          "p": 0,
+          "q": 0,
+          "t": 0.1203866714105677,
+          "u": 0.5006103405351569,
+          "xy": [
+            0.5184116096037753,
+            0.5006845302963717
+          ],
+          "zGap": 0.0015375511801179534,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 57,
+          "p": 0,
+          "q": 0,
+          "t": 0.12042359790662029,
+          "u": 0.8795239311684878,
+          "xy": [
+            0.5816150488778817,
+            0.6471867724170156
+          ],
+          "zGap": -0.04835264194526255,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 86,
+          "p": 0,
+          "q": 0,
+          "t": 0.8697562592763008,
+          "u": 0.031296549085990076,
+          "xy": [
+            0.7455562517966312,
+            0.647310666400414
+          ],
+          "zGap": -0.04860573699312991,
+          "sign": 1
+        },
+        {
+          "i": 80,
+          "j": 92,
+          "p": 0,
+          "q": 0,
+          "t": 0.7548556662919105,
+          "u": 0.10979396826132416,
+          "xy": [
+            0.8097779237047109,
+            0.5033048703452528
+          ],
+          "zGap": -0.02244518711499522,
+          "sign": -1
+        },
+        {
+          "i": 110,
+          "j": 108,
+          "p": 0,
+          "q": 0,
+          "t": 0.4521224546934089,
+          "u": 0.4537532633451672,
+          "xy": [
+            0.976940838757115,
+            0.7784640732263556
+          ],
+          "zGap": 0.3319011188228449,
+          "sign": -1
+        },
+        {
+          "i": 129,
+          "j": 131,
+          "p": 0,
+          "q": 0,
+          "t": 0.5198171593435922,
+          "u": 0.5462856472355238,
+          "xy": [
+            1.2354487368118947,
+            0.7784627630737411
+          ],
+          "zGap": 0.3319007920447731,
+          "sign": 1
+        },
+        {
+          "i": 162,
+          "j": 149,
+          "p": 0,
+          "q": 0,
+          "t": 0.3538327550035739,
+          "u": 0.7107761895614676,
+          "xy": [
+            1.4342161318222721,
+            0.5424662250867596
+          ],
+          "zGap": -0.43122524973903514,
+          "sign": 1
+        },
+        {
+          "i": 165,
+          "j": 153,
+          "p": 0,
+          "q": 0,
+          "t": 0.5004105050672258,
+          "u": 0.4464906538022733,
+          "xy": [
+            1.4707266605055864,
+            0.6363434236901643
+          ],
+          "zGap": -0.4160909100223762,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 182,
+          "p": 0,
+          "q": 0,
+          "t": 0.49357696399915774,
+          "u": 0.64808857838948,
+          "xy": [
+            1.6264653018437083,
+            0.6364688150512352
+          ],
+          "zGap": -0.4162048386006405,
+          "sign": 1
+        },
+        {
+          "i": 173,
+          "j": 186,
+          "p": 0,
+          "q": 0,
+          "t": 0.7674286346282072,
+          "u": 0.6371942384576277,
+          "xy": [
+            1.6637056415473332,
+            0.538486962397921
+          ],
+          "zGap": -0.4172085358562055,
+          "sign": -1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 18,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.48560359083115373,
+          "u": 0.4715106038140924,
+          "xy": [
+            0.08997956215093111,
+            0.5691489348675417
+          ],
+          "zGap": -0.11358808137345397,
+          "sign": 1
+        },
+        {
+          "i": 19,
+          "j": 7,
+          "p": 0,
+          "q": 0,
+          "t": 0.2632515204995351,
+          "u": 0.12153213696626407,
+          "xy": [
+            0.10151476062409519,
+            0.5842460471894055
+          ],
+          "zGap": -0.12152721977375494,
+          "sign": -1
+        },
+        {
+          "i": 28,
+          "j": 40,
+          "p": 0,
+          "q": 0,
+          "t": 0.6464027241371616,
+          "u": 0.737549498035976,
+          "xy": [
+            0.3399517227683303,
+            0.5866195834492236
+          ],
+          "zGap": -0.12073217022498217,
+          "sign": 1
+        },
+        {
+          "i": 30,
+          "j": 41,
+          "p": 0,
+          "q": 0,
+          "t": 0.21437127536895856,
+          "u": 0.9308792952414545,
+          "xy": [
+            0.36050072464886485,
+            0.5584260551225707
+          ],
+          "zGap": -0.10505494218694195,
+          "sign": -1
+        },
+        {
+          "i": 65,
+          "j": 54,
+          "p": 0,
+          "q": 0,
+          "t": 0.8611444786156217,
+          "u": 0.22915522726349333,
+          "xy": [
+            0.528014968670587,
+            0.5620850371423237
+          ],
+          "zGap": -0.10693410850192091,
+          "sign": 1
+        },
+        {
+          "i": 67,
+          "j": 55,
+          "p": 0,
+          "q": 0,
+          "t": 0.23525669327773796,
+          "u": 0.3606964755823591,
+          "xy": [
+            0.5481404709918097,
+            0.5882837656095838
+          ],
+          "zGap": -0.12010992425495233,
+          "sign": -1
+        },
+        {
+          "i": 76,
+          "j": 88,
+          "p": 0,
+          "q": 0,
+          "t": 0.6132014450585674,
+          "u": 0.34719067913506535,
+          "xy": [
+            0.7759608485161489,
+            0.5909984814233625
+          ],
+          "zGap": -0.11879438374283054,
+          "sign": 1
+        },
+        {
+          "i": 78,
+          "j": 89,
+          "p": 0,
+          "q": 0,
+          "t": 0.2710459410866073,
+          "u": 0.6761001085624394,
+          "xy": [
+            0.7987284004175261,
+            0.5600182790978712
+          ],
+          "zGap": -0.1055799781636734,
+          "sign": -1
+        },
+        {
+          "i": 110,
+          "j": 109,
+          "p": 0,
+          "q": 0,
+          "t": 0.9778086276170098,
+          "u": 0.19955550929708152,
+          "xy": [
+            1.0032368223618746,
+            0.8018939143049272
+          ],
+          "zGap": 0.3253405460591485,
+          "sign": -1
+        },
+        {
+          "i": 112,
+          "j": 110,
+          "p": 0,
+          "q": 0,
+          "t": 0.2870775529021809,
+          "u": 0.5574882041138518,
+          "xy": [
+            1.005514301334081,
+            0.849037009619778
+          ],
+          "zGap": 0.2925289689006784,
+          "sign": 1
+        },
+        {
+          "i": 114,
+          "j": 112,
+          "p": 0,
+          "q": 0,
+          "t": 0.26725493127452365,
+          "u": 0.7583434517490361,
+          "xy": [
+            0.9969802977526818,
+            0.9249983427174412
+          ],
+          "zGap": 0.256543427841744,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 115,
+          "p": 0,
+          "q": 0,
+          "t": 0.2896049999058523,
+          "u": 0.8347514172030283,
+          "xy": [
+            0.999782813331911,
+            1.0311950491489026
+          ],
+          "zGap": 0.25747596760988295,
+          "sign": 1
+        },
+        {
+          "i": 122,
+          "j": 124,
+          "p": 0,
+          "q": 0,
+          "t": 0.8007478097465022,
+          "u": 0.1578172697990815,
+          "xy": [
+            1.2130636018022523,
+            1.031489751717032
+          ],
+          "zGap": 0.25515154203041623,
+          "sign": -1
+        },
+        {
+          "i": 125,
+          "j": 127,
+          "p": 0,
+          "q": 0,
+          "t": 0.7323024976839698,
+          "u": 0.41437415191702515,
+          "xy": [
+            1.2143953927981692,
+            0.919149090113266
+          ],
+          "zGap": 0.24972401360368857,
+          "sign": 1
+        },
+        {
+          "i": 127,
+          "j": 129,
+          "p": 0,
+          "q": 0,
+          "t": 0.5561685742730397,
+          "u": 0.41274656421495076,
+          "xy": [
+            1.2064432002472654,
+            0.8502603645379249
+          ],
+          "zGap": 0.28519651746335184,
+          "sign": -1
+        },
+        {
+          "i": 128,
+          "j": 130,
+          "p": 0,
+          "q": 0,
+          "t": 0.3784093341541194,
+          "u": 0.2354383656935245,
+          "xy": [
+            1.206721038111427,
+            0.8216619834511327
+          ],
+          "zGap": 0.3070695545256833,
+          "sign": 1
+        },
+        {
+          "i": 161,
+          "j": 149,
+          "p": 0,
+          "q": 0,
+          "t": 0.8378977482360762,
+          "u": 0.5771974931578419,
+          "xy": [
+            1.4277275722011322,
+            0.5259333292415402
+          ],
+          "zGap": -0.44208253752042737,
+          "sign": 1
+        },
+        {
+          "i": 164,
+          "j": 152,
+          "p": 0,
+          "q": 0,
+          "t": 0.35787355738075416,
+          "u": 0.5353074444531568,
+          "xy": [
+            1.4530338851367819,
+            0.6057163187165158
+          ],
+          "zGap": -0.4299225608997827,
+          "sign": -1
+        },
+        {
+          "i": 171,
+          "j": 183,
+          "p": 0,
+          "q": 0,
+          "t": 0.4707536741343425,
+          "u": 0.5482780697882004,
+          "xy": [
+            1.6416066885666294,
+            0.6095676353177996
+          ],
+          "zGap": -0.4293932074645465,
+          "sign": 1
+        },
+        {
+          "i": 174,
+          "j": 186,
+          "p": 0,
+          "q": 0,
+          "t": 0.17720744423551113,
+          "u": 0.7775871519355104,
+          "xy": [
+            1.6702016966695743,
+            0.5244156365970912
+          ],
+          "zGap": -0.43566162080988535,
+          "sign": -1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-2:main:yarn-1793283489150",
+        "yarnB": "feed-3:plating:yarn-1793283489292",
+        "before": 0,
+        "after": -2,
+        "delta": -2,
+        "crossingsBefore": 18,
+        "crossingsAfter": 12,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606157267,
+            "minAbsZGapMm": 0.0015381814405864003
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827667146,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890398558777824,
+            "minAbsZGapMm": 0.0015381798110842976
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749308930826435,
+            "minAbsZGapMm": 0.08796853646090536
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890421725769928,
+            "minAbsZGapMm": 0.001538180201836152
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749312724507855,
+            "minAbsZGapMm": 0.08796853664892841
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606157267,
+            "minAbsZGapMm": 0.0015381814405864003
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827667146,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606157267,
+            "minAbsZGapMm": 0.001538181440586324
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827667146,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606157267,
+            "minAbsZGapMm": 0.001538181440586324
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827667146,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 15,
+          "j": 3,
+          "p": 0,
+          "q": 0,
+          "t": 0.12034713342628257,
+          "u": 0.5075454399453556,
+          "xy": [
+            0.07593397305769306,
+            0.7254028009862946
+          ],
+          "zGap": 0.0015381814405864003,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 9,
+          "p": 0,
+          "q": 0,
+          "t": 0.12219878148922644,
+          "u": 0.8979733515288504,
+          "xy": [
+            0.13918459364281818,
+            0.8719282698101368
+          ],
+          "zGap": -0.04839846691683046,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 38,
+          "p": 0,
+          "q": 0,
+          "t": 0.877801218510802,
+          "u": 0.10202664847115693,
+          "xy": [
+            0.3032932824633766,
+            0.8719282698101368
+          ],
+          "zGap": -0.04839846691683029,
+          "sign": 1
+        },
+        {
+          "i": 32,
+          "j": 44,
+          "p": 0,
+          "q": 0,
+          "t": 0.8796528665737539,
+          "u": 0.49245456005463556,
+          "xy": [
+            0.36654390304850165,
+            0.7254028009862945
+          ],
+          "zGap": 0.0015381814405865807,
+          "sign": 1
+        },
+        {
+          "i": 62,
+          "j": 50,
+          "p": 0,
+          "q": 0,
+          "t": 0.9128181242236174,
+          "u": 0.2514026460943479,
+          "xy": [
+            0.5198153641527454,
+            0.7219928886535238
+          ],
+          "zGap": 0.006751173245130693,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 54,
+          "p": 0,
+          "q": 0,
+          "t": 0.5287150386073591,
+          "u": 0.3462923267277561,
+          "xy": [
+            0.5936530808058937,
+            0.8775907229502056
+          ],
+          "zGap": -0.07081540678079902,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 89,
+          "p": 0,
+          "q": 0,
+          "t": 0.3784745950530606,
+          "u": 0.6258364786020879,
+          "xy": [
+            0.7338253593728326,
+            0.877587905417538
+          ],
+          "zGap": -0.07081713853759253,
+          "sign": 1
+        },
+        {
+          "i": 80,
+          "j": 93,
+          "p": 0,
+          "q": 0,
+          "t": 0.632360481367847,
+          "u": 0.45121155019837583,
+          "xy": [
+            0.8100934383907865,
+            0.729287052070544
+          ],
+          "zGap": -0.024986043320481453,
+          "sign": -1
+        },
+        {
+          "i": 116,
+          "j": 116,
+          "p": 0,
+          "q": 0,
+          "t": 0.9137242606741002,
+          "u": 0.7912434197879277,
+          "xy": [
+            1.0127161860575011,
+            1.0690613055879639
+          ],
+          "zGap": 0.2687289773359051,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 116,
+          "p": 0,
+          "q": 0,
+          "t": 0.009890480606157267,
+          "u": 0.8916968992336595,
+          "xy": [
+            1.0140561058819078,
+            1.0720852843796047
+          ],
+          "zGap": 0.26851116671052433,
+          "sign": 1
+        },
+        {
+          "i": 117,
+          "j": 117,
+          "p": 0,
+          "q": 0,
+          "t": 0.5814256884923222,
+          "u": 0.49962097799449645,
+          "xy": [
+            1.0282286710437696,
+            1.0857651603465175
+          ],
+          "zGap": 0.26791663764669515,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 122,
+          "p": 0,
+          "q": 0,
+          "t": 0.4185743115078107,
+          "u": 0.5003790220056494,
+          "xy": [
+            1.1841607094872066,
+            1.0857651603465148
+          ],
+          "zGap": 0.2679166376466951,
+          "sign": 1
+        },
+        {
+          "i": 122,
+          "j": 123,
+          "p": 0,
+          "q": 0,
+          "t": 0.9901095193937953,
+          "u": 0.10830310076629641,
+          "xy": [
+            1.198333274649064,
+            1.072085284379607
+          ],
+          "zGap": 0.26851116671052394,
+          "sign": -1
+        },
+        {
+          "i": 123,
+          "j": 123,
+          "p": 0,
+          "q": 0,
+          "t": 0.08627573932628191,
+          "u": 0.20875658021247553,
+          "xy": [
+            1.1996731944734769,
+            1.0690613055879528
+          ],
+          "zGap": 0.26872897733590567,
+          "sign": 1
+        },
+        {
+          "i": 159,
+          "j": 148,
+          "p": 0,
+          "q": 0,
+          "t": 0.5504581358521242,
+          "u": 0.020189829022343894,
+          "xy": [
+            1.40108706001748,
+            0.7330530120337585
+          ],
+          "zGap": -0.032471431958620706,
+          "sign": 1
+        },
+        {
+          "i": 165,
+          "j": 153,
+          "p": 0,
+          "q": 0,
+          "t": 0.1805179057143696,
+          "u": 0.9470628421965452,
+          "xy": [
+            1.4668618102099682,
+            0.8718135386762722
+          ],
+          "zGap": -0.0487996600596311,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 182,
+          "p": 0,
+          "q": 0,
+          "t": 0.9202789615602952,
+          "u": 0.10904819674748942,
+          "xy": [
+            1.6308331716090223,
+            0.872076593234862
+          ],
+          "zGap": -0.04815964780398163,
+          "sign": 1
+        },
+        {
+          "i": 176,
+          "j": 188,
+          "p": 0,
+          "q": 0,
+          "t": 0.91003417378781,
+          "u": 0.5023833571544541,
+          "xy": [
+            1.694050450191236,
+            0.7253232585930764
+          ],
+          "zGap": 0.0015671502834514808,
+          "sign": 1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 17,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.8114079705364371,
+          "u": 0.11694889902331795,
+          "xy": [
+            0.08287466600093947,
+            0.7838606116547662
+          ],
+          "zGap": -0.10557471719845664,
+          "sign": 1
+        },
+        {
+          "i": 19,
+          "j": 7,
+          "p": 0,
+          "q": 0,
+          "t": 0.37968790581268275,
+          "u": 0.35345459503677745,
+          "xy": [
+            0.10414430560296012,
+            0.8129404684800144
+          ],
+          "zGap": -0.12009193919736356,
+          "sign": -1
+        },
+        {
+          "i": 28,
+          "j": 40,
+          "p": 0,
+          "q": 0,
+          "t": 0.49729850496031325,
+          "u": 0.5750567000459466,
+          "xy": [
+            0.33777989524496715,
+            0.812783942497624
+          ],
+          "zGap": -0.11996892146745104,
+          "sign": 1
+        },
+        {
+          "i": 30,
+          "j": 41,
+          "p": 0,
+          "q": 0,
+          "t": 0.28712331815765996,
+          "u": 0.9429344699025155,
+          "xy": [
+            0.3607150554703164,
+            0.7802171351548657
+          ],
+          "zGap": -0.10365405333773642,
+          "sign": -1
+        },
+        {
+          "i": 61,
+          "j": 49,
+          "p": 0,
+          "q": 0,
+          "t": 0.2868250180518821,
+          "u": 0.9557468375195881,
+          "xy": [
+            0.547900784346406,
+            0.7264765636632116
+          ],
+          "zGap": 0.10454175527277759,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 54,
+          "p": 0,
+          "q": 0,
+          "t": 0.6294669091227133,
+          "u": 0.274389555257351,
+          "xy": [
+            0.5959001537072068,
+            0.87785651960913
+          ],
+          "zGap": -0.08796853655491689,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 117,
+          "p": 0,
+          "q": 0,
+          "t": 0.345413672999294,
+          "u": 0.2627479043241453,
+          "xy": [
+            1.0267642013344356,
+            1.0737196341560253
+          ],
+          "zGap": 0.26683185412635707,
+          "sign": -1
+        },
+        {
+          "i": 121,
+          "j": 121,
+          "p": 0,
+          "q": 0,
+          "t": 0.6925058920800062,
+          "u": 0.6847059059825814,
+          "xy": [
+            1.1590856103064222,
+            1.0960535660726005
+          ],
+          "zGap": 0.26684296944273084,
+          "sign": 1
+        },
+        {
+          "i": 162,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.3909482355202072,
+          "u": 0.7405869348916078,
+          "xy": [
+            1.4170330150573498,
+            0.7955871785860459
+          ],
+          "zGap": -0.1075937076982334,
+          "sign": 1
+        },
+        {
+          "i": 163,
+          "j": 151,
+          "p": 0,
+          "q": 0,
+          "t": 0.0758243508649298,
+          "u": 0.3137906932758239,
+          "xy": [
+            1.426646507479063,
+            0.8090946582031767
+          ],
+          "zGap": -0.1152378754304578,
+          "sign": -1
+        },
+        {
+          "i": 172,
+          "j": 184,
+          "p": 0,
+          "q": 0,
+          "t": 0.46810339482374624,
+          "u": 0.5980360622561853,
+          "xy": [
+            1.6630378648690676,
+            0.8144395554145127
+          ],
+          "zGap": -0.117373907261273,
+          "sign": 1
+        },
+        {
+          "i": 174,
+          "j": 186,
+          "p": 0,
+          "q": 0,
+          "t": 0.2909460634454003,
+          "u": 0.01749310827667146,
+          "xy": [
+            1.687625710141985,
+            0.7811291868288812
+          ],
+          "zGap": -0.1037513381258268,
+          "sign": -1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-3:main:yarn-1793283489150",
+        "yarnB": "feed-4:plating:yarn-1793283489292",
+        "before": -2,
+        "after": 0,
+        "delta": 2,
+        "crossingsBefore": 14,
+        "crossingsAfter": 20,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908599105,
+            "minAbsZGapMm": 0.0014935182336510006
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382999952,
+            "minAbsZGapMm": 0.10505494218694203
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129658347390307,
+            "minAbsZGapMm": 0.0014935194679665947
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.02219145674084555,
+            "minAbsZGapMm": 0.10505494284444064
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129651469807894,
+            "minAbsZGapMm": 0.0014935169993354064
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191288025154354,
+            "minAbsZGapMm": 0.10505494152944342
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908599105,
+            "minAbsZGapMm": 0.0014935182336510006
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382999952,
+            "minAbsZGapMm": 0.10505494218694203
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908599313,
+            "minAbsZGapMm": 0.0014935182336510006
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382999952,
+            "minAbsZGapMm": 0.10505494218694203
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908599313,
+            "minAbsZGapMm": 0.0014935182336510006
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372383009722,
+            "minAbsZGapMm": 0.10505494218694203
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 15,
+          "j": 3,
+          "p": 0,
+          "q": 0,
+          "t": 0.12038667141055705,
+          "u": 0.50061034053514,
+          "xy": [
+            0.07593373349758056,
+            0.9501227325435626
+          ],
+          "zGap": 0.0015375511801180922,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 9,
+          "p": 0,
+          "q": 0,
+          "t": 0.12042359790662732,
+          "u": 0.8795239311684949,
+          "xy": [
+            0.1391371727716871,
+            1.0966249746642067
+          ],
+          "zGap": -0.048352641945262405,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 38,
+          "p": 0,
+          "q": 0,
+          "t": 0.8697562592763214,
+          "u": 0.03129654908599105,
+          "xy": [
+            0.3030783756904367,
+            1.0967488686476052
+          ],
+          "zGap": -0.048605736993129506,
+          "sign": 1
+        },
+        {
+          "i": 32,
+          "j": 44,
+          "p": 0,
+          "q": 0,
+          "t": 0.7548556662919359,
+          "u": 0.10979396826136592,
+          "xy": [
+            0.3673000475985164,
+            0.9527430725924437
+          ],
+          "zGap": -0.02244518711499504,
+          "sign": -1
+        },
+        {
+          "i": 62,
+          "j": 60,
+          "p": 0,
+          "q": 0,
+          "t": 0.4521224546933808,
+          "u": 0.45375326334515304,
+          "xy": [
+            0.5344629626509203,
+            1.2279022754735465
+          ],
+          "zGap": 0.3319011188228449,
+          "sign": -1
+        },
+        {
+          "i": 81,
+          "j": 83,
+          "p": 0,
+          "q": 0,
+          "t": 0.5198171593435796,
+          "u": 0.5462856472354706,
+          "xy": [
+            0.7929708607057,
+            1.2279009653209323
+          ],
+          "zGap": 0.33190079204477313,
+          "sign": 1
+        },
+        {
+          "i": 114,
+          "j": 101,
+          "p": 0,
+          "q": 0,
+          "t": 0.3538327550035911,
+          "u": 0.7107761895614573,
+          "xy": [
+            0.9917382557160773,
+            0.9919044273339503
+          ],
+          "zGap": -0.4312252497390351,
+          "sign": 1
+        },
+        {
+          "i": 117,
+          "j": 105,
+          "p": 0,
+          "q": 0,
+          "t": 0.5004105050672376,
+          "u": 0.44649065380226327,
+          "xy": [
+            1.028248784399392,
+            1.0857816259373554
+          ],
+          "zGap": -0.4160909100223764,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 134,
+          "p": 0,
+          "q": 0,
+          "t": 0.49357696399913553,
+          "u": 0.6480885783895218,
+          "xy": [
+            1.1839874257375134,
+            1.0859070172984262
+          ],
+          "zGap": -0.41620483860064084,
+          "sign": 1
+        },
+        {
+          "i": 125,
+          "j": 138,
+          "p": 0,
+          "q": 0,
+          "t": 0.7674286346282009,
+          "u": 0.6371942384576165,
+          "xy": [
+            1.2212277654411385,
+            0.9879251646451123
+          ],
+          "zGap": -0.4172085358562056,
+          "sign": -1
+        },
+        {
+          "i": 159,
+          "j": 147,
+          "p": 0,
+          "q": 0,
+          "t": 0.17458641384729004,
+          "u": 0.5138976493294823,
+          "xy": [
+            1.4034774566365482,
+            0.9502430122513361
+          ],
+          "zGap": 0.0014935182336510006,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 153,
+          "p": 0,
+          "q": 0,
+          "t": 0.1652119458494342,
+          "u": 0.8899261808973645,
+          "xy": [
+            1.4666827632153463,
+            1.0964831695550994
+          ],
+          "zGap": -0.048600565723346104,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 182,
+          "p": 0,
+          "q": 0,
+          "t": 0.9116391541980778,
+          "u": 0.09532092505424393,
+          "xy": [
+            1.630780693138238,
+            1.0967842002716706
+          ],
+          "zGap": -0.04823470325736218,
+          "sign": 1
+        },
+        {
+          "i": 176,
+          "j": 188,
+          "p": 0,
+          "q": 0,
+          "t": 0.9047753170639409,
+          "u": 0.495885873659542,
+          "xy": [
+            1.6940368725862336,
+            0.9500564812695327
+          ],
+          "zGap": 0.0015622070297189664,
+          "sign": 1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 17,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.8611444786156182,
+          "u": 0.22915522726349022,
+          "xy": [
+            0.08553709256439228,
+            1.0115232393895146
+          ],
+          "zGap": -0.10693410850192085,
+          "sign": 1
+        },
+        {
+          "i": 19,
+          "j": 7,
+          "p": 0,
+          "q": 0,
+          "t": 0.23525669327774196,
+          "u": 0.3606964755823591,
+          "xy": [
+            0.10566259488561516,
+            1.0377219678567748
+          ],
+          "zGap": -0.12010992425495234,
+          "sign": -1
+        },
+        {
+          "i": 28,
+          "j": 40,
+          "p": 0,
+          "q": 0,
+          "t": 0.6132014450585732,
+          "u": 0.3471906791350682,
+          "xy": [
+            0.33348297240995434,
+            1.0404366836705534
+          ],
+          "zGap": -0.11879438374283054,
+          "sign": 1
+        },
+        {
+          "i": 30,
+          "j": 41,
+          "p": 0,
+          "q": 0,
+          "t": 0.2710459410866034,
+          "u": 0.6761001085624359,
+          "xy": [
+            0.3562505243113315,
+            1.0094564813450622
+          ],
+          "zGap": -0.10557997816367347,
+          "sign": -1
+        },
+        {
+          "i": 62,
+          "j": 61,
+          "p": 0,
+          "q": 0,
+          "t": 0.977808627617,
+          "u": 0.19955550929707083,
+          "xy": [
+            0.56075894625568,
+            1.2513321165521178
+          ],
+          "zGap": 0.3253405460591487,
+          "sign": -1
+        },
+        {
+          "i": 64,
+          "j": 62,
+          "p": 0,
+          "q": 0,
+          "t": 0.2870775529022036,
+          "u": 0.5574882041138736,
+          "xy": [
+            0.5630364252278864,
+            1.2984752118669698
+          ],
+          "zGap": 0.2925289689006778,
+          "sign": 1
+        },
+        {
+          "i": 66,
+          "j": 64,
+          "p": 0,
+          "q": 0,
+          "t": 0.2672549312745152,
+          "u": 0.758343451749024,
+          "xy": [
+            0.5545024216464873,
+            1.3744365449646319
+          ],
+          "zGap": 0.256543427841744,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 67,
+          "p": 0,
+          "q": 0,
+          "t": 0.28960499990585514,
+          "u": 0.8347514172030294,
+          "xy": [
+            0.5573049372257164,
+            1.4806332513960936
+          ],
+          "zGap": 0.25747596760988295,
+          "sign": 1
+        },
+        {
+          "i": 74,
+          "j": 76,
+          "p": 0,
+          "q": 0,
+          "t": 0.8007478097465041,
+          "u": 0.15781726979907704,
+          "xy": [
+            0.7705857256960575,
+            1.480927953964223
+          ],
+          "zGap": 0.25515154203041623,
+          "sign": -1
+        },
+        {
+          "i": 77,
+          "j": 79,
+          "p": 0,
+          "q": 0,
+          "t": 0.7323024976839587,
+          "u": 0.41437415191701193,
+          "xy": [
+            0.7719175166919746,
+            1.3685872923604574
+          ],
+          "zGap": 0.2497240136036885,
+          "sign": 1
+        },
+        {
+          "i": 79,
+          "j": 81,
+          "p": 0,
+          "q": 0,
+          "t": 0.5561685742730786,
+          "u": 0.41274656421498973,
+          "xy": [
+            0.7639653241410707,
+            1.2996985667851144
+          ],
+          "zGap": 0.2851965174633529,
+          "sign": -1
+        },
+        {
+          "i": 80,
+          "j": 82,
+          "p": 0,
+          "q": 0,
+          "t": 0.3784093341540975,
+          "u": 0.23543836569350257,
+          "xy": [
+            0.7642431620052323,
+            1.2711001856983244
+          ],
+          "zGap": 0.3070695545256827,
+          "sign": 1
+        },
+        {
+          "i": 113,
+          "j": 101,
+          "p": 0,
+          "q": 0,
+          "t": 0.8378977482360633,
+          "u": 0.5771974931578239,
+          "xy": [
+            0.9852496960949373,
+            0.9753715314887309
+          ],
+          "zGap": -0.4420825375204273,
+          "sign": 1
+        },
+        {
+          "i": 116,
+          "j": 104,
+          "p": 0,
+          "q": 0,
+          "t": 0.3578735573807609,
+          "u": 0.5353074444531639,
+          "xy": [
+            1.0105560090305872,
+            1.055154520963707
+          ],
+          "zGap": -0.42992256089978265,
+          "sign": -1
+        },
+        {
+          "i": 123,
+          "j": 135,
+          "p": 0,
+          "q": 0,
+          "t": 0.4707536741343425,
+          "u": 0.5482780697882004,
+          "xy": [
+            1.1991288124604347,
+            1.0590058375649904
+          ],
+          "zGap": -0.4293932074645465,
+          "sign": 1
+        },
+        {
+          "i": 126,
+          "j": 138,
+          "p": 0,
+          "q": 0,
+          "t": 0.1772074442355084,
+          "u": 0.7775871519355066,
+          "xy": [
+            1.2277238205633796,
+            0.9738538388442823
+          ],
+          "zGap": -0.43566162080988535,
+          "sign": -1
+        },
+        {
+          "i": 162,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.4856035908311405,
+          "u": 0.4715106038140744,
+          "xy": [
+            1.4174131904695149,
+            1.0185871371147324
+          ],
+          "zGap": -0.11358808137345378,
+          "sign": 1
+        },
+        {
+          "i": 163,
+          "j": 151,
+          "p": 0,
+          "q": 0,
+          "t": 0.2632515204995433,
+          "u": 0.12153213696626433,
+          "xy": [
+            1.4289483889426793,
+            1.0336842494365965
+          ],
+          "zGap": -0.121527219773755,
+          "sign": -1
+        },
+        {
+          "i": 172,
+          "j": 184,
+          "p": 0,
+          "q": 0,
+          "t": 0.6464027241371645,
+          "u": 0.7375494980359771,
+          "xy": [
+            1.6673853510869143,
+            1.0360577856964146
+          ],
+          "zGap": -0.12073217022498217,
+          "sign": 1
+        },
+        {
+          "i": 174,
+          "j": 185,
+          "p": 0,
+          "q": 0,
+          "t": 0.21437127536895406,
+          "u": 0.9308792952414513,
+          "xy": [
+            1.6879343529674489,
+            1.0078642573697618
+          ],
+          "zGap": -0.10505494218694203,
+          "sign": -1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-4:main:yarn-1793283489150",
+        "yarnB": "feed-5:plating:yarn-1793283489292",
+        "before": 0,
+        "after": -2,
+        "delta": -2,
+        "crossingsBefore": 18,
+        "crossingsAfter": 12,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606178254,
+            "minAbsZGapMm": 0.0015381814405864697
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276664403,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890398558759061,
+            "minAbsZGapMm": 0.0015381798110841727
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749308930825475,
+            "minAbsZGapMm": 0.08796853646090536
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.00989042172580944,
+            "minAbsZGapMm": 0.0015381802018363255
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493127245074028,
+            "minAbsZGapMm": 0.08796853664892841
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606178254,
+            "minAbsZGapMm": 0.0015381814405864697
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276664403,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606178254,
+            "minAbsZGapMm": 0.0015381814405864697
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276664403,
+            "minAbsZGapMm": 0.08796853655491688
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606193686,
+            "minAbsZGapMm": 0.0015381814405864697
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276664403,
+            "minAbsZGapMm": 0.08796853655491688
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 14,
+          "j": 2,
+          "p": 0,
+          "q": 0,
+          "t": 0.912818124223609,
+          "u": 0.2514026460943507,
+          "xy": [
+            0.07733748804655077,
+            1.171431090900715
+          ],
+          "zGap": 0.006751173245130845,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.5287150386073675,
+          "u": 0.34629232672776356,
+          "xy": [
+            0.15117520469969903,
+            1.3270289251973968
+          ],
+          "zGap": -0.070815406780799,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 41,
+          "p": 0,
+          "q": 0,
+          "t": 0.37847459505306263,
+          "u": 0.6258364786021026,
+          "xy": [
+            0.2913474832666379,
+            1.3270261076647294
+          ],
+          "zGap": -0.07081713853759253,
+          "sign": 1
+        },
+        {
+          "i": 32,
+          "j": 45,
+          "p": 0,
+          "q": 0,
+          "t": 0.6323604813678821,
+          "u": 0.4512115501983952,
+          "xy": [
+            0.36761556228459175,
+            1.1787252543177351
+          ],
+          "zGap": -0.024986043320481266,
+          "sign": -1
+        },
+        {
+          "i": 68,
+          "j": 68,
+          "p": 0,
+          "q": 0,
+          "t": 0.9137242606738379,
+          "u": 0.7912434197876735,
+          "xy": [
+            0.5702383099513033,
+            1.518499507835148
+          ],
+          "zGap": 0.2687289773359054,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 68,
+          "p": 0,
+          "q": 0,
+          "t": 0.00989048060618904,
+          "u": 0.8916968992337132,
+          "xy": [
+            0.5715782297757143,
+            1.5215234866267981
+          ],
+          "zGap": 0.26851116671052394,
+          "sign": 1
+        },
+        {
+          "i": 69,
+          "j": 69,
+          "p": 0,
+          "q": 0,
+          "t": 0.5814256884921497,
+          "u": 0.4996209779943273,
+          "xy": [
+            0.5857507949375711,
+            1.5352033625937056
+          ],
+          "zGap": 0.26791663764669515,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 74,
+          "p": 0,
+          "q": 0,
+          "t": 0.4185743115077317,
+          "u": 0.5003790220055723,
+          "xy": [
+            0.7416828333810105,
+            1.5352033625937076
+          ],
+          "zGap": 0.26791663764669515,
+          "sign": 1
+        },
+        {
+          "i": 74,
+          "j": 75,
+          "p": 0,
+          "q": 0,
+          "t": 0.9901095193938217,
+          "u": 0.10830310076633118,
+          "xy": [
+            0.7558553985428703,
+            1.5215234866267966
+          ],
+          "zGap": 0.2685111667105241,
+          "sign": -1
+        },
+        {
+          "i": 75,
+          "j": 75,
+          "p": 0,
+          "q": 0,
+          "t": 0.0862757393260454,
+          "u": 0.20875658021223842,
+          "xy": [
+            0.7571953183672794,
+            1.5184995078351506
+          ],
+          "zGap": 0.2687289773359053,
+          "sign": 1
+        },
+        {
+          "i": 111,
+          "j": 100,
+          "p": 0,
+          "q": 0,
+          "t": 0.5504581358521393,
+          "u": 0.020189829022350086,
+          "xy": [
+            0.9586091839112855,
+            1.1824912142809498
+          ],
+          "zGap": -0.03247143195862082,
+          "sign": 1
+        },
+        {
+          "i": 117,
+          "j": 105,
+          "p": 0,
+          "q": 0,
+          "t": 0.18051790571435214,
+          "u": 0.9470628421965789,
+          "xy": [
+            1.0243839341037733,
+            1.3212517409234636
+          ],
+          "zGap": -0.04879966005963072,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 134,
+          "p": 0,
+          "q": 0,
+          "t": 0.9202789615602734,
+          "u": 0.10904819674750946,
+          "xy": [
+            1.1883552955028274,
+            1.321514795482053
+          ],
+          "zGap": -0.048159647803982,
+          "sign": 1
+        },
+        {
+          "i": 128,
+          "j": 140,
+          "p": 0,
+          "q": 0,
+          "t": 0.9100341737878168,
+          "u": 0.502383357154471,
+          "xy": [
+            1.251572574085041,
+            1.1747614608402677
+          ],
+          "zGap": 0.001567150283451564,
+          "sign": 1
+        },
+        {
+          "i": 159,
+          "j": 147,
+          "p": 0,
+          "q": 0,
+          "t": 0.12034713342627464,
+          "u": 0.50754543994536,
+          "xy": [
+            1.4033676013762773,
+            1.1748410032334857
+          ],
+          "zGap": 0.0015381814405867542,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 153,
+          "p": 0,
+          "q": 0,
+          "t": 0.12219878148922383,
+          "u": 0.8979733515288809,
+          "xy": [
+            1.4666182219614021,
+            1.321366472057328
+          ],
+          "zGap": -0.04839846691683028,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 182,
+          "p": 0,
+          "q": 0,
+          "t": 0.8778012185107941,
+          "u": 0.10202664847117139,
+          "xy": [
+            1.6307269107819609,
+            1.321366472057328
+          ],
+          "zGap": -0.048398466916830196,
+          "sign": 1
+        },
+        {
+          "i": 176,
+          "j": 188,
+          "p": 0,
+          "q": 0,
+          "t": 0.8796528665737131,
+          "u": 0.4924545600546569,
+          "xy": [
+            1.6939775313670855,
+            1.1748410032334857
+          ],
+          "zGap": 0.0015381814405864697,
+          "sign": 1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 13,
+          "j": 1,
+          "p": 0,
+          "q": 0,
+          "t": 0.28682501805187877,
+          "u": 0.9557468375195899,
+          "xy": [
+            0.10542290824021144,
+            1.1759147659104026
+          ],
+          "zGap": 0.10454175527277765,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 6,
+          "p": 0,
+          "q": 0,
+          "t": 0.6294669091227133,
+          "u": 0.274389555257351,
+          "xy": [
+            0.15342227760101226,
+            1.327294721856321
+          ],
+          "zGap": -0.08796853655491689,
+          "sign": -1
+        },
+        {
+          "i": 69,
+          "j": 69,
+          "p": 0,
+          "q": 0,
+          "t": 0.345413672999294,
+          "u": 0.2627479043241453,
+          "xy": [
+            0.584286325228241,
+            1.5231578364032163
+          ],
+          "zGap": 0.26683185412635707,
+          "sign": -1
+        },
+        {
+          "i": 73,
+          "j": 73,
+          "p": 0,
+          "q": 0,
+          "t": 0.6925058920799854,
+          "u": 0.6847059059825605,
+          "xy": [
+            0.7166077342002269,
+            1.545491768319792
+          ],
+          "zGap": 0.26684296944273084,
+          "sign": 1
+        },
+        {
+          "i": 114,
+          "j": 102,
+          "p": 0,
+          "q": 0,
+          "t": 0.3909482355201932,
+          "u": 0.7405869348915947,
+          "xy": [
+            0.974555138951155,
+            1.2450253808332366
+          ],
+          "zGap": -0.10759370769823316,
+          "sign": 1
+        },
+        {
+          "i": 115,
+          "j": 103,
+          "p": 0,
+          "q": 0,
+          "t": 0.0758243508649298,
+          "u": 0.3137906932758239,
+          "xy": [
+            0.9841686313728687,
+            1.2585328604503678
+          ],
+          "zGap": -0.1152378754304578,
+          "sign": -1
+        },
+        {
+          "i": 124,
+          "j": 136,
+          "p": 0,
+          "q": 0,
+          "t": 0.46810339482374824,
+          "u": 0.5980360622561903,
+          "xy": [
+            1.220559988762873,
+            1.2638777576617037
+          ],
+          "zGap": -0.11737390726127303,
+          "sign": 1
+        },
+        {
+          "i": 126,
+          "j": 138,
+          "p": 0,
+          "q": 0,
+          "t": 0.2909460634453944,
+          "u": 0.017493108276664403,
+          "xy": [
+            1.2451478340357904,
+            1.2305673890760724
+          ],
+          "zGap": -0.10375133812582694,
+          "sign": -1
+        },
+        {
+          "i": 161,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.8114079705364428,
+          "u": 0.11694889902332235,
+          "xy": [
+            1.4103082943195235,
+            1.2332988139019572
+          ],
+          "zGap": -0.10557471719845671,
+          "sign": 1
+        },
+        {
+          "i": 163,
+          "j": 151,
+          "p": 0,
+          "q": 0,
+          "t": 0.3796879058126836,
+          "u": 0.35345459503677434,
+          "xy": [
+            1.4315779339215442,
+            1.2623786707272053
+          ],
+          "zGap": -0.1200919391973636,
+          "sign": -1
+        },
+        {
+          "i": 172,
+          "j": 184,
+          "p": 0,
+          "q": 0,
+          "t": 0.49729850496031996,
+          "u": 0.5750567000459518,
+          "xy": [
+            1.6652135235635512,
+            1.2622221447448148
+          ],
+          "zGap": -0.11996892146745106,
+          "sign": 1
+        },
+        {
+          "i": 174,
+          "j": 185,
+          "p": 0,
+          "q": 0,
+          "t": 0.2871233181576568,
+          "u": 0.9429344699025096,
+          "xy": [
+            1.6881486837889004,
+            1.229655337402057
+          ],
+          "zGap": -0.10365405333773647,
+          "sign": -1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-5:main:yarn-1793283489150",
+        "yarnB": "feed-6:plating:yarn-1793283489292",
+        "before": -2,
+        "after": 0,
+        "delta": 2,
+        "crossingsBefore": 14,
+        "crossingsAfter": 20,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908596432,
+            "minAbsZGapMm": 0.0014935182336506536
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382999952,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129658347387742,
+            "minAbsZGapMm": 0.0014935194679661437
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191456740847992,
+            "minAbsZGapMm": 0.10505494284444061
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129651469805121,
+            "minAbsZGapMm": 0.0014935169993351566
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191288025151912,
+            "minAbsZGapMm": 0.10505494152944339
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908596432,
+            "minAbsZGapMm": 0.0014935182336506536
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382999952,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908596432,
+            "minAbsZGapMm": 0.0014935182336506536
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": -2,
+            "count": 14,
+            "minEndpointParameter": 0.03129654908596432,
+            "minAbsZGapMm": 0.0014935182336508063
+          },
+          "after": {
+            "sum": 0,
+            "count": 20,
+            "minEndpointParameter": 0.022191372382990182,
+            "minAbsZGapMm": 0.105054942186942
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 14,
+          "j": 12,
+          "p": 0,
+          "q": 0,
+          "t": 0.45212245469338286,
+          "u": 0.4537532633451473,
+          "xy": [
+            0.0919850865447257,
+            1.6773404777207375
+          ],
+          "zGap": 0.3319011188228449,
+          "sign": -1
+        },
+        {
+          "i": 33,
+          "j": 35,
+          "p": 0,
+          "q": 0,
+          "t": 0.5198171593436048,
+          "u": 0.5462856472354797,
+          "xy": [
+            0.3504929845995054,
+            1.6773391675681235
+          ],
+          "zGap": 0.3319007920447731,
+          "sign": 1
+        },
+        {
+          "i": 66,
+          "j": 53,
+          "p": 0,
+          "q": 0,
+          "t": 0.35383275500355615,
+          "u": 0.71077618956144,
+          "xy": [
+            0.5492603796098825,
+            1.441342629581141
+          ],
+          "zGap": -0.431225249739035,
+          "sign": 1
+        },
+        {
+          "i": 69,
+          "j": 57,
+          "p": 0,
+          "q": 0,
+          "t": 0.5004105050672081,
+          "u": 0.44649065380227565,
+          "xy": [
+            0.585770908293197,
+            1.5352198281845462
+          ],
+          "zGap": -0.4160909100223761,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 86,
+          "p": 0,
+          "q": 0,
+          "t": 0.49357696399912776,
+          "u": 0.6480885783894968,
+          "xy": [
+            0.741509549631319,
+            1.5353452195456172
+          ],
+          "zGap": -0.4162048386006405,
+          "sign": 1
+        },
+        {
+          "i": 77,
+          "j": 90,
+          "p": 0,
+          "q": 0,
+          "t": 0.767428634628191,
+          "u": 0.6371942384576272,
+          "xy": [
+            0.7787498893349442,
+            1.4373633668923025
+          ],
+          "zGap": -0.4172085358562053,
+          "sign": -1
+        },
+        {
+          "i": 111,
+          "j": 99,
+          "p": 0,
+          "q": 0,
+          "t": 0.17458641384730172,
+          "u": 0.5138976493294929,
+          "xy": [
+            0.9609995805303537,
+            1.3996812144985273
+          ],
+          "zGap": 0.0014935182336506536,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 105,
+          "p": 0,
+          "q": 0,
+          "t": 0.16521194584944496,
+          "u": 0.8899261808973611,
+          "xy": [
+            1.0242048871091516,
+            1.5459213718022904
+          ],
+          "zGap": -0.04860056572334592,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 134,
+          "p": 0,
+          "q": 0,
+          "t": 0.9116391541980678,
+          "u": 0.09532092505427253,
+          "xy": [
+            1.188302817032043,
+            1.5462224025188616
+          ],
+          "zGap": -0.04823470325736213,
+          "sign": 1
+        },
+        {
+          "i": 128,
+          "j": 140,
+          "p": 0,
+          "q": 0,
+          "t": 0.9047753170639535,
+          "u": 0.4958858736595312,
+          "xy": [
+            1.2515589964800389,
+            1.399494683516724
+          ],
+          "zGap": 0.0015622070297185084,
+          "sign": 1
+        },
+        {
+          "i": 159,
+          "j": 147,
+          "p": 0,
+          "q": 0,
+          "t": 0.12038667141059654,
+          "u": 0.5006103405351581,
+          "xy": [
+            1.4033673618161648,
+            1.3995609347907538
+          ],
+          "zGap": 0.0015375511801180922,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 153,
+          "p": 0,
+          "q": 0,
+          "t": 0.12042359790667455,
+          "u": 0.8795239311684941,
+          "xy": [
+            1.4665708010902714,
+            1.5460631769113975
+          ],
+          "zGap": -0.04835264194526247,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 182,
+          "p": 0,
+          "q": 0,
+          "t": 0.8697562592763332,
+          "u": 0.03129654908596432,
+          "xy": [
+            1.6305120040090206,
+            1.5461870708947965
+          ],
+          "zGap": -0.04860573699312967,
+          "sign": 1
+        },
+        {
+          "i": 176,
+          "j": 188,
+          "p": 0,
+          "q": 0,
+          "t": 0.7548556662919416,
+          "u": 0.10979396826128725,
+          "xy": [
+            1.6947336759171003,
+            1.402181274839635
+          ],
+          "zGap": -0.02244518711499522,
+          "sign": -1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 14,
+          "j": 13,
+          "p": 0,
+          "q": 0,
+          "t": 0.977808627617,
+          "u": 0.19955550929707083,
+          "xy": [
+            0.11828107014948536,
+            1.7007703187993088
+          ],
+          "zGap": 0.3253405460591487,
+          "sign": -1
+        },
+        {
+          "i": 16,
+          "j": 14,
+          "p": 0,
+          "q": 0,
+          "t": 0.28707755290220294,
+          "u": 0.5574882041138765,
+          "xy": [
+            0.12055854912169182,
+            1.7479134141141608
+          ],
+          "zGap": 0.29252896890067787,
+          "sign": 1
+        },
+        {
+          "i": 18,
+          "j": 16,
+          "p": 0,
+          "q": 0,
+          "t": 0.26725493127451694,
+          "u": 0.7583434517490308,
+          "xy": [
+            0.11202454554029266,
+            1.8238747472118229
+          ],
+          "zGap": 0.256543427841744,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 19,
+          "p": 0,
+          "q": 0,
+          "t": 0.28960499990585514,
+          "u": 0.8347514172030294,
+          "xy": [
+            0.1148270611195218,
+            1.9300714536432846
+          ],
+          "zGap": 0.25747596760988295,
+          "sign": 1
+        },
+        {
+          "i": 26,
+          "j": 28,
+          "p": 0,
+          "q": 0,
+          "t": 0.8007478097465052,
+          "u": 0.15781726979908314,
+          "xy": [
+            0.328107849589863,
+            1.930366156211414
+          ],
+          "zGap": 0.25515154203041623,
+          "sign": -1
+        },
+        {
+          "i": 29,
+          "j": 31,
+          "p": 0,
+          "q": 0,
+          "t": 0.7323024976839587,
+          "u": 0.41437415191701193,
+          "xy": [
+            0.32943964058578007,
+            1.8180254946076484
+          ],
+          "zGap": 0.2497240136036885,
+          "sign": 1
+        },
+        {
+          "i": 31,
+          "j": 33,
+          "p": 0,
+          "q": 0,
+          "t": 0.5561685742730786,
+          "u": 0.41274656421498973,
+          "xy": [
+            0.32148744803487606,
+            1.7491367690323054
+          ],
+          "zGap": 0.2851965174633529,
+          "sign": -1
+        },
+        {
+          "i": 32,
+          "j": 34,
+          "p": 0,
+          "q": 0,
+          "t": 0.3784093341540975,
+          "u": 0.23543836569350257,
+          "xy": [
+            0.32176528589903775,
+            1.7205383879455154
+          ],
+          "zGap": 0.3070695545256827,
+          "sign": 1
+        },
+        {
+          "i": 65,
+          "j": 53,
+          "p": 0,
+          "q": 0,
+          "t": 0.8378977482360652,
+          "u": 0.577197493157831,
+          "xy": [
+            0.5427718199887427,
+            1.424809733735922
+          ],
+          "zGap": -0.4420825375204273,
+          "sign": 1
+        },
+        {
+          "i": 68,
+          "j": 56,
+          "p": 0,
+          "q": 0,
+          "t": 0.3578735573807575,
+          "u": 0.5353074444531604,
+          "xy": [
+            0.5680781329243926,
+            1.504592723210898
+          ],
+          "zGap": -0.42992256089978265,
+          "sign": -1
+        },
+        {
+          "i": 75,
+          "j": 87,
+          "p": 0,
+          "q": 0,
+          "t": 0.4707536741343447,
+          "u": 0.5482780697882029,
+          "xy": [
+            0.7566509363542402,
+            1.5084440398121814
+          ],
+          "zGap": -0.4293932074645465,
+          "sign": 1
+        },
+        {
+          "i": 78,
+          "j": 90,
+          "p": 0,
+          "q": 0,
+          "t": 0.17720744423551354,
+          "u": 0.7775871519355101,
+          "xy": [
+            0.785245944457185,
+            1.4232920410914731
+          ],
+          "zGap": -0.43566162080988535,
+          "sign": -1
+        },
+        {
+          "i": 114,
+          "j": 102,
+          "p": 0,
+          "q": 0,
+          "t": 0.4856035908311427,
+          "u": 0.47151060381408155,
+          "xy": [
+            0.9749353143633204,
+            1.4680253393619236
+          ],
+          "zGap": -0.11358808137345382,
+          "sign": 1
+        },
+        {
+          "i": 115,
+          "j": 103,
+          "p": 0,
+          "q": 0,
+          "t": 0.26325152049953876,
+          "u": 0.12153213696626188,
+          "xy": [
+            0.9864705128364846,
+            1.4831224516837875
+          ],
+          "zGap": -0.121527219773755,
+          "sign": -1
+        },
+        {
+          "i": 124,
+          "j": 136,
+          "p": 0,
+          "q": 0,
+          "t": 0.6464027241371606,
+          "u": 0.7375494980359757,
+          "xy": [
+            1.2249074749807196,
+            1.4854959879436056
+          ],
+          "zGap": -0.12073217022498217,
+          "sign": 1
+        },
+        {
+          "i": 126,
+          "j": 137,
+          "p": 0,
+          "q": 0,
+          "t": 0.2143712753689556,
+          "u": 0.9308792952414524,
+          "xy": [
+            1.2454564768612542,
+            1.4573024596169528
+          ],
+          "zGap": -0.105054942186942,
+          "sign": -1
+        },
+        {
+          "i": 161,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.8611444786156217,
+          "u": 0.22915522726349333,
+          "xy": [
+            1.4129707208829763,
+            1.4609614416367058
+          ],
+          "zGap": -0.10693410850192091,
+          "sign": 1
+        },
+        {
+          "i": 163,
+          "j": 151,
+          "p": 0,
+          "q": 0,
+          "t": 0.2352566932777417,
+          "u": 0.3606964755823624,
+          "xy": [
+            1.4330962232041993,
+            1.4871601701039658
+          ],
+          "zGap": -0.12010992425495232,
+          "sign": -1
+        },
+        {
+          "i": 172,
+          "j": 184,
+          "p": 0,
+          "q": 0,
+          "t": 0.6132014450585674,
+          "u": 0.34719067913506535,
+          "xy": [
+            1.6609166007285383,
+            1.4898748859177444
+          ],
+          "zGap": -0.11879438374283054,
+          "sign": 1
+        },
+        {
+          "i": 174,
+          "j": 185,
+          "p": 0,
+          "q": 0,
+          "t": 0.27104594108660046,
+          "u": 0.6761001085624333,
+          "xy": [
+            1.6836841526299156,
+            1.4588946835922534
+          ],
+          "zGap": -0.10557997816367352,
+          "sign": -1
+        }
+      ]
+    },
+    {
+      "pair": {
+        "yarnA": "feed-6:main:yarn-1793283489150",
+        "yarnB": "feed-7:plating:yarn-1793283489292",
+        "before": 0,
+        "after": -2,
+        "delta": -2,
+        "crossingsBefore": 18,
+        "crossingsAfter": 12,
+        "unresolvedBefore": 0,
+        "unresolvedAfter": 0,
+        "pass": false
+      },
+      "variants": [
+        {
+          "option": {},
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606177957,
+            "minAbsZGapMm": 0.0015381814405864488
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276669573,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": 1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890398558766389,
+            "minAbsZGapMm": 0.001538179811084145
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749308930826299,
+            "minAbsZGapMm": 0.08796853646090536
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "epsilon": -1e-9
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890421725796577,
+            "minAbsZGapMm": 0.0015381802018361937
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749312724507617,
+            "minAbsZGapMm": 0.08796853664892842
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "range": 2
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.009890480606177957,
+            "minAbsZGapMm": 0.0015381814405864488
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276669573,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 37
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.00989048060616926,
+            "minAbsZGapMm": 0.0015381814405864488
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.017493108276669573,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        },
+        {
+          "option": {
+            "cut": 100
+          },
+          "before": {
+            "sum": 0,
+            "count": 18,
+            "minEndpointParameter": 0.00989048060616926,
+            "minAbsZGapMm": 0.0015381814405863795
+          },
+          "after": {
+            "sum": -2,
+            "count": 12,
+            "minEndpointParameter": 0.01749310827666663,
+            "minAbsZGapMm": 0.08796853655491689
+          },
+          "sameAsProduction": true
+        }
+      ],
+      "beforeCrossings": [
+        {
+          "i": 20,
+          "j": 20,
+          "p": 0,
+          "q": 0,
+          "t": 0.9137242606739221,
+          "u": 0.7912434197877593,
+          "xy": [
+            0.12776043384510966,
+            1.9679377100823412
+          ],
+          "zGap": 0.26872897733590534,
+          "sign": -1
+        },
+        {
+          "i": 21,
+          "j": 20,
+          "p": 0,
+          "q": 0,
+          "t": 0.009890480606177957,
+          "u": 0.8916968992336978,
+          "xy": [
+            0.1291003536695192,
+            1.9709616888739883
+          ],
+          "zGap": 0.26851116671052405,
+          "sign": 1
+        },
+        {
+          "i": 21,
+          "j": 21,
+          "p": 0,
+          "q": 0,
+          "t": 0.581425688492239,
+          "u": 0.49962097799442373,
+          "xy": [
+            0.14327291883137838,
+            1.9846415648408982
+          ],
+          "zGap": 0.26791663764669515,
+          "sign": -1
+        },
+        {
+          "i": 26,
+          "j": 26,
+          "p": 0,
+          "q": 0,
+          "t": 0.418574311507792,
+          "u": 0.5003790220056427,
+          "xy": [
+            0.29920495727481744,
+            1.9846415648408968
+          ],
+          "zGap": 0.2679166376466951,
+          "sign": 1
+        },
+        {
+          "i": 26,
+          "j": 27,
+          "p": 0,
+          "q": 0,
+          "t": 0.9901095193938108,
+          "u": 0.10830310076631508,
+          "xy": [
+            0.31337752243667555,
+            1.970961688873988
+          ],
+          "zGap": 0.26851116671052405,
+          "sign": -1
+        },
+        {
+          "i": 27,
+          "j": 27,
+          "p": 0,
+          "q": 0,
+          "t": 0.08627573932615461,
+          "u": 0.20875658021234675,
+          "xy": [
+            0.3147174422610863,
+            1.967937710082338
+          ],
+          "zGap": 0.26872897733590556,
+          "sign": 1
+        },
+        {
+          "i": 63,
+          "j": 52,
+          "p": 0,
+          "q": 0,
+          "t": 0.5504581358521252,
+          "u": 0.020189829022352685,
+          "xy": [
+            0.5161313078050908,
+            1.6319294165281406
+          ],
+          "zGap": -0.03247143195862077,
+          "sign": 1
+        },
+        {
+          "i": 69,
+          "j": 57,
+          "p": 0,
+          "q": 0,
+          "t": 0.18051790571437468,
+          "u": 0.9470628421965649,
+          "xy": [
+            0.5819060579975787,
+            1.7706899431706546
+          ],
+          "zGap": -0.04879966005963088,
+          "sign": -1
+        },
+        {
+          "i": 74,
+          "j": 86,
+          "p": 0,
+          "q": 0,
+          "t": 0.9202789615603084,
+          "u": 0.10904819674747618,
+          "xy": [
+            0.745877419396633,
+            1.7709529977292442
+          ],
+          "zGap": -0.04815964780398136,
+          "sign": 1
+        },
+        {
+          "i": 80,
+          "j": 92,
+          "p": 0,
+          "q": 0,
+          "t": 0.9100341737878249,
+          "u": 0.5023833571544164,
+          "xy": [
+            0.8090946979788463,
+            1.6241996630874582
+          ],
+          "zGap": 0.0015671502834514739,
+          "sign": 1
+        },
+        {
+          "i": 111,
+          "j": 99,
+          "p": 0,
+          "q": 0,
+          "t": 0.1203471334262739,
+          "u": 0.5075454399453652,
+          "xy": [
+            0.9608897252700825,
+            1.6242792054806767
+          ],
+          "zGap": 0.0015381814405864558,
+          "sign": -1
+        },
+        {
+          "i": 117,
+          "j": 105,
+          "p": 0,
+          "q": 0,
+          "t": 0.12219878148923008,
+          "u": 0.8979733515288535,
+          "xy": [
+            1.0241403458552076,
+            1.770804674304519
+          ],
+          "zGap": -0.04839846691683049,
+          "sign": -1
+        },
+        {
+          "i": 122,
+          "j": 134,
+          "p": 0,
+          "q": 0,
+          "t": 0.8778012185107814,
+          "u": 0.10202664847116459,
+          "xy": [
+            1.1882490346757657,
+            1.770804674304519
+          ],
+          "zGap": -0.04839846691683056,
+          "sign": 1
+        },
+        {
+          "i": 128,
+          "j": 140,
+          "p": 0,
+          "q": 0,
+          "t": 0.8796528665737413,
+          "u": 0.49245456005463273,
+          "xy": [
+            1.2514996552608908,
+            1.6242792054806767
+          ],
+          "zGap": 0.0015381814405864488,
+          "sign": 1
+        },
+        {
+          "i": 158,
+          "j": 146,
+          "p": 0,
+          "q": 0,
+          "t": 0.9128181242235941,
+          "u": 0.251402646094344,
+          "xy": [
+            1.4047711163651349,
+            1.6208692931479056
+          ],
+          "zGap": 0.006751173245131338,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.5287150386073403,
+          "u": 0.3462923267277859,
+          "xy": [
+            1.478608833018283,
+            1.7764671274445876
+          ],
+          "zGap": -0.07081540678079898,
+          "sign": -1
+        },
+        {
+          "i": 170,
+          "j": 185,
+          "p": 0,
+          "q": 0,
+          "t": 0.378474595053023,
+          "u": 0.6258364786021389,
+          "xy": [
+            1.6187811115852218,
+            1.77646430991192
+          ],
+          "zGap": -0.07081713853759261,
+          "sign": 1
+        },
+        {
+          "i": 176,
+          "j": 189,
+          "p": 0,
+          "q": 0,
+          "t": 0.6323604813678237,
+          "u": 0.4512115501983964,
+          "xy": [
+            1.695049190603176,
+            1.628163456564926
+          ],
+          "zGap": -0.024986043320481273,
+          "sign": -1
+        }
+      ],
+      "afterCrossings": [
+        {
+          "i": 21,
+          "j": 21,
+          "p": 0,
+          "q": 0,
+          "t": 0.345413672999294,
+          "u": 0.2627479043241453,
+          "xy": [
+            0.14180844912204638,
+            1.9725960386504073
+          ],
+          "zGap": 0.26683185412635707,
+          "sign": -1
+        },
+        {
+          "i": 25,
+          "j": 25,
+          "p": 0,
+          "q": 0,
+          "t": 0.6925058920800062,
+          "u": 0.6847059059825814,
+          "xy": [
+            0.274129858094033,
+            1.9949299705669825
+          ],
+          "zGap": 0.26684296944273084,
+          "sign": 1
+        },
+        {
+          "i": 66,
+          "j": 54,
+          "p": 0,
+          "q": 0,
+          "t": 0.3909482355202011,
+          "u": 0.7405869348916034,
+          "xy": [
+            0.5320772628449605,
+            1.6944635830804278
+          ],
+          "zGap": -0.1075937076982333,
+          "sign": 1
+        },
+        {
+          "i": 67,
+          "j": 55,
+          "p": 0,
+          "q": 0,
+          "t": 0.0758243508649298,
+          "u": 0.3137906932758239,
+          "xy": [
+            0.541690755266674,
+            1.7079710626975588
+          ],
+          "zGap": -0.1152378754304578,
+          "sign": -1
+        },
+        {
+          "i": 76,
+          "j": 88,
+          "p": 0,
+          "q": 0,
+          "t": 0.4681033948237403,
+          "u": 0.598036062256179,
+          "xy": [
+            0.7780821126566781,
+            1.713315959908895
+          ],
+          "zGap": -0.11737390726127295,
+          "sign": 1
+        },
+        {
+          "i": 78,
+          "j": 90,
+          "p": 0,
+          "q": 0,
+          "t": 0.29094606344539575,
+          "u": 0.017493108276669573,
+          "xy": [
+            0.8026699579295958,
+            1.6800055913232632
+          ],
+          "zGap": -0.10375133812582688,
+          "sign": -1
+        },
+        {
+          "i": 113,
+          "j": 102,
+          "p": 0,
+          "q": 0,
+          "t": 0.8114079705364364,
+          "u": 0.11694889902331741,
+          "xy": [
+            0.9678304182133289,
+            1.6827370161491482
+          ],
+          "zGap": -0.10557471719845662,
+          "sign": 1
+        },
+        {
+          "i": 115,
+          "j": 103,
+          "p": 0,
+          "q": 0,
+          "t": 0.37968790581268846,
+          "u": 0.3534545950367833,
+          "xy": [
+            0.9891000578153496,
+            1.7118168729743966
+          ],
+          "zGap": -0.12009193919736354,
+          "sign": -1
+        },
+        {
+          "i": 124,
+          "j": 136,
+          "p": 0,
+          "q": 0,
+          "t": 0.4972985049603117,
+          "u": 0.5750567000459437,
+          "xy": [
+            1.2227356474573565,
+            1.711660346992006
+          ],
+          "zGap": -0.11996892146745101,
+          "sign": 1
+        },
+        {
+          "i": 126,
+          "j": 137,
+          "p": 0,
+          "q": 0,
+          "t": 0.287123318157658,
+          "u": 0.9429344699025173,
+          "xy": [
+            1.2456708076827059,
+            1.6790935396492477
+          ],
+          "zGap": -0.10365405333773646,
+          "sign": -1
+        },
+        {
+          "i": 157,
+          "j": 145,
+          "p": 0,
+          "q": 0,
+          "t": 0.2868250180518853,
+          "u": 0.9557468375195867,
+          "xy": [
+            1.4328565365587953,
+            1.6253529681575936
+          ],
+          "zGap": 0.10454175527277756,
+          "sign": -1
+        },
+        {
+          "i": 165,
+          "j": 150,
+          "p": 0,
+          "q": 0,
+          "t": 0.6294669091227133,
+          "u": 0.274389555257351,
+          "xy": [
+            1.4808559059195963,
+            1.776732924103512
+          ],
+          "zGap": -0.08796853655491689,
+          "sign": -1
+        }
+      ]
+    }
+  ]
+}

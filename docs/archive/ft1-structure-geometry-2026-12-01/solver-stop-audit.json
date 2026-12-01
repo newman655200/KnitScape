@@ -1,0 +1,102 @@
+{
+  "status": "PASS: no discrepancy identified in audited solver energies, analytic gradients, periodic pair enumeration, or material-index symmetry correspondence.",
+  "scope": "Read-only evaluation of archived SOP half-step final coordinates; no additional relaxation or other cases run.",
+  "eligiblePairs": 42429464,
+  "independent": {
+    "stretchEnergy": 0.0005382517603328131,
+    "bendingEnergy": 0.05249059644720283,
+    "contactEnergy": 0.0004322364050886614,
+    "rhoMin": 0.978909855867109,
+    "maxStrain": 0.011107193506326272,
+    "below": 0,
+    "overlaps": 1508
+  },
+  "differences": {
+    "stretch": 0,
+    "bending": 0,
+    "contact": 2.168404344971009e-19,
+    "rho": 0,
+    "strain": 0,
+    "pairsBelow095": 0,
+    "overlapPairs": 0,
+    "archivedEnergy": 0
+  },
+  "derivatives": [
+    {
+      "yi": 0,
+      "j": 0,
+      "k": 0,
+      "numeric": 0.00005573180805740208,
+      "analytic": 0.00005573181077589515,
+      "error": -2.7184930738791135e-12
+    },
+    {
+      "yi": 0,
+      "j": 67,
+      "k": 2,
+      "numeric": 0.0006869146570998019,
+      "analytic": 0.0006869147109889828,
+      "error": -5.388918087809169e-11
+    },
+    {
+      "yi": 1,
+      "j": 80,
+      "k": 2,
+      "numeric": 0.0005222073815036588,
+      "analytic": 0.0005222073584036659,
+      "error": 2.309999283869879e-11
+    },
+    {
+      "yi": 2,
+      "j": 191,
+      "k": 1,
+      "numeric": -0.00022395304360989243,
+      "analytic": -0.00022395304899175557,
+      "error": 5.381863140904719e-12
+    },
+    {
+      "yi": 15,
+      "j": 0,
+      "k": 1,
+      "numeric": -0.000022341122007940584,
+      "analytic": -0.000022341118600127815,
+      "error": -3.4078127689532445e-12
+    }
+  ],
+  "symmetryError": 5.551115123125783e-16,
+  "attempts": [
+    {
+      "stepCap": 0.002,
+      "iterations": 8000,
+      "final": {
+        "iteration": 8000,
+        "totalEnergy": 0.05356932543886148,
+        "stretchEnergy": 0.0005395604439550511,
+        "bendingEnergy": 0.05260249389238692,
+        "contactEnergy": 0.00042727110251951605,
+        "rhoMin": 0.9790924532523975,
+        "pairsBelow095": 0,
+        "overlapPairs": 1520,
+        "maxSegmentStrain": 0.011094634514899443
+      },
+      "changedPairs": 8
+    },
+    {
+      "stepCap": 0.001,
+      "iterations": 8000,
+      "final": {
+        "iteration": 8000,
+        "totalEnergy": 0.053461084612624304,
+        "stretchEnergy": 0.0005382517603328131,
+        "bendingEnergy": 0.05249059644720283,
+        "contactEnergy": 0.0004322364050886612,
+        "rhoMin": 0.978909855867109,
+        "pairsBelow095": 0,
+        "overlapPairs": 1508,
+        "maxSegmentStrain": 0.011107193506326272
+      },
+      "changedPairs": 8
+    }
+  ],
+  "interpretation": "The stated soft point-overlap energy supplies no continuous segment crossing barrier. Successful final point separation and low segment strain therefore do not certify topology preservation. This is a limitation consistent with the observed stop, not a demonstrated implementation defect."
+}

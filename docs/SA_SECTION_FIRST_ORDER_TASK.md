@@ -180,3 +180,5 @@ golden:fabric-form-solve：未运行（不改 src）
 本轮实际运行全量 validate 53/53（golden-eval 7/7）及 build，均退出 0；golden:fabric-form-solve 未运行。未改 src、已有 lib、其他归档、金标准或默认参数；未新增依赖/validate 入口；未发现需记录的现有代码疑似缺陷，未触发停止条件。外部合成载荷自检脚本首次有 JavaScript 一元负号与幂运算括号语法错误，修正后 3000/3000 通过，研究模块和结论不受影响。
 
 完整日志、节点自检与独立方法审查证据在 C:/Users/liuchen/Documents/KnitScape/archives/sa-section-first-order-2026-11-30/SA-1/；按 §7 回报以一个 study 提交推送 main 后停下等架构师审查，不更新 ui-preview。
+
+> 架构师审查（2026-12-01，SA-1 @ 04df268）：通过。8 个文件只新增，src 无改动；云端复跑 summary 除时间、基线、环境外逐字节相同；架构师原型独立复算三个 Hossain 工况 × avg / in / out，共同网格点 Δb 逐位一致（k_s = 1e-3：−0.142544 / −0.137560 / −0.138469）。结论：一阶有效范围内截面形状自由度最多使斜率再陡约 0.14（占 −0.39 → −1 差距的 23%），截面模型阶段 B 暂不立项，待 D0 实测后再定。

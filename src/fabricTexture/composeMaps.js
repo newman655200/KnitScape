@@ -60,6 +60,10 @@ export function composeMaps(geometry, material, ao, { repeat = [1, 1], fuzz } = 
     throw new RangeError("repeat must be two positive integers");
   }
   const { width, height, coverage, heights } = geometry, count = width * height;
+  const multipleMaterials = Array.isArray(material);
+  if (multipleMaterials && (!material.length || geometry.yarnIndices?.length !== count)) {
+    throw new RangeError("Multiple materials require a nonempty array and per-pixel yarnIndices.");
+  }
   if (ao !== undefined && ao.length !== count) throw new RangeError("Geometric AO size does not match geometry");
   if (fuzz && fuzz.fragments.length !== count) throw new RangeError("Fuzz size does not match geometry");
   let heightMinMm = Infinity, heightMaxMm = -Infinity;
@@ -73,7 +77,7 @@ export function composeMaps(geometry, material, ao, { repeat = [1, 1], fuzz } = 
     baseColor: map(width, height, 3), opacity: map(width, height, 1), normal: map(width, height, 3),
     height: map(width, height, 1, 16), ambientOcclusion: map(width, height, 1), roughness: map(width, height, 1),
   };
-  if (material.hasMetallic) maps.metallic = map(width, height, 1);
+  if (multipleMaterials ? material.some(value => value.hasMetallic) : material.hasMetallic) maps.metallic = map(width, height, 1);
   const fields = { normals: new Float64Array(3 * count), outputNormals: new Float64Array(3 * count),
     ambientOcclusion: new Float64Array(count) };
   let corePixelCount = 0, fuzzPixelCount = 0;
@@ -93,7 +97,9 @@ export function composeMaps(geometry, material, ao, { repeat = [1, 1], fuzz } = 
     let color = [0, 0, 0], normal = [0, 0, 0], opacity = 0, ambientOcclusion = 0, roughness = 0, metallic = 0;
     if (coverage[i]) {
       corePixelCount++;
-      const sample = sampleYarnMaterial(material, geometry.arcLengths[i], geometry.transverse[i]);
+      const pixelMaterial = multipleMaterials ? material[geometry.yarnIndices[i]] : material;
+      if (!pixelMaterial) throw new RangeError(`No material for covered pixel yarn ${geometry.yarnIndices[i]}.`);
+      const sample = sampleYarnMaterial(pixelMaterial, geometry.arcLengths[i], geometry.transverse[i]);
       color = sample.color;
       normal = shadeNormal(geometry, i, sample.normalDetail);
       ambientOcclusion = (ao === undefined ? 1 : ao[i]) * sample.ambientOcclusion;

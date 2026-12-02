@@ -85,6 +85,55 @@ function pointSegmentDistance(point, a, b) {
   return Math.hypot(...ap.map((value, k) => value - u * ab[k]));
 }
 
+/** Densify validated periodic nodes with the shared T1 interpolation and ordering. */
+export function samplePeriodicCenterline(centerline) {
+  const { nodes, nodeIds } = centerline, maxSpacingMm = centerline.radiusMm / 12;
+  const points = [], tangents = [];
+  for (let i = 0; i < nodes.length; i++) {
+    const segment = segmentData(centerline, i);
+    let divisions = Math.max(1, Math.ceil(distance(segment.p1, segment.p2) / maxSpacingMm));
+    let samples;
+    // Keep each interval uniformly parameterized; refine until every chord fits.
+    for (;;) {
+      samples = Array.from({ length: divisions + 1 }, (_, j) => evaluateSegment(segment, j / divisions));
+      let longest = 0;
+      for (let j = 1; j < samples.length; j++) longest = Math.max(longest, distance(samples[j - 1], samples[j]));
+      if (longest <= maxSpacingMm) break;
+      divisions = Math.max(divisions + 1, Math.ceil(divisions * longest / maxSpacingMm * (1 + 1e-12)));
+    }
+    for (let j = 0; j < divisions; j++) {
+      points.push(samples[j]);
+      tangents.push(tangentSegment(segment, j / divisions));
+    }
+  }
+  points.push(periodicNode(centerline, nodes.length));
+  tangents.push([...tangents[0]]);
+  const arcLengths = new Float64Array(points.length);
+  let maxSampleSpacingMm = 0;
+  for (let i = 1; i < points.length; i++) {
+    const spacing = distance(points[i - 1], points[i]);
+    arcLengths[i] = arcLengths[i - 1] + spacing;
+    maxSampleSpacingMm = Math.max(maxSampleSpacingMm, spacing);
+  }
+  const nodeIndices = new Int32Array(points.length);
+  let maxSplinePolylineDistanceMm = 0;
+  for (let i = 0; i < points.length; i++) {
+    let nearestNodeDistance = Infinity, nearestLineDistance = Infinity;
+    for (let j = -nodes.length; j < 2 * nodes.length; j++) {
+      const a = periodicNode(centerline, j);
+      const nodeDistance = distance(points[i], a);
+      if (nodeDistance < nearestNodeDistance) {
+        nearestNodeDistance = nodeDistance;
+        nodeIndices[i] = nodeIds[((j % nodes.length) + nodes.length) % nodes.length];
+      }
+      nearestLineDistance = Math.min(nearestLineDistance,
+        pointSegmentDistance(points[i], a, periodicNode(centerline, j + 1)));
+    }
+    maxSplinePolylineDistanceMm = Math.max(maxSplinePolylineDistanceMm, nearestLineDistance);
+  }
+  return { points, tangents, arcLengths, nodeIndices, maxSplinePolylineDistanceMm, maxSampleSpacingMm };
+}
+
 /**
  * Read a T1 cell without mutation and unfold its only yarn in material order.
  * nodes/nodeIds contain N original nodes (no duplicated endpoint); points contains
@@ -137,49 +186,8 @@ export function buildCenterline(cell, diameterMm) {
   const D = current.map((value, k) => value - nodes[0][k]);
   const radiusMm = diameterMm / 2, maxSpacingMm = radiusMm / 12;
   const centerline = { nodes, nodeIds, D, radiusMm, W: cell.W, H: cell.H, S: cell.S };
-  const points = [], tangents = [];
-  for (let i = 0; i < nodes.length; i++) {
-    const segment = segmentData(centerline, i);
-    let divisions = Math.max(1, Math.ceil(distance(segment.p1, segment.p2) / maxSpacingMm));
-    let samples;
-    // Keep each interval uniformly parameterized; refine until every chord fits.
-    for (;;) {
-      samples = Array.from({ length: divisions + 1 }, (_, j) => evaluateSegment(segment, j / divisions));
-      let longest = 0;
-      for (let j = 1; j < samples.length; j++) longest = Math.max(longest, distance(samples[j - 1], samples[j]));
-      if (longest <= maxSpacingMm) break;
-      divisions = Math.max(divisions + 1, Math.ceil(divisions * longest / maxSpacingMm * (1 + 1e-12)));
-    }
-    for (let j = 0; j < divisions; j++) {
-      points.push(samples[j]);
-      tangents.push(tangentSegment(segment, j / divisions));
-    }
-  }
-  points.push(periodicNode(centerline, nodes.length));
-  tangents.push([...tangents[0]]);
-  const arcLengths = new Float64Array(points.length);
-  let maxSampleSpacingMm = 0;
-  for (let i = 1; i < points.length; i++) {
-    const spacing = distance(points[i - 1], points[i]);
-    arcLengths[i] = arcLengths[i - 1] + spacing;
-    maxSampleSpacingMm = Math.max(maxSampleSpacingMm, spacing);
-  }
-  const nodeIndices = new Int32Array(points.length);
-  let maxSplinePolylineDistanceMm = 0;
-  for (let i = 0; i < points.length; i++) {
-    let nearestNodeDistance = Infinity, nearestLineDistance = Infinity;
-    for (let j = -nodes.length; j < 2 * nodes.length; j++) {
-      const a = periodicNode(centerline, j);
-      const nodeDistance = distance(points[i], a);
-      if (nodeDistance < nearestNodeDistance) {
-        nearestNodeDistance = nodeDistance;
-        nodeIndices[i] = nodeIds[((j % nodes.length) + nodes.length) % nodes.length];
-      }
-      nearestLineDistance = Math.min(nearestLineDistance,
-        pointSegmentDistance(points[i], a, periodicNode(centerline, j + 1)));
-    }
-    maxSplinePolylineDistanceMm = Math.max(maxSplinePolylineDistanceMm, nearestLineDistance);
-  }
+  const { points, tangents, arcLengths, nodeIndices, maxSplinePolylineDistanceMm,
+    maxSampleSpacingMm } = samplePeriodicCenterline(centerline);
   const minY = Math.min(...nodes.map(point => point[1])), maxY = Math.max(...nodes.map(point => point[1]));
   const legNodes = new Uint8Array(topology.nodeCount);
   for (let i = 0; i < nodes.length; i++) {

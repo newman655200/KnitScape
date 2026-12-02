@@ -1,0 +1,476 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "KnitScape structureTexture",
+    "version": "FT-2 validation"
+  },
+  "generatedAt": "2026-12-02T00:00:00.000Z",
+  "structure": {
+    "type": "crossingOrderGeometry",
+    "W": 0.7558578987150415,
+    "H": 0.4997501249375312,
+    "S": 0,
+    "m": 1,
+    "n": 1,
+    "w": 0.7558578987150415,
+    "c": 0.4997501249375312
+  },
+  "geometrySource": {
+    "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+    "source": "FT-1c buildStructureGeometry",
+    "parameters": {
+      "ks": 1,
+      "kb": 0.002,
+      "kc": 4,
+      "kx": 100,
+      "lengthAllowance": 1.1,
+      "eta": 0.002,
+      "stepCap": 0.002,
+      "maxIterations": 8000,
+      "relativeEnergyTolerance": 0.000001,
+      "stableSteps": 100,
+      "targetRho": 0.95,
+      "traceEvery": 500
+    },
+    "iterations": 8000,
+    "reason": "iterationLimit",
+    "stopCondition": null,
+    "size": {
+      "wpc": {
+        "value": 13.23,
+        "source": "userEntered",
+        "description": "FT-1 all-K fixture; T1 reference",
+        "unit": "wales/cm",
+        "principle": "FT-1 all-K fixture; T1 reference",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      },
+      "cpc": {
+        "value": 20.01,
+        "source": "userEntered",
+        "description": "FT-1 all-K fixture; T1 reference",
+        "unit": "feeds/cm",
+        "principle": "FT-1 all-K fixture; T1 reference",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      }
+    },
+    "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+    "yarnParameters": {
+      "all-k-main": {
+        "tex": {
+          "value": 20,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "g/km",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.31,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "g/cm^3",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 0.5,
+          "source": "ASSUMPTION",
+          "description": "FT-1 all-K fixture; T1 reference",
+          "unit": "1",
+          "principle": "FT-1 all-K fixture; T1 reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.1971738911486305,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      }
+    },
+    "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+    "sourceProjectFile": null
+  },
+  "texture": {
+    "repeat": [
+      1,
+      1
+    ],
+    "physicalSizeMm": [
+      0.7558578987150415,
+      0.4997501249375312
+    ],
+    "pixelSize": [
+      302,
+      200
+    ],
+    "unitPixelSize": [
+      302,
+      200
+    ],
+    "dx": 0.0025028407242219915,
+    "dy": 0.002498750624687656,
+    "pixelAspectRelativeError": 0.0016368578336412032,
+    "pixelsPerMm": [
+      399.54600000000005,
+      400.20000000000005
+    ]
+  },
+  "conventions": {
+    "technicalFace": "Unchanged coordinates, view from +z; fabricGeometry +z is the technical face",
+    "technicalBack": "Rotate (x,y,z) to (-x,y,-z), view from +z",
+    "faceSigns": {
+      "technicalFace": 1,
+      "technicalBack": -1
+    },
+    "image": "Row 0 is maximum y; +y points up",
+    "normal": "OpenGL +Y up; final visible hemisphere floor z=2/255; RGB=round((0.5*n+0.5)*255)",
+    "height": "16-bit grayscale big-endian; per-face core height range; empty pixels=0; fuzz excluded"
+  },
+  "yarns": [
+    {
+      "id": "feed-0:main:all-k-main",
+      "yarnId": "all-k-main",
+      "yarnIndex": 0,
+      "name": "全成圈检查纱",
+      "role": "main",
+      "feed": 0,
+      "diameterMm": 0.1971738911486305,
+      "diameterProvenance": {
+        "value": 0.1971738911486305,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 2.9641665238755426,
+      "materialLengthMm": 2.9588468587966203,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 2.9588468587966203,
+        "lengthRelativeDeviation": 0.001797884558677687,
+        "maxSplinePolylineDistanceMm": 0.002483508592100379,
+        "maxSampleSpacingMm": 0.008126818177742638,
+        "samplingLimitMm": 0.008215578797859604,
+        "periodicDisplacement": [
+          0.7558578987150415,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": true,
+        "usedMaps": [],
+        "height": "NOT_USED",
+        "files": {},
+        "normalGreen": "+Y",
+        "repeatCount": 1,
+        "repeatLengthMm": 2.9641665238755426,
+        "adjustedRepeatLengthMm": 2.9641665238755426,
+        "repeatSource": "NOT_APPLICABLE",
+        "roughnessSource": "ASSUMPTION",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [],
+          "imageSizes": {},
+          "mapBoundaries": {},
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 2.9641665238755426,
+          "adjustedRepeatLengthMm": 2.9641665238755426,
+          "repeatCount": 1,
+          "repeatSource": "NOT_APPLICABLE",
+          "aspectMap": null,
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 0,
+          "anisotropy": null,
+          "mapAnisotropy": {},
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSUMPTION",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.7529411764705882,
+            0.5411764705882353,
+            0.35294117647058826
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 1,
+            "k_V": 1,
+            "f_U": 1,
+            "f_V": 1,
+            "maps": {}
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "generated",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 1,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 1,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 71,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 71,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 39038,
+            "fuzzPixelFraction": 0.6463245033112582,
+            "scanPixelCount": 0,
+            "haloPixelCount": 28888,
+            "haloEnabled": true,
+            "multiPassagePixelCount": 28876,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 28876
+          },
+          "technicalBack": {
+            "fiberCount": 71,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 38959,
+            "fuzzPixelFraction": 0.6450165562913908,
+            "scanPixelCount": 0,
+            "haloPixelCount": 28692,
+            "haloEnabled": true,
+            "multiPassagePixelCount": 26786,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 26786
+          }
+        }
+      }
+    }
+  ],
+  "rendering": {
+    "crossSection": "per-yarn circle",
+    "union": "exact capsule union; yarn order, then spheres and cylinders; first writer retains equal z",
+    "centerline": "centripetal Catmull-Rom alpha=0.5; interpolates every relaxed geometry node; sample spacing <= own radius/12",
+    "ao": {
+      "method": "horizonRelativeToTangent",
+      "directions": 16,
+      "radiusMm": 0.394347782297261,
+      "emptyHeight": "heightMinMm - maximum yarn diameter"
+    }
+  },
+  "faces": {
+    "technicalFace": {
+      "faceSign": 1,
+      "heightMinMm": -0.16966633574549334,
+      "heightMaxMm": 0.22207426227920238,
+      "coverageFraction": 0.9544701986754967,
+      "legFraction": 0.5311361665221163,
+      "counts": {
+        "covered": 57650,
+        "plating": 0,
+        "leg": 30620,
+        "head": 12476,
+        "sinker": 14554,
+        "tuck": 0,
+        "float": 0,
+        "unknown": 0
+      },
+      "yarnPixelCounts": [
+        57650
+      ],
+      "platingFraction": 0,
+      "headFraction": 0.2164093668690373,
+      "sinkerFraction": 0.25245446660884646,
+      "tuckFraction": 0,
+      "floatFraction": 0,
+      "unknownFraction": 0,
+      "visibleHemisphere": {
+        "constrainedPixelCount": 1,
+        "corePixelCount": 57650,
+        "constrainedCoreFraction": 0.000017346053772766696,
+        "maxAngleDeg": 0.00063997382730226,
+        "medianAngleDeg": 0.00063997382730226
+      },
+      "fuzz": {
+        "yarnCount": 1,
+        "fiberCount": 71,
+        "fuzzPixelCount": 39038,
+        "fuzzPixelFraction": 0.6463245033112582,
+        "fragmentCount": 169297,
+        "maxFragmentsPerPixel": 8,
+        "scanPixelCount": 0,
+        "haloPixelCount": 28888,
+        "multiPassagePixelCount": 28876,
+        "scanMultiPassagePixelCount": 0,
+        "haloMultiPassagePixelCount": 28876
+      }
+    },
+    "technicalBack": {
+      "faceSign": -1,
+      "heightMinMm": -0.07119576456066709,
+      "heightMaxMm": 0.2733735653687001,
+      "coverageFraction": 0.9544701986754967,
+      "legFraction": 0.004614050303555941,
+      "counts": {
+        "covered": 57650,
+        "plating": 0,
+        "leg": 266,
+        "head": 28264,
+        "sinker": 29120,
+        "tuck": 0,
+        "float": 0,
+        "unknown": 0
+      },
+      "yarnPixelCounts": [
+        57650
+      ],
+      "platingFraction": 0,
+      "headFraction": 0.4902688638334779,
+      "sinkerFraction": 0.5051170858629662,
+      "tuckFraction": 0,
+      "floatFraction": 0,
+      "unknownFraction": 0,
+      "visibleHemisphere": {
+        "constrainedPixelCount": 0,
+        "corePixelCount": 57650,
+        "constrainedCoreFraction": 0,
+        "maxAngleDeg": 0,
+        "medianAngleDeg": 0
+      },
+      "fuzz": {
+        "yarnCount": 1,
+        "fiberCount": 71,
+        "fuzzPixelCount": 38959,
+        "fuzzPixelFraction": 0.6450165562913908,
+        "fragmentCount": 152158,
+        "maxFragmentsPerPixel": 8,
+        "scanPixelCount": 0,
+        "haloPixelCount": 28692,
+        "multiPassagePixelCount": 26786,
+        "scanMultiPassagePixelCount": 0,
+        "haloMultiPassagePixelCount": 26786
+      }
+    }
+  },
+  "limitations": [
+    "交叉顺序模板与交叉跟踪松弛是几何构造，不是力学平衡或实物形态预测。",
+    "单元尺寸取自输入及其来源标签，尚未按实物测量标定。",
+    "纱长只报告，不作为该几何构造的长度约束。",
+    "主纱纱径由 tex、密度与填充率推断，不是实测纱径。",
+    "氨纶采用放松直径；裸氨纶默认无毛羽是外观假设。",
+    "毛羽、纤维直径与材质默认值均为外观假设，不参与受力。",
+    "高度图按本单元可见纱芯最高最低点归一，不包含毛羽；不同单元的灰度不直接代表相同毫米高度。"
+  ]
+}

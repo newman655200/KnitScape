@@ -203,7 +203,8 @@ export function bakeYarnFuzz(centerline, geometry, material,
     fuzzPixelFraction: 0, scanPixelCount: 0, haloPixelCount: 0, haloEnabled,
     multiPassagePixelCount: 0, scanMultiPassagePixelCount: 0, haloMultiPassagePixelCount: 0 };
   if (parameters.fuzzSource === "off") return { fragments, diagnostics };
-  const grid = { ...geometry, periodicY }, sign = geometry.face === "technicalFace" ? -1 : 1;
+  const grid = { ...geometry, periodicY }, sign = geometry.faceSign ?? (geometry.face === "technicalFace" ? -1 : 1);
+  if (sign !== 1 && sign !== -1) throw new RangeError("faceSign must be +1 or -1.");
   const transform = point => [sign * point[0], point[1], sign * point[2]];
   const radius = centerline.radiusMm;
   const add = (index, fragment) => {
@@ -306,6 +307,38 @@ export function bakeYarnFuzz(centerline, geometry, material,
     diagnostics.scanMultiPassagePixelCount += Number(scanCount >= 2);
     diagnostics.haloMultiPassagePixelCount += Number(haloCount >= 2);
     diagnostics.multiPassagePixelCount += Number(scanCount >= 2 || haloCount >= 2);
+  }
+  diagnostics.fuzzPixelFraction = diagnostics.fuzzPixelCount / count;
+  return { fragments, diagnostics };
+}
+
+/** Merge independently baked yarns in yarn order; stable ties retain that order. */
+export function mergeYarnFuzz(geometry, yarnFuzz) {
+  const count = geometry.width * geometry.height, fragments = new Array(count);
+  if (yarnFuzz.some(value => value.fragments.length !== count)) throw new RangeError("Fuzz size does not match geometry.");
+  const diagnostics = { yarnCount: yarnFuzz.length,
+    fiberCount: yarnFuzz.reduce((sum, value) => sum + value.diagnostics.fiberCount, 0),
+    fuzzPixelCount: 0, fuzzPixelFraction: 0, fragmentCount: 0, maxFragmentsPerPixel: 0,
+    scanPixelCount: 0, haloPixelCount: 0, multiPassagePixelCount: 0,
+    scanMultiPassagePixelCount: 0, haloMultiPassagePixelCount: 0 };
+  for (let i = 0; i < count; i++) {
+    const combined = [];
+    for (const value of yarnFuzz) for (const fragment of value.fragments[i] ?? []) {
+      if (fragment.alpha > 0 && (!geometry.coverage[i] || fragment.z > geometry.heights[i])) combined.push(fragment);
+    }
+    if (!combined.length) continue;
+    combined.sort((a, b) => b.z - a.z);
+    if (combined.length > 8) combined.length = 8;
+    fragments[i] = combined;
+    diagnostics.fuzzPixelCount++;
+    diagnostics.fragmentCount += combined.length;
+    diagnostics.maxFragmentsPerPixel = Math.max(diagnostics.maxFragmentsPerPixel, combined.length);
+    const scans = combined.filter(fragment => fragment.kind === "scan").length;
+    const halos = combined.filter(fragment => fragment.kind === "halo").length;
+    diagnostics.scanPixelCount += Number(scans > 0); diagnostics.haloPixelCount += Number(halos > 0);
+    diagnostics.scanMultiPassagePixelCount += Number(scans >= 2);
+    diagnostics.haloMultiPassagePixelCount += Number(halos >= 2);
+    diagnostics.multiPassagePixelCount += Number(scans >= 2 || halos >= 2);
   }
   diagnostics.fuzzPixelFraction = diagnostics.fuzzPixelCount / count;
   return { fragments, diagnostics };

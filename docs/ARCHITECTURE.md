@@ -159,7 +159,11 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 | [workbenchPreview.js](../src/fabricTexture/workbenchPreview.js)、[review.js](../src/fabricTexture/review.js) | 工作台缩放/平铺及共用着色；毫米比例尺由工作台绘制；只消费已合成贴图，不解释针法和机器动作。 |
 | [sourceImageAlpha.js](../src/fabricTexture/sourceImageAlpha.js)、[textureExport.js](../src/fabricTexture/textureExport.js) | 原图 alpha 判别与 zip 导出辅助；浏览器调度由 [fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js) 承担。 |
 
-### 面、Physical UV 与输出约定
+### FT-2 结构几何贴图
+
+`structureCenterlines.js` 将 FT-1c 的逐纱中心线接入共用 Catmull–Rom、精确胶囊烘焙与贴图合成。`structureTexturePipeline.js` 按每根纱的直径和纱线库材质生成两面 PBR 图，主纱沿用 T1 毛羽，裸氨纶添纱默认关闭毛羽。结构几何 +z 对应工艺正面，反面绕 y 轴旋转 180°，面符号也用于毛羽。`bake:structure-texture` 从项目包读取扫描资源并导出图像与独立来源元数据，`validate:fabric-structure-texture` 核对修改前记录的 T1 文件哈希、多纱面朝向、整数像素平移及逐纱材质周期，任务与审查入口见 [FT-2](FT2_STRUCTURE_TEXTURE_TASK.md)。
+
+### T1 面、Physical UV 与输出约定
 
 `technicalBack` 保持坐标、从 +z 看；`technicalFace` 先作 `(x,y,z) → (−x,y,−z)` 再从 +z 看，即从原坐标 −z 看工艺正面。两面均 +y 向上，第 0 行在最大 y，因此各自视角下左右互为镜像。单元像素数为 `round(W·pxPerMm) × round(H·pxPerMm)`，实际像素密度由整数像素数反算。`|S| ≤ 1e−6·W` 按矩形周期处理并记录原 S，超过则拒绝烘焙。
 

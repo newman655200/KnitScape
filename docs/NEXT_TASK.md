@@ -219,3 +219,5 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-12-01：FT-1b 按裁定完成。五组松弛全程零翻转、终态 UOOU，低刚度三组通过，参考高刚度短段应变振荡已记录。本轮 validate 54/54、build 通过，待架构师审查 [五组结果与审查图](archive/ft1b-crossing-order-2026-12-01/REPORT.md)。
 
 2026-12-02：FT-1c 每点稳定步长与主档 k_b=2e-3 完成，六组验收、主档确定性、FT-1b逐位回归通过；本轮 validate 54/54（golden-eval 7/7）、build通过，提交后等待架构师审查 [六组结果与20张图](archive/ft1c-stable-step-2026-12-01/REPORT.md)。
+
+2026-12-02：FT-2 结构几何多纱两面贴图与命令行导出完成，T1 的 82 项 PNG/metadata 哈希逐字节不变，参考两面朝向与平移验收通过；本轮 validate 55/55（golden-eval 7/7）、build 通过。两处内存保留问题已修复，六行统计、逐纱数据、计时和四张审查图见 [FT-2 REPORT](archive/ft2-structure-texture-2026-12-02/REPORT.md)；推送后停下等架构师看图审查，不更新 ui-preview。

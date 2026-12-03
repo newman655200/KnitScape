@@ -2,6 +2,8 @@
 import { createCrossingContext, crossingCandidates, enumerateCrossings, matchCrossings,
   crossingEnergy, verifyFinalCrossings } from "./crossingTracking.js";
 import { pointStepSizes, templateStability } from "./stableStep.js";
+import { segmentContactCandidates, evaluateSegmentContactPairs, exhaustiveSegmentContacts } from "./segmentContact.js";
+import { explainCrossingEvents, createIdentitySignatures, evaluateIdentitySignatures } from "./crossingEvents.js";
 
 const DEFAULTS = Object.freeze({ ks: 1, kb: 2e-3, kc: 4, kx: 100, lengthAllowance: 1.1, eta: 2e-3,
   stepCap: 0.002, maxIterations: 8000, relativeEnergyTolerance: 1e-6,
@@ -18,6 +20,11 @@ function parameters(options) {
     if (!Number.isInteger(result[key]) || (key !== "maxIterations" && result[key] === 0)) {
       throw new RangeError(`Invalid integer relaxation parameter ${key}.`);
     }
+  }
+  for (const key of ["legacyPointContact", "disableBoundaryMatching"]) {
+    if (options[key] === undefined) continue;
+    if (typeof options[key] !== "boolean") throw new RangeError(`Invalid relaxation option ${key}.`);
+    result[key] = options[key];
   }
   return result;
 }
@@ -80,7 +87,7 @@ function context(template) {
     offset += length;
   });
   return { W, H, count, initial, previous, next, previousX, nextX, rest, material,
-    yarnIndex, radius, localExclusion, totals, starts, maxDiameter };
+    yarnIndex, radius, localExclusion, totals, starts, maxDiameter, yarns: template.yarns };
 }
 
 function excluded(ctx, a, b, p, q) {
@@ -191,7 +198,8 @@ function energy(ctx, positions, pairs, params, crossings, gradient = new Float64
       gradient[pi + k] += gb; gradient[ai + k] -= 2 * gb; gradient[bi + k] += gb;
     }
   }
-  const contact = contacts(ctx, positions, pairs, params.kc, gradient);
+  const contact = params.legacyPointContact ? contacts(ctx, positions, pairs, params.kc, gradient) :
+    evaluateSegmentContactPairs(ctx, positions, pairs, params.kc, gradient);
   const crossEnergy = crossingEnergy(ctx, crossings, params.kx, gradient);
   return { totalEnergy: stretchEnergy + bendingEnergy + contact.energy + crossEnergy, stretchEnergy,
     bendingEnergy, contactEnergy: contact.energy, crossingEnergy: crossEnergy, rhoMin: contact.rhoMin,
@@ -275,14 +283,22 @@ export function evaluateGeometryContacts(template, yarns = template.yarns) {
   return exactContacts(ctx, flatten(yarns, template.yarns), DEFAULTS.kc);
 }
 
+/** Full segment enumeration, with the same template-material exclusion as contact energy. */
+export function evaluateGeometrySegmentContacts(template, yarns = template.yarns) {
+  const ctx = context(template);
+  return exhaustiveSegmentContacts(ctx, flatten(yarns, template.yarns));
+}
+
 /** Shared analytic energy evaluator; gradient follows yarn / point / xyz indexing. */
 export function evaluateGeometryEnergy(template, yarns = template.yarns, options = {}) {
   const ctx = context(template), positions = flatten(yarns, template.yarns), params = parameters(options);
-  const crossingCtx = createCrossingContext(template);
+  const crossingCtx = createCrossingContext(template, params);
   // Standalone diagnostics initialize the order from their input state. During relaxation,
   // inherited orders are supplied to energy() instead and cannot reset at a crossing.
-  const crossings = matchCrossings([], enumerateCrossings(crossingCtx, positions)).crossings;
-  const result = energy(ctx, positions, gridPairs(ctx, positions, ctx.maxDiameter), params, crossings);
+  const crossings = matchCrossings([], enumerateCrossings(crossingCtx, positions), crossingCtx).crossings;
+  const pairs = params.legacyPointContact ? gridPairs(ctx, positions, ctx.maxDiameter) :
+    segmentContactCandidates(ctx, positions, 0);
+  const result = energy(ctx, positions, pairs, params, crossings);
   return { ...snapshot(result, 0, exactContacts(ctx, positions, params.kc)),
     gradient: template.yarns.map((yarn, yi) => yarn.points.map((_, j) =>
       Array.from(result.gradient.slice(3 * (ctx.starts[yi] + j), 3 * (ctx.starts[yi] + j) + 3)))) };
@@ -308,19 +324,26 @@ export function evaluateGeometryStability(template, options = {}) {
 
 export function relaxGeometry(template, options = {}) {
   const params = parameters(options), ctx = context(template), positions = ctx.initial.slice();
-  const crossingCtx = createCrossingContext(template), orbits = symmetryOrbits(template, ctx);
+  const crossingCtx = createCrossingContext(template, params), orbits = symmetryOrbits(template, ctx);
   const motionSkin = 2 * 10 * Math.sqrt(3) * params.stepCap;
   const allKReflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
   const pointSteps = pointStepSizes(template, ctx, params, orbits, allKReflection);
   const stability = templateStability(template, ctx, params, pointSteps);
   const previousPositions = new Float64Array(positions.length);
   let maxPointDisplacementMm = 0, lastDisplacementCoordinate = 0;
-  let pairs = gridPairs(ctx, positions, ctx.maxDiameter + motionSkin);
+  const contactPairs = () => params.legacyPointContact ? gridPairs(ctx, positions, ctx.maxDiameter + motionSkin) :
+    segmentContactCandidates(ctx, positions, params.stepCap);
+  const templateSegments = exhaustiveSegmentContacts(ctx, positions);
+  let pairs = contactPairs();
   let candidates = crossingCandidates(crossingCtx, positions, params.stepCap);
-  const initialCrossings = matchCrossings([], enumerateCrossings(crossingCtx, positions, candidates));
+  const initialCrossings = matchCrossings([], enumerateCrossings(crossingCtx, positions, candidates), crossingCtx, 0);
   let tracked = initialCrossings.crossings;
+  const events = [...initialCrossings.birthEvents];
+  const identity = createIdentitySignatures(template, tracked);
   const tracking = { initialCount: tracked.length, currentCount: tracked.length, currentFlips: 0,
-    births: 0, deaths: 0, maxFlips: 0, minGapRatio: initialCrossings.minGapRatio, firstFlip: null };
+    births: 0, deaths: 0, maxFlips: 0, minGapRatio: initialCrossings.minGapRatio, firstFlip: null,
+    ownFeed: { initialCount: tracked.filter(crossing => crossing.ownFeed).length,
+      currentCount: tracked.filter(crossing => crossing.ownFeed).length, births: 0, deaths: 0 } };
   const trackingSnapshot = () => ({ crossingCount: tracked.length, crossingBirths: tracking.births,
     crossingDeaths: tracking.deaths, crossingFlips: tracking.currentFlips,
     maxCrossingFlips: tracking.maxFlips, minCrossingGapRatio: tracking.minGapRatio });
@@ -340,12 +363,16 @@ export function relaxGeometry(template, options = {}) {
       if (displacement > maxPointDisplacementMm) { maxPointDisplacementMm = displacement; lastDisplacementCoordinate = k; }
     }
     if (iteration % 10 === 0) {
-      pairs = gridPairs(ctx, positions, ctx.maxDiameter + motionSkin);
+      pairs = contactPairs();
       candidates = crossingCandidates(crossingCtx, positions, params.stepCap);
     }
     // This update happens after every projected step, including the final step.
-    const update = matchCrossings(tracked, enumerateCrossings(crossingCtx, positions, candidates));
+    const update = matchCrossings(tracked, enumerateCrossings(crossingCtx, positions, candidates), crossingCtx, iteration);
     tracked = update.crossings;
+    events.push(...update.birthEvents, ...update.deathEvents);
+    tracking.ownFeed.currentCount = tracked.filter(crossing => crossing.ownFeed).length;
+    tracking.ownFeed.births += update.birthEvents.filter(event => event.ownFeed).length;
+    tracking.ownFeed.deaths += update.deathEvents.filter(event => event.ownFeed).length;
     tracking.currentCount = tracked.length; tracking.currentFlips = update.flips;
     tracking.births += update.births; tracking.deaths += update.deaths;
     tracking.maxFlips = Math.max(tracking.maxFlips, update.flips);
@@ -366,11 +393,16 @@ export function relaxGeometry(template, options = {}) {
     maxPointDisplacementMm, lastDisplacementLocation: { yarnId: template.yarns[displacementYarn].id,
       pointIndex: displacementPoint - ctx.starts[displacementYarn], axis: "xyz"[lastDisplacementCoordinate % 3] } };
   tracking.finalVerification = verifyFinalCrossings(crossingCtx, positions, tracked);
+  tracking.eventExplanation = explainCrossingEvents(events, {
+    disableBoundaryMatching: Boolean(params.legacyPointContact || params.disableBoundaryMatching) });
+  tracking.identitySignatures = evaluateIdentitySignatures(identity, tracked, tracking.eventExplanation);
   const yarns = template.yarns.map((yarn, yi) => {
     const points = yarn.points.map((_, j) => Array.from(positions.slice(3 * (ctx.starts[yi] + j), 3 * (ctx.starts[yi] + j) + 3)));
     return { ...yarn, points, periodicEndpoint: [points[0][0] + ctx.W, points[0][1], points[0][2]] };
   });
   return { ...template, yarns, report: { iterations, reason, parameters: params, trace, final, crossingTracking: tracking,
+    contactModel: params.legacyPointContact ? "legacy-point-point" : "segment-segment",
+    segmentContacts: { template: templateSegments, relaxed: exhaustiveSegmentContacts(ctx, positions) },
     pointStep: pointSteps.summary, stability,
     symmetryProjection: { translations: orbits.length > 0, allK1x1Reflection: allKReflection,
       reflectionReason: allKReflection ? "FT-1 (g); outgoing L0_k bending weights alone do not preserve point reflection." : null },

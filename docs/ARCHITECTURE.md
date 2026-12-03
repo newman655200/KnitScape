@@ -295,3 +295,5 @@ color / PBR / physicalRepeatLengthMm → 绘制与 UV
 `fabricForm` 继续负责既有力学模型和平衡计算，`fabricTexture` 继续负责既有纹理烘焙；FT-1b 不修改、替代或接入这两条运行路径。`scripts/run-fabric-geometry-review.mjs` 和新 `scripts/lib/fabric-geometry-review.mjs` 只生成审查用周期高度场 PNG，未接 UI 或产品贴图链。运行 `npm run review:fabric-geometry -- --out <外部归档目录>`；`--case reference|loose|all-k`、`--kb 0.0002|0.002`，以及 `--project`、`--size`、`--yarn-parameters` JSON 文件覆盖输入。全量 `validate` 自动包含新增的 `validate:fabric-geometry`。高刚度仍要求全程翻转为 0，其他松弛指标超限按任务书保留为报告；任务与验收口径见 [FT-1b](FT1B_CROSSING_ORDER_TASK.md)，审查产物在 `docs/archive/ft1b-crossing-order-2026-12-01/`。
 
 FT-1c 按模板局部刚度计算每点步长并对对称轨道取保守值，主档 k_b = 2e-3、对照档 k_b = 2e-4，验收增加稳定性谱检查、末步位移以及峰值与局部厚度报告，当前标准见 [FT-1c](FT1C_STABLE_STEP_TASK.md)。
+
+FT-1d 将接触与间距验收改为段对段，纳入本路主纱与添纱的远段交叉并按跨边界材料坐标继承编号，所有新生与消失须由同上下关系的成对事件或本路主纱在上的单事件解释，身份与区间签名及旧采样点间距仅报告，模板、每点步长、主档刚度和对称投影不变，当前标准见 [FT-1d](FT1D_SEGMENT_CONTACT_TASK.md)。

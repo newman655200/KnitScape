@@ -15,6 +15,8 @@ export function geometryReviewAccepted(result) {
   if (result.report.stopCondition || !checks.templateIntent.pass || !checks.templatePeriodicity.pass ||
       !checks.templateSymmetry.pass || !checks.periodicity.pass || !checks.symmetry.pass) return false;
   if (result.report.crossingTracking.maxFlips !== 0 || !result.report.crossingTracking.finalVerification.pass) return false;
+  const events = result.report.crossingTracking.eventExplanation;
+  if (!events || events.births.unexplainedCount !== 0 || events.deaths.unexplainedCount !== 0) return false;
   if (!(result.report.final.maxPointDisplacementMm <= 1e-4) ||
       !(result.report.stability.scaledLambdaMax <= 1)) return false;
   return checks.pass;
@@ -23,7 +25,7 @@ export function geometryReviewAccepted(result) {
 export function geometryArtifacts(result) {
   return {
     summary: {
-      format: 'FT-1b crossing-order geometry review v1', cell: result.cell,
+      format: 'FT-1d segment-contact geometry review v1', cell: result.cell,
       operations: result.operations, symmetryGroup: result.symmetryGroup,
       metadata: result.metadata, checks: result.checks, report: result.report,
       yarns: result.yarns.map(({ id, yarnId, feed, role, diameterMm, targetLengthMmPerNeedle, relaxedLengthMmPerNeedle }) =>
@@ -69,6 +71,10 @@ export async function writeGeometryReview(input, output, options = {}) {
     totalMilliseconds: performance.now() - started, node: process.version, platform: process.platform }));
   console.log(geometryJson({ output, calculationMilliseconds, iterations: result.report.iterations,
     final: result.report.final, templateRhoMin: result.report.templateContact.rhoMin,
+    contactModel: result.report.contactModel, segmentContacts: result.report.segmentContacts,
+    crossingTracking: result.report.crossingTracking,
+    identitySignatures: result.report.crossingTracking.identitySignatures,
+    intervalSignatures: result.checks.currentIntent.interlocks,
     checksPass: result.checks.pass, stopCondition: result.report.stopCondition,
     imageSeams: artifacts.summary.images.every(image => image.seam.passed) }));
   return { ...result, reviewImagesPass: artifacts.summary.images.every(image => image.seam.passed) };

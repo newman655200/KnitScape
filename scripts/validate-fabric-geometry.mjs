@@ -11,7 +11,9 @@ import {
   evaluateGeometryEnergy, evaluateGeometryContacts, evaluateGeometryStability,
   evaluateGeometryStepSizes, relaxGeometry,
 } from '../src/fabricGeometry/relaxGeometry.js';
-import { geometryJson, geometryReviewArtifacts, geometryReviewAccepted } from './run-fabric-geometry-review.mjs';
+import { closestSegmentPoints, segmentContactEnergy } from '../src/fabricGeometry/segmentContact.js';
+import { explainCrossingEvents } from '../src/fabricGeometry/crossingEvents.js';
+import { geometryJson, geometryArtifacts, geometryReviewArtifacts, geometryReviewAccepted } from './run-fabric-geometry-review.mjs';
 import { readGeometryProject, sopGeometryParameters, referenceGeometrySize, allKGeometryInput } from './lib/fabric-geometry-review.mjs';
 
 import {
@@ -31,8 +33,43 @@ function solveInWorker(args) {
   });
 }
 
+function validateSegmentContactUnits() {
+  const fixtures = [
+    { name: 'skew interior', points: [[-1, 0, 0], [1, 0, 0], [0, -1, 0.3], [0.5, 1, 0.3]],
+      distance: 0.3, s: 0.625, t: 0.5 },
+    { name: 'parallel overlapping projection', points: [[0, 0, 0], [2, 0, 0], [-1, 0.4, 0], [1, 0.4, 0]],
+      distance: 0.4, s: 0, t: 0.5 },
+    { name: 'endpoint to endpoint', points: [[0, 0, 0], [1, 0, 0], [2, 1, 0], [2, 2, 0]],
+      distance: Math.SQRT2, s: 1, t: 0 },
+    { name: 'endpoint to interior', points: [[0, 0, 0], [1, 0, 0], [2, -1, 0], [2, 1, 0]],
+      distance: 1, s: 1, t: 0.5 },
+  ];
+  for (const sample of fixtures) {
+    const closest = closestSegmentPoints(...sample.points);
+    for (const key of ['distance', 's', 't']) assert.ok(Math.abs(closest[key] - sample[key]) <= 1e-12,
+      `${sample.name}: ${key} expected ${sample[key]}, received ${closest[key]}`);
+  }
+  // A skew contact with an interior closest point has a smooth envelope;
+  // differentiate all four endpoints, including the closest-point motion.
+  const points = fixtures[0].points, analytical = segmentContactEnergy(...points, 0.5, 4);
+  assert.ok(analytical.energy > 0);
+  const numerical = [];
+  for (let endpoint = 0; endpoint < 4; endpoint++) for (let axis = 0; axis < 3; axis++) {
+    const plus = structuredClone(points), minus = structuredClone(points), epsilon = 1e-6;
+    plus[endpoint][axis] += epsilon; minus[endpoint][axis] -= epsilon;
+    numerical.push((segmentContactEnergy(...plus, 0.5, 4).energy -
+      segmentContactEnergy(...minus, 0.5, 4).energy) / (2 * epsilon));
+  }
+  const gradient = analytical.gradient.flat();
+  const relativeError = Math.hypot(...numerical.map((value, index) => value - gradient[index])) /
+    Math.max(Math.hypot(...numerical), Math.hypot(...gradient));
+  assert.ok(relativeError <= 1e-6, `contact gradient relative error ${relativeError}`);
+  console.log(`(k) segment distances and four-endpoint contact gradient passed; relative error=${relativeError}`);
+}
+
 async function validateGeometry() {
   const started = performance.now();
+  validateSegmentContactUnits();
   const project = await readGeometryProject(new URL('../public/current-SOP.knitscape', import.meta.url));
   const input = { project, size: referenceGeometrySize(), yarnParameters: sopGeometryParameters(project) };
   const originalInput = geometryJson(input);
@@ -168,6 +205,29 @@ async function validateGeometry() {
   }
   assert.equal(born,2);assert.equal(tracked.length,2);
   console.log('(i) through-z flip, sliding boundaries and two-crossing birth passed');
+
+  // Geometric disappearance fixture: translate a V vertically until its two
+  // crossings with a straight yarn merge and disappear. A tilted V passes
+  // through the straight yarn; a uniformly lower V is a legitimate pair.
+  const eventUnitControls = [];
+  for (const oppositeSigma of [true, false]) {
+    const makeV = shift => fixture([[-1, 0, 0], [1, 0, 0]],
+      [[-1, 1 + shift, -0.1],
+        [0, -0.5 + shift, oppositeSigma ? 0 : -0.1],
+        [1, 1 + shift, oppositeSigma ? 0.1 : -0.1]]);
+    const initialGeometry = makeV(0), context = createCrossingContext(initialGeometry);
+    const initial = matchCrossings([], hits(initialGeometry), context, 0);
+    assert.equal(initial.crossings.length, 2);
+    assert.equal(new Set(initial.crossings.map(crossing => crossing.sigma)).size, oppositeSigma ? 2 : 1);
+    const final = matchCrossings(initial.crossings, hits(makeV(0.6)), context, 1);
+    assert.equal(final.crossings.length, 0);
+    assert.equal(final.deaths, 2);
+    const explanation = explainCrossingEvents([...initial.birthEvents, ...final.deathEvents]);
+    assert.equal(explanation.deaths.unexplainedCount, oppositeSigma ? 2 : 0);
+    assert.equal(explanation.deaths.pairedEvents, oppositeSigma ? 0 : 2);
+    eventUnitControls.push({ fixture: oppositeSigma ? 'tilted-V-opposite-sigma' : 'lower-V-same-sigma', explanation });
+  }
+  console.log('§4 actual straight/V disappearance controls passed: opposite sigma 2 unexplained; same sigma 0');
 
   // A new nearby crossing must not inherit an already-used predecessor's sign.
   const materialHit = (sA, sB, zDifference) => ({ yarnA: 0, yarnB: 1, p: 0, q: 0,
@@ -313,7 +373,16 @@ async function validateGeometry() {
   }
   assert.ok(cases[0].stability.unscaledLambdaMax > 2, 'uniform-step negative control must detect the reference main-band instability');
 
+  if (process.argv.includes('--units-only')) {
+    console.log('FT-1d unit checks passed; full relaxation cases were not requested.');
+    return;
+  }
+
   const outputDirectory = process.env.KNITSCAPE_GEOMETRY_VALIDATION_OUT;
+  if (outputDirectory) {
+    await mkdir(path.resolve(outputDirectory), { recursive: true });
+    await writeFile(path.join(path.resolve(outputDirectory), 'event-unit-controls.json'), geometryJson(eventUnitControls));
+  }
   async function runAccepted(item) {
     const start = performance.now();
     const { result, calculationMilliseconds } = await solveInWorker(item.args);
@@ -341,6 +410,11 @@ async function validateGeometry() {
       material: checks.currentIntent.interlocks.failures, tracking: checks.crossingTracking })}`);
     assert.equal(report.crossingTracking.maxFlips, 0);
     assert.ok(report.crossingTracking.finalVerification.pass, 'full final crossing enumeration agrees');
+    assert.equal(report.crossingTracking.eventExplanation.births.unexplainedCount, 0,
+      `${item.id}: unexplained births`);
+    assert.equal(report.crossingTracking.eventExplanation.deaths.unexplainedCount, 0,
+      `${item.id}: unexplained deaths`);
+    assert.equal(report.contactModel, 'segment-segment');
     assert.ok(Number.isFinite(report.final.maxPointDisplacementMm) && report.final.maxPointDisplacementMm <= 1e-4,
       `${item.id}: final component displacement and location ${JSON.stringify(report.final)}`);
     assert.ok(report.final.lastDisplacementLocation.yarnId);
@@ -348,11 +422,11 @@ async function validateGeometry() {
     assert.ok(Number.isFinite(report.stability.scaledLambdaMax) && report.stability.scaledLambdaMax <= 1);
     assert.ok(geometryReviewAccepted(result), `${item.id}: review command acceptance`);
     if (item.kb === 2e-3) {
-      assert.ok(checks.separation.rhoMin >= 0.90);
+      assert.ok(report.segmentContacts.relaxed.rhoSeg >= 0.90, `${item.id}: segment separation`);
+      assert.ok(report.segmentContacts.relaxed.rhoOwn >= 0.90, `${item.id}: own-plating segment separation`);
       assert.ok(checks.strain.maxSegmentStrain <= 0.08);
       assert.equal(checks.strain.maximumStrain, 0.08);
       assert.ok(checks.currentIntent.plating.backsideRatio >= 0.90);
-      assert.ok(checks.currentIntent.interlocks.pass, 'main-band relaxed UOOU signatures');
     }
     assert.equal(checks.currentIntent.interlocks.pairCount, item.template.cell.m === 1 ? 1 : 32);
     assert.ok(result.yarns.every(yarn => yarn.points.flat().every(Number.isFinite)));
@@ -369,35 +443,70 @@ async function validateGeometry() {
     assert.equal(checks.thickness.relaxed.peakMm, checks.thicknessMm);
     assert.equal(checks.thickness.template.peakMm, checks.templateThicknessMm);
     assert.ok(artifacts.summary.images.every(image => image.seam.passed), `${item.id}: heightfield seams`);
-    const oldCase = item.id.startsWith('loose') || item.id === 'all-k-kb-0.0002';
-    if (oldCase) {
-      const old = JSON.parse(await readFile(new URL(
-        `../docs/archive/ft1b-crossing-order-2026-12-01/${item.id}/summary.json`, import.meta.url), 'utf8'));
-      for (const key of ['rhoMin', 'maxSegmentStrain']) {
-        assert.equal(report.final[key], old.report.final[key], `${item.id}: FT-1b bitwise ${key}`);
-      }
-      assert.equal(checks.thicknessMm, old.checks.thicknessMm, `${item.id}: FT-1b bitwise peak thickness`);
-      const mainLengths = rows => rows.filter(row => row.role === 'main').map(row => [row.id, row.geometricMmPerNeedle]);
-      assert.deepEqual(mainLengths(checks.lengths), mainLengths(old.checks.lengths), `${item.id}: FT-1b bitwise main-yarn lengths`);
-      assert.equal(report.pointStep.reducedPointCount, 0);
-    }
     console.log(geometryJson({ case: item.id, pointStep: report.pointStep,
       stability: { scaled: report.stability.scaledLambdaMax, unscaled: report.stability.unscaledLambdaMax },
       iterations: report.iterations, timing, rhoMin: report.final.rhoMin,
       maxSegmentStrain: report.final.maxSegmentStrain, strainLocation: checks.strain.location,
       lastDisplacementMm: report.final.maxPointDisplacementMm, lastDisplacementLocation: report.final.lastDisplacementLocation,
-      crossingTracking: report.crossingTracking, signatures: checks.currentIntent.interlocks.pairs.map(pair => pair.signature),
+      contactModel: report.contactModel, segmentContacts: report.segmentContacts,
+      crossingTracking: report.crossingTracking,
+      identitySignatures: report.crossingTracking.identitySignatures,
+      intervalSignatures: checks.currentIntent.interlocks.pairs.map(pair => pair.signature),
       thickness: checks.thickness, mainYarnLengths: checks.lengths.filter(row => row.role === 'main'),
       maxCurvaturePerMm: Math.max(...checks.curvature.relaxed.map(row => row.maxCurvaturePerMm)) }));
     return { result, summaryBytes, centerlineBytes };
   }
 
+  async function runNegativeControl(item) {
+    const { result, calculationMilliseconds } = await solveInWorker(item.args);
+    const artifacts = geometryArtifacts(result);
+    // Save evidence before assertions so an invalid negative control remains
+    // reviewable under the task's stop condition.
+    if (outputDirectory) {
+      const directory = path.join(path.resolve(outputDirectory), item.id);
+      await mkdir(directory, { recursive: true });
+      await writeFile(path.join(directory, 'summary.json'), geometryJson(artifacts.summary));
+      await writeFile(path.join(directory, 'centerlines.json'), geometryJson(artifacts.centerlines));
+      await writeFile(path.join(directory, 'timing.json'), geometryJson({ calculationMilliseconds,
+        node: process.version, platform: process.platform }));
+    }
+    const { report } = result;
+    if (item.control === 'boundary') {
+      const events = report.crossingTracking.eventExplanation;
+      assert.ok(events.births.unexplainedCount + events.deaths.unexplainedCount > 0,
+        '§4 disabling boundary matching must create unexplained events');
+      assert.equal(geometryReviewAccepted(result), false);
+      console.log(geometryJson({ negativeControl: item.id, calculationMilliseconds,
+        unexplainedBirths: events.births.unexplainedCount,
+        unexplainedDeaths: events.deaths.unexplainedCount,
+        identitySignatures: report.crossingTracking.identitySignatures }));
+    } else {
+      const baseline = JSON.parse(await readFile(new URL(
+        '../docs/archive/ft1c-stable-step-2026-12-01/reference-kb-0.002/summary.json', import.meta.url), 'utf8'));
+      for (const key of ['rhoMin', 'maxSegmentStrain', 'maxPointDisplacementMm']) {
+        assert.equal(report.final[key], baseline.report.final[key], `§5k FT-1c point-contact bitwise ${key}`);
+      }
+      assert.equal(report.contactModel, 'legacy-point-point');
+      assert.ok(report.segmentContacts.relaxed.rhoSeg < 0.80, '§5k old point-contact misses segment interpenetration');
+      assert.ok(report.segmentContacts.relaxed.rhoOwn < 0.80, '§5k old point-contact misses own-plating interpenetration');
+      console.log(geometryJson({ negativeControl: item.id, calculationMilliseconds,
+        bitwiseFT1c: true, final: report.final, segmentContacts: report.segmentContacts }));
+    }
+    return { result };
+  }
+
   // Three independent JS heaps at a time; every case runs once, plus the main
-  // reference repeat required for deterministic summary/centerline bytes.
-  const jobs = [cases[0], { ...cases[0], id: 'determinism/reference-repeat' }, ...cases.slice(1)];
+  // reference repeat and two explicitly internal negative-control modes.
+  const jobs = [cases[0], { ...cases[0], id: 'determinism/reference-repeat' }, ...cases.slice(1),
+    { id: 'negative-controls/no-boundary-matching', control: 'boundary',
+      args: { ...input, options: { kb: 2e-3, disableBoundaryMatching: true } } },
+    { id: 'negative-controls/legacy-point-contact', control: 'legacy',
+      args: { ...input, options: { kb: 2e-3, legacyPointContact: true } } },
+  ];
   const completed = [];
   for (let offset = 0; offset < jobs.length; offset += 3) {
-    completed.push(...await Promise.all(jobs.slice(offset, offset + 3).map(runAccepted)));
+    completed.push(...await Promise.all(jobs.slice(offset, offset + 3).map(item =>
+      item.control ? runNegativeControl(item) : runAccepted(item))));
   }
   const [first, second] = completed;
   assert.ok(first.summaryBytes.equals(second.summaryBytes), 'main-band SOP summary.json byte determinism including images');
@@ -406,13 +515,20 @@ async function validateGeometry() {
   assert.equal(geometryJson(input), originalInput);
 
   // Both bands reject tracking, stability, and last-step failures. Only the
-  // main band applies separation, strain, plating, and relaxed signatures.
+  // main band applies segment separation, strain and plating. Identity and
+  // interval signatures are reports and never acceptance gates.
   for (const sample of [first.result, completed[2].result]) {
     const reject = changes => assert.equal(geometryReviewAccepted({ ...sample,
       report: { ...sample.report, ...changes } }), false);
     reject({ stopCondition: 'failed' });
     reject({ crossingTracking: { ...sample.report.crossingTracking, maxFlips: 1 } });
     reject({ crossingTracking: { ...sample.report.crossingTracking, finalVerification: { pass: false } } });
+    for (const type of ['births', 'deaths']) reject({ crossingTracking: {
+      ...sample.report.crossingTracking, eventExplanation: {
+        ...sample.report.crossingTracking.eventExplanation,
+        [type]: { ...sample.report.crossingTracking.eventExplanation[type], unexplainedCount: 1 },
+      },
+    } });
     reject({ final: { ...sample.report.final, maxPointDisplacementMm: 1.01e-4 } });
     reject({ stability: { ...sample.report.stability, scaledLambdaMax: 1.01 } });
     assert.equal(geometryReviewAccepted({ ...sample, checks: { ...sample.checks, pass: false } }), false);
@@ -421,7 +537,7 @@ async function validateGeometry() {
     case: cases[0].id, summaryBytesEqual: true, centerlineBytesEqual: true,
     referenceRepeat: 'determinism/reference-repeat', liveCases: cases.map(item => item.id),
   }));
-  console.log(`(a)-(j) all six live groups, main-band determinism, stability negative control and FT-1b exact regressions passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
+  console.log(`(a)-(k) all six live groups, main-band determinism, event explanation and distance/gradient controls, boundary negative control and FT-1c exact legacy control passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
 }
 
 if (isMainThread) await validateGeometry();

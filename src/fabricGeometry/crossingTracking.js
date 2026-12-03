@@ -30,29 +30,47 @@ function intersectCoordinates(aX, aY, aZ, bX, bY, bZ, cX, cY, cZ, dX, dY, dZ) {
     zA, zB, zDifference: zA - zB, sign: Math.sign(determinant) * Math.sign(zA - zB) };
 }
 
-export function createCrossingContext(template) {
+export function createCrossingContext(template, options = {}) {
   const starts = [], yarnIndex = [], localIndex = [], next = [], nextX = [], radius = [];
+  const materialMidpoint = [], materialTotal = [], pointCounts = [];
   let count = 0;
   for (const [yi, yarn] of template.yarns.entries()) {
     starts.push(count);
+    pointCounts.push(yarn.points.length);
+    let length = 0;
     for (let j = 0; j < yarn.points.length; j++) {
       yarnIndex.push(yi); localIndex.push(j); radius.push(yarn.diameterMm / 2);
       next.push(count + (j + 1) % yarn.points.length);
       nextX.push(j === yarn.points.length - 1 ? template.cell.W : 0);
+      const a = yarn.points[j], b = yarn.points[(j + 1) % yarn.points.length];
+      const segmentLength = Math.hypot(b[0] + (j === yarn.points.length - 1 ? template.cell.W : 0) - a[0],
+        b[1] - a[1], b[2] - a[2]);
+      materialMidpoint.push(length + segmentLength / 2);
+      length += segmentLength;
     }
+    materialTotal.push(length);
     count += yarn.points.length;
   }
   return { W: template.cell.W, H: template.cell.H, yarns: template.yarns,
-    starts, count, yarnIndex, localIndex, next, nextX, radius };
+    starts, count, yarnIndex, localIndex, next, nextX, radius,
+    materialMidpoint, materialTotal, pointCounts, nextCrossingId: 1,
+    legacyPointContact: options.legacyPointContact === true,
+    disableBoundaryMatching: options.legacyPointContact === true || options.disableBoundaryMatching === true };
 }
 
-function allowedPair(ctx, a, b, q) {
+function ownFeedPair(ctx, ya, yb) {
+  const A = ctx.yarns[ya], B = ctx.yarns[yb];
+  return A.feed === B.feed && ((A.role === "main" && B.role === "plating") ||
+    (A.role === "plating" && B.role === "main"));
+}
+
+function allowedPair(ctx, a, b, p, q) {
   const ya = ctx.yarnIndex[a], yb = ctx.yarnIndex[b];
   if (ya > yb || (ya === yb && q <= 0)) return false;
-  if (q !== 0) return true;
-  const A = ctx.yarns[ya], B = ctx.yarns[yb];
-  return !(A.feed === B.feed && ((A.role === "main" && B.role === "plating") ||
-    (A.role === "plating" && B.role === "main")));
+  if (q !== 0 || !ownFeedPair(ctx, ya, yb)) return true;
+  if (ctx.legacyPointContact) return false;
+  const delta = ctx.materialMidpoint[b] + p * ctx.materialTotal[yb] - ctx.materialMidpoint[a];
+  return Math.abs(delta) >= 6 * ctx.yarns[ya].mainRadiusMm;
 }
 
 /** Refresh every ten steps; the skin bounds both endpoints' intervening motion. */
@@ -82,7 +100,7 @@ export function crossingCandidates(ctx, positions, cap) {
         const bucket = buckets.get(`${x},${y}`);
         if (!bucket) continue;
         for (const a of bucket) {
-          if (!allowedPair(ctx, a, b, q)) continue;
+          if (!allowedPair(ctx, a, b, p, q)) continue;
           const dx = midpoint[2 * a] - bx, dy = midpoint[2 * a + 1] - by;
           if (dx * dx + dy * dy <= range2) pairs.push(a, b, p, q);
         }
@@ -115,6 +133,10 @@ export function enumerateCrossings(ctx, positions, pairs = null) {
     crossing.segmentA = ctx.localIndex[a]; crossing.segmentB = ctx.localIndex[b];
     crossing.p = p; crossing.q = q;
     crossing.sA = ctx.localIndex[a] + crossing.u; crossing.sB = ctx.localIndex[b] + crossing.v;
+    crossing.nA = ctx.pointCounts[crossing.yarnA]; crossing.nB = ctx.pointCounts[crossing.yarnB];
+    if (!ctx.legacyPointContact) crossing.sB += p * crossing.nB;
+    crossing.ownFeed = q === 0 && ownFeedPair(ctx, crossing.yarnA, crossing.yarnB);
+    crossing.mainAboveSigma = ctx.yarns[crossing.yarnA].role === "main" ? 1 : -1;
     crossing.radiusSum = ctx.radius[a] + ctx.radius[b];
     crossings.push(crossing);
   };
@@ -123,7 +145,7 @@ export function enumerateCrossings(ctx, positions, pairs = null) {
   } else {
     for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
       for (let a = 0; a < ctx.count; a++) for (let b = 0; b < ctx.count; b++) {
-        if (allowedPair(ctx, a, b, q)) append(a, b, p, q);
+        if (allowedPair(ctx, a, b, p, q)) append(a, b, p, q);
       }
     }
   }
@@ -132,18 +154,43 @@ export function enumerateCrossings(ctx, positions, pairs = null) {
     a.p - b.p || a.q - b.q || a.sA - b.sA || a.sB - b.sB);
 }
 
-const groupKey = crossing => `${crossing.yarnA}:${crossing.yarnB}:${crossing.p}:${crossing.q}`;
+export const crossingGroupKey = (crossing, byImage = false) => byImage
+  ? `${crossing.yarnA}:${crossing.yarnB}:${crossing.p}:${crossing.q}`
+  : `${crossing.yarnA}:${crossing.yarnB}:${crossing.q}`;
+
+/** Joint shifts preserve both material coordinates of a crossing at the x seam. */
+export function crossingMaterialDistance(previous, current, periodic = true) {
+  if (!periodic) {
+    const da = Math.abs(previous.sA - current.sA), db = Math.abs(previous.sB - current.sB);
+    return da <= 3 && db <= 3 ? da + db : Infinity;
+  }
+  let distance = Infinity;
+  for (let k = -1; k <= 1; k++) {
+    const da = Math.abs(current.sA - previous.sA - k * current.nA);
+    const db = Math.abs(current.sB - previous.sB - k * current.nB);
+    if (da <= 3 && db <= 3) distance = Math.min(distance, da + db);
+  }
+  return distance;
+}
+
+function event(crossing, kind, iteration, byImage) {
+  const { id, yarnA, yarnB, p, q, sA, sB, nA, nB, sigma, ownFeed, mainAboveSigma } = crossing;
+  return { kind, iteration, step: iteration, key: crossingGroupKey(crossing, byImage),
+    id, yarnA, yarnB, p, q, sA, sB, nA, nB, sigma, ownFeed, mainAboveSigma };
+}
 
 /** Greedy matching is global within each yarn/image group and strictly one-to-one. */
-export function matchCrossings(previous, current) {
+export function matchCrossings(previous, current, ctx = null, iteration = 0) {
   const groups = new Map(), assignments = new Int32Array(current.length).fill(-1);
+  const byImage = !ctx || ctx.disableBoundaryMatching;
+  const periodic = !!ctx && !ctx.disableBoundaryMatching;
   for (let j = 0; j < previous.length; j++) {
-    const key = groupKey(previous[j]);
+    const key = crossingGroupKey(previous[j], byImage);
     if (!groups.has(key)) groups.set(key, { previous: [], current: [] });
     groups.get(key).previous.push(j);
   }
   for (let j = 0; j < current.length; j++) {
-    const key = groupKey(current[j]);
+    const key = crossingGroupKey(current[j], byImage);
     if (groups.has(key)) groups.get(key).current.push(j);
   }
   const usedPrevious = new Uint8Array(previous.length);
@@ -151,8 +198,8 @@ export function matchCrossings(previous, current) {
   for (const group of groups.values()) {
     const edges = [];
     for (const a of group.previous) for (const b of group.current) {
-      const da = Math.abs(previous[a].sA - current[b].sA), db = Math.abs(previous[a].sB - current[b].sB);
-      if (da <= 3 && db <= 3) edges.push({ a, b, distance: da + db });
+      const distance = crossingMaterialDistance(previous[a], current[b], periodic);
+      if (distance < Infinity) edges.push({ a, b, distance });
     }
     edges.sort((a, b) => a.distance - b.distance || a.a - b.a || a.b - b.b);
     for (const { a, b } of edges) {
@@ -161,17 +208,24 @@ export function matchCrossings(previous, current) {
     }
   }
   let minGapRatio = Infinity;
-  const flipCrossings = [];
+  let nextId = ctx?.nextCrossingId ?? previous.reduce((max, crossing) => Math.max(max, (crossing.id ?? 0) + 1), 1);
+  const flipCrossings = [], birthEvents = [], deathEvents = [];
   const crossings = current.map((crossing, j) => {
     const predecessor = assignments[j];
     const sigma = predecessor < 0 ? Math.sign(crossing.zDifference) : previous[predecessor].sigma;
-    const tracked = { ...crossing, sigma };
+    const id = predecessor < 0 ? nextId++ : previous[predecessor].id;
+    const tracked = { ...crossing, sigma, id };
+    if (predecessor < 0) birthEvents.push(event(tracked, "birth", iteration, byImage));
     minGapRatio = Math.min(minGapRatio, sigma * crossing.zDifference / crossing.radiusSum);
     if (predecessor >= 0 && sigma * crossing.zDifference < 0) flipCrossings.push(tracked);
     return tracked;
   });
+  for (let j = 0; j < previous.length; j++) {
+    if (!usedPrevious[j]) deathEvents.push(event(previous[j], "death", iteration, byImage));
+  }
+  if (ctx) ctx.nextCrossingId = nextId;
   return { crossings, births: current.length - matched, deaths: previous.length - matched,
-    matched, flips: flipCrossings.length, minGapRatio, flipCrossings };
+    matched, flips: flipCrossings.length, minGapRatio, flipCrossings, birthEvents, deathEvents };
 }
 
 /** E_x differentiates z only, with current XY crossing parameters held fixed. */
@@ -194,7 +248,7 @@ export function crossingEnergy(ctx, crossings, kx, gradient = null) {
 
 export function verifyFinalCrossings(ctx, positions, tracked) {
   const exhaustive = enumerateCrossings(ctx, positions), byKey = new Map(), failures = [];
-  const key = crossing => `${groupKey(crossing)}:${crossing.segmentA}:${crossing.segmentB}`;
+  const key = crossing => `${crossingGroupKey(crossing, true)}:${crossing.segmentA}:${crossing.segmentB}`;
   for (const crossing of tracked) {
     const k = key(crossing);
     if (byKey.has(k)) failures.push({ reason: "duplicateTrackedCrossing", key: k });

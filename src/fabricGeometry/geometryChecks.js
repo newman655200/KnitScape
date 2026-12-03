@@ -275,7 +275,9 @@ export function checkGeometry(template, relaxed = null) {
   if (relaxed) {
     const interlocks = checkInterlockSignatures(current);
     const plating = checkPlatingBackside(current, 0.90);
-    currentIntent = { pass: interlocks.pass && plating.pass, interlocks, plating };
+    // Crossings may slide out of a fixed needle interval without changing their
+    // identities. FT-1d reports both signatures; only plating remains a gate here.
+    currentIntent = { pass: plating.pass, interlocks, plating };
   }
   const templatePeriodicity = checkPeriodicity(template), templateSymmetry = checkSymmetry(template);
   const periodicity = checkPeriodicity(current), symmetry = checkSymmetry(current);
@@ -284,8 +286,13 @@ export function checkGeometry(template, relaxed = null) {
   const controlBending = relaxed ? current.report.parameters.kb === 2e-4 : null;
   const metrics = relaxed ? evaluateGeometryEnergy(template, current.yarns,
     current.report?.parameters ?? {}) : null;
-  const separation = metrics ? { rhoMin: metrics.rhoMin, minimumRho: 0.90,
-    pairsBelow095: metrics.pairsBelow095, pass: metrics.rhoMin >= 0.90 } : null;
+  const segmentContacts = relaxed ? current.report.segmentContacts : null;
+  const legacyPointContact = Boolean(current.report?.parameters?.legacyPointContact);
+  const separation = metrics ? { ...segmentContacts?.relaxed,
+    rhoMin: metrics.rhoMin, minimumRho: 0.90,
+    pairsBelow095: metrics.pairsBelow095, sampledPointRhoIsReportOnly: true,
+    pass: legacyPointContact ? metrics.rhoMin >= 0.90 :
+      segmentContacts?.relaxed.rhoSeg >= 0.90 && segmentContacts?.relaxed.rhoOwn >= 0.90 } : null;
   const strain = metrics ? { maxSegmentStrain: metrics.maxSegmentStrain, maximumStrain: 0.08,
     pass: metrics.maxSegmentStrain <= 0.08,
     location: maximumStrainLocation(template, current.yarns, current.report.parameters.lengthAllowance) } : null;
@@ -300,12 +307,13 @@ export function checkGeometry(template, relaxed = null) {
   const thickness = { template: thicknessReport(template), relaxed: relaxed ? thicknessReport(current) : null };
   return { pass: templateIntent.pass && mainMetricsPass && templatePeriodicity.pass &&
       templateSymmetry.pass && periodicity.pass && symmetry.pass &&
-      (crossingTracking ? crossingTracking.maxFlips === 0 && crossingTracking.finalVerification.pass : true) &&
+      (crossingTracking ? crossingTracking.maxFlips === 0 && crossingTracking.finalVerification.pass &&
+        (legacyPointContact || crossingTracking.eventExplanation?.pass === true) : true) &&
       (lastStepDisplacement?.pass ?? true) && (stability?.pass ?? true),
     acceptance: { bendingRole: relaxed ? (mainBending ? "main" : controlBending ? "control" : "custom") : "template",
       mainKb: 2e-3, controlMetricsAreReportOnly: Boolean(controlBending) },
     templateIntent, currentIntent, crossingTracking, templatePeriodicity, templateSymmetry,
-    periodicity, symmetry, separation, strain, lastStepDisplacement, stability, thickness,
+    periodicity, symmetry, separation, segmentContacts, strain, lastStepDisplacement, stability, thickness,
     curvature: { template: curvatureReport(template), relaxed: relaxed ? curvatureReport(current) : null },
     lengths: yarnLengthReport(current),
     thicknessMm: thicknessMm(current), templateThicknessMm: thicknessMm(template) };

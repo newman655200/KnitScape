@@ -1,6 +1,7 @@
 /** FT-1b crossing-tracked relaxation: geometry construction, not mechanical equilibrium. */
 import { createCrossingContext, crossingCandidates, enumerateCrossings, matchCrossings,
   crossingEnergy, verifyFinalCrossings } from "./crossingTracking.js";
+import { midpointGrid } from "./segmentScratch.js";
 import { pointStepSizes, templateStability } from "./stableStep.js";
 import { segmentContactCandidates, evaluateSegmentContactPairs, exhaustiveSegmentContacts } from "./segmentContact.js";
 import { explainCrossingEvents, createIdentitySignatures, evaluateIdentitySignatures } from "./crossingEvents.js";
@@ -100,18 +101,7 @@ function excluded(ctx, a, b, p, q) {
 
 /** Grid broad phase, canonical (a,b,p,q) pairs: exchanging endpoints negates the image. */
 function gridPairs(ctx, positions, range) {
-  const buckets = new Map(), low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
-  for (let a = 0; a < ctx.count; a++) {
-    const coordinates = [0, 1, 2].map(k => Math.floor(positions[3 * a + k] / range));
-    for (let k = 0; k < 3; k++) {
-      low[k] = Math.min(low[k], coordinates[k]);
-      high[k] = Math.max(high[k], coordinates[k]);
-    }
-    const key = coordinates.join(",");
-    let bucket = buckets.get(key);
-    if (!bucket) { bucket = []; buckets.set(key, bucket); }
-    bucket.push(a);
-  }
+  const { buckets, low, high, key } = midpointGrid(positions, ctx.count, range, 3);
   const pairs = [], range2 = range * range;
   for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
     const tx = p * ctx.W, ty = q * ctx.H;
@@ -122,7 +112,8 @@ function gridPairs(ctx, positions, range) {
           iz < low[2] - 1 || iz > high[2] + 1) continue;
       for (let x = ix - 1; x <= ix + 1; x++) for (let y = iy - 1; y <= iy + 1; y++) {
         for (let z = iz - 1; z <= iz + 1; z++) {
-          const bucket = buckets.get(`${x},${y},${z}`);
+          if (x < low[0] || x > high[0] || y < low[1] || y > high[1] || z < low[2] || z > high[2]) continue;
+          const bucket = buckets.get(key(x, y, z));
           if (!bucket) continue;
           for (const a of bucket) {
             if (a > b || (a === b && !(q > 0 || (q === 0 && p > 0))) || excluded(ctx, a, b, p, q)) continue;
@@ -199,7 +190,7 @@ function energy(ctx, positions, pairs, params, crossings, gradient = new Float64
     }
   }
   const contact = params.legacyPointContact ? contacts(ctx, positions, pairs, params.kc, gradient) :
-    evaluateSegmentContactPairs(ctx, positions, pairs, params.kc, gradient);
+    evaluateSegmentContactPairs(ctx, positions, pairs, params.kc, gradient, Math.max(1, params.targetRho));
   const crossEnergy = crossingEnergy(ctx, crossings, params.kx, gradient);
   return { totalEnergy: stretchEnergy + bendingEnergy + contact.energy + crossEnergy, stretchEnergy,
     bendingEnergy, contactEnergy: contact.energy, crossingEnergy: crossEnergy, rhoMin: contact.rhoMin,
@@ -332,7 +323,7 @@ export function relaxGeometry(template, options = {}) {
   const previousPositions = new Float64Array(positions.length);
   let maxPointDisplacementMm = 0, lastDisplacementCoordinate = 0;
   const contactPairs = () => params.legacyPointContact ? gridPairs(ctx, positions, ctx.maxDiameter + motionSkin) :
-    segmentContactCandidates(ctx, positions, params.stepCap);
+    segmentContactCandidates(ctx, positions, params.stepCap, Math.max(1, params.targetRho));
   const templateSegments = exhaustiveSegmentContacts(ctx, positions);
   let pairs = contactPairs();
   let candidates = crossingCandidates(crossingCtx, positions, params.stepCap);
@@ -348,6 +339,12 @@ export function relaxGeometry(template, options = {}) {
     crossingDeaths: tracking.deaths, crossingFlips: tracking.currentFlips,
     maxCrossingFlips: tracking.maxFlips, minCrossingGapRatio: tracking.minGapRatio });
   let current = energy(ctx, positions, pairs, params, tracked), stable = 0, iterations = 0, reason = "iterationLimit";
+  // Borrowed read-only diagnostics; never included in deterministic output/parameters.
+  const observe = step => options.onStep?.({ attempt: options.observerAttempt ?? 0, step, positions,
+    contactContext: ctx, crossingContext: crossingCtx, contactPairs: pairs, crossingPairs: candidates,
+    closestCalls: params.legacyPointContact ? pairs.length / 4 : ctx.closestCalls,
+    refreshed: step % 10 === 0, parameters: params });
+  observe(0);
   const trace = [{ ...snapshot(current, 0, exactContacts(ctx, positions, params.kc)), ...trackingSnapshot() }];
   for (let iteration = 1; iteration <= params.maxIterations; iteration++) {
     const previousEnergy = current.totalEnergy;
@@ -379,6 +376,7 @@ export function relaxGeometry(template, options = {}) {
     tracking.minGapRatio = Math.min(tracking.minGapRatio, update.minGapRatio);
     if (update.flips && !tracking.firstFlip) tracking.firstFlip = { iteration, crossings: update.flipCrossings };
     current = energy(ctx, positions, pairs, params, tracked, current.gradient);
+    observe(iteration);
     const relativeChange = Math.abs(current.totalEnergy - previousEnergy) / Math.max(Math.abs(previousEnergy), 1e-30);
     stable = relativeChange < params.relativeEnergyTolerance ? stable + 1 : 0;
     iterations = iteration;

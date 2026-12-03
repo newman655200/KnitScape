@@ -19,7 +19,7 @@ export function buildStructureGeometry(args) {
   }
   const attempts = [];
   function run(parameters) {
-    const result = relaxGeometry(template, parameters);
+    const result = relaxGeometry(template, { ...parameters, onStep: options.onStep, observerAttempt: attempts.length });
     attempts.push({ parameters: result.report.parameters, iterations: result.report.iterations,
       final: result.report.final, crossingTracking: result.report.crossingTracking,
       pointStep: result.report.pointStep, stability: result.report.stability,

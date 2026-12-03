@@ -1,0 +1,981 @@
+{
+  "schemaVersion": 1,
+  "status": "DRAFT_GEOMETRY_EVIDENCE_ONLY",
+  "generatedAt": "2026-12-03T14:30:20.7489472Z",
+  "archiveRoot": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b",
+  "scope": "仅汇总已存在的六组几何证据，未运行几何、贴图、测试或剖析；不代表全任务验收完成。",
+  "beforeSourceHead": "49a1d57d315c36b4f17330b82757f831956cffc6",
+  "afterSource": "FT-2b working-tree changes based on 49a1d57; recorded Git HEAD is still the base commit, not a committed after revision.",
+  "baselineManifest": {
+    "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/manifest.json",
+    "sha256": "e4e338a51e88e32c662fa0f7fe2cadc2722f280f9347179dc0891060f392e97a"
+  },
+  "measurementContract": {
+    "calculationMilliseconds": "performance.now() 包围 buildStructureGeometry；输入加载、模块加载、中心线/summary 写盘和审核图渲染不在计时区间内。after 保留只读 onStep 计数观察器开销，无 CPU profiler。",
+    "beforeTimingSource": "baseline/manifest.json geometry entries, cross-checked against baseline/geometry/<case>/measurement.json",
+    "afterTimingSource": "after/geometry/<case>/measurement.json calculationMilliseconds",
+    "oldCountsSource": "instrumentation/results/<case>/diagnostics.json aggregate；对应 measurement.json 的全部终态哈希已匹配正式原基准。",
+    "afterCountsSource": "after/geometry/<case>/measurement.json aggregate，由 onStep 在正式 after 运行中同步收集。",
+    "refresh": "第0步及10的倍数步骤，含第8000步；每attempt 801次。",
+    "closest": "只计第1..8000步 evaluateSegmentContactPairs 真正最近点计算；第0步单独记录，不含模板/终态完整枚举及解算后独立诊断。",
+    "rss": "process.resourceUsage().maxRSS，KiB；在 buildStructureGeometry 返回后读取，代表该进程从启动至此的常驻内存历史峰值（含此前输入/模块加载），不是增量内存，也不包含随后审核图/贴图阶段。MiB=KiB/1024。",
+    "physicalInterpretation": "性能观测值；不作为纱径、材料物性或生产实测值。",
+    "precision": "JSON保留来源数值及双精度派生比率；Markdown仅作展示舍入。"
+  },
+  "comparability": {
+    "formalRecords": 12,
+    "recordedFingerprintMatches": true,
+    "node": "v20.17.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+    "oldDiagnosticNodeMatches": true,
+    "oldDiagnosticHardwareFieldsRecorded": false,
+    "representedRunIntervals": 18,
+    "representedRunIntervalsOverlap": false,
+    "overlaps": [],
+    "note": "12份正式记录的Node/OS/架构/CPU型号一致；本会话同一工作站串行调度。18个记录区间没有重叠仅证明这些已记录任务之间不重叠，不能证明系统绝对空闲。旧诊断未独立记录CPU/OS/架构，故不据其耗时作比较。"
+  },
+  "referenceMainSpeedTarget": {
+    "criterion": "after <= before / 3",
+    "baselineMilliseconds": 549715.0514,
+    "limitMilliseconds": 183238.35046666666,
+    "afterMilliseconds": 129631.6728,
+    "afterOverBefore": 0.23581612413532688,
+    "speedup": 4.24059212942595,
+    "meetsRecordedTarget": true
+  },
+  "inventory": {
+    "cases": 6,
+    "centerlineHashes": 66,
+    "fullSummaryHashes": 6,
+    "allManifestsEqual": true,
+    "excludedSummaryFields": [],
+    "eachCaseAttempts": 1,
+    "eachAttemptIterations": 8000,
+    "missingRequiredEvidence": []
+  },
+  "limitations": [
+    "本报告比较现存记录中的哈希字段，未重新读取全部f64/PNG字节重新计算哈希；实际生成与字节断言由原采集脚本完成。",
+    "正式before/after各组各一次，未估计重复试验方差；记录未包含CPU频率、温度、电源模式或机器唯一标识。",
+    "旧代码插桩耗时与正式before存在显著差异，原因未经本报告调查，不得替换正式before来计算速度。",
+    "RSS只覆盖几何阶段；宽松主档几何+默认关闭毛羽贴图的1.5GiB目标需另看combined记录。",
+    "贴图哈希、T1、候选删减逐步证明、热点剖析、全量validate/build由根代理另行串行验收，不在本报告通过声明范围。"
+  ],
+  "cases": [
+    {
+      "id": "reference-kb-0.002",
+      "label": "SOP 参考主档",
+      "bendingBand": "main",
+      "timing": {
+        "beforeMilliseconds": 549715.0514,
+        "afterMilliseconds": 129631.6728,
+        "beforeSeconds": 549.7150514,
+        "afterSeconds": 129.6316728,
+        "afterOverBefore": 0.23581612413532688,
+        "speedup": 4.24059212942595,
+        "reductionPercent": 76.4183875864673
+      },
+      "rss": {
+        "beforeKiB": 247696,
+        "afterKiB": 211740,
+        "beforeMiB": 241.890625,
+        "afterMiB": 206.77734375,
+        "deltaMiB": -35.11328125
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 247540376,
+            "averagePairs": 309039.17103620473,
+            "maximumPairs": 375960
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 123479176,
+            "maximumPairs": 159580,
+            "averagePairs": 154156.27465667916
+          },
+          "averageReductionPercent": 50.11756142763555,
+          "maximumReductionPercent": 57.55399510586232
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 139106684,
+            "averagePairs": 173666.27215980025,
+            "maximumPairs": 212088
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 80518392,
+            "maximumPairs": 101088,
+            "averagePairs": 100522.33707865169
+          },
+          "averageReductionPercent": 42.11752470499548,
+          "maximumReductionPercent": 52.33676587077063
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 2472365216,
+            "averagePairs": 309045.652,
+            "maximumPairs": 375960
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 167177312,
+            "maximumPairs": 23276,
+            "averagePairs": 20897.164
+          },
+          "averageReductionPercent": 93.23816275532005,
+          "maximumReductionPercent": 93.80891584211086
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 301176,
+            "averagePairs": 301176,
+            "maximumPairs": 301176
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 23252,
+            "maximumPairs": 23252,
+            "averagePairs": 23252
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 16,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 321364.2037,
+        "instrumentedOverFormalBaseline": 0.5846014273787083,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/reference-kb-0.002/measurement.json",
+          "sha256": "ec847ac5d60f5ed09593b35741b038b1f8d76de3859ee143582b4fb9018ad390"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/measurement.json",
+          "sha256": "9e173055f1a35dbd601c3acff779ea8a9c4323f5f8820f5c9f9920763196f641"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.002/measurement.json",
+          "sha256": "ce71e9b7a3713d6cd0e1abeebfb65b85af0d18ca219d6c84b8915a92fdaa2432"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.002/diagnostics.json",
+          "sha256": "2016d8c637ebe43b971dab2aa4272ed8b5807b30ed07f6a311c22c8b70b824e0"
+        }
+      }
+    },
+    {
+      "id": "reference-kb-0.0002",
+      "label": "SOP 参考细档",
+      "bendingBand": "fine",
+      "timing": {
+        "beforeMilliseconds": 562296.1155,
+        "afterMilliseconds": 132087.6857,
+        "beforeSeconds": 562.2961154999999,
+        "afterSeconds": 132.0876857,
+        "afterOverBefore": 0.2349076973127338,
+        "speedup": 4.256991198839666,
+        "reductionPercent": 76.50923026872663
+      },
+      "rss": {
+        "beforeKiB": 240468,
+        "afterKiB": 229936,
+        "beforeMiB": 234.83203125,
+        "afterMiB": 224.546875,
+        "deltaMiB": -10.28515625
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 252612344,
+            "averagePairs": 315371.21598002495,
+            "maximumPairs": 378388
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 126472052,
+            "maximumPairs": 159868,
+            "averagePairs": 157892.6991260924
+          },
+          "averageReductionPercent": 49.934334166979575,
+          "maximumReductionPercent": 57.75024577946446
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 140192220,
+            "averagePairs": 175021.49812734083,
+            "maximumPairs": 213768
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 81305820,
+            "maximumPairs": 102192,
+            "averagePairs": 101505.39325842696
+          },
+          "averageReductionPercent": 42.00404273503908,
+          "maximumReductionPercent": 52.19490288537105
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 2523021716,
+            "averagePairs": 315377.7145,
+            "maximumPairs": 378388
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 176633568,
+            "maximumPairs": 23300,
+            "averagePairs": 22079.196
+          },
+          "averageReductionPercent": 92.99912613197658,
+          "maximumReductionPercent": 93.84229943867142
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.0002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 301176,
+            "averagePairs": 301176,
+            "maximumPairs": 301176
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 23252,
+            "maximumPairs": 23252,
+            "averagePairs": 23252
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 16,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 308087.7253,
+        "instrumentedOverFormalBaseline": 0.5479101078726908,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/reference-kb-0.0002/measurement.json",
+          "sha256": "4945e436f310a8a81ce1f2f40498fa3a9a9706e0fee875e812e4d66c08443af2"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/measurement.json",
+          "sha256": "f4f0e15cc3656fc484ec266f138f58e6eed002fbf41c7ce0ca6f6ce96c521fcb"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.0002/measurement.json",
+          "sha256": "99f986c924f4cc7727f8728e0eeb10f6fbd5ce63390d5a4dbfca24d966654ad2"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.0002/diagnostics.json",
+          "sha256": "4b9f0b01e08d5fcdb46b0093609f25d4ac0b9560ae5aaa8f7e9ea1de491fd337"
+        }
+      }
+    },
+    {
+      "id": "loose-kb-0.002",
+      "label": "SOP 宽松主档",
+      "bendingBand": "main",
+      "timing": {
+        "beforeMilliseconds": 270793.88430000003,
+        "afterMilliseconds": 77520.0141,
+        "beforeSeconds": 270.79388430000006,
+        "afterSeconds": 77.5200141,
+        "afterOverBefore": 0.28626944179477537,
+        "speedup": 3.493212526389363,
+        "reductionPercent": 71.37305582052247
+      },
+      "rss": {
+        "beforeKiB": 200164,
+        "afterKiB": 205852,
+        "beforeMiB": 195.47265625,
+        "afterMiB": 201.02734375,
+        "deltaMiB": 5.5546875
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 67163260,
+            "averagePairs": 83849.26342072409,
+            "maximumPairs": 90052
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 43049812,
+            "maximumPairs": 54292,
+            "averagePairs": 53745.0836454432
+          },
+          "averageReductionPercent": 35.90273610899768,
+          "maximumReductionPercent": 39.710389552702885
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 36332836,
+            "averagePairs": 45359.34581772784,
+            "maximumPairs": 45972
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 28701352,
+            "maximumPairs": 36396,
+            "averagePairs": 35831.900124843945
+          },
+          "averageReductionPercent": 21.004371913054065,
+          "maximumReductionPercent": 20.83007047768207
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 670805048,
+            "averagePairs": 83850.631,
+            "maximumPairs": 90052
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 89522828,
+            "maximumPairs": 14044,
+            "averagePairs": 11190.3535
+          },
+          "averageReductionPercent": 86.65441945213269,
+          "maximumReductionPercent": 84.40456625061076
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 79436,
+            "averagePairs": 79436,
+            "maximumPairs": 79436
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 14108,
+            "maximumPairs": 14108,
+            "averagePairs": 14108
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 16,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "1d93c3d337e6ba8993ecf22c326b25f0950edf29d4e1909a4ba6fc47d940af4f",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 147467.6576,
+        "instrumentedOverFormalBaseline": 0.5445752882536572,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/loose-kb-0.002/measurement.json",
+          "sha256": "50f4aadc44be7a64a6537d07add849c16e50845f047f04be3bcaee966ff05fe0"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/measurement.json",
+          "sha256": "98bec110d6ea463fe9e314e09f45c9e7fba0eed41a49ddee4a80d10da05fbce8"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.002/measurement.json",
+          "sha256": "6dd43311699cd89fe4836e62797152761c1148c3eebc5f0b6c90360be690a53e"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.002/diagnostics.json",
+          "sha256": "bf70e1bc9afa3bfb17f526b4a15003ed10682752f60f70494930505c56f2e6c6"
+        }
+      }
+    },
+    {
+      "id": "loose-kb-0.0002",
+      "label": "SOP 宽松细档",
+      "bendingBand": "fine",
+      "timing": {
+        "beforeMilliseconds": 316003.4099,
+        "afterMilliseconds": 80098.5117,
+        "beforeSeconds": 316.0034099,
+        "afterSeconds": 80.0985117,
+        "afterOverBefore": 0.253473567659752,
+        "speedup": 3.9451845383039745,
+        "reductionPercent": 74.65264323402481
+      },
+      "rss": {
+        "beforeKiB": 202248,
+        "afterKiB": 200828,
+        "beforeMiB": 197.5078125,
+        "afterMiB": 196.12109375,
+        "deltaMiB": -1.38671875
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 68672420,
+            "averagePairs": 85733.35830212235,
+            "maximumPairs": 90372
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 43839496,
+            "maximumPairs": 55104,
+            "averagePairs": 54730.95630461923
+          },
+          "averageReductionPercent": 36.16142259148578,
+          "maximumReductionPercent": 39.02536183773735
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 35899552,
+            "averagePairs": 44818.41697877653,
+            "maximumPairs": 45364
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 28195708,
+            "maximumPairs": 35364,
+            "averagePairs": 35200.634207240946
+          },
+          "averageReductionPercent": 21.45944328218915,
+          "maximumReductionPercent": 22.043911471651533
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 685878792,
+            "averagePairs": 85734.849,
+            "maximumPairs": 90372
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 94406156,
+            "maximumPairs": 14044,
+            "averagePairs": 11800.7695
+          },
+          "averageReductionPercent": 86.23573769868074,
+          "maximumReductionPercent": 84.4597884300447
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.0002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 79436,
+            "averagePairs": 79436,
+            "maximumPairs": 79436
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 14108,
+            "maximumPairs": 14108,
+            "averagePairs": 14108
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 16,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "eb8594a3a0c56fe7030de7bd5cafd6c542781ea0d24023e26270946a5a332ba9",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 151611.57189999998,
+        "instrumentedOverFormalBaseline": 0.4797782781773709,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/loose-kb-0.0002/measurement.json",
+          "sha256": "28b4a10c1901a5e38af925d0787dfe6b853ed324ef730bcece8f71a0482756a8"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/measurement.json",
+          "sha256": "a8ddfc982d949dc0cd3c6a5629e71308ad24eb425069e414fdeacbf1f5468282"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.0002/measurement.json",
+          "sha256": "ade6186aa54738956aed0850a3615780d241d7280d64d4339d898f5ec79bdad3"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.0002/diagnostics.json",
+          "sha256": "6b32e6e5e1d41e85a6e37451e548303005ee704cb54daf02371768c8278272c6"
+        }
+      }
+    },
+    {
+      "id": "all-k-kb-0.002",
+      "label": "1×1 主档",
+      "bendingBand": "main",
+      "timing": {
+        "beforeMilliseconds": 1995.1894000000002,
+        "afterMilliseconds": 601.8574,
+        "beforeSeconds": 1.9951894000000001,
+        "afterSeconds": 0.6018574,
+        "afterOverBefore": 0.30165426901325754,
+        "speedup": 3.31505336646189,
+        "reductionPercent": 69.83457309867424
+      },
+      "rss": {
+        "beforeKiB": 133980,
+        "afterKiB": 131540,
+        "beforeMiB": 130.83984375,
+        "afterMiB": 128.45703125,
+        "deltaMiB": -2.3828125
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 432750,
+            "averagePairs": 540.2621722846442,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 432750,
+            "maximumPairs": 599,
+            "averagePairs": 540.2621722846442
+          },
+          "averageReductionPercent": 0.0,
+          "maximumReductionPercent": 0
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 93024,
+            "averagePairs": 116.13483146067416,
+            "maximumPairs": 156
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 93024,
+            "maximumPairs": 156,
+            "averagePairs": 116.13483146067416
+          },
+          "averageReductionPercent": 0.0,
+          "maximumReductionPercent": 0
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 4322137,
+            "averagePairs": 540.267125,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 1421847,
+            "maximumPairs": 190,
+            "averagePairs": 177.730875
+          },
+          "averageReductionPercent": 67.10314828058435,
+          "maximumReductionPercent": 68.2804674457429
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 521,
+            "averagePairs": 521,
+            "maximumPairs": 521
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 156,
+            "maximumPairs": 156,
+            "averagePairs": 156
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 1,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "3b200fc836b3bda8910a3ed406064bd35ceb3e0f3bf787085ae1e92b23854735",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 1192.8242,
+        "instrumentedOverFormalBaseline": 0.5978501088668574,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/all-k-kb-0.002/measurement.json",
+          "sha256": "293c07e401aba4637ffa901e18df363ff598a56a068c7ae155e0ead201daf58c"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.002/measurement.json",
+          "sha256": "7ca37999347347f30846bc2568baa135a9422bdf29d929cfc7b2b447a57a6b92"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.002/measurement.json",
+          "sha256": "e5f5eb50f7d3564142526bc688b874dd3c3093ba8ce91b2608045a4c31805220"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.002/diagnostics.json",
+          "sha256": "29eda0b8770a65dc7c4dd03a7fbe393091c996fde1875a40c90357976c1aece6"
+        }
+      }
+    },
+    {
+      "id": "all-k-kb-0.0002",
+      "label": "1×1 细档",
+      "bendingBand": "fine",
+      "timing": {
+        "beforeMilliseconds": 2288.8192,
+        "afterMilliseconds": 602.4431999999999,
+        "beforeSeconds": 2.2888192,
+        "afterSeconds": 0.6024432,
+        "afterOverBefore": 0.2632113536971378,
+        "speedup": 3.7992282093979983,
+        "reductionPercent": 73.67886463028623
+      },
+      "rss": {
+        "beforeKiB": 133444,
+        "afterKiB": 129028,
+        "beforeMiB": 130.31640625,
+        "afterMiB": 126.00390625,
+        "deltaMiB": -4.3125
+      },
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 442323,
+            "averagePairs": 552.2134831460675,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 442323,
+            "maximumPairs": 599,
+            "averagePairs": 552.2134831460675
+          },
+          "averageReductionPercent": 0.0,
+          "maximumReductionPercent": 0
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 92410,
+            "averagePairs": 115.36828963795256,
+            "maximumPairs": 156
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 92410,
+            "maximumPairs": 156,
+            "averagePairs": 115.36828963795256
+          },
+          "averageReductionPercent": 0.0,
+          "maximumReductionPercent": 0
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 4417813,
+            "averagePairs": 552.226625,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 1485765,
+            "maximumPairs": 194,
+            "averagePairs": 185.720625
+          },
+          "averageReductionPercent": 66.36876662728821,
+          "maximumReductionPercent": 67.6126878130217
+        }
+      },
+      "attempts": [
+        {
+          "index": 0,
+          "parameters": {
+            "ks": 1,
+            "kb": 0.0002,
+            "kc": 4,
+            "kx": 100,
+            "lengthAllowance": 1.1,
+            "eta": 0.002,
+            "stepCap": 0.002,
+            "maxIterations": 8000,
+            "relativeEnergyTolerance": 1E-06,
+            "stableSteps": 100,
+            "targetRho": 0.95,
+            "traceEvery": 500
+          },
+          "iterations": 8000,
+          "beforeInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 521,
+            "averagePairs": 521,
+            "maximumPairs": 521
+          },
+          "afterInitialClosestCalls": {
+            "samples": 1,
+            "totalPairs": 156,
+            "maximumPairs": 156,
+            "averagePairs": 156
+          }
+        }
+      ],
+      "hashes": {
+        "yarns": 1,
+        "beforeAfterAndOldDiagnosticCenterlineManifestsEqual": true,
+        "summarySha256": "1940b00cdd2254f45fbc76f53d8643b411c241969e3e2b6170374de98ac66d8c",
+        "beforeAfterAndOldDiagnosticFullSummaryManifestsEqual": true,
+        "excludedSummaryFields": []
+      },
+      "excludedDiagnosticTiming": {
+        "instrumentedCalculationMilliseconds": 1204.8136,
+        "instrumentedOverFormalBaseline": 0.5263909006006241,
+        "useForSpeedAcceptance": false,
+        "note": "旧代码插桩运行只提供候选/最近点计数；耗时不作为 before，也不进入提速比。"
+      },
+      "sources": {
+        "formalBefore": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/all-k-kb-0.0002/measurement.json",
+          "sha256": "a8816e7534a546e4225dd5e6b2fa5c930e2b745932cee54d278aaf11ad4ecc67"
+        },
+        "formalAfter": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.0002/measurement.json",
+          "sha256": "6f266989a8f701429188f86cfe2b9d7bbb3d890aa569ccd85bf4f2c5340333ac"
+        },
+        "oldInstrumentedMeasurement": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.0002/measurement.json",
+          "sha256": "c0fe45be755713501c81ee716c495950614f23c6330e594f471864000811036a"
+        },
+        "oldInstrumentedDiagnostics": {
+          "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.0002/diagnostics.json",
+          "sha256": "f93bf58e664db81204403851da421d349481f9592d931e1e847360a379efd618"
+        }
+      }
+    }
+  ],
+  "runIntervals": [
+    {
+      "phase": "baseline",
+      "case": "all-k-kb-0.002",
+      "startedAt": "2026-12-03T13:09:04.3430000+00:00",
+      "completedAt": "2026-12-03T13:09:07.1870000+00:00"
+    },
+    {
+      "phase": "baseline",
+      "case": "all-k-kb-0.0002",
+      "startedAt": "2026-12-03T13:12:49.1480000+00:00",
+      "completedAt": "2026-12-03T13:12:52.0420000+00:00"
+    },
+    {
+      "phase": "baseline",
+      "case": "reference-kb-0.002",
+      "startedAt": "2026-12-03T13:12:52.1420000+00:00",
+      "completedAt": "2026-12-03T13:22:05.2150000+00:00"
+    },
+    {
+      "phase": "baseline",
+      "case": "reference-kb-0.0002",
+      "startedAt": "2026-12-03T13:22:05.3150000+00:00",
+      "completedAt": "2026-12-03T13:31:29.9050000+00:00"
+    },
+    {
+      "phase": "baseline",
+      "case": "loose-kb-0.002",
+      "startedAt": "2026-12-03T13:31:29.9830000+00:00",
+      "completedAt": "2026-12-03T13:36:10.7730000+00:00"
+    },
+    {
+      "phase": "baseline",
+      "case": "loose-kb-0.0002",
+      "startedAt": "2026-12-03T13:36:10.8710000+00:00",
+      "completedAt": "2026-12-03T13:41:36.3050000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "all-k-kb-0.002",
+      "startedAt": "2026-12-03T13:54:23.8210000+00:00",
+      "completedAt": "2026-12-03T13:54:25.1630000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "all-k-kb-0.0002",
+      "startedAt": "2026-12-03T13:54:50.9350000+00:00",
+      "completedAt": "2026-12-03T13:54:52.2960000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "reference-kb-0.002",
+      "startedAt": "2026-12-03T13:54:52.5860000+00:00",
+      "completedAt": "2026-12-03T14:00:15.8960000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "reference-kb-0.0002",
+      "startedAt": "2026-12-03T14:00:16.2430000+00:00",
+      "completedAt": "2026-12-03T14:05:26.1480000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "loose-kb-0.002",
+      "startedAt": "2026-12-03T14:05:26.3640000+00:00",
+      "completedAt": "2026-12-03T14:07:56.9470000+00:00"
+    },
+    {
+      "phase": "old-instrumented",
+      "case": "loose-kb-0.0002",
+      "startedAt": "2026-12-03T14:07:57.1540000+00:00",
+      "completedAt": "2026-12-03T14:10:31.8130000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "all-k-kb-0.002",
+      "startedAt": "2026-12-03T14:13:06.1860000+00:00",
+      "completedAt": "2026-12-03T14:13:07.1120000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "all-k-kb-0.0002",
+      "startedAt": "2026-12-03T14:13:07.2380000+00:00",
+      "completedAt": "2026-12-03T14:13:08.1510000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "reference-kb-0.002",
+      "startedAt": "2026-12-03T14:13:22.4250000+00:00",
+      "completedAt": "2026-12-03T14:15:34.1180000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "reference-kb-0.0002",
+      "startedAt": "2026-12-03T14:16:21.1620000+00:00",
+      "completedAt": "2026-12-03T14:18:35.2020000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "loose-kb-0.002",
+      "startedAt": "2026-12-03T14:18:35.3230000+00:00",
+      "completedAt": "2026-12-03T14:19:56.1130000+00:00"
+    },
+    {
+      "phase": "after",
+      "case": "loose-kb-0.0002",
+      "startedAt": "2026-12-03T14:19:56.2250000+00:00",
+      "completedAt": "2026-12-03T14:21:19.6320000+00:00"
+    }
+  ]
+}

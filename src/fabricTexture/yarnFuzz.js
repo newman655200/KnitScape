@@ -192,9 +192,11 @@ function passageRoot(passage) {
  * most one fragment per fiber. Multi-passage counts describe the final top eight.
  */
 export function bakeYarnFuzz(centerline, geometry, material,
-  { parameters, fibers, fiberDiameterMm, periodicY = geometry.periodicY ?? true }) {
+  { parameters, fibers, fiberDiameterMm, periodicY = geometry.periodicY ?? true, emptyFragments }) {
   if (!(Number.isFinite(fiberDiameterMm) && fiberDiameterMm > 0)) throw new RangeError("Positive fiberDiameterMm required.");
-  const count = geometry.width * geometry.height, fragments = new Array(count);
+  const count = geometry.width * geometry.height;
+  const fragments = parameters.fuzzSource === "off" && emptyFragments ? emptyFragments : new Array(count);
+  if (fragments.length !== count) throw new RangeError("Fuzz size does not match geometry.");
   const generated = hasGenerated(parameters), scan = ["scan", "both"].includes(parameters.fuzzSource);
   if (scan && !material.diagnostics.hasAlpha) throw new RangeError("Scanning fuzz requires baseColor alpha.");
   fibers ??= generateYarnFibers(centerline, parameters, { fiberDiameterMm });
@@ -313,7 +315,7 @@ export function bakeYarnFuzz(centerline, geometry, material,
 }
 
 /** Merge independently baked yarns in yarn order; stable ties retain that order. */
-export function mergeYarnFuzz(geometry, yarnFuzz) {
+export function mergeYarnFuzz(geometry, yarnFuzz, { emptyFragments } = {}) {
   const count = geometry.width * geometry.height, fragments = new Array(count);
   if (yarnFuzz.some(value => value.fragments.length !== count)) throw new RangeError("Fuzz size does not match geometry.");
   const diagnostics = { yarnCount: yarnFuzz.length,
@@ -321,6 +323,9 @@ export function mergeYarnFuzz(geometry, yarnFuzz) {
     fuzzPixelCount: 0, fuzzPixelFraction: 0, fragmentCount: 0, maxFragmentsPerPixel: 0,
     scanPixelCount: 0, haloPixelCount: 0, multiPassagePixelCount: 0,
     scanMultiPassagePixelCount: 0, haloMultiPassagePixelCount: 0 };
+  // Fully empty inputs cannot contribute any fragments. Keep the same complete
+  // output grid and independent diagnostics without scanning every yarn/pixel.
+  if (emptyFragments && yarnFuzz.every(value => value.fragments === emptyFragments)) return { fragments, diagnostics };
   for (let i = 0; i < count; i++) {
     const combined = [];
     for (const value of yarnFuzz) for (const fragment of value.fragments[i] ?? []) {

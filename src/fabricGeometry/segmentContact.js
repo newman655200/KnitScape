@@ -1,4 +1,6 @@
 /** FT-1d segment contact. Lengths are mm; template arc length defines material neighbours. */
+import { segmentScratch, updateSegmentScratch, midpointGrid } from "./segmentScratch.js";
+
 const clamp01 = value => Math.max(0, Math.min(1, value));
 
 // u and v are segment directions; w is A0 - B0. Reuse output in the hot loop.
@@ -47,24 +49,12 @@ function excluded(ctx, a, b, p, q) {
 }
 
 /** Canonical pairs count each image interaction once, including own-feed plating. */
-export function segmentContactCandidates(ctx, positions, cap) {
-  const midpoint = new Float64Array(3 * ctx.count), buckets = new Map();
-  let maxLength = 0;
-  for (let a = 0; a < ctx.count; a++) {
-    const ai = 3 * a, bi = 3 * ctx.next[a];
-    midpoint[ai] = (positions[ai] + positions[bi] + ctx.nextX[a]) / 2;
-    midpoint[ai + 1] = (positions[ai + 1] + positions[bi + 1]) / 2;
-    midpoint[ai + 2] = (positions[ai + 2] + positions[bi + 2]) / 2;
-    maxLength = Math.max(maxLength, Math.hypot(positions[bi] + ctx.nextX[a] - positions[ai],
-      positions[bi + 1] - positions[ai + 1], positions[bi + 2] - positions[ai + 2]));
-  }
+export function segmentContactCandidates(ctx, positions, cap, cutoffRho = 1) {
+  const { midpoint, lengths, maxLength } = updateSegmentScratch(ctx, positions);
+  // Keep the historical grid and squared global test, so retained pairs never reorder.
   const range = maxLength + ctx.maxDiameter + 2 * 10 * Math.sqrt(3) * cap + 0.02, range2 = range * range;
-  for (let a = 0; a < ctx.count; a++) {
-    const key = `${Math.floor(midpoint[3 * a] / range)},${Math.floor(midpoint[3 * a + 1] / range)},${Math.floor(midpoint[3 * a + 2] / range)}`;
-    let bucket = buckets.get(key);
-    if (!bucket) { bucket = []; buckets.set(key, bucket); }
-    bucket.push(a);
-  }
+  const { buckets, low, high, key } = midpointGrid(midpoint, ctx.count, range, 3);
+  const skin = 4 * 10 * Math.sqrt(3) * cap;
   const pairs = [];
   for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
     for (let b = 0; b < ctx.count; b++) {
@@ -72,12 +62,15 @@ export function segmentContactCandidates(ctx, positions, cap) {
       const ix = Math.floor(bx / range), iy = Math.floor(by / range), iz = Math.floor(bz / range);
       for (let x = ix - 1; x <= ix + 1; x++) for (let y = iy - 1; y <= iy + 1; y++) {
         for (let z = iz - 1; z <= iz + 1; z++) {
-          const bucket = buckets.get(`${x},${y},${z}`);
+          if (x < low[0] || x > high[0] || y < low[1] || y > high[1] || z < low[2] || z > high[2]) continue;
+          const bucket = buckets.get(key(x, y, z));
           if (!bucket) continue;
           for (const a of bucket) {
             if (a > b || (a === b && !(q > 0 || (q === 0 && p > 0))) || excluded(ctx, a, b, p, q)) continue;
             const dx = midpoint[3 * a] - bx, dy = midpoint[3 * a + 1] - by, dz = midpoint[3 * a + 2] - bz;
-            if (dx * dx + dy * dy + dz * dz <= range2) pairs.push(a, b, p, q);
+            const distance2 = dx * dx + dy * dy + dz * dz;
+            const tight = (lengths[a] + lengths[b]) / 2 + cutoffRho * (ctx.radius[a] + ctx.radius[b]) + skin;
+            if (distance2 <= range2 && distance2 <= tight * tight) pairs.push(a, b, p, q);
           }
         }
       }
@@ -87,7 +80,7 @@ export function segmentContactCandidates(ctx, positions, cap) {
 }
 
 function segmentDirections(ctx, positions) {
-  const directions = new Float64Array(positions.length);
+  const { directions } = segmentScratch(ctx);
   for (let a = 0; a < ctx.count; a++) {
     const ai = 3 * a, bi = 3 * ctx.next[a];
     directions[ai] = positions[bi] + ctx.nextX[a] - positions[ai];
@@ -105,13 +98,28 @@ function pairDistance(ctx, positions, directions, a, b, p, q, out) {
     positions[ai + 1] - positions[bi + 1] - q * ctx.H, positions[ai + 2] - positions[bi + 2], out);
 }
 
-export function evaluateSegmentContactPairs(ctx, positions, pairs, kc, gradient = null) {
-  const directions = segmentDirections(ctx, positions), hit = {};
+/** Default Infinity reports the exact minimum over supplied pairs. Internal finite
+ * cutoff skips only pairs certified above that rho threshold; rhoMin then retains
+ * all values at/below the threshold (or Infinity), for the solver stopping test.
+ * Energy and gradient are unchanged when cutoffRho >= 1.
+ */
+export function evaluateSegmentContactPairs(ctx, positions, pairs, kc, gradient = null, cutoffRho = Infinity) {
+  const { directions, midpoint, lengths } = updateSegmentScratch(ctx, positions), hit = {};
+  ctx.closestCalls = 0;
   let rhoMin = Infinity, pairsBelow095 = 0, overlapPairs = 0, energy = 0;
   for (let j = 0; j < pairs.length; j += 4) {
     const a = pairs[j], b = pairs[j + 1];
+    const radiusSum = ctx.radius[a] + ctx.radius[b];
+    if (Number.isFinite(cutoffRho)) {
+      const dx = midpoint[3 * a] - midpoint[3 * b] - pairs[j + 2] * ctx.W;
+      const dy = midpoint[3 * a + 1] - midpoint[3 * b + 1] - pairs[j + 3] * ctx.H;
+      const dz = midpoint[3 * a + 2] - midpoint[3 * b + 2];
+      const bound = (lengths[a] + lengths[b]) / 2 + cutoffRho * radiusSum;
+      if (dx * dx + dy * dy + dz * dz > bound * bound) continue;
+    }
+    ctx.closestCalls++;
     pairDistance(ctx, positions, directions, a, b, pairs[j + 2], pairs[j + 3], hit);
-    const radiusSum = ctx.radius[a] + ctx.radius[b], rho = hit.distance / radiusSum;
+    const rho = hit.distance / radiusSum;
     rhoMin = Math.min(rhoMin, rho);
     if (rho < 0.95) pairsBelow095++;
     const overlap = radiusSum - hit.distance;

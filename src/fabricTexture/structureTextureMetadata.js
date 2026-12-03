@@ -15,7 +15,7 @@ const MAP_KEYS = ["baseColor", "normal", "roughness", "ambientOcclusion", "metal
 /** Deterministic structure-only provenance; timing remains outside metadata. */
 export function createStructureTextureMetadata({ result, geometry, composed, materials, sourceMaterials,
   yarnLibrary, repeat, fuzz, fuzzByYarn, fuzzParameters, fibersByYarn, fiberDiameterMm,
-  generatorVersion, generatedAt, sourceProjectFile, repositoryRoot }) {
+  generatorVersion, generatedAt, sourceProjectFile, repositoryRoot, defaultFuzzSource }) {
   const library = new Map(yarnLibrary.map(yarn => [yarn.id, yarn]));
   const first = geometry.faces.technicalFace;
   return {
@@ -57,7 +57,9 @@ export function createStructureTextureMetadata({ result, geometry, composed, mat
         fuzz: { ...fuzzParameters[i], fiberDiameterMm, fiberCount: fibersByYarn[i].length,
           fiberDiameterProvenance: { value: fiberDiameterMm, unit: "mm", source: "FT-2 task / T1 default",
             principle: "Fixed appearance-only fiber diameter", confidence: "ASSUMPTION", applicableState: "rendering only" },
-          sourceAssumption: yarn.role === "plating" ? "ASSUMPTION: bare elastane has no fuzz" : "T1 main-yarn appearance defaults or explicit overrides",
+          sourceAssumption: yarn.role === "plating" ? "ASSUMPTION: bare elastane has no fuzz"
+            : defaultFuzzSource ? "USER_DECISION: main-yarn fuzz defaults to off" : "T1 main-yarn appearance defaults or explicit overrides",
+          ...(defaultFuzzSource && yarn.role === "main" ? { defaultReason: "锦纶长丝，用户决定（2026-12-02）" } : {}),
           faces: Object.fromEntries(Object.entries(fuzzByYarn).map(([face, values]) => [face, values[i].diagnostics])) } };
     }),
     rendering: { crossSection: "per-yarn circle", union: "exact capsule union; yarn order, then spheres and cylinders; first writer retains equal z",

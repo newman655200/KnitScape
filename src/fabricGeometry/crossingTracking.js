@@ -1,4 +1,6 @@
 /** FT-1b transverse crossings and one-to-one material-coordinate tracking. */
+import { segmentScratch, updateSegmentScratch, midpointGrid } from "./segmentScratch.js";
+
 const PARAMETER_EPSILON = 1e-10;
 const cross2 = (ax, ay, bx, by) => ax * by - ay * bx;
 
@@ -75,34 +77,25 @@ function allowedPair(ctx, a, b, p, q) {
 
 /** Refresh every ten steps; the skin bounds both endpoints' intervening motion. */
 export function crossingCandidates(ctx, positions, cap) {
-  const midpoint = new Float64Array(2 * ctx.count), buckets = new Map();
-  let maxLength = 0;
-  for (let a = 0; a < ctx.count; a++) {
-    const ai = 3 * a, bi = 3 * ctx.next[a];
-    midpoint[2 * a] = (positions[ai] + positions[bi] + ctx.nextX[a]) / 2;
-    midpoint[2 * a + 1] = (positions[ai + 1] + positions[bi + 1]) / 2;
-    maxLength = Math.max(maxLength, Math.hypot(positions[bi] + ctx.nextX[a] - positions[ai],
-      positions[bi + 1] - positions[ai + 1], positions[bi + 2] - positions[ai + 2]));
-  }
+  const { midpoint, lengthsXY, maxLength } = updateSegmentScratch(ctx, positions, true);
   const range = maxLength + 2 * 10 * Math.sqrt(3) * cap + 0.02, range2 = range * range;
-  for (let a = 0; a < ctx.count; a++) {
-    const key = `${Math.floor(midpoint[2 * a] / range)},${Math.floor(midpoint[2 * a + 1] / range)}`;
-    let bucket = buckets.get(key);
-    if (!bucket) { bucket = []; buckets.set(key, bucket); }
-    bucket.push(a);
-  }
+  const { buckets, low, high, key } = midpointGrid(midpoint, ctx.count, range, 2);
+  const skin = 4 * 10 * Math.sqrt(3) * cap;
   const pairs = [];
   for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) {
     for (let b = 0; b < ctx.count; b++) {
-      const bx = midpoint[2 * b] + p * ctx.W, by = midpoint[2 * b + 1] + q * ctx.H;
+      const bx = midpoint[3 * b] + p * ctx.W, by = midpoint[3 * b + 1] + q * ctx.H;
       const ix = Math.floor(bx / range), iy = Math.floor(by / range);
       for (let x = ix - 1; x <= ix + 1; x++) for (let y = iy - 1; y <= iy + 1; y++) {
-        const bucket = buckets.get(`${x},${y}`);
+        if (x < low[0] || x > high[0] || y < low[1] || y > high[1]) continue;
+        const bucket = buckets.get(key(x, y));
         if (!bucket) continue;
         for (const a of bucket) {
           if (!allowedPair(ctx, a, b, p, q)) continue;
-          const dx = midpoint[2 * a] - bx, dy = midpoint[2 * a + 1] - by;
-          if (dx * dx + dy * dy <= range2) pairs.push(a, b, p, q);
+          const dx = midpoint[3 * a] - bx, dy = midpoint[3 * a + 1] - by;
+          const distance2 = dx * dx + dy * dy;
+          const tight = (lengthsXY[a] + lengthsXY[b]) / 2 + skin;
+          if (distance2 <= range2 && distance2 <= tight * tight) pairs.push(a, b, p, q);
         }
       }
     }
@@ -113,7 +106,7 @@ export function crossingCandidates(ctx, positions, cap) {
 /** No candidate argument means independent, exhaustive 3 x 3 image enumeration. */
 export function enumerateCrossings(ctx, positions, pairs = null) {
   const crossings = [];
-  const endpoints = new Float64Array(3 * ctx.count);
+  const { endpoints } = segmentScratch(ctx);
   for (let a = 0; a < ctx.count; a++) {
     const ai = 3 * a, bi = 3 * ctx.next[a];
     endpoints[ai] = positions[bi] + ctx.nextX[a];

@@ -20,6 +20,9 @@ import {
   matchCrossings, createCrossingContext, enumerateCrossings, crossingCandidates,
   crossingEnergy, verifyFinalCrossings,
 } from '../src/fabricGeometry/crossingTracking.js';
+import { validatePerformanceUnits } from './lib/fabric-geometry-performance-units.mjs';
+import { verifyGeometryBaseline } from './lib/fabric-geometry-baseline.mjs';
+import { captureCandidateWindows, verifyCandidateWindows } from './lib/fabric-geometry-candidate-validation.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 function solveInWorker(args) {
@@ -70,6 +73,7 @@ function validateSegmentContactUnits() {
 async function validateGeometry() {
   const started = performance.now();
   validateSegmentContactUnits();
+  validatePerformanceUnits();
   const project = await readGeometryProject(new URL('../public/current-SOP.knitscape', import.meta.url));
   const input = { project, size: referenceGeometrySize(), yarnParameters: sopGeometryParameters(project) };
   const originalInput = geometryJson(input);
@@ -385,12 +389,20 @@ async function validateGeometry() {
   }
   async function runAccepted(item) {
     const start = performance.now();
-    const { result, calculationMilliseconds } = await solveInWorker(item.args);
+    const captureCandidates = item.id === 'reference-kb-0.002';
+    const { result, calculationMilliseconds, candidateWindows } = await solveInWorker({ ...item.args, captureCandidates });
     const renderStarted = performance.now();
     const artifacts = await geometryReviewArtifacts(result, { includeTemplateImages: !item.id.startsWith('all-k') });
     const renderMilliseconds = performance.now() - renderStarted;
     const summaryBytes = Buffer.from(geometryJson(artifacts.summary));
     const centerlineBytes = Buffer.from(geometryJson(artifacts.centerlines));
+    const baselineId = item.id === 'determinism/reference-repeat' ? 'reference-kb-0.002' : item.id;
+    console.log('(l)', geometryJson(verifyGeometryBaseline(baselineId, result, summaryBytes)));
+    if (captureCandidates) {
+      const candidateReport = verifyCandidateWindows(candidateWindows, result.report.attempts.length);
+      console.log('(m)', geometryJson(candidateReport));
+      if (outputDirectory) await writeFile(path.join(path.resolve(outputDirectory), 'candidate-window-verification.json'), geometryJson(candidateReport));
+    }
     const timing = { calculationMilliseconds, renderMilliseconds,
       totalMilliseconds: performance.now() - start, node: process.version, platform: process.platform };
     if (outputDirectory) {
@@ -537,12 +549,15 @@ async function validateGeometry() {
     case: cases[0].id, summaryBytesEqual: true, centerlineBytesEqual: true,
     referenceRepeat: 'determinism/reference-repeat', liveCases: cases.map(item => item.id),
   }));
-  console.log(`(a)-(k) all six live groups, main-band determinism, event explanation and distance/gradient controls, boundary negative control and FT-1c exact legacy control passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
+  console.log(`(a)-(m) all six live groups, main-band determinism, event explanation and distance/gradient controls, boundary negative control and FT-1c exact legacy control passed; ${((performance.now() - started) / 1000).toFixed(2)} s total`);
 }
 
 if (isMainThread) await validateGeometry();
 else {
   const started = performance.now();
-  const result = buildStructureGeometry(workerData);
-  parentPort.postMessage({ result, calculationMilliseconds: performance.now() - started });
+  const capture = workerData.captureCandidates ? captureCandidateWindows() : null;
+  const result = buildStructureGeometry({ ...workerData,
+    options: { ...workerData.options, ...(capture ? { onStep: capture.onStep } : {}) } });
+  parentPort.postMessage({ result, calculationMilliseconds: performance.now() - started,
+    ...(capture ? { candidateWindows: capture.attempts } : {}) });
 }

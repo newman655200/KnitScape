@@ -59,7 +59,7 @@ export function bakeStructureTextureGeometry(result, { pxPerMm = 400 } = {}) {
   return { centerlines, faces, ao, timings };
 }
 
-/** Shared browser/Node pipeline. Raw fuzz fragments are available only during onFaceBaked. */
+/** Shared browser/Node pipeline. Read-only raw fuzz fragments are available only during onFaceBaked. */
 export async function bakeStructureTexture({ result, yarnLibrary, materialsByYarnId = {}, textureGeometry,
   pxPerMm = 400, repeat = [1, 1], prefix = "structure", fuzzSource, fuzzOptions = {},
   generatorVersion = "app", generatedAt = new Date().toISOString(), sourceProjectFile = null, repositoryRoot,
@@ -79,9 +79,11 @@ export async function bakeStructureTexture({ result, yarnLibrary, materialsByYar
   const materials = sourceMaterials.map((source, i) => normalizeYarnMaterial(source, {
     diameterMm: result.yarns[i].diameterMm, lengthMm: geometry.centerlines[i].lengthMm, pxPerMm }));
   const baseSeed = fuzzOptions.seed ?? 1;
+  const requestedFuzzSource = fuzzSource ?? fuzzOptions.fuzzSource;
+  const defaultFuzzSource = requestedFuzzSource == null;
   const fuzzParameters = sourceMaterials.map((source, i) => normalizeFuzzParameters(source, {
     ...fuzzOptions, seed: baseSeed + i,
-    fuzzSource: result.yarns[i].role === "plating" ? "off" : fuzzSource ?? fuzzOptions.fuzzSource,
+    fuzzSource: result.yarns[i].role === "plating" ? "off" : requestedFuzzSource ?? "off",
   }));
   timings.materialMs = performance.now() - materialStart;
   const fiberStart = performance.now();
@@ -91,9 +93,14 @@ export async function bakeStructureTexture({ result, yarnLibrary, materialsByYar
   const files = {}, composed = {}, fuzz = {}, fuzzByYarn = {};
   for (const face of FACES) {
     const fuzzStart = performance.now();
+    // Disabled yarns share an empty grid only within this face. Each yarn still
+    // owns its diagnostics; the read-only callback receives full-length arrays.
+    const emptyFragments = fuzzParameters.some(value => value.fuzzSource === "off")
+      ? new Array(geometry.faces[face].width * geometry.faces[face].height) : undefined;
     fuzzByYarn[face] = geometry.centerlines.map((centerline, i) => bakeYarnFuzz(centerline,
-      geometry.faces[face], materials[i], { parameters: fuzzParameters[i], fibers: fibersByYarn[i], fiberDiameterMm: FIBER_DIAMETER_MM }));
-    fuzz[face] = mergeYarnFuzz(geometry.faces[face], fuzzByYarn[face]);
+      geometry.faces[face], materials[i], { parameters: fuzzParameters[i], fibers: fibersByYarn[i],
+        fiberDiameterMm: FIBER_DIAMETER_MM, emptyFragments }));
+    fuzz[face] = mergeYarnFuzz(geometry.faces[face], fuzzByYarn[face], { emptyFragments });
     timings[`${face}FuzzMs`] = performance.now() - fuzzStart;
     const composeStart = performance.now();
     composed[face] = composeMaps(geometry.faces[face], materials, geometry.ao[face], { repeat, fuzz: fuzz[face] });
@@ -109,7 +116,7 @@ export async function bakeStructureTexture({ result, yarnLibrary, materialsByYar
   }
   const metadata = createStructureTextureMetadata({ result, geometry, composed, materials, sourceMaterials,
     yarnLibrary, repeat, fuzz, fuzzByYarn, fuzzParameters, fibersByYarn, fiberDiameterMm: FIBER_DIAMETER_MM,
-    generatorVersion, generatedAt, sourceProjectFile, repositoryRoot });
+    generatorVersion, generatedAt, sourceProjectFile, repositoryRoot, defaultFuzzSource });
   return { files, metadata, result, geometry, composed, materials, sourceMaterials,
     fuzz, fuzzByYarn, fibersByYarn, fuzzParameters, timings };
 }

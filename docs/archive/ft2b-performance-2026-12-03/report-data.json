@@ -1,0 +1,2944 @@
+{
+  "schemaVersion": 1,
+  "status": "CHECKED_FINAL_EVIDENCE",
+  "generatedAt": "2026-12-03T15:36:33.119Z",
+  "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b",
+  "beforeSourceHead": "49a1d57d315c36b4f17330b82757f831956cffc6",
+  "afterSource": "Frozen FT-2b working-tree source; after/source-hashes.json checked against current files",
+  "machine": {
+    "node": "v20.17.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i5-12500H"
+  },
+  "policy": {
+    "geometryTiming": "Formal unprofiled before/after buildStructureGeometry wall time; old diagnostic/profile times excluded.",
+    "counts": {
+      "calculationMilliseconds": "performance.now() 包围 buildStructureGeometry；输入加载、模块加载、中心线/summary 写盘和审核图渲染不在计时区间内。after 保留只读 onStep 计数观察器开销，无 CPU profiler。",
+      "beforeTimingSource": "baseline/manifest.json geometry entries, cross-checked against baseline/geometry/<case>/measurement.json",
+      "afterTimingSource": "after/geometry/<case>/measurement.json calculationMilliseconds",
+      "oldCountsSource": "instrumentation/results/<case>/diagnostics.json aggregate；对应 measurement.json 的全部终态哈希已匹配正式原基准。",
+      "afterCountsSource": "after/geometry/<case>/measurement.json aggregate，由 onStep 在正式 after 运行中同步收集。",
+      "refresh": "第0步及10的倍数步骤，含第8000步；每attempt 801次。",
+      "closest": "只计第1..8000步 evaluateSegmentContactPairs 真正最近点计算；第0步单独记录，不含模板/终态完整枚举及解算后独立诊断。",
+      "rss": "process.resourceUsage().maxRSS，KiB；在 buildStructureGeometry 返回后读取，代表该进程从启动至此的常驻内存历史峰值（含此前输入/模块加载），不是增量内存，也不包含随后审核图/贴图阶段。MiB=KiB/1024。",
+      "physicalInterpretation": "性能观测值；不作为纱径、材料物性或生产实测值。",
+      "precision": "JSON保留来源数值及双精度派生比率；Markdown仅作展示舍入。"
+    },
+    "rss": "KiB process high-water RSS, not incremental allocation; MiB=KiB/1024, GiB=KiB/1048576.",
+    "defaultCLI": "CLI does not expose texture wall-total; stageSumMilliseconds is derived, not a measured wall-total.",
+    "sourceIdentity": {
+      "capturedAt": "2026-12-03T14:14:48.36Z",
+      "sourceFrozenForMeasurements": true,
+      "files": [
+        {
+          "path": "scripts/bake-structure-texture.mjs",
+          "sha256": "ee6c61b3f8664282b36b68aa3c06f5af1308473c4d65a9b8be4f9798f676f8a4"
+        },
+        {
+          "path": "scripts/lib/fabric-geometry-review.mjs",
+          "sha256": "0993e1e1766469c25a5877066f73b0ed7ff1216a3b9eb515d47e1c0d894b1d07"
+        },
+        {
+          "path": "scripts/lib/structure-texture-input.mjs",
+          "sha256": "12a446679cdf9709d906d6c7ff578e708098d851b66818f10301771787d6a563"
+        },
+        {
+          "path": "scripts/run-fabric-geometry-review.mjs",
+          "sha256": "fa507501b6fd59133aab7b91aaf868504590d8c9143add66258faf435bd923a3"
+        },
+        {
+          "path": "scripts/validate-fabric-geometry.mjs",
+          "sha256": "a670c1e522aad55fec310bdfd87e6a76c104ab3f1c247de1abd00230725f722d"
+        },
+        {
+          "path": "scripts/validate-fabric-structure-texture.mjs",
+          "sha256": "a9db0261e8efa532940a8ab2cb3415a1ef4c6bd1c52119d913087f6acbbadecb"
+        },
+        {
+          "path": "src/fabricGeometry/crossingEvents.js",
+          "sha256": "745426199307b97cd985cf528cace90116921e738356bd9ef75ba3ad2a7ce3a5"
+        },
+        {
+          "path": "src/fabricGeometry/crossingOrderTemplate.js",
+          "sha256": "138b97ab36197888323794d5bcc8e9ed1e04c8701219a63b2868cc5557382b84"
+        },
+        {
+          "path": "src/fabricGeometry/crossingTracking.js",
+          "sha256": "a272079d56057bec8e0bc12dd509e50f96d9788137ab40daec3d76f292723b2e"
+        },
+        {
+          "path": "src/fabricGeometry/geometryChecks.js",
+          "sha256": "a0407c6a82e211a120486cd63fe8aaf7e3525d75591dcccabba79b03e6d36d80"
+        },
+        {
+          "path": "src/fabricGeometry/index.js",
+          "sha256": "6bb7cbf46edd23e7c4fecfea9d1cba285380f85d7ec5ce89d3eadc513c2b1b2d"
+        },
+        {
+          "path": "src/fabricGeometry/relaxGeometry.js",
+          "sha256": "c95890289474f6297f21475984b73053a63a703141dae173dac818b0c2efc0cd"
+        },
+        {
+          "path": "src/fabricGeometry/segmentContact.js",
+          "sha256": "0a686d6accf762271dc4da94c5a47164a697ad87bbfd8113667ba815e61f1cd6"
+        },
+        {
+          "path": "src/fabricGeometry/stableStep.js",
+          "sha256": "63ac76e5d45afbde592fc1a86455c83089259837b0a23975a329f1ad83047c66"
+        },
+        {
+          "path": "src/fabricGeometry/structureInput.js",
+          "sha256": "413d6042664645e6360f9e137ec0e01a76e34e4226c5a942f6a24103bbcdead5"
+        },
+        {
+          "path": "src/fabricGeometry/templateCenterlines.js",
+          "sha256": "18b80345cf48ae47de428f0ea18c251b0eb6550ee65f68d20a99f6ba89267015"
+        },
+        {
+          "path": "src/fabricTexture/ambientOcclusion.js",
+          "sha256": "edf35c7715c65ab3c4b6ef7361b3d16ce6774d1fc70a089401a81427d3be9e38"
+        },
+        {
+          "path": "src/fabricTexture/bakeGeometry.js",
+          "sha256": "d5a6afe808bcaf8592b23f9e21679f904b613fc2fc1ab238d6ff5d2c2c2bc3ca"
+        },
+        {
+          "path": "src/fabricTexture/boxPrefilter.js",
+          "sha256": "161d64be960e37537f211a23a67b658756250b3cbc6b9217a27d1c7d9c21cdef"
+        },
+        {
+          "path": "src/fabricTexture/centerline.js",
+          "sha256": "27d5b31428e3505e38c37914f9240952c15ec78203acd273492215796532fc9d"
+        },
+        {
+          "path": "src/fabricTexture/composeMaps.js",
+          "sha256": "c90634a4cd83333038cfe4cf5a8f0d487ba6f52c02ecaa4550099d9fbb30a375"
+        },
+        {
+          "path": "src/fabricTexture/fabricTextureJobs.js",
+          "sha256": "4a0b7c0bd917b8713078b2531d324eeb47f5b310eb52edeb74e8c78dcd1177ac"
+        },
+        {
+          "path": "src/fabricTexture/fabricTexturePipeline.js",
+          "sha256": "5675e47be9a0e55b405fa201073770b176308a99cd22702100704c9c789fe6d5"
+        },
+        {
+          "path": "src/fabricTexture/fabricTextureWorker.js",
+          "sha256": "6ec458becab4b659f5c085b5bd00f8e7b9b77b09f7fd214416c33ab8ffcef4bd"
+        },
+        {
+          "path": "src/fabricTexture/metadata.js",
+          "sha256": "d7ce7bdb370fa65f06ffc07d5ec6b93ecf3fe6c8e899b04bd834236143bd86b7"
+        },
+        {
+          "path": "src/fabricTexture/png.js",
+          "sha256": "6543a95277c4289846fbdeb7cb071f72550e5c612fd049a901f8403d710b1547"
+        },
+        {
+          "path": "src/fabricTexture/review.js",
+          "sha256": "35121304a0fe175410de4c935bc78670e7e5fd5f661d6290b924cc3f72e3bb9b"
+        },
+        {
+          "path": "src/fabricTexture/sourceImageAlpha.js",
+          "sha256": "b2a44b2084baf61c96a4259b917a98da7f8d76e2b432462d9f6302064b83e503"
+        },
+        {
+          "path": "src/fabricTexture/structureCenterlines.js",
+          "sha256": "4d4dc02946dcfad9bdc187277300d3148d5cb5003d8f14bb0b70ca371f5c2b75"
+        },
+        {
+          "path": "src/fabricTexture/structureTextureMetadata.js",
+          "sha256": "0821fd8595ddb777d72801abaedde9d56f2c2fd00969319896d6ba070ddce1ee"
+        },
+        {
+          "path": "src/fabricTexture/structureTexturePipeline.js",
+          "sha256": "44a2d78e7f6389a910efa8c74a4a6759d8937079799ad9adf13095d2d36f10a0"
+        },
+        {
+          "path": "src/fabricTexture/textureExport.js",
+          "sha256": "e2d8d0868efd93478a8aed1306a817e38c616aa64f9c3052b39b0ab526284aa0"
+        },
+        {
+          "path": "src/fabricTexture/workbenchPreview.js",
+          "sha256": "c754f03b69507a70a22deafd46cf1cac3db55b75786da18e65adffa22d327d59"
+        },
+        {
+          "path": "src/fabricTexture/yarnFuzz.js",
+          "sha256": "aac883ae173561214f7f71836b00719a46aad978c3063dd1196fa4bd628148f3"
+        },
+        {
+          "path": "src/fabricTexture/yarnMaterial.js",
+          "sha256": "3aacd04f47100768a5676084f2c1914d6d0ad79fe9362c7ba966cc81dc4e81e0"
+        },
+        {
+          "path": "scripts/lib/fabric-geometry-baseline.mjs",
+          "sha256": "6c8adf6c61422867a697385e0aa60e04d59f8931650ac8b33477e626684bc74d"
+        },
+        {
+          "path": "scripts/lib/fabric-geometry-candidate-validation.mjs",
+          "sha256": "a997dbc9a15153e6fdf0ca1807440eb900e5cc43acbb5b2491bffb68b3cf2f9d"
+        },
+        {
+          "path": "scripts/lib/fabric-geometry-frozen-candidates.mjs",
+          "sha256": "4d34a59b67fc983dd7d99be33b50ee931f0d1c2f2102a30271fa43a7ef3108fd"
+        },
+        {
+          "path": "scripts/lib/fabric-geometry-performance-units.mjs",
+          "sha256": "92abb762a391addac3e07348f83e17800e4924fed3249b932591604728fe2200"
+        },
+        {
+          "path": "scripts/lib/structure-texture-default-checks.mjs",
+          "sha256": "f203719079e03e053f9930a69d4462567289d0074e40f58d39034484df8aa362"
+        },
+        {
+          "path": "scripts/lib/structure-texture-ft2b-baseline.mjs",
+          "sha256": "11a870d4682ab458684c6f8df023e957a647086a0df39a28cea8ab7190716ca1"
+        },
+        {
+          "path": "src/fabricGeometry/segmentScratch.js",
+          "sha256": "975337b35a47a69434ae94d1c7b921e5943e072ae0acb78afa20b4f76e390f28"
+        }
+      ],
+      "aoCorrectionAt": "2026-12-03T14:32:26.9122721Z",
+      "aoCorrection": "Optional cache reverted to HEAD after measured regression; geometry source unchanged; generated texture measurements restarted"
+    },
+    "afterSourceFilesChecked": 42,
+    "sourceHashesMatchCurrent": true
+  },
+  "geometry": [
+    {
+      "id": "reference-kb-0.002",
+      "label": "SOP 参考 k_b=0.002",
+      "beforeMilliseconds": 549715.0514,
+      "afterMilliseconds": 129631.6728,
+      "afterOverBefore": 0.23581612413532688,
+      "speedup": 4.24059212942595,
+      "beforePeakRssKiB": 247696,
+      "afterPeakRssKiB": 211740,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 247540376,
+            "averagePairs": 309039.17103620473,
+            "maximumPairs": 375960
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 123479176,
+            "maximumPairs": 159580,
+            "averagePairs": 154156.27465667916
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 139106684,
+            "averagePairs": 173666.27215980025,
+            "maximumPairs": 212088
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 80518392,
+            "maximumPairs": 101088,
+            "averagePairs": 100522.33707865169
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 2472365216,
+            "averagePairs": 309045.652,
+            "maximumPairs": 375960
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 167177312,
+            "maximumPairs": 23276,
+            "averagePairs": 20897.164
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "ee8c54157788f97d6554b6543d4dbb0cc584604df14205449a8b10b8b51bec88"
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "c59a70d5cebe60b626452f3dc7757abd09fc0922a6cef0b2969d54ab2506f02b"
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "e63fa68deb151337cbd7d292cef8a74fbc9728afad0a733a8242dc6d47baa4c2"
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "8e1afbc045f394dadec1639fd3f7dc15ad7e981265dc50932ad5f869fc05c270"
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "8212568422e338fa4a9ebf9aa2bcf3b78d726340e65ddac0220e59178830b6f8"
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "02dddadfa8bf4b30aacd5dfbacf9a4d4931f7800d38cc36eb09908a254907cff"
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "e5d3ddf20d41ab11da6ea2007440b37420a6adb9901cdacdb92a65ace5b46716"
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "8b25afb23cd6a119e294d5bf99ad98687d5007f9b2dc9b3f358c2aac46cefc02"
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "507ca2523ec8fb2c66a9c8c774be03814a867c50bc9c124435f9f022da4306fb"
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "521afbd7f52e14044dc052918d5488977b316ed1062472dcf88b2f59a6289423"
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "a5ae3c973342cdedb588e4fd6d2d32a9ac41d9692a56ea3827455d4cb35a69a8"
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "9df70826af3b4eea0e3eb91026237aea368be033167c47daef0a49663d1543f1"
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "3cfb87fe4d002f9ab4b9d48cabfb17432e289ffa5eb0c311dabdaf51a84f0f19"
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "c06acaae758211153da2c3968da398dc733dd18b854c5f2ae1df7299bc1691de"
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "b25fd2a3325df27b7b07c67b49bee9187d14d4f6d526f48011aec32fe5efb32f"
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "9de5e67cc3147cdad2a1963c353166b26ba2de2c84e97a991973157157632feb"
+        }
+      ],
+      "summarySha256": "d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 321364.2037
+    },
+    {
+      "id": "reference-kb-0.0002",
+      "label": "SOP 参考 k_b=0.0002",
+      "beforeMilliseconds": 562296.1155,
+      "afterMilliseconds": 132087.6857,
+      "afterOverBefore": 0.2349076973127338,
+      "speedup": 4.256991198839666,
+      "beforePeakRssKiB": 240468,
+      "afterPeakRssKiB": 229936,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 252612344,
+            "averagePairs": 315371.21598002495,
+            "maximumPairs": 378388
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 126472052,
+            "maximumPairs": 159868,
+            "averagePairs": 157892.6991260924
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 140192220,
+            "averagePairs": 175021.49812734083,
+            "maximumPairs": 213768
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 81305820,
+            "maximumPairs": 102192,
+            "averagePairs": 101505.39325842696
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 2523021716,
+            "averagePairs": 315377.7145,
+            "maximumPairs": 378388
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 176633568,
+            "maximumPairs": 23300,
+            "averagePairs": 22079.196
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "366ce351636bf22efa3dccc5ecfeb4192e947cbc476458bfef1d4a53b39a8bc7"
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "74ead42eefa6c000f51dd436f74058d2e297302d6d748d1c5d8676ba1a0828e8"
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "8e730afb78ecf78690822e38b636c1b24f5b96a1275b8cb1cec25385982c8f86"
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "a3b1485b6518e5a13f848861a761eb61fdace5967adb18940c1a6731fff93b6d"
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "4adf155c3c02cdffa71c957063ceb44c6f24f8b06a07a4eb0cf104f988197dc3"
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "72be7eef22e8277fb9e1764cafd45a0f1e8c64e0c810a41c0b502c20b4bdc7a3"
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "5983ea6de4c3dea17804f7fdbb188094fcbc4307bab56dde210651dac575ca67"
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "c00bb82b67e00c82295a5b2bb440317bdaef5c5225e02f6bfb0c6cce9b5e36a4"
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "e6701c31867ff2d03c5586d3eeac6fcea2e8f2f4e59bd368d8706f5c567faae4"
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "bfe3975f5356605cef6894833243fcbd897d5a3b0d81929994e7a81b49f53723"
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "39175c797b2d4075073189d1ace69ea123104465e890f82e0643a94e8ec9e8ac"
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "227e9725af6ceac97990ed856e69031be84bcbb0b3e6e843e183a3522df18ae2"
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "60a8784e16042b2f8b1dd92b03ec8662387211b337fd9f0e264b4d5d1365c23c"
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "ece812c9513db6261454179f1c347c267914781f8b31de87d5442bb72c4e02cd"
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "2ff73c890808cee5180c022926372dd4625ef21a60e17939a5b4cd4ab5a028a4"
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "430a859440f49361577cbeac9f7a6820a1a0a3b4e639abf8702b366cb65580e2"
+        }
+      ],
+      "summarySha256": "650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 308087.7253
+    },
+    {
+      "id": "loose-kb-0.002",
+      "label": "SOP 宽松 k_b=0.002",
+      "beforeMilliseconds": 270793.88430000003,
+      "afterMilliseconds": 77520.0141,
+      "afterOverBefore": 0.28626944179477537,
+      "speedup": 3.493212526389363,
+      "beforePeakRssKiB": 200164,
+      "afterPeakRssKiB": 205852,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 67163260,
+            "averagePairs": 83849.26342072409,
+            "maximumPairs": 90052
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 43049812,
+            "maximumPairs": 54292,
+            "averagePairs": 53745.0836454432
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 36332836,
+            "averagePairs": 45359.34581772784,
+            "maximumPairs": 45972
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 28701352,
+            "maximumPairs": 36396,
+            "averagePairs": 35831.900124843945
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 670805048,
+            "averagePairs": 83850.631,
+            "maximumPairs": 90052
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 89522828,
+            "maximumPairs": 14044,
+            "averagePairs": 11190.3535
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "2fa07b66676a730f901eefa96179cb3da1b8388ba1b1e08b4de62bdd5f6767c1"
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "df2ab8193126aaeb10587d72b319fd0cddb9518735baa091dfd62838cd0a37c0"
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "13427b83a8cecfea009b43a234dd03e7810d7583f4dc0f8017315a120c7c4b4c"
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "25087949348f6ef1a43d4d67c21801e9d6fcf95d90803f2d2f2dd7ba19fa180b"
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "dad7fe2a0c7d631b685050775a1afb0535549b500e4818dab576e29bb5416ab4"
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "7fb8d99c6a3bb0906156e66d23d8576077fa38e43ee10a82064eb361d92e176e"
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "2ea3f5eb0a5fdc76caab978c46ee68254507f67664aaa9baa041b0e579a5c104"
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "83b0d680023798c66c9b93a4be46e5c997d9fa3f10f5b0a8fdb769339a81a740"
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "763d8a0dd7770d03cd4fdf89509eacf53693c599694c2f49b6c206d753e1391b"
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "c0cc2f9071309cf64ee9eec2869cd0b9e1fec14f1a52f06ad74d9a95886ae4cb"
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "c1f9c68ee637149886f6012446959a0269406269221d6fcd9e12af559e298b2d"
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "a6d3e2470f51c464b0c165d476141375bf94cb7d1d4836f89eb9a063ac896865"
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "d06ae6a2f2726d0438976899d5cb56f0e468504ba574d786fdf210d77df693f6"
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "8afc6897853a0dc305fb7be19c2d61eee6f91f3419e8fbf545beb54737d5a41f"
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "c8ca3381b651ad6bd9b28a5c1fa12bd148fc9a6120b9fcc21ca9888ca28fa9e0"
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "3c4dae2408055ed836817baed0c5e4ce379d1633ee9aeeba2e99927038eeca44"
+        }
+      ],
+      "summarySha256": "1d93c3d337e6ba8993ecf22c326b25f0950edf29d4e1909a4ba6fc47d940af4f",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 147467.6576
+    },
+    {
+      "id": "loose-kb-0.0002",
+      "label": "SOP 宽松 k_b=0.0002",
+      "beforeMilliseconds": 316003.4099,
+      "afterMilliseconds": 80098.5117,
+      "afterOverBefore": 0.253473567659752,
+      "speedup": 3.9451845383039745,
+      "beforePeakRssKiB": 202248,
+      "afterPeakRssKiB": 200828,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 68672420,
+            "averagePairs": 85733.35830212235,
+            "maximumPairs": 90372
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 43839496,
+            "maximumPairs": 55104,
+            "averagePairs": 54730.95630461923
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 35899552,
+            "averagePairs": 44818.41697877653,
+            "maximumPairs": 45364
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 28195708,
+            "maximumPairs": 35364,
+            "averagePairs": 35200.634207240946
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 685878792,
+            "averagePairs": 85734.849,
+            "maximumPairs": 90372
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 94406156,
+            "maximumPairs": 14044,
+            "averagePairs": 11800.7695
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "458603e0304351f8ddeca9b6b06878dd06ce4c44f48ae0dd76eeeec7bd17d225"
+        },
+        {
+          "id": "feed-0:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "e5e8cd46898cd67f0f530b071b43ffeb8755a82d81c2e2abd443022d498fcec5"
+        },
+        {
+          "id": "feed-1:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "ccfa5c65250396f99e573953142fa97ca878d24fed61246239d4d6a02ca374d6"
+        },
+        {
+          "id": "feed-1:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "e0c0325c25cc2222c6cc29ccfbc622fbfd0a838ecd4a54aaec7415414b4aafe4"
+        },
+        {
+          "id": "feed-2:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "4b5e5b74bf44bd7fced8a3bde73dcc3b1b9e68f678affca8e9f4351f6b71e83f"
+        },
+        {
+          "id": "feed-2:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "7a06720c8c2eea19865dc20eb49a55c8cc62881ac54672403637b58acf45dc0a"
+        },
+        {
+          "id": "feed-3:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "173677ff162a24e9fb7fa1832480638bcd676f8db4f8cac715f9af2fdaee4a7d"
+        },
+        {
+          "id": "feed-3:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "43c09116435400b3f9996fe3bb9a88b8c93119c3068e82258a3dff25c17e96a0"
+        },
+        {
+          "id": "feed-4:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "5cd7a9fb02c0fdb3b1f7d60f1729507d8b9fc79072cb7141418bba8406c82931"
+        },
+        {
+          "id": "feed-4:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "9bd527f42dcd98f3306a457e7118b5b7fc23519c6896e58fe12a2030a25957f9"
+        },
+        {
+          "id": "feed-5:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "1c7f2f43fee2a495b2c889c5e95842b2fbd5459034b7e458c4e3feed5e0e0cad"
+        },
+        {
+          "id": "feed-5:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "d7e956e715eb595a01bd32f4557a210c2472748d12b1f485bd3e6cd38602203d"
+        },
+        {
+          "id": "feed-6:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "1886d54b7d2c1d98788bb33d62cbc8287938ee7a2a32eb12405ff4d2c839ccab"
+        },
+        {
+          "id": "feed-6:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "d96958f319bdd6b36b6b81ab60e0f5b7d67eea4e39f8aff6a2eb748c56040fcf"
+        },
+        {
+          "id": "feed-7:main:yarn-1793283489150",
+          "pointCount": 192,
+          "sha256": "f93a1063d9e1af1e0d86b7fefb9584ee5a1d67d45b3a3b89e7064c46cd96f410"
+        },
+        {
+          "id": "feed-7:plating:yarn-1793283489292",
+          "pointCount": 192,
+          "sha256": "d18ba45f52d530a2b1b3366a2116eeba85b1420a8563c19b44d1809a81ab9185"
+        }
+      ],
+      "summarySha256": "eb8594a3a0c56fe7030de7bd5cafd6c542781ea0d24023e26270946a5a332ba9",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 151611.57189999998
+    },
+    {
+      "id": "all-k-kb-0.002",
+      "label": "1×1 k_b=0.002",
+      "beforeMilliseconds": 1995.1894000000002,
+      "afterMilliseconds": 601.8574,
+      "afterOverBefore": 0.30165426901325754,
+      "speedup": 3.31505336646189,
+      "beforePeakRssKiB": 133980,
+      "afterPeakRssKiB": 131540,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 432750,
+            "averagePairs": 540.2621722846442,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 432750,
+            "maximumPairs": 599,
+            "averagePairs": 540.2621722846442
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 93024,
+            "averagePairs": 116.13483146067416,
+            "maximumPairs": 156
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 93024,
+            "maximumPairs": 156,
+            "averagePairs": 116.13483146067416
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 4322137,
+            "averagePairs": 540.267125,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 1421847,
+            "maximumPairs": 190,
+            "averagePairs": 177.730875
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "pointCount": 48,
+          "sha256": "0e0462852210ce99a9daad39b5889d2f2a276cd34057fd59b8dd585e6dc977c9"
+        }
+      ],
+      "summarySha256": "3b200fc836b3bda8910a3ed406064bd35ceb3e0f3bf787085ae1e92b23854735",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 1192.8242
+    },
+    {
+      "id": "all-k-kb-0.0002",
+      "label": "1×1 k_b=0.0002",
+      "beforeMilliseconds": 2288.8192,
+      "afterMilliseconds": 602.4431999999999,
+      "afterOverBefore": 0.2632113536971378,
+      "speedup": 3.7992282093979983,
+      "beforePeakRssKiB": 133444,
+      "afterPeakRssKiB": 129028,
+      "counts": {
+        "contactRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 442323,
+            "averagePairs": 552.2134831460675,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 442323,
+            "maximumPairs": 599,
+            "averagePairs": 552.2134831460675
+          }
+        },
+        "crossingRefresh": {
+          "before": {
+            "samples": 801,
+            "totalPairs": 92410,
+            "averagePairs": 115.36828963795256,
+            "maximumPairs": 156
+          },
+          "after": {
+            "samples": 801,
+            "totalPairs": 92410,
+            "maximumPairs": 156,
+            "averagePairs": 115.36828963795256
+          }
+        },
+        "perStepClosestCalls": {
+          "before": {
+            "samples": 8000,
+            "totalPairs": 4417813,
+            "averagePairs": 552.226625,
+            "maximumPairs": 599
+          },
+          "after": {
+            "samples": 8000,
+            "totalPairs": 1485765,
+            "maximumPairs": 194,
+            "averagePairs": 185.720625
+          }
+        }
+      },
+      "centerlineHashes": [
+        {
+          "id": "feed-0:main:all-k-main",
+          "pointCount": 48,
+          "sha256": "6da6d8821c716cd733380cf16bf14886fba01d2340005b349b7727ac68d37e72"
+        }
+      ],
+      "summarySha256": "1940b00cdd2254f45fbc76f53d8643b411c241969e3e2b6170374de98ac66d8c",
+      "excludedSummaryFields": [],
+      "oldInstrumentedMillisecondsExcludedFromSpeedComparison": 1204.8136
+    }
+  ],
+  "generatedTextures": [
+    {
+      "id": "all-k-kb-0.002",
+      "beforeMilliseconds": 29216.584499999997,
+      "afterMilliseconds": 26395.2804,
+      "beforePeakRssKiB": 664352,
+      "afterPeakRssKiB": 648648,
+      "beforeStagesMilliseconds": {
+        "centerlineMs": 35.08100000000002,
+        "materialMs": 145.0642000000007,
+        "fibersMs": 6.58810000000085,
+        "technicalFaceGeometryMs": 274.8827,
+        "technicalFaceAoMs": 7552.2392,
+        "technicalFaceFuzzMs": 7095.4182,
+        "technicalFaceComposeMs": 307.6059000000023,
+        "technicalFaceEncodeMs": 34.00630000000092,
+        "technicalBackGeometryMs": 264.51500000000124,
+        "technicalBackAoMs": 5912.560100000001,
+        "technicalBackFuzzMs": 7281.1011,
+        "technicalBackComposeMs": 280.02260000000024,
+        "technicalBackEncodeMs": 25.926299999999173
+      },
+      "stagesMilliseconds": {
+        "centerlineMs": 34.71959999999996,
+        "materialMs": 136.4385999999995,
+        "fibersMs": 4.734900000001289,
+        "technicalFaceGeometryMs": 254.81700000000006,
+        "technicalFaceAoMs": 5367.1474,
+        "technicalFaceFuzzMs": 6974.083600000002,
+        "technicalFaceComposeMs": 306.8618999999999,
+        "technicalFaceEncodeMs": 52.086200000001554,
+        "technicalBackGeometryMs": 284.53999999999996,
+        "technicalBackAoMs": 5467.551100000001,
+        "technicalBackFuzzMs": 7204.835200000001,
+        "technicalBackComposeMs": 282.14429999999993,
+        "technicalBackEncodeMs": 23.688500000000204
+      },
+      "stageSumMilliseconds": 26393.648300000008,
+      "hashes": {
+        "all-k_technicalFace_baseColor.png": "7b582b6587b9b279ab09babe7d37a9bd355bc1efb3b2f9d68e0d007d7903b029",
+        "all-k_technicalFace_opacity.png": "14f9b3f3a407cc11369a4a7043cce1433e03b3db0c5ded57d0cc25a4dc2fc770",
+        "all-k_technicalFace_normal.png": "12d134c6251f686012580980d53923116e4288e1c59b7a3ae71e0715d7c3cffc",
+        "all-k_technicalFace_height.png": "b66d46e488f2c0c6a36f010b08a58c028ed5d7ef182da45b8bc4da9da28e55d0",
+        "all-k_technicalFace_ambientOcclusion.png": "2b5300432ba56370d5c29cf632e3d833c8e7ba4f3e8e7dc244fac3ab7303cffe",
+        "all-k_technicalFace_roughness.png": "8a40e6a52dc40a5ed9b80088d1423370ce4b7c72f09e14981178a56e64e7c859",
+        "all-k_technicalBack_baseColor.png": "a59cda7ce6fb2ac1df593aa31b664cd5c5d113301814c11484919f19b9f220b9",
+        "all-k_technicalBack_opacity.png": "a879453d1fa19729816b9b4032344bd7b62f1657f5eb41592a73c70f910a803b",
+        "all-k_technicalBack_normal.png": "d4987a8211cfa2805c2d441c66eb1df61e2b8cc6ad6e23667ca6cd97f0777a4a",
+        "all-k_technicalBack_height.png": "e274ad360d953e54468691720712a11363c2c52fe22d73625c77c3594ab28c37",
+        "all-k_technicalBack_ambientOcclusion.png": "bfe2fc200e8cf4796a34a5face09ba07d605711e93c9d5ac3c3f4404df7c32d4",
+        "all-k_technicalBack_roughness.png": "77b2650c1154c911e7458d029be8516bb7fe03d32a9460506d499d168fd17cba",
+        "metadata.json": "482b54cb572654abfe3479922eb4943b78316faba754f6e65fa59931293c8bb8"
+      },
+      "fuzzSource": "generated",
+      "pxPerMm": 400
+    },
+    {
+      "id": "reference-kb-0.002",
+      "beforeMilliseconds": 489647.2579,
+      "afterMilliseconds": 376459.0747,
+      "beforePeakRssKiB": 2995188,
+      "afterPeakRssKiB": 2996080,
+      "beforeStagesMilliseconds": {
+        "centerlineMs": 12395.9325,
+        "materialMs": 2241.633600000001,
+        "fibersMs": 82.78049999999348,
+        "technicalFaceGeometryMs": 5320.073199999999,
+        "technicalFaceAoMs": 35136.4676,
+        "technicalFaceFuzzMs": 214896.08040000004,
+        "technicalFaceComposeMs": 7124.480799999961,
+        "technicalFaceEncodeMs": 221.03080000000773,
+        "technicalBackGeometryMs": 10209.466799999995,
+        "technicalBackAoMs": 64251.62179999999,
+        "technicalBackFuzzMs": 134433.8201,
+        "technicalBackComposeMs": 3176.0831999999937,
+        "technicalBackEncodeMs": 156.06700000003912
+      },
+      "stagesMilliseconds": {
+        "centerlineMs": 12056.0239,
+        "materialMs": 1564.0193,
+        "fibersMs": 43.83160000000498,
+        "technicalFaceGeometryMs": 5009.347699999998,
+        "technicalFaceAoMs": 30577.1068,
+        "technicalFaceFuzzMs": 143534.223,
+        "technicalFaceComposeMs": 3275.33229999998,
+        "technicalFaceEncodeMs": 195.1523000000161,
+        "technicalBackGeometryMs": 5464.470399999998,
+        "technicalBackAoMs": 30985.1817,
+        "technicalBackFuzzMs": 140341.72580000001,
+        "technicalBackComposeMs": 3260.0971000000136,
+        "technicalBackEncodeMs": 150.66889999998966
+      },
+      "stageSumMilliseconds": 376457.18080000003,
+      "hashes": {
+        "reference_technicalFace_baseColor.png": "4973d78d88ba7c538070800593e472173e8f6750812458da7b4f1d396d7dff6f",
+        "reference_technicalFace_opacity.png": "5c850e1e07ae0c29baa1c3fee0d42223f87c193f6d6456f62b17de9c29fcc538",
+        "reference_technicalFace_normal.png": "5c80faebe367c444c4ed680b2dfc9c928b4f9d4e563f716afb526172c8c05046",
+        "reference_technicalFace_height.png": "8e78f89e950476e11c1c7cfda71404b33596d118f027310bd9169595e789da9e",
+        "reference_technicalFace_ambientOcclusion.png": "2b4a242c6182d6b4f004d99c402e8355c6f67f911926e05dd623a94140ed5524",
+        "reference_technicalFace_roughness.png": "24a664ea38c8dbf70bd0593f843d89682b66553ffe2efcd4f8a021666452559c",
+        "reference_technicalBack_baseColor.png": "9090ffd767b02bb424f03f7b8536acbba381f1d3b10fcb77fa3d397df021b20e",
+        "reference_technicalBack_opacity.png": "2748d2cfced21496ffa0d0e12e535d6ece7671da5a7a7412a4f73300413b5f4e",
+        "reference_technicalBack_normal.png": "3a324796f74eaa5cee6050f40f1e933849543682b577f7300024509cbe78fc76",
+        "reference_technicalBack_height.png": "3c3e5007f04bdc909761141dd44c265be4b5a733a51d0a3441b6593b71cc5449",
+        "reference_technicalBack_ambientOcclusion.png": "2f6216c2e81c51f1388c8ae2334b94f57c1ba5dafeda92a3922f75815d69793d",
+        "reference_technicalBack_roughness.png": "a5c2b089adebc5efdbc045ff73c7daf3ede0281c706c6ec14abd3d3bffe24414",
+        "metadata.json": "7edbcbc0dd7805eef10fa9fb590ab0ab3e90fd689f486a26224a7101a5b1dbd1"
+      },
+      "fuzzSource": "generated",
+      "pxPerMm": 400
+    }
+  ],
+  "defaultTextures": [
+    {
+      "id": "reference-kb-0.002",
+      "pxPerMm": 400,
+      "totalMilliseconds": 89197.76049999999,
+      "peakRssKiB": 567972,
+      "stagesMilliseconds": {
+        "centerlineMs": 12029.2212,
+        "materialMs": 1576.1851000000024,
+        "fibersMs": 0.17599999999220017,
+        "technicalFaceGeometryMs": 5111.9712,
+        "technicalFaceAoMs": 30666.3276,
+        "technicalFaceFuzzMs": 3.2013999999908265,
+        "technicalFaceComposeMs": 1653.544900000008,
+        "technicalFaceEncodeMs": 183.4597999999969,
+        "technicalBackGeometryMs": 5446.6486,
+        "technicalBackAoMs": 30726.804700000008,
+        "technicalBackFuzzMs": 2.6141999999963446,
+        "technicalBackComposeMs": 1632.8059999999969,
+        "technicalBackEncodeMs": 163.07090000000608
+      },
+      "stageSumMilliseconds": 89196.0316,
+      "hashes": {
+        "reference_technicalFace_baseColor.png": "6038b70ab5a8079574d7048e544336aec052bccd2c05189718bc8dc2f008ab3e",
+        "reference_technicalFace_opacity.png": "64c9fa2903897e95799176632c8640337757f7395193e5ea2af9441db7935682",
+        "reference_technicalFace_normal.png": "2af04f13a35a495fcf90c0bb7dedcd11414c7aae75a90fb064d2deb3d3030280",
+        "reference_technicalFace_height.png": "8e78f89e950476e11c1c7cfda71404b33596d118f027310bd9169595e789da9e",
+        "reference_technicalFace_ambientOcclusion.png": "7e9df4df0cf0883fa27492cbad71ec0389b9839f152679c9823d80c82e7ea6ee",
+        "reference_technicalFace_roughness.png": "3a3b02001f93cafc0f9b238af2cb37243f7f342dd4f8405e2e55adc792e1d18f",
+        "reference_technicalBack_baseColor.png": "de3759fc56f12753a16323f7ef6fce4fd6cfedc934591f6264c5738b7e0db225",
+        "reference_technicalBack_opacity.png": "6001583039a98c6c67f1b06a7062743962e9ba84e2d9d374bd8243fbfb58f7e4",
+        "reference_technicalBack_normal.png": "59c9aea9d9cbc6627c352d66d8945e7cf463523112057f19752d05ca7e3fbf40",
+        "reference_technicalBack_height.png": "3c3e5007f04bdc909761141dd44c265be4b5a733a51d0a3441b6593b71cc5449",
+        "reference_technicalBack_ambientOcclusion.png": "6c38ba37a6c126d4f83574ac1bb82b1e5ca0daffb245bdf4c3cc3aa8f48d8f6f",
+        "reference_technicalBack_roughness.png": "6d85bc7fd7a511a63ae5ebb6aeb5a2dd5e02e0526d5664a95ee0429565a18784",
+        "metadata.json": "a99fa517f821124d5775642938c1f02479cd9cca921f817463c5799b0b3a428e"
+      },
+      "defaults": {
+        "yarns": 16,
+        "mainYarns": 8,
+        "faces": [
+          "technicalFace",
+          "technicalBack"
+        ],
+        "allOff": true,
+        "fibers": 0,
+        "fragments": 0,
+        "mainDefaultReason": "锦纶长丝，用户决定（2026-12-02）"
+      }
+    },
+    {
+      "id": "reference-kb-0.002",
+      "pxPerMm": 200,
+      "totalMilliseconds": 24859.9133,
+      "peakRssKiB": 418820,
+      "stagesMilliseconds": {
+        "centerlineMs": 11655.4391,
+        "materialMs": 1525.490700000002,
+        "fibersMs": 0.18630000000121072,
+        "technicalFaceGeometryMs": 1318.2037999999993,
+        "technicalFaceAoMs": 3995.8388000000014,
+        "technicalFaceFuzzMs": 1.256199999999808,
+        "technicalFaceComposeMs": 414.6792000000023,
+        "technicalFaceEncodeMs": 57.77300000000105,
+        "technicalBackGeometryMs": 1409.5465000000004,
+        "technicalBackAoMs": 4017.0651999999973,
+        "technicalBackFuzzMs": 0.5735999999997148,
+        "technicalBackComposeMs": 410.60849999999846,
+        "technicalBackEncodeMs": 51.584499999997206
+      },
+      "stageSumMilliseconds": 24858.2454,
+      "hashes": {
+        "reference_technicalFace_baseColor.png": "5fb120fda0890851759edd73c4899a876fcf7c0bb47c6666b00b7f154bfa4419",
+        "reference_technicalFace_opacity.png": "59f0fd98feab40d8d619582572c2b6b209c3070bd66aa9741b9fbc288ccbf9b5",
+        "reference_technicalFace_normal.png": "d3bd39f9f7698aac0145b8bbd01e6f75d463e5d8117fef5d778bd9176f24d7c6",
+        "reference_technicalFace_height.png": "9703774ee0c04960f6eaeef303767be94fd1007b6cda291931dbf20635b9043e",
+        "reference_technicalFace_ambientOcclusion.png": "b1a2a9c4a9aedb58cd3bc22c87315a46d0cb1ced3823a1c513f9a586827d9d4d",
+        "reference_technicalFace_roughness.png": "6601c8f4ba1ae063b6ab86bfad35a4a091b9c1d8382c6e9b36b7b6b94d67abe2",
+        "reference_technicalBack_baseColor.png": "c78d89cfe6aa4a61f8737aa46e8ae54b0254532caef046038107e085efc5087e",
+        "reference_technicalBack_opacity.png": "fe7f21e62f3e973a23ac0310e3644ef8f743383a0355c644f594b9a7e0c13d95",
+        "reference_technicalBack_normal.png": "a7d71851f7c2ac4798c3884ea523cebf1e02f47a1620587df89a4e42b774f853",
+        "reference_technicalBack_height.png": "0f210c9a3c280438110e6380ccd64ae4e1cc599b03b1a89315d96baf1e6b31b7",
+        "reference_technicalBack_ambientOcclusion.png": "9a40a15e722e24e57d67a9904e4b3c6b033f973980a1ed6828719e2e1e54d856",
+        "reference_technicalBack_roughness.png": "83df149c4457390d331009ae47c88c735bf7b296032bd6b52eddffa6d9628ff1",
+        "metadata.json": "9dc875f6e5b856133cef75ae73e7103aaa98a4f26d946c423d79c1d42551d66a"
+      },
+      "defaults": {
+        "yarns": 16,
+        "mainYarns": 8,
+        "faces": [
+          "technicalFace",
+          "technicalBack"
+        ],
+        "allOff": true,
+        "fibers": 0,
+        "fragments": 0,
+        "mainDefaultReason": "锦纶长丝，用户决定（2026-12-02）"
+      }
+    }
+  ],
+  "looseDefault": {
+    "id": "loose-kb-0.002",
+    "pxPerMm": 400,
+    "defaults": {
+      "yarns": 16,
+      "mainYarns": 8,
+      "faces": [
+        "technicalFace",
+        "technicalBack"
+      ],
+      "allOff": true,
+      "fibers": 0,
+      "fragments": 0,
+      "mainDefaultReason": "锦纶长丝，用户决定（2026-12-02）"
+    },
+    "geometryMilliseconds": 77978.4246,
+    "textureTotalMilliseconds": null,
+    "totalTimingPolicy": "CLI does not expose texture wall-total; stageSumMilliseconds is derived, not a measured wall-total.",
+    "stagesMilliseconds": {
+      "centerlineMs": 17317.0821,
+      "materialMs": 1556.888500000001,
+      "fibersMs": 0.17449999996460974,
+      "technicalFaceGeometryMs": 7774.6774000000005,
+      "technicalFaceAoMs": 79462.96119999999,
+      "technicalFaceFuzzMs": 13.601499999989755,
+      "technicalFaceComposeMs": 4270.102899999998,
+      "technicalFaceEncodeMs": 454.98889999999665,
+      "technicalBackGeometryMs": 8457.220000000001,
+      "technicalBackAoMs": 79671.53600000002,
+      "technicalBackFuzzMs": 13.123099999967963,
+      "technicalBackComposeMs": 4290.027300000016,
+      "technicalBackEncodeMs": 437.0427000000491
+    },
+    "stageSumMilliseconds": 203719.42609999998,
+    "memory": {
+      "geometryPeakRssKiB": 203256,
+      "geometryAndTexturePeakRssKiB": 1020948,
+      "processPeakRssKiB": 1094580
+    },
+    "hashes": {
+      "loose_technicalFace_baseColor.png": "e7dbae25e4801fbaaa915c06e3fd5848514714c2d20aa7256df3c49c3736f65b",
+      "loose_technicalFace_opacity.png": "df7ba0c2abfb4e0d307f02ed5680a20b77949ad7bf183d683e38570c28b5e1cb",
+      "loose_technicalFace_normal.png": "5541afeef50a10c46a8a6fe564b8d8c7ef3baf313ffa8d1925e674634333413d",
+      "loose_technicalFace_height.png": "17ad1f6a1bd197299aa70e5dfbd5a84efe25076151d7bbf31187996225596a73",
+      "loose_technicalFace_ambientOcclusion.png": "2b35de6005b21ef9dd4bfa2d81f987777726d0f8fd32a630e0e367ca12a9cc9b",
+      "loose_technicalFace_roughness.png": "57b002c8ebb82182c25aa00dd4099d4ea5e04101ac2998b4504cb36a11c4c605",
+      "loose_technicalBack_baseColor.png": "c627a2bad26b4b5e119103a3db1a2d533a34738f0ed50056708e1bac2aff82db",
+      "loose_technicalBack_opacity.png": "878fe29206e4f5c7a2d1b94cfba3baa8f40517587afba04b0f1484205401bc8a",
+      "loose_technicalBack_normal.png": "ed7cfd41839e4ddcfc941d29632677770a09ad44197b4bc8c34b1b78a1947972",
+      "loose_technicalBack_height.png": "c7679dbd6e97b9c204e854efc3fbd75c6ffcde97f3f03eb8a5e44e0de4f284cb",
+      "loose_technicalBack_ambientOcclusion.png": "387ec791f99e307dd652babb663c5e81aa1113e4055a1a3e8cf72464b5101f4e",
+      "loose_technicalBack_roughness.png": "f926bf450d90a61830a0def9bc711ccba8a282f2ae24951a1cb80e5a54e57a46",
+      "loose_metadata.json": "33f1fd91b18a45ffdb4abdbe4c4c88f6f86eb7aea2050844bc7321b05255e2c5"
+    }
+  },
+  "profiles": {
+    "before": {
+      "input": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft2-structure-texture-2026-12-02\\FT-2b\\instrumentation\\profiles\\reference-main-full.cpuprofile",
+      "method": "V8 CPU sampling self time; timeDeltas assigned to sampled leaf; percentages use all samples, not speed-comparison wall time",
+      "sampledMilliseconds": 323618.329,
+      "allTopFive": [
+        {
+          "function": "evaluateSegmentContactPairs",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 73246126,
+          "samples": 71482,
+          "milliseconds": 73246.126,
+          "percent": 22.633491195117074
+        },
+        {
+          "function": "closestDisplacements",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 65560980,
+          "samples": 63940,
+          "milliseconds": 65560.98,
+          "percent": 20.258735097788605
+        },
+        {
+          "function": "segmentContactCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 45056897,
+          "samples": 43865,
+          "milliseconds": 45056.897,
+          "percent": 13.922850766589304
+        },
+        {
+          "function": "append",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 32811603,
+          "samples": 31877,
+          "milliseconds": 32811.603,
+          "percent": 10.138981652055932
+        },
+        {
+          "function": "(garbage collector)",
+          "url": "",
+          "microseconds": 21194051,
+          "samples": 20673,
+          "milliseconds": 21194.051,
+          "percent": 6.5490885715561555
+        }
+      ],
+      "applicationTopFive": [
+        {
+          "function": "evaluateSegmentContactPairs",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 73246126,
+          "samples": 71482,
+          "milliseconds": 73246.126,
+          "percent": 22.633491195117074
+        },
+        {
+          "function": "closestDisplacements",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 65560980,
+          "samples": 63940,
+          "milliseconds": 65560.98,
+          "percent": 20.258735097788605
+        },
+        {
+          "function": "segmentContactCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 45056897,
+          "samples": 43865,
+          "milliseconds": 45056.897,
+          "percent": 13.922850766589304
+        },
+        {
+          "function": "append",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 32811603,
+          "samples": 31877,
+          "milliseconds": 32811.603,
+          "percent": 10.138981652055932
+        },
+        {
+          "function": "crossingCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 16253881,
+          "samples": 15820,
+          "milliseconds": 16253.881,
+          "percent": 5.022546482526335
+        }
+      ],
+      "timingPolicy": "CPU sample shares only; excluded from formal speed comparison."
+    },
+    "after": {
+      "input": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft2-structure-texture-2026-12-02\\FT-2b\\after-profile\\reference-main-full.cpuprofile",
+      "method": "V8 CPU sampling self time; timeDeltas assigned to sampled leaf; percentages use all samples, not speed-comparison wall time",
+      "sampledMilliseconds": 132609.573,
+      "allTopFive": [
+        {
+          "function": "segmentContactCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 20024385,
+          "samples": 19600,
+          "milliseconds": 20024.385,
+          "percent": 15.100255997355484
+        },
+        {
+          "function": "evaluateSegmentContactPairs",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 19615424,
+          "samples": 19232,
+          "milliseconds": 19615.424,
+          "percent": 14.791861218043437
+        },
+        {
+          "function": "append",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 19110468,
+          "samples": 18589,
+          "milliseconds": 19110.468,
+          "percent": 14.411077245531889
+        },
+        {
+          "function": "(anonymous)",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 10599721,
+          "samples": 10354,
+          "milliseconds": 10599.721,
+          "percent": 7.9931793461095
+        },
+        {
+          "function": "(garbage collector)",
+          "url": "",
+          "microseconds": 10156108,
+          "samples": 9860,
+          "milliseconds": 10156.108,
+          "percent": 7.658653723287383
+        }
+      ],
+      "applicationTopFive": [
+        {
+          "function": "segmentContactCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 20024385,
+          "samples": 19600,
+          "milliseconds": 20024.385,
+          "percent": 15.100255997355484
+        },
+        {
+          "function": "evaluateSegmentContactPairs",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/segmentContact.js",
+          "microseconds": 19615424,
+          "samples": 19232,
+          "milliseconds": 19615.424,
+          "percent": 14.791861218043437
+        },
+        {
+          "function": "append",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 19110468,
+          "samples": 18589,
+          "milliseconds": 19110.468,
+          "percent": 14.411077245531889
+        },
+        {
+          "function": "(anonymous)",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 10599721,
+          "samples": 10354,
+          "milliseconds": 10599.721,
+          "percent": 7.9931793461095
+        },
+        {
+          "function": "crossingCandidates",
+          "url": "file:///C:/Users/liuchen/Desktop/KnitScape/src/fabricGeometry/crossingTracking.js",
+          "microseconds": 9984483,
+          "samples": 9773,
+          "milliseconds": 9984.483,
+          "percent": 7.529232448399483
+        }
+      ],
+      "timingPolicy": "CPU sample shares only; excluded from formal speed comparison."
+    }
+  },
+  "targets": {
+    "referenceMainSpeed": {
+      "limitMilliseconds": 183238.35046666666,
+      "afterMilliseconds": 129631.6728,
+      "met": true
+    },
+    "looseDefaultCombinedMemory": {
+      "limitKiB": 1572864,
+      "peakKiB": 1020948,
+      "met": true
+    }
+  },
+  "hashes": {
+    "geometryYarnCount": 66,
+    "completeGeometrySummaryCount": 6,
+    "geometryExcludedFields": [],
+    "generatedTextureCount": 26,
+    "t1Count": 82,
+    "t1": {
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_baseColor.png": "541957051286b5cf753ac3f25e5995c147957d33b580561c8c697a9cf50e1174",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_opacity.png": "21bdade71b91a65c609f51c46e32c739b8e38ff0220f1bf9f34cd726b12dbdfb",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_normal.png": "74355a9c02a55135f8710181a0109246014ddea550b193255d05ba7d1989e70a",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_height.png": "fdc824e8c1ece79f08515cf8c805b2b753be034cbca5df4320d141a3842c49a8",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_ambientOcclusion.png": "6d4a1fed52fa93ae01148503eee3ec3ae959343e006c03b728919d98262ce2ab",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalFace_roughness.png": "2bb6105e18c90a58e80e9084e80a01db23bd2d882b96de45298583457cc7d7a5",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_baseColor.png": "cd52b55aed98331cdf458b78a137dc9d332656c83cbc7ee4707ab9f8182a339b",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_opacity.png": "d3bf8c36033052f79bac726385afa3cc4c4d9ea86e2ae89dbbf9c9cd58d3fdf6",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_normal.png": "200c325f4c12287217f261af98c6ad68aee70983493621ae400d8415198ba652",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_height.png": "06a7f06e6ef63b35322662bc2a19c6ca3c58e8da096c73adb43427f519db782b",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_ambientOcclusion.png": "d5e548e935d99cd60967ea98933ed38d7ed8b472503ba405b768ba07dd9c0453",
+      "step3-hossain-2.84-after/default/fabric/baseline_technicalBack_roughness.png": "2bb6105e18c90a58e80e9084e80a01db23bd2d882b96de45298583457cc7d7a5",
+      "step3-hossain-2.84-after/default/fabric/metadata.json": "f7a759859b00dc2b54c44cd01d4de68193bb00ed3217a3bd8bb677a7f1a9fc1d",
+      "step3-hossain-2.84-after/default/strip/baseline_yarn_baseColor.png": "dc018d6e962d6357486d6f9c97dea24e6476c2cfb190f8dc72635dc9ed159de5",
+      "step3-hossain-2.84-after/default/strip/baseline_yarn_normal.png": "57cfe2ffe54ffef444c4d4a0d03fd1fa2a0cde1c21642c7dad769729c9797d22",
+      "step3-hossain-2.84-after/default/strip/baseline_yarn_height.png": "68bd5ee89039b19f10a08533c92f9dda27db686ca6cbe96353b6567662c6cae3",
+      "step3-hossain-2.84-after/default/strip/baseline_yarn_ambientOcclusion.png": "bb69cd1b978b827ed91e06015e6b6e96683c60ed0e137de3416f2695bd26beac",
+      "step3-hossain-2.84-after/default/strip/baseline_yarn_roughness.png": "65c5a3bb0a5f120d853b4408ec8c297d905339e55d9e8388276aa2cdf12b0862",
+      "step3-hossain-2.84-after/default/strip/metadata.json": "eb2d8fb3c333f9ee3dd0f5d80327ba87cff84fab3fffc5cd226b8f881f514632",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_baseColor.png": "f74dcbfbc15cbc5ec444494067a1cc87b1c580de67cb137348c4bdaddb02528f",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_opacity.png": "8b34b77efc0910c99497753d37e2a4b2f7acb6b4b030fa6a3d70ae0671f569c7",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_normal.png": "0bcb0c391b40acb00cbc26f4b58bc2cdd456fc7c4c9b27ec1aaa6cdc71fea430",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_height.png": "fdc824e8c1ece79f08515cf8c805b2b753be034cbca5df4320d141a3842c49a8",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_ambientOcclusion.png": "d30cde6a8e833178916e28266e2393c74e461cc220d69a1d1b717219357ce2b6",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_roughness.png": "015f91974db5a2e3c6d98066f3ba0dbd77aaffbd635ea086bd1fe53146c02b07",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_metallic.png": "9a0d9b1e552c30eac6c977c11478693f19a0fffd5fa272d0e93438f4a15449ef",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_baseColor.png": "1c3b402244a66f5c519947cf207c2d5db9068cf711dc74751400ccfbecc8b894",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_opacity.png": "5ba4c23bc4b97dcaa5f769db55720ec8e6651ac651e564625e0ad906b8dad01c",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_normal.png": "3bdde7f2df7aab5ba10d6b8b54bc1a00996eff4d7560b4d088fadd8365118967",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_height.png": "06a7f06e6ef63b35322662bc2a19c6ca3c58e8da096c73adb43427f519db782b",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_ambientOcclusion.png": "ca9f5946113e758dd565cd2e2764ab5390f9d5fe6510a261d2842c9d577fe776",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_roughness.png": "2f1423798f92af820c5a19044abb4614b42b4a40279f3027c3ae27a605fd2047",
+      "step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_metallic.png": "ba097c8f32535ba779b3be22946a86f5673dce7404a73b66d48f00eb7a3b824b",
+      "step3-hossain-2.84-after/test-material/fabric/metadata.json": "4a3fe1e3b4b6f635ea28d15ae92a2fe00f733df4f8334a0c9c4f6d59432575d0",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_baseColor.png": "7e52195c20f759991b08e8742f6f25510fee36a5894b93f649421971f1ac4d11",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_normal.png": "303dc13a0b8a25f35b02e4eb6d44c69132c5a654fccbafc6f4c61b3a317ccba1",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_height.png": "68bd5ee89039b19f10a08533c92f9dda27db686ca6cbe96353b6567662c6cae3",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_ambientOcclusion.png": "1d331cc31f9805783b58e05545182420f0171b545c1b386b921f73b998d99d87",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_roughness.png": "e2c66caed71e2868d1380998e0977e783475d4f361272d3f17ad4d261eaae93d",
+      "step3-hossain-2.84-after/test-material/strip/baseline_yarn_metallic.png": "7453a0106ab549ffdfa82eb20a1be05cf2ea26bf2404846a26eac30576a5a25e",
+      "step3-hossain-2.84-after/test-material/strip/metadata.json": "98257d32556f48550691d0a13201c9a2aa13ae1145ee6d560e9db2593bdab33e",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_baseColor.png": "a778d157d5f63242449440eb42756b33ca57ca40c1cb92300c39d55767c2ecb3",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_opacity.png": "3a2f404cd917e2a273a02d41e2ad9cfc1379ab0e716d959b51bde063b3e6816a",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_normal.png": "d2201bbc3c6481eba5ffd978715659f3e16798a5027cdb906c204bacfc6fe4dd",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_height.png": "e00b5184c2525f2e0be5606c2d69109dd80d30385f128b0f80a906a6db782218",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_ambientOcclusion.png": "65bd7b33e8fb5e32d2967da39aa4b276514935740937333ad3a4c8e241529f41",
+      "step4-case-4-N48/default/fabric/baseline_technicalFace_roughness.png": "11f797a99fe7522cef598ffc38cffc46d81cf587eed3772adfdbbaa0a81990e3",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_baseColor.png": "f283db72f993264c1d1388c44f4b29596792ff30bf7c77c962a8aa9b08026553",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_opacity.png": "3c17fb8be14cccbdd08fc98ef936fadce91139a2b787e123106c3460d87e9f12",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_normal.png": "044a9da9987b6d060b750eca3270e026eb73b20f88babbca565575da3306d428",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_height.png": "d463ce07235643f4b6d73ea751eb5eede6905fd84855e4e1575df458f5613fbc",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_ambientOcclusion.png": "eca0735e6a715330863dfba9955c947634d51e05fe10579da124b61f919cd80c",
+      "step4-case-4-N48/default/fabric/baseline_technicalBack_roughness.png": "11f797a99fe7522cef598ffc38cffc46d81cf587eed3772adfdbbaa0a81990e3",
+      "step4-case-4-N48/default/fabric/metadata.json": "e645668660e6a045a226dca1770ae976d9319bfcddae347de35ccb92bc8160c5",
+      "step4-case-4-N48/default/strip/baseline_yarn_baseColor.png": "71225f5f3e004fa8a00adcdd1e0eec62d25633fc9bd045fc92c930bce96fdf37",
+      "step4-case-4-N48/default/strip/baseline_yarn_normal.png": "ad3669af2d8ad4ff3abcce2ba77ca9eef3f439b40df392c0b9d04475f25d5703",
+      "step4-case-4-N48/default/strip/baseline_yarn_height.png": "29f59e610e2f79d71893e6038e68c5ea16bb27270b21d78e08967a2bd1a9cb1d",
+      "step4-case-4-N48/default/strip/baseline_yarn_ambientOcclusion.png": "036c1f3c3125ea76fce35b98b9607d3a9c3145c2c627dd9f2f31de3aeff1635e",
+      "step4-case-4-N48/default/strip/baseline_yarn_roughness.png": "daa411b70720a99d3baa86a37989278395ec141606c4816c3e5a98aad15ccbbd",
+      "step4-case-4-N48/default/strip/metadata.json": "6d4cdf715fb1fc794c714c3e5a1a66b77cea72ef6d330f9ef9e51193bce8fd30",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_baseColor.png": "3cba64208821657a6e696b0b4797ca6debde399f8d1e972de7f8b0969615d226",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_opacity.png": "ef944e837bc79dca7329d8f7f1b6573a4050992c4aaf0a20614ce365dd0fb468",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_normal.png": "a734438485e22c362dd5c03c52d3bccdd2994dbba54392d7ef3afc82653e4fcb",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_height.png": "e00b5184c2525f2e0be5606c2d69109dd80d30385f128b0f80a906a6db782218",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_ambientOcclusion.png": "b03ffc2a725c0db3f1857c72034ce23df6f4e18af5932917378cc4e9470af9a1",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_roughness.png": "dcfd3ba10a02f62f2af5c7b3e0d6bf0b3b18385a5c649eddc8150f4e87707b91",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalFace_metallic.png": "0f2585752f59f6a1875014aaef33c9960992f0d2d999b862df67435d22b04284",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_baseColor.png": "81f7380f8b7df7e3b30ffe18dc29b540f80beb77541c7b9c3070aee3813a7e8b",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_opacity.png": "b8b5df00a8d872a6b1853b1998a8eba0fb3e57d90e2c168833f3b5c29cf0b7cf",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_normal.png": "019e93889d3df41cf56cf3ddb7163ba40601ca9463c8c121e7ecf5437277a2f7",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_height.png": "d463ce07235643f4b6d73ea751eb5eede6905fd84855e4e1575df458f5613fbc",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_ambientOcclusion.png": "0aa1cd5de98f398ae679a7069aa9009fa910973f813f6799380e62ba2056fecc",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_roughness.png": "7eff7a67623420ac6c88da3f9fab9b5d7321a05514440ee9800ddcfe583682d3",
+      "step4-case-4-N48/test-material/fabric/baseline_technicalBack_metallic.png": "c334a0a9021cf0c729ea7efc51ce09fcf1592289c1e6d29515153445953fbcc4",
+      "step4-case-4-N48/test-material/fabric/metadata.json": "748f9d47d5aaa2c036f9385b917f0fa68a828acd4b1335371121e20149f85e18",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_baseColor.png": "2844e1d96f69c63841db1367054cc1403dd240a6441cdd035687e1a60d1a4dfe",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_normal.png": "a25f91192c9efd7ef1a4bef9d9588e41260b604a3a321872d156121c31f64795",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_height.png": "29f59e610e2f79d71893e6038e68c5ea16bb27270b21d78e08967a2bd1a9cb1d",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_ambientOcclusion.png": "2a6da39d7ea57bacdcab6d67e9c21536105bd5e4ccdf0e9ce61f1f88364cad2a",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_roughness.png": "314830f21578b5b159d192859c928c482092a3debdbffec89c5ecac7c6b1a26d",
+      "step4-case-4-N48/test-material/strip/baseline_yarn_metallic.png": "04712ecb9744091eece0b7f3bd1db76654da5f43385248b0747d6f04646bdf26",
+      "step4-case-4-N48/test-material/strip/metadata.json": "c3982f4c69133d9863edaee1497c0916c7d5aa8ed9b286c63f59285c1802f5f7"
+    }
+  },
+  "verification": {
+    "validation": {
+      "startedAt": "2026-12-03T14:48:13.0727092Z",
+      "completedAt": "2026-12-03T15:35:34.8528847Z",
+      "command": "npm run validate",
+      "exitCode": 0
+    },
+    "build": {
+      "startedAt": "2026-12-03T15:35:34.8797506Z",
+      "completedAt": "2026-12-03T15:35:39.4401218Z",
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    "validators": 55,
+    "goldenEvalIncluded": true,
+    "structureTexture": {
+      "status": "PASS",
+      "items": {
+        "a": {
+          "files": 82,
+          "cases": 8,
+          "sha256Exact": true
+        },
+        "l": {
+          "reference": {
+            "files": 13,
+            "pngAndMetadataSha256Exact": true,
+            "fuzzSource": "generated"
+          },
+          "all-k": {
+            "files": 13,
+            "pngAndMetadataSha256Exact": true,
+            "fuzzSource": "generated"
+          }
+        },
+        "m": {
+          "status": "PASS",
+          "everyYarnAndFaceInspected": true
+        },
+        "b": {
+          "status": "PASS"
+        },
+        "c": {
+          "status": "PASS"
+        },
+        "d": {
+          "status": "PASS"
+        },
+        "e": {
+          "status": "PASS"
+        },
+        "f": {
+          "status": "PASS"
+        },
+        "g": {
+          "status": "PASS"
+        },
+        "h": {
+          "status": "PASS"
+        },
+        "i": {
+          "status": "PASS"
+        },
+        "j": {
+          "status": "PASS"
+        },
+        "k": {
+          "status": "PASS"
+        }
+      }
+    },
+    "candidateReport": [
+      {
+        "attempt": 0,
+        "refresh": 0,
+        "steps": 10,
+        "removedContacts": 141596,
+        "removedCrossings": 56056,
+        "contactChecks": 1415960,
+        "crossingChecks": 560560
+      },
+      {
+        "attempt": 0,
+        "refresh": 10,
+        "steps": 10,
+        "removedContacts": 194420,
+        "removedCrossings": 99776,
+        "contactChecks": 1944200,
+        "crossingChecks": 997760
+      },
+      {
+        "attempt": 0,
+        "refresh": 5000,
+        "steps": 10,
+        "removedContacts": 152912,
+        "removedCrossings": 71904,
+        "contactChecks": 1529120,
+        "crossingChecks": 719040
+      },
+      {
+        "attempt": 0,
+        "refresh": 7990,
+        "steps": 10,
+        "removedContacts": 152084,
+        "removedCrossings": 71824,
+        "contactChecks": 1520840,
+        "crossingChecks": 718240
+      }
+    ],
+    "determinism": {
+      "case": "reference-kb-0.002",
+      "summaryBytesEqual": true,
+      "centerlineBytesEqual": true,
+      "referenceRepeat": "determinism/reference-repeat",
+      "liveCases": [
+        "reference-kb-0.002",
+        "reference-kb-0.0002",
+        "loose-kb-0.002",
+        "loose-kb-0.0002",
+        "all-k-kb-0.002",
+        "all-k-kb-0.0002"
+      ]
+    },
+    "fullSummaryHashChecks": true,
+    "actualArtifactBytesRehashed": true
+  },
+  "problems": [
+    {
+      "kind": "withdrawn-optimization",
+      "scope": "Optional ambient-occlusion lookup cache",
+      "evidence": "attempts/ao-cache-regression/outcome.json",
+      "outcome": {
+        "recordedAt": "2026-12-03T14:32:26.8685429Z",
+        "referenceStatus": "Interrupted by implementer before result; not a hash pass or mismatch",
+        "allKAttemptMs": 90088.5338,
+        "allKHashesEqual": true,
+        "status": "Optional AO cache withdrawn after measured regression",
+        "allKBeforeMs": 29216.5845,
+        "action": "Restore only src/fabricTexture/ambientOcclusion.js to HEAD; remeasure both generated textures"
+      },
+      "resolution": "AO restored to pre-code SHA-256; both generated textures remeasured after withdrawal. Attempt timings/hashes excluded from final comparisons.",
+      "resolved": true
+    }
+  ],
+  "limitations": [
+    "Each formal before/after performance measurement is one run; no variance estimate or CPU frequency/temperature/power-state evidence.",
+    "Old diagnostic records lack independent CPU/OS fields; only deterministic counts are reused after hash agreement.",
+    "This script assembles and rehashes evidence; it does not rerun tests, solves, bakes or profiles.",
+    "Profiler percentages are sampled self time over the entire profiling process, not formal benchmark wall-time percentages."
+  ],
+  "evidenceFiles": [
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/manifest.json",
+      "bytes": 28015,
+      "sha256": "e4e338a51e88e32c662fa0f7fe2cadc2722f280f9347179dc0891060f392e97a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/report-geometry-draft.json",
+      "bytes": 37689,
+      "sha256": "ffddf07cbf7ab3ca5b8904269066429467f3eee0b173c37b1eb7a97ebe318095"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/source-hashes.json",
+      "bytes": 6844,
+      "sha256": "c18e13964a44efb2cb2ebefabf2637f7ea36a0b8d964dde1544b98f9820b9c35"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/pre-code-source-hashes.json",
+      "bytes": 5499,
+      "sha256": "8e25ac64731622f7626646d5d484a88311db69760f8ad2cc936101efdaf62bb3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/attempts/ao-cache-regression/outcome.json",
+      "bytes": 420,
+      "sha256": "998fc4d7a04fc45503b64f28cfa7da6acb3963e83c78d80a8fab0bf98b0d1c1a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/reference-kb-0.002/measurement.json",
+      "bytes": 4507,
+      "sha256": "ec847ac5d60f5ed09593b35741b038b1f8d76de3859ee143582b4fb9018ad390"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/measurement.json",
+      "bytes": 6442,
+      "sha256": "9e173055f1a35dbd601c3acff779ea8a9c4323f5f8820f5c9f9920763196f641"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.002/measurement.json",
+      "bytes": 4532,
+      "sha256": "ce71e9b7a3713d6cd0e1abeebfb65b85af0d18ca219d6c84b8915a92fdaa2432"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.002/diagnostics.json",
+      "bytes": 11491,
+      "sha256": "2016d8c637ebe43b971dab2aa4272ed8b5807b30ed07f6a311c22c8b70b824e0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/summary.json",
+      "bytes": 2498431,
+      "sha256": "d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/reference-kb-0.002/summary.json",
+      "bytes": 2498431,
+      "sha256": "d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-0.f64le",
+      "bytes": 4608,
+      "sha256": "ee8c54157788f97d6554b6543d4dbb0cc584604df14205449a8b10b8b51bec88"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-1.f64le",
+      "bytes": 4608,
+      "sha256": "c59a70d5cebe60b626452f3dc7757abd09fc0922a6cef0b2969d54ab2506f02b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-2.f64le",
+      "bytes": 4608,
+      "sha256": "e63fa68deb151337cbd7d292cef8a74fbc9728afad0a733a8242dc6d47baa4c2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-3.f64le",
+      "bytes": 4608,
+      "sha256": "8e1afbc045f394dadec1639fd3f7dc15ad7e981265dc50932ad5f869fc05c270"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-4.f64le",
+      "bytes": 4608,
+      "sha256": "8212568422e338fa4a9ebf9aa2bcf3b78d726340e65ddac0220e59178830b6f8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-5.f64le",
+      "bytes": 4608,
+      "sha256": "02dddadfa8bf4b30aacd5dfbacf9a4d4931f7800d38cc36eb09908a254907cff"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-6.f64le",
+      "bytes": 4608,
+      "sha256": "e5d3ddf20d41ab11da6ea2007440b37420a6adb9901cdacdb92a65ace5b46716"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-7.f64le",
+      "bytes": 4608,
+      "sha256": "8b25afb23cd6a119e294d5bf99ad98687d5007f9b2dc9b3f358c2aac46cefc02"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-8.f64le",
+      "bytes": 4608,
+      "sha256": "507ca2523ec8fb2c66a9c8c774be03814a867c50bc9c124435f9f022da4306fb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-9.f64le",
+      "bytes": 4608,
+      "sha256": "521afbd7f52e14044dc052918d5488977b316ed1062472dcf88b2f59a6289423"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-10.f64le",
+      "bytes": 4608,
+      "sha256": "a5ae3c973342cdedb588e4fd6d2d32a9ac41d9692a56ea3827455d4cb35a69a8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-11.f64le",
+      "bytes": 4608,
+      "sha256": "9df70826af3b4eea0e3eb91026237aea368be033167c47daef0a49663d1543f1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-12.f64le",
+      "bytes": 4608,
+      "sha256": "3cfb87fe4d002f9ab4b9d48cabfb17432e289ffa5eb0c311dabdaf51a84f0f19"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-13.f64le",
+      "bytes": 4608,
+      "sha256": "c06acaae758211153da2c3968da398dc733dd18b854c5f2ae1df7299bc1691de"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-14.f64le",
+      "bytes": 4608,
+      "sha256": "b25fd2a3325df27b7b07c67b49bee9187d14d4f6d526f48011aec32fe5efb32f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.002/yarn-15.f64le",
+      "bytes": 4608,
+      "sha256": "9de5e67cc3147cdad2a1963c353166b26ba2de2c84e97a991973157157632feb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/reference-kb-0.0002/measurement.json",
+      "bytes": 4508,
+      "sha256": "4945e436f310a8a81ce1f2f40498fa3a9a9706e0fee875e812e4d66c08443af2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/measurement.json",
+      "bytes": 6441,
+      "sha256": "f4f0e15cc3656fc484ec266f138f58e6eed002fbf41c7ce0ca6f6ce96c521fcb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.0002/measurement.json",
+      "bytes": 4534,
+      "sha256": "99f986c924f4cc7727f8728e0eeb10f6fbd5ce63390d5a4dbfca24d966654ad2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/reference-kb-0.0002/diagnostics.json",
+      "bytes": 2277,
+      "sha256": "4b9f0b01e08d5fcdb46b0093609f25d4ac0b9560ae5aaa8f7e9ea1de491fd337"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/summary.json",
+      "bytes": 3217501,
+      "sha256": "650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/reference-kb-0.0002/summary.json",
+      "bytes": 3217501,
+      "sha256": "650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-0.f64le",
+      "bytes": 4608,
+      "sha256": "366ce351636bf22efa3dccc5ecfeb4192e947cbc476458bfef1d4a53b39a8bc7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-1.f64le",
+      "bytes": 4608,
+      "sha256": "74ead42eefa6c000f51dd436f74058d2e297302d6d748d1c5d8676ba1a0828e8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-2.f64le",
+      "bytes": 4608,
+      "sha256": "8e730afb78ecf78690822e38b636c1b24f5b96a1275b8cb1cec25385982c8f86"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-3.f64le",
+      "bytes": 4608,
+      "sha256": "a3b1485b6518e5a13f848861a761eb61fdace5967adb18940c1a6731fff93b6d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-4.f64le",
+      "bytes": 4608,
+      "sha256": "4adf155c3c02cdffa71c957063ceb44c6f24f8b06a07a4eb0cf104f988197dc3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-5.f64le",
+      "bytes": 4608,
+      "sha256": "72be7eef22e8277fb9e1764cafd45a0f1e8c64e0c810a41c0b502c20b4bdc7a3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-6.f64le",
+      "bytes": 4608,
+      "sha256": "5983ea6de4c3dea17804f7fdbb188094fcbc4307bab56dde210651dac575ca67"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-7.f64le",
+      "bytes": 4608,
+      "sha256": "c00bb82b67e00c82295a5b2bb440317bdaef5c5225e02f6bfb0c6cce9b5e36a4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-8.f64le",
+      "bytes": 4608,
+      "sha256": "e6701c31867ff2d03c5586d3eeac6fcea2e8f2f4e59bd368d8706f5c567faae4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-9.f64le",
+      "bytes": 4608,
+      "sha256": "bfe3975f5356605cef6894833243fcbd897d5a3b0d81929994e7a81b49f53723"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-10.f64le",
+      "bytes": 4608,
+      "sha256": "39175c797b2d4075073189d1ace69ea123104465e890f82e0643a94e8ec9e8ac"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-11.f64le",
+      "bytes": 4608,
+      "sha256": "227e9725af6ceac97990ed856e69031be84bcbb0b3e6e843e183a3522df18ae2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-12.f64le",
+      "bytes": 4608,
+      "sha256": "60a8784e16042b2f8b1dd92b03ec8662387211b337fd9f0e264b4d5d1365c23c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-13.f64le",
+      "bytes": 4608,
+      "sha256": "ece812c9513db6261454179f1c347c267914781f8b31de87d5442bb72c4e02cd"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-14.f64le",
+      "bytes": 4608,
+      "sha256": "2ff73c890808cee5180c022926372dd4625ef21a60e17939a5b4cd4ab5a028a4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/reference-kb-0.0002/yarn-15.f64le",
+      "bytes": 4608,
+      "sha256": "430a859440f49361577cbeac9f7a6820a1a0a3b4e639abf8702b366cb65580e2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/loose-kb-0.002/measurement.json",
+      "bytes": 4510,
+      "sha256": "50f4aadc44be7a64a6537d07add849c16e50845f047f04be3bcaee966ff05fe0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/measurement.json",
+      "bytes": 6434,
+      "sha256": "98bec110d6ea463fe9e314e09f45c9e7fba0eed41a49ddee4a80d10da05fbce8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.002/measurement.json",
+      "bytes": 4519,
+      "sha256": "6dd43311699cd89fe4836e62797152761c1148c3eebc5f0b6c90360be690a53e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.002/diagnostics.json",
+      "bytes": 2248,
+      "sha256": "bf70e1bc9afa3bfb17f526b4a15003ed10682752f60f70494930505c56f2e6c6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/summary.json",
+      "bytes": 2858819,
+      "sha256": "1d93c3d337e6ba8993ecf22c326b25f0950edf29d4e1909a4ba6fc47d940af4f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/loose-kb-0.002/summary.json",
+      "bytes": 2858819,
+      "sha256": "1d93c3d337e6ba8993ecf22c326b25f0950edf29d4e1909a4ba6fc47d940af4f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-0.f64le",
+      "bytes": 4608,
+      "sha256": "2fa07b66676a730f901eefa96179cb3da1b8388ba1b1e08b4de62bdd5f6767c1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-1.f64le",
+      "bytes": 4608,
+      "sha256": "df2ab8193126aaeb10587d72b319fd0cddb9518735baa091dfd62838cd0a37c0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-2.f64le",
+      "bytes": 4608,
+      "sha256": "13427b83a8cecfea009b43a234dd03e7810d7583f4dc0f8017315a120c7c4b4c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-3.f64le",
+      "bytes": 4608,
+      "sha256": "25087949348f6ef1a43d4d67c21801e9d6fcf95d90803f2d2f2dd7ba19fa180b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-4.f64le",
+      "bytes": 4608,
+      "sha256": "dad7fe2a0c7d631b685050775a1afb0535549b500e4818dab576e29bb5416ab4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-5.f64le",
+      "bytes": 4608,
+      "sha256": "7fb8d99c6a3bb0906156e66d23d8576077fa38e43ee10a82064eb361d92e176e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-6.f64le",
+      "bytes": 4608,
+      "sha256": "2ea3f5eb0a5fdc76caab978c46ee68254507f67664aaa9baa041b0e579a5c104"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-7.f64le",
+      "bytes": 4608,
+      "sha256": "83b0d680023798c66c9b93a4be46e5c997d9fa3f10f5b0a8fdb769339a81a740"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-8.f64le",
+      "bytes": 4608,
+      "sha256": "763d8a0dd7770d03cd4fdf89509eacf53693c599694c2f49b6c206d753e1391b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-9.f64le",
+      "bytes": 4608,
+      "sha256": "c0cc2f9071309cf64ee9eec2869cd0b9e1fec14f1a52f06ad74d9a95886ae4cb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-10.f64le",
+      "bytes": 4608,
+      "sha256": "c1f9c68ee637149886f6012446959a0269406269221d6fcd9e12af559e298b2d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-11.f64le",
+      "bytes": 4608,
+      "sha256": "a6d3e2470f51c464b0c165d476141375bf94cb7d1d4836f89eb9a063ac896865"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-12.f64le",
+      "bytes": 4608,
+      "sha256": "d06ae6a2f2726d0438976899d5cb56f0e468504ba574d786fdf210d77df693f6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-13.f64le",
+      "bytes": 4608,
+      "sha256": "8afc6897853a0dc305fb7be19c2d61eee6f91f3419e8fbf545beb54737d5a41f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-14.f64le",
+      "bytes": 4608,
+      "sha256": "c8ca3381b651ad6bd9b28a5c1fa12bd148fc9a6120b9fcc21ca9888ca28fa9e0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.002/yarn-15.f64le",
+      "bytes": 4608,
+      "sha256": "3c4dae2408055ed836817baed0c5e4ce379d1633ee9aeeba2e99927038eeca44"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/loose-kb-0.0002/measurement.json",
+      "bytes": 4504,
+      "sha256": "28b4a10c1901a5e38af925d0787dfe6b853ed324ef730bcece8f71a0482756a8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/measurement.json",
+      "bytes": 6429,
+      "sha256": "a8ddfc982d949dc0cd3c6a5629e71308ad24eb425069e414fdeacbf1f5468282"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.0002/measurement.json",
+      "bytes": 4527,
+      "sha256": "ade6186aa54738956aed0850a3615780d241d7280d64d4339d898f5ec79bdad3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/loose-kb-0.0002/diagnostics.json",
+      "bytes": 2250,
+      "sha256": "6b32e6e5e1d41e85a6e37451e548303005ee704cb54daf02371768c8278272c6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/summary.json",
+      "bytes": 2732535,
+      "sha256": "eb8594a3a0c56fe7030de7bd5cafd6c542781ea0d24023e26270946a5a332ba9"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/loose-kb-0.0002/summary.json",
+      "bytes": 2732535,
+      "sha256": "eb8594a3a0c56fe7030de7bd5cafd6c542781ea0d24023e26270946a5a332ba9"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-0.f64le",
+      "bytes": 4608,
+      "sha256": "458603e0304351f8ddeca9b6b06878dd06ce4c44f48ae0dd76eeeec7bd17d225"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-1.f64le",
+      "bytes": 4608,
+      "sha256": "e5e8cd46898cd67f0f530b071b43ffeb8755a82d81c2e2abd443022d498fcec5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-2.f64le",
+      "bytes": 4608,
+      "sha256": "ccfa5c65250396f99e573953142fa97ca878d24fed61246239d4d6a02ca374d6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-3.f64le",
+      "bytes": 4608,
+      "sha256": "e0c0325c25cc2222c6cc29ccfbc622fbfd0a838ecd4a54aaec7415414b4aafe4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-4.f64le",
+      "bytes": 4608,
+      "sha256": "4b5e5b74bf44bd7fced8a3bde73dcc3b1b9e68f678affca8e9f4351f6b71e83f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-5.f64le",
+      "bytes": 4608,
+      "sha256": "7a06720c8c2eea19865dc20eb49a55c8cc62881ac54672403637b58acf45dc0a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-6.f64le",
+      "bytes": 4608,
+      "sha256": "173677ff162a24e9fb7fa1832480638bcd676f8db4f8cac715f9af2fdaee4a7d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-7.f64le",
+      "bytes": 4608,
+      "sha256": "43c09116435400b3f9996fe3bb9a88b8c93119c3068e82258a3dff25c17e96a0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-8.f64le",
+      "bytes": 4608,
+      "sha256": "5cd7a9fb02c0fdb3b1f7d60f1729507d8b9fc79072cb7141418bba8406c82931"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-9.f64le",
+      "bytes": 4608,
+      "sha256": "9bd527f42dcd98f3306a457e7118b5b7fc23519c6896e58fe12a2030a25957f9"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-10.f64le",
+      "bytes": 4608,
+      "sha256": "1c7f2f43fee2a495b2c889c5e95842b2fbd5459034b7e458c4e3feed5e0e0cad"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-11.f64le",
+      "bytes": 4608,
+      "sha256": "d7e956e715eb595a01bd32f4557a210c2472748d12b1f485bd3e6cd38602203d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-12.f64le",
+      "bytes": 4608,
+      "sha256": "1886d54b7d2c1d98788bb33d62cbc8287938ee7a2a32eb12405ff4d2c839ccab"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-13.f64le",
+      "bytes": 4608,
+      "sha256": "d96958f319bdd6b36b6b81ab60e0f5b7d67eea4e39f8aff6a2eb748c56040fcf"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-14.f64le",
+      "bytes": 4608,
+      "sha256": "f93a1063d9e1af1e0d86b7fefb9584ee5a1d67d45b3a3b89e7064c46cd96f410"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/loose-kb-0.0002/yarn-15.f64le",
+      "bytes": 4608,
+      "sha256": "d18ba45f52d530a2b1b3366a2116eeba85b1420a8563c19b44d1809a81ab9185"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/all-k-kb-0.002/measurement.json",
+      "bytes": 938,
+      "sha256": "293c07e401aba4637ffa901e18df363ff598a56a068c7ae155e0ead201daf58c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.002/measurement.json",
+      "bytes": 2397,
+      "sha256": "7ca37999347347f30846bc2568baa135a9422bdf29d929cfc7b2b447a57a6b92"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.002/measurement.json",
+      "bytes": 1308,
+      "sha256": "e5f5eb50f7d3564142526bc688b874dd3c3093ba8ce91b2608045a4c31805220"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.002/diagnostics.json",
+      "bytes": 2220,
+      "sha256": "29eda0b8770a65dc7c4dd03a7fbe393091c996fde1875a40c90357976c1aece6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.002/summary.json",
+      "bytes": 51131,
+      "sha256": "3b200fc836b3bda8910a3ed406064bd35ceb3e0f3bf787085ae1e92b23854735"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/all-k-kb-0.002/summary.json",
+      "bytes": 51131,
+      "sha256": "3b200fc836b3bda8910a3ed406064bd35ceb3e0f3bf787085ae1e92b23854735"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.002/yarn-0.f64le",
+      "bytes": 1152,
+      "sha256": "0e0462852210ce99a9daad39b5889d2f2a276cd34057fd59b8dd585e6dc977c9"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/baseline/geometry/all-k-kb-0.0002/measurement.json",
+      "bytes": 930,
+      "sha256": "a8816e7534a546e4225dd5e6b2fa5c930e2b745932cee54d278aaf11ad4ecc67"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.0002/measurement.json",
+      "bytes": 2398,
+      "sha256": "6f266989a8f701429188f86cfe2b9d7bbb3d890aa569ccd85bf4f2c5340333ac"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.0002/measurement.json",
+      "bytes": 1309,
+      "sha256": "c0fe45be755713501c81ee716c495950614f23c6330e594f471864000811036a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/results/all-k-kb-0.0002/diagnostics.json",
+      "bytes": 2222,
+      "sha256": "f93bf58e664db81204403851da421d349481f9592d931e1e847360a379efd618"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.0002/summary.json",
+      "bytes": 51213,
+      "sha256": "1940b00cdd2254f45fbc76f53d8643b411c241969e3e2b6170374de98ac66d8c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/all-k-kb-0.0002/summary.json",
+      "bytes": 51213,
+      "sha256": "1940b00cdd2254f45fbc76f53d8643b411c241969e3e2b6170374de98ac66d8c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/geometry/all-k-kb-0.0002/yarn-0.f64le",
+      "bytes": 1152,
+      "sha256": "6da6d8821c716cd733380cf16bf14886fba01d2340005b349b7727ac68d37e72"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/measurement.json",
+      "bytes": 2529,
+      "sha256": "a509e8c831f45f75147c398ac9f79a4c4b6052f891f2724c17b1b10fa79642f0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_baseColor.png",
+      "bytes": 58012,
+      "sha256": "7b582b6587b9b279ab09babe7d37a9bd355bc1efb3b2f9d68e0d007d7903b029"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_opacity.png",
+      "bytes": 3178,
+      "sha256": "14f9b3f3a407cc11369a4a7043cce1433e03b3db0c5ded57d0cc25a4dc2fc770"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_normal.png",
+      "bytes": 174312,
+      "sha256": "12d134c6251f686012580980d53923116e4288e1c59b7a3ae71e0715d7c3cffc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_height.png",
+      "bytes": 111930,
+      "sha256": "b66d46e488f2c0c6a36f010b08a58c028ed5d7ef182da45b8bc4da9da28e55d0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_ambientOcclusion.png",
+      "bytes": 50908,
+      "sha256": "2b5300432ba56370d5c29cf632e3d833c8e7ba4f3e8e7dc244fac3ab7303cffe"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalFace_roughness.png",
+      "bytes": 32483,
+      "sha256": "8a40e6a52dc40a5ed9b80088d1423370ce4b7c72f09e14981178a56e64e7c859"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_baseColor.png",
+      "bytes": 59635,
+      "sha256": "a59cda7ce6fb2ac1df593aa31b664cd5c5d113301814c11484919f19b9f220b9"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_opacity.png",
+      "bytes": 3186,
+      "sha256": "a879453d1fa19729816b9b4032344bd7b62f1657f5eb41592a73c70f910a803b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_normal.png",
+      "bytes": 174472,
+      "sha256": "d4987a8211cfa2805c2d441c66eb1df61e2b8cc6ad6e23667ca6cd97f0777a4a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_height.png",
+      "bytes": 112174,
+      "sha256": "e274ad360d953e54468691720712a11363c2c52fe22d73625c77c3594ab28c37"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_ambientOcclusion.png",
+      "bytes": 51255,
+      "sha256": "bfe2fc200e8cf4796a34a5face09ba07d605711e93c9d5ac3c3f4404df7c32d4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/all-k_technicalBack_roughness.png",
+      "bytes": 33938,
+      "sha256": "77b2650c1154c911e7458d029be8516bb7fe03d32a9460506d499d168fd17cba"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/all-k-kb-0.002/metadata.json",
+      "bytes": 18955,
+      "sha256": "482b54cb572654abfe3479922eb4943b78316faba754f6e65fa59931293c8bb8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/measurement.json",
+      "bytes": 2552,
+      "sha256": "7aab33f3d18ef39bb4310925d100a2efa273318a800a3c61c446c026d1def5c4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_baseColor.png",
+      "bytes": 518429,
+      "sha256": "4973d78d88ba7c538070800593e472173e8f6750812458da7b4f1d396d7dff6f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_opacity.png",
+      "bytes": 10525,
+      "sha256": "5c850e1e07ae0c29baa1c3fee0d42223f87c193f6d6456f62b17de9c29fcc538"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_normal.png",
+      "bytes": 1488270,
+      "sha256": "5c80faebe367c444c4ed680b2dfc9c928b4f9d4e563f716afb526172c8c05046"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_height.png",
+      "bytes": 961980,
+      "sha256": "8e78f89e950476e11c1c7cfda71404b33596d118f027310bd9169595e789da9e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_ambientOcclusion.png",
+      "bytes": 446053,
+      "sha256": "2b4a242c6182d6b4f004d99c402e8355c6f67f911926e05dd623a94140ed5524"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalFace_roughness.png",
+      "bytes": 294422,
+      "sha256": "24a664ea38c8dbf70bd0593f843d89682b66553ffe2efcd4f8a021666452559c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_baseColor.png",
+      "bytes": 749172,
+      "sha256": "9090ffd767b02bb424f03f7b8536acbba381f1d3b10fcb77fa3d397df021b20e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_opacity.png",
+      "bytes": 10888,
+      "sha256": "2748d2cfced21496ffa0d0e12e535d6ece7671da5a7a7412a4f73300413b5f4e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_normal.png",
+      "bytes": 1485809,
+      "sha256": "3a324796f74eaa5cee6050f40f1e933849543682b577f7300024509cbe78fc76"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_height.png",
+      "bytes": 974284,
+      "sha256": "3c3e5007f04bdc909761141dd44c265be4b5a733a51d0a3441b6593b71cc5449"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_ambientOcclusion.png",
+      "bytes": 462051,
+      "sha256": "2f6216c2e81c51f1388c8ae2334b94f57c1ba5dafeda92a3922f75815d69793d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/reference_technicalBack_roughness.png",
+      "bytes": 358045,
+      "sha256": "a5c2b089adebc5efdbc045ff73c7daf3ede0281c706c6ec14abd3d3bffe24414"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture/reference-kb-0.002/metadata.json",
+      "bytes": 176333,
+      "sha256": "7edbcbc0dd7805eef10fa9fb590ab0ab3e90fd689f486a26224a7101a5b1dbd1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/measurement.json",
+      "bytes": 2581,
+      "sha256": "bebcad2c01b480496618fffb4048c84bbb29c6ec87c3f5d07be45c316a17c903"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_baseColor.png",
+      "bytes": 525318,
+      "sha256": "6038b70ab5a8079574d7048e544336aec052bccd2c05189718bc8dc2f008ab3e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_opacity.png",
+      "bytes": 3564,
+      "sha256": "64c9fa2903897e95799176632c8640337757f7395193e5ea2af9441db7935682"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_normal.png",
+      "bytes": 1494988,
+      "sha256": "2af04f13a35a495fcf90c0bb7dedcd11414c7aae75a90fb064d2deb3d3030280"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_height.png",
+      "bytes": 961980,
+      "sha256": "8e78f89e950476e11c1c7cfda71404b33596d118f027310bd9169595e789da9e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_ambientOcclusion.png",
+      "bytes": 482245,
+      "sha256": "7e9df4df0cf0883fa27492cbad71ec0389b9839f152679c9823d80c82e7ea6ee"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalFace_roughness.png",
+      "bytes": 310225,
+      "sha256": "3a3b02001f93cafc0f9b238af2cb37243f7f342dd4f8405e2e55adc792e1d18f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_baseColor.png",
+      "bytes": 526354,
+      "sha256": "de3759fc56f12753a16323f7ef6fce4fd6cfedc934591f6264c5738b7e0db225"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_opacity.png",
+      "bytes": 3634,
+      "sha256": "6001583039a98c6c67f1b06a7062743962e9ba84e2d9d374bd8243fbfb58f7e4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_normal.png",
+      "bytes": 1489627,
+      "sha256": "59c9aea9d9cbc6627c352d66d8945e7cf463523112057f19752d05ca7e3fbf40"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_height.png",
+      "bytes": 974284,
+      "sha256": "3c3e5007f04bdc909761141dd44c265be4b5a733a51d0a3441b6593b71cc5449"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_ambientOcclusion.png",
+      "bytes": 461207,
+      "sha256": "6c38ba37a6c126d4f83574ac1bb82b1e5ca0daffb245bdf4c3cc3aa8f48d8f6f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/reference_technicalBack_roughness.png",
+      "bytes": 310529,
+      "sha256": "6d85bc7fd7a511a63ae5ebb6aeb5a2dd5e02e0526d5664a95ee0429565a18784"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-400/reference-kb-0.002/metadata.json",
+      "bytes": 176098,
+      "sha256": "a99fa517f821124d5775642938c1f02479cd9cca921f817463c5799b0b3a428e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/measurement.json",
+      "bytes": 2598,
+      "sha256": "4534cb6ac16bb640e5e20862304c5a1a8420b82a98fcd4b89b1856c28fdb7ea2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_baseColor.png",
+      "bytes": 128538,
+      "sha256": "5fb120fda0890851759edd73c4899a876fcf7c0bb47c6666b00b7f154bfa4419"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_opacity.png",
+      "bytes": 1543,
+      "sha256": "59f0fd98feab40d8d619582572c2b6b209c3070bd66aa9741b9fbc288ccbf9b5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_normal.png",
+      "bytes": 375456,
+      "sha256": "d3bd39f9f7698aac0145b8bbd01e6f75d463e5d8117fef5d778bd9176f24d7c6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_height.png",
+      "bytes": 243581,
+      "sha256": "9703774ee0c04960f6eaeef303767be94fd1007b6cda291931dbf20635b9043e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_ambientOcclusion.png",
+      "bytes": 122553,
+      "sha256": "b1a2a9c4a9aedb58cd3bc22c87315a46d0cb1ced3823a1c513f9a586827d9d4d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalFace_roughness.png",
+      "bytes": 75511,
+      "sha256": "6601c8f4ba1ae063b6ab86bfad35a4a091b9c1d8382c6e9b36b7b6b94d67abe2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_baseColor.png",
+      "bytes": 123647,
+      "sha256": "c78d89cfe6aa4a61f8737aa46e8ae54b0254532caef046038107e085efc5087e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_opacity.png",
+      "bytes": 1588,
+      "sha256": "fe7f21e62f3e973a23ac0310e3644ef8f743383a0355c644f594b9a7e0c13d95"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_normal.png",
+      "bytes": 375403,
+      "sha256": "a7d71851f7c2ac4798c3884ea523cebf1e02f47a1620587df89a4e42b774f853"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_height.png",
+      "bytes": 247782,
+      "sha256": "0f210c9a3c280438110e6380ccd64ae4e1cc599b03b1a89315d96baf1e6b31b7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_ambientOcclusion.png",
+      "bytes": 118878,
+      "sha256": "9a40a15e722e24e57d67a9904e4b3c6b033f973980a1ed6828719e2e1e54d856"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/reference_technicalBack_roughness.png",
+      "bytes": 72988,
+      "sha256": "83df149c4457390d331009ae47c88c735bf7b296032bd6b52eddffa6d9628ff1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/texture-default-200/reference-kb-0.002/metadata.json",
+      "bytes": 176140,
+      "sha256": "9dc875f6e5b856133cef75ae73e7103aaa98a4f26d946c423d79c1d42551d66a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after-loose-default-cli.log",
+      "bytes": 1482,
+      "sha256": "82b359a242d7b3eba2052bb4ad44dc6226af740c966b1493eb1c6a9fa5ee2f03"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_baseColor.png",
+      "bytes": 1438139,
+      "sha256": "e7dbae25e4801fbaaa915c06e3fd5848514714c2d20aa7256df3c49c3736f65b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_opacity.png",
+      "bytes": 33839,
+      "sha256": "df7ba0c2abfb4e0d307f02ed5680a20b77949ad7bf183d683e38570c28b5e1cb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_normal.png",
+      "bytes": 3930090,
+      "sha256": "5541afeef50a10c46a8a6fe564b8d8c7ef3baf313ffa8d1925e674634333413d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_height.png",
+      "bytes": 2523064,
+      "sha256": "17ad1f6a1bd197299aa70e5dfbd5a84efe25076151d7bbf31187996225596a73"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_ambientOcclusion.png",
+      "bytes": 1291123,
+      "sha256": "2b35de6005b21ef9dd4bfa2d81f987777726d0f8fd32a630e0e367ca12a9cc9b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalFace_roughness.png",
+      "bytes": 835140,
+      "sha256": "57b002c8ebb82182c25aa00dd4099d4ea5e04101ac2998b4504cb36a11c4c605"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_baseColor.png",
+      "bytes": 1479147,
+      "sha256": "c627a2bad26b4b5e119103a3db1a2d533a34738f0ed50056708e1bac2aff82db"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_opacity.png",
+      "bytes": 33991,
+      "sha256": "878fe29206e4f5c7a2d1b94cfba3baa8f40517587afba04b0f1484205401bc8a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_normal.png",
+      "bytes": 3913529,
+      "sha256": "ed7cfd41839e4ddcfc941d29632677770a09ad44197b4bc8c34b1b78a1947972"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_height.png",
+      "bytes": 2562368,
+      "sha256": "c7679dbd6e97b9c204e854efc3fbd75c6ffcde97f3f03eb8a5e44e0de4f284cb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_ambientOcclusion.png",
+      "bytes": 1257132,
+      "sha256": "387ec791f99e307dd652babb663c5e81aa1113e4055a1a3e8cf72464b5101f4e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_technicalBack_roughness.png",
+      "bytes": 854518,
+      "sha256": "f926bf450d90a61830a0def9bc711ccba8a282f2ae24951a1cb80e5a54e57a46"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after/cli-loose-default/loose_metadata.json",
+      "bytes": 175943,
+      "sha256": "33f1fd91b18a45ffdb4abdbe4c4c88f6f86eb7aea2050844bc7321b05255e2c5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/instrumentation/profiles/reference-main-summary.json",
+      "bytes": 49532,
+      "sha256": "5945638752f3982bc590a3b1e5878094a93a0b86b3996ee0c5255a3c8f9582a5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after-profile/reference-main-summary.json",
+      "bytes": 54379,
+      "sha256": "7972b82efd42cdcf4340f5c4dc72ad0cbd67345bfa6db048ae332e5791a9b3f0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/after-profile/geometry/reference-kb-0.002/measurement.json",
+      "bytes": 6449,
+      "sha256": "d32adbb40ac86fdb0413995abf454d54dbd3773acec096dbd99e60ce460532b6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validate-result.json",
+      "bytes": 155,
+      "sha256": "2b7328dffc08bdb45b98830d3940bf8b7413603e53b42868b5584936574d98e7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/build-result.json",
+      "bytes": 152,
+      "sha256": "a9e774c61a10120635ddb8362014a40ff97290d22129bb123b6ce37e4a18fb39"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validate-full.log",
+      "bytes": 4319892,
+      "sha256": "300a40b3b8425d866a5d1bcc760f3c35e2d509523c6fdaaa1b7443d1cc0030be"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/build.log",
+      "bytes": 1287,
+      "sha256": "654c05085507ac59d509acdb55ded595f67ab7c368f397aa0e0828d6a44f37e2"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/validation-summary.json",
+      "bytes": 94608,
+      "sha256": "da2cc86b6e432c4c8a1b3a667f5e119f7501e081a8fcb77a8633ea560ad1d743"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_baseColor.png",
+      "bytes": 19745,
+      "sha256": "541957051286b5cf753ac3f25e5995c147957d33b580561c8c697a9cf50e1174"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_opacity.png",
+      "bytes": 2458,
+      "sha256": "21bdade71b91a65c609f51c46e32c739b8e38ff0220f1bf9f34cd726b12dbdfb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_normal.png",
+      "bytes": 126194,
+      "sha256": "74355a9c02a55135f8710181a0109246014ddea550b193255d05ba7d1989e70a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_height.png",
+      "bytes": 85048,
+      "sha256": "fdc824e8c1ece79f08515cf8c805b2b753be034cbca5df4320d141a3842c49a8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_ambientOcclusion.png",
+      "bytes": 12854,
+      "sha256": "6d4a1fed52fa93ae01148503eee3ec3ae959343e006c03b728919d98262ce2ab"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalFace_roughness.png",
+      "bytes": 686,
+      "sha256": "2bb6105e18c90a58e80e9084e80a01db23bd2d882b96de45298583457cc7d7a5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_baseColor.png",
+      "bytes": 15961,
+      "sha256": "cd52b55aed98331cdf458b78a137dc9d332656c83cbc7ee4707ab9f8182a339b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_opacity.png",
+      "bytes": 2451,
+      "sha256": "d3bf8c36033052f79bac726385afa3cc4c4d9ea86e2ae89dbbf9c9cd58d3fdf6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_normal.png",
+      "bytes": 125844,
+      "sha256": "200c325f4c12287217f261af98c6ad68aee70983493621ae400d8415198ba652"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_height.png",
+      "bytes": 85093,
+      "sha256": "06a7f06e6ef63b35322662bc2a19c6ca3c58e8da096c73adb43427f519db782b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_ambientOcclusion.png",
+      "bytes": 11949,
+      "sha256": "d5e548e935d99cd60967ea98933ed38d7ed8b472503ba405b768ba07dd9c0453"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/baseline_technicalBack_roughness.png",
+      "bytes": 686,
+      "sha256": "2bb6105e18c90a58e80e9084e80a01db23bd2d882b96de45298583457cc7d7a5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/fabric/metadata.json",
+      "bytes": 12400,
+      "sha256": "f7a759859b00dc2b54c44cd01d4de68193bb00ed3217a3bd8bb677a7f1a9fc1d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/baseline_yarn_baseColor.png",
+      "bytes": 96891,
+      "sha256": "dc018d6e962d6357486d6f9c97dea24e6476c2cfb190f8dc72635dc9ed159de5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/baseline_yarn_normal.png",
+      "bytes": 69932,
+      "sha256": "57cfe2ffe54ffef444c4d4a0d03fd1fa2a0cde1c21642c7dad769729c9797d22"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/baseline_yarn_height.png",
+      "bytes": 764,
+      "sha256": "68bd5ee89039b19f10a08533c92f9dda27db686ca6cbe96353b6567662c6cae3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/baseline_yarn_ambientOcclusion.png",
+      "bytes": 5261,
+      "sha256": "bb69cd1b978b827ed91e06015e6b6e96683c60ed0e137de3416f2695bd26beac"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/baseline_yarn_roughness.png",
+      "bytes": 2361,
+      "sha256": "65c5a3bb0a5f120d853b4408ec8c297d905339e55d9e8388276aa2cdf12b0862"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/default/strip/metadata.json",
+      "bytes": 9965,
+      "sha256": "eb2d8fb3c333f9ee3dd0f5d80327ba87cff84fab3fffc5cd226b8f881f514632"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_baseColor.png",
+      "bytes": 39918,
+      "sha256": "f74dcbfbc15cbc5ec444494067a1cc87b1c580de67cb137348c4bdaddb02528f"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_opacity.png",
+      "bytes": 2421,
+      "sha256": "8b34b77efc0910c99497753d37e2a4b2f7acb6b4b030fa6a3d70ae0671f569c7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_normal.png",
+      "bytes": 123301,
+      "sha256": "0bcb0c391b40acb00cbc26f4b58bc2cdd456fc7c4c9b27ec1aaa6cdc71fea430"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_height.png",
+      "bytes": 85048,
+      "sha256": "fdc824e8c1ece79f08515cf8c805b2b753be034cbca5df4320d141a3842c49a8"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_ambientOcclusion.png",
+      "bytes": 12544,
+      "sha256": "d30cde6a8e833178916e28266e2393c74e461cc220d69a1d1b717219357ce2b6"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_roughness.png",
+      "bytes": 7181,
+      "sha256": "015f91974db5a2e3c6d98066f3ba0dbd77aaffbd635ea086bd1fe53146c02b07"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalFace_metallic.png",
+      "bytes": 14284,
+      "sha256": "9a0d9b1e552c30eac6c977c11478693f19a0fffd5fa272d0e93438f4a15449ef"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_baseColor.png",
+      "bytes": 32116,
+      "sha256": "1c3b402244a66f5c519947cf207c2d5db9068cf711dc74751400ccfbecc8b894"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_opacity.png",
+      "bytes": 2309,
+      "sha256": "5ba4c23bc4b97dcaa5f769db55720ec8e6651ac651e564625e0ad906b8dad01c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_normal.png",
+      "bytes": 122739,
+      "sha256": "3bdde7f2df7aab5ba10d6b8b54bc1a00996eff4d7560b4d088fadd8365118967"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_height.png",
+      "bytes": 85093,
+      "sha256": "06a7f06e6ef63b35322662bc2a19c6ca3c58e8da096c73adb43427f519db782b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_ambientOcclusion.png",
+      "bytes": 11734,
+      "sha256": "ca9f5946113e758dd565cd2e2764ab5390f9d5fe6510a261d2842c9d577fe776"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_roughness.png",
+      "bytes": 6483,
+      "sha256": "2f1423798f92af820c5a19044abb4614b42b4a40279f3027c3ae27a605fd2047"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/baseline_technicalBack_metallic.png",
+      "bytes": 13798,
+      "sha256": "ba097c8f32535ba779b3be22946a86f5673dce7404a73b66d48f00eb7a3b824b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/fabric/metadata.json",
+      "bytes": 15827,
+      "sha256": "4a3fe1e3b4b6f635ea28d15ae92a2fe00f733df4f8334a0c9c4f6d59432575d0"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_baseColor.png",
+      "bytes": 122596,
+      "sha256": "7e52195c20f759991b08e8742f6f25510fee36a5894b93f649421971f1ac4d11"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_normal.png",
+      "bytes": 93959,
+      "sha256": "303dc13a0b8a25f35b02e4eb6d44c69132c5a654fccbafc6f4c61b3a317ccba1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_height.png",
+      "bytes": 764,
+      "sha256": "68bd5ee89039b19f10a08533c92f9dda27db686ca6cbe96353b6567662c6cae3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_ambientOcclusion.png",
+      "bytes": 5824,
+      "sha256": "1d331cc31f9805783b58e05545182420f0171b545c1b386b921f73b998d99d87"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_roughness.png",
+      "bytes": 17697,
+      "sha256": "e2c66caed71e2868d1380998e0977e783475d4f361272d3f17ad4d261eaae93d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/baseline_yarn_metallic.png",
+      "bytes": 37591,
+      "sha256": "7453a0106ab549ffdfa82eb20a1be05cf2ea26bf2404846a26eac30576a5a25e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step3-hossain-2.84-after/test-material/strip/metadata.json",
+      "bytes": 13385,
+      "sha256": "98257d32556f48550691d0a13201c9a2aa13ae1145ee6d560e9db2593bdab33e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_baseColor.png",
+      "bytes": 44508,
+      "sha256": "a778d157d5f63242449440eb42756b33ca57ca40c1cb92300c39d55767c2ecb3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_opacity.png",
+      "bytes": 29355,
+      "sha256": "3a2f404cd917e2a273a02d41e2ad9cfc1379ab0e716d959b51bde063b3e6816a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_normal.png",
+      "bytes": 236122,
+      "sha256": "d2201bbc3c6481eba5ffd978715659f3e16798a5027cdb906c204bacfc6fe4dd"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_height.png",
+      "bytes": 143396,
+      "sha256": "e00b5184c2525f2e0be5606c2d69109dd80d30385f128b0f80a906a6db782218"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_ambientOcclusion.png",
+      "bytes": 56755,
+      "sha256": "65bd7b33e8fb5e32d2967da39aa4b276514935740937333ad3a4c8e241529f41"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalFace_roughness.png",
+      "bytes": 1058,
+      "sha256": "11f797a99fe7522cef598ffc38cffc46d81cf587eed3772adfdbbaa0a81990e3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_baseColor.png",
+      "bytes": 38863,
+      "sha256": "f283db72f993264c1d1388c44f4b29596792ff30bf7c77c962a8aa9b08026553"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_opacity.png",
+      "bytes": 29368,
+      "sha256": "3c17fb8be14cccbdd08fc98ef936fadce91139a2b787e123106c3460d87e9f12"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_normal.png",
+      "bytes": 238760,
+      "sha256": "044a9da9987b6d060b750eca3270e026eb73b20f88babbca565575da3306d428"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_height.png",
+      "bytes": 143088,
+      "sha256": "d463ce07235643f4b6d73ea751eb5eede6905fd84855e4e1575df458f5613fbc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_ambientOcclusion.png",
+      "bytes": 53813,
+      "sha256": "eca0735e6a715330863dfba9955c947634d51e05fe10579da124b61f919cd80c"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/baseline_technicalBack_roughness.png",
+      "bytes": 1058,
+      "sha256": "11f797a99fe7522cef598ffc38cffc46d81cf587eed3772adfdbbaa0a81990e3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/fabric/metadata.json",
+      "bytes": 12344,
+      "sha256": "e645668660e6a045a226dca1770ae976d9319bfcddae347de35ccb92bc8160c5"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/baseline_yarn_baseColor.png",
+      "bytes": 98669,
+      "sha256": "71225f5f3e004fa8a00adcdd1e0eec62d25633fc9bd045fc92c930bce96fdf37"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/baseline_yarn_normal.png",
+      "bytes": 69699,
+      "sha256": "ad3669af2d8ad4ff3abcce2ba77ca9eef3f439b40df392c0b9d04475f25d5703"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/baseline_yarn_height.png",
+      "bytes": 761,
+      "sha256": "29f59e610e2f79d71893e6038e68c5ea16bb27270b21d78e08967a2bd1a9cb1d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/baseline_yarn_ambientOcclusion.png",
+      "bytes": 4876,
+      "sha256": "036c1f3c3125ea76fce35b98b9607d3a9c3145c2c627dd9f2f31de3aeff1635e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/baseline_yarn_roughness.png",
+      "bytes": 2353,
+      "sha256": "daa411b70720a99d3baa86a37989278395ec141606c4816c3e5a98aad15ccbbd"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/default/strip/metadata.json",
+      "bytes": 9916,
+      "sha256": "6d4cdf715fb1fc794c714c3e5a1a66b77cea72ef6d330f9ef9e51193bce8fd30"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_baseColor.png",
+      "bytes": 84595,
+      "sha256": "3cba64208821657a6e696b0b4797ca6debde399f8d1e972de7f8b0969615d226"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_opacity.png",
+      "bytes": 29701,
+      "sha256": "ef944e837bc79dca7329d8f7f1b6573a4050992c4aaf0a20614ce365dd0fb468"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_normal.png",
+      "bytes": 230537,
+      "sha256": "a734438485e22c362dd5c03c52d3bccdd2994dbba54392d7ef3afc82653e4fcb"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_height.png",
+      "bytes": 143396,
+      "sha256": "e00b5184c2525f2e0be5606c2d69109dd80d30385f128b0f80a906a6db782218"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_ambientOcclusion.png",
+      "bytes": 56385,
+      "sha256": "b03ffc2a725c0db3f1857c72034ce23df6f4e18af5932917378cc4e9470af9a1"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_roughness.png",
+      "bytes": 36090,
+      "sha256": "dcfd3ba10a02f62f2af5c7b3e0d6bf0b3b18385a5c649eddc8150f4e87707b91"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalFace_metallic.png",
+      "bytes": 80558,
+      "sha256": "0f2585752f59f6a1875014aaef33c9960992f0d2d999b862df67435d22b04284"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_baseColor.png",
+      "bytes": 77093,
+      "sha256": "81f7380f8b7df7e3b30ffe18dc29b540f80beb77541c7b9c3070aee3813a7e8b"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_opacity.png",
+      "bytes": 29866,
+      "sha256": "b8b5df00a8d872a6b1853b1998a8eba0fb3e57d90e2c168833f3b5c29cf0b7cf"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_normal.png",
+      "bytes": 232813,
+      "sha256": "019e93889d3df41cf56cf3ddb7163ba40601ca9463c8c121e7ecf5437277a2f7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_height.png",
+      "bytes": 143088,
+      "sha256": "d463ce07235643f4b6d73ea751eb5eede6905fd84855e4e1575df458f5613fbc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_ambientOcclusion.png",
+      "bytes": 52777,
+      "sha256": "0aa1cd5de98f398ae679a7069aa9009fa910973f813f6799380e62ba2056fecc"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_roughness.png",
+      "bytes": 34787,
+      "sha256": "7eff7a67623420ac6c88da3f9fab9b5d7321a05514440ee9800ddcfe583682d3"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/baseline_technicalBack_metallic.png",
+      "bytes": 79180,
+      "sha256": "c334a0a9021cf0c729ea7efc51ce09fcf1592289c1e6d29515153445953fbcc4"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/fabric/metadata.json",
+      "bytes": 15779,
+      "sha256": "748f9d47d5aaa2c036f9385b917f0fa68a828acd4b1335371121e20149f85e18"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_baseColor.png",
+      "bytes": 125083,
+      "sha256": "2844e1d96f69c63841db1367054cc1403dd240a6441cdd035687e1a60d1a4dfe"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_normal.png",
+      "bytes": 93560,
+      "sha256": "a25f91192c9efd7ef1a4bef9d9588e41260b604a3a321872d156121c31f64795"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_height.png",
+      "bytes": 761,
+      "sha256": "29f59e610e2f79d71893e6038e68c5ea16bb27270b21d78e08967a2bd1a9cb1d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_ambientOcclusion.png",
+      "bytes": 5415,
+      "sha256": "2a6da39d7ea57bacdcab6d67e9c21536105bd5e4ccdf0e9ce61f1f88364cad2a"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_roughness.png",
+      "bytes": 17778,
+      "sha256": "314830f21578b5b159d192859c928c482092a3debdbffec89c5ecac7c6b1a26d"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/baseline_yarn_metallic.png",
+      "bytes": 38498,
+      "sha256": "04712ecb9744091eece0b7f3bd1db76654da5f43385248b0747d6f04646bdf26"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/structure-texture/t1-regression/step4-case-4-N48/test-material/strip/metadata.json",
+      "bytes": 13339,
+      "sha256": "c3982f4c69133d9863edaee1497c0916c7d5aa8ed9b286c63f59285c1802f5f7"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/candidate-window-verification.json",
+      "bytes": 742,
+      "sha256": "3dc68d4eb2ad4263a7e4b32c42f7452cf595daba9ea7cca21d1f1772305d697e"
+    },
+    {
+      "path": "C:/Users/liuchen/Documents/KnitScape/archives/ft2-structure-texture-2026-12-02/FT-2b/validation/geometry/determinism.json",
+      "bytes": 313,
+      "sha256": "8ddea6008199fddc584efa77bbce0b6d86bf359bc13fb54721b544c1433f4b78"
+    }
+  ]
+}

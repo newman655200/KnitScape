@@ -13,6 +13,8 @@ import { encodePng } from '../src/fabricTexture/png.js';
 import { assertNormalPng } from './lib/fabric-texture-normal-checks.mjs';
 import { loadStructureTextureInput } from './lib/structure-texture-input.mjs';
 import { captureT1Baseline, sha256 } from './lib/structure-texture-t1-baseline.mjs';
+import { checkStructureTextureBaseline } from './lib/structure-texture-ft2b-baseline.mjs';
+import { checkDefaultStructureFuzz } from './lib/structure-texture-default-checks.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = process.env.KNITSCAPE_STRUCTURE_TEXTURE_VALIDATION_OUT;
@@ -297,6 +299,7 @@ async function main() {
     const observedFaceFuzz = {};
     const options = { result, yarnLibrary: loaded.yarnLibrary, materialsByYarnId: loaded.materialsByYarnId,
       sourceProjectFile: loaded.sourceProjectFile, pxPerMm: 400, repeat: [1, 1], prefix: caseName,
+      fuzzSource: 'generated',
       generatorVersion: 'FT-2 validation', generatedAt: fixedGeneratedAt, repositoryRoot,
       onFaceBaked: ({ face, fuzzByYarn, fuzz }) => {
         // Check the actual fragment arrays before the pipeline releases this face.
@@ -311,6 +314,10 @@ async function main() {
         console.log(`FT-2 ${caseName}/${face}: encoded output and checked raw per-yarn/merged fuzz fragments.`);
       } };
     const output = await bakeStructureTexture(options);
+    if (caseName === 'reference') {
+      summary.items.l = { reference: checkStructureTextureBaseline(output, caseName) };
+      report('l', { caseName, ...summary.items.l.reference });
+    }
     await saveOutput(caseName, output, { geometrySolveMs });
     const curves = output.geometry.centerlines;
     const record = summary.cases[caseName] = { geometrySolveMs, centerlines: checkCenterlines(result, curves, caseName),
@@ -398,9 +405,30 @@ async function main() {
       record.fallback = output.metadata.yarns[0].material;
       report('j-fallback', record.fallback);
     }
+    // No later comparison needs the full-resolution maps; release them before
+    // the supplemental SOP-material all-K bake and the default-off checks.
+    for (const key of Object.keys(output)) delete output[key];
+    if (caseName === 'all-k') {
+      const sop = await loadStructureTextureInput({ caseName: 'reference', kb: .002 });
+      const mainId = sop.input.project.singleJerseyCamProgram.feeds[0].yarns[0].yarnId;
+      const canonical = await bakeStructureTexture({ ...options, materialsByYarnId: {
+        'all-k-main': { ...sop.materialsByYarnId[mainId], id: 'all-k-main' } } });
+      summary.items.l['all-k'] = checkStructureTextureBaseline(canonical, caseName);
+      report('l', { caseName, ...summary.items.l['all-k'] });
+      for (const key of Object.keys(canonical)) delete canonical[key];
+    }
+    // Counts and raw fragments are resolution-independent invariants; this
+    // small grid checks every yarn and face without retaining a second 400px bake.
+    record.defaultFuzz = await checkDefaultStructureFuzz({ ...options, pxPerMm: 20, fuzzSource: undefined });
+    report('m', { caseName, ...record.defaultFuzz });
+    if (caseName === 'all-k') {
+      record.nullDefaultFuzz = await checkDefaultStructureFuzz({ ...options, pxPerMm: 20,
+        fuzzSource: null, fuzzOptions: { fuzzSource: null } });
+      report('m-null', { caseName, ...record.nullDefaultFuzz });
+    }
     if (outputDirectory) fs.writeFileSync(path.join(outputDirectory, caseName, 'checks.json'), JSON.stringify(record, null, 2) + '\n');
-    retainComparisonData(output);
   }
+  summary.items.m = { status: 'PASS', everyYarnAndFaceInspected: true };
   for (const item of 'bcdefghijk') summary.items[item] = { status: 'PASS' };
   summary.status = 'PASS';
   if (outputDirectory) fs.writeFileSync(path.join(outputDirectory, 'validation-summary.json'), JSON.stringify(summary, null, 2) + '\n');

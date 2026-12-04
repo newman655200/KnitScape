@@ -1,0 +1,5408 @@
+{
+  "schemaVersion": 1,
+  "generator": {
+    "name": "KnitScape structureTexture",
+    "version": "3727051db10122432a1f4953a91a82476f9be816-dirty"
+  },
+  "generatedAt": "2026-12-04T02:16:36.635Z",
+  "structure": {
+    "type": "crossingOrderGeometry",
+    "W": 1.7699115044247786,
+    "H": 1.797752808988764,
+    "S": 0,
+    "m": 4,
+    "n": 8,
+    "w": 0.44247787610619466,
+    "c": 0.2247191011235955
+  },
+  "geometrySource": {
+    "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+    "source": "FT-1c buildStructureGeometry",
+    "parameters": {
+      "ks": 1,
+      "kb": 0.002,
+      "kc": 4,
+      "kx": 100,
+      "lengthAllowance": 1.1,
+      "eta": 0.002,
+      "stepCap": 0.002,
+      "maxIterations": 8000,
+      "relativeEnergyTolerance": 0.000001,
+      "stableSteps": 100,
+      "targetRho": 0.95,
+      "traceEvery": 500
+    },
+    "iterations": 8000,
+    "reason": "iterationLimit",
+    "stopCondition": null,
+    "size": {
+      "wpc": {
+        "value": 22.6,
+        "source": "processCardDerived",
+        "description": "SOP process-card-derived 22.6 wales/cm; not measured",
+        "unit": "wales/cm",
+        "principle": "SOP process-card-derived 22.6 wales/cm; not measured",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      },
+      "cpc": {
+        "value": 44.5,
+        "source": "processCardDerived",
+        "description": "SOP process-card-derived 44.5 feeds/cm; not measured",
+        "unit": "feeds/cm",
+        "principle": "SOP process-card-derived 44.5 feeds/cm; not measured",
+        "confidence": "Caller source label retained; not independently verified by this geometry module.",
+        "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+      }
+    },
+    "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+    "yarnParameters": {
+      "yarn-1793283489150": {
+        "tex": {
+          "value": 8,
+          "source": "INFERRED",
+          "description": "SOP N6/W(6040), inferred from mass ratio; not measured",
+          "unit": "g/km",
+          "principle": "SOP N6/W(6040), inferred from mass ratio; not measured",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.202415459,
+          "source": "ASSUMPTION",
+          "description": "ALGORITHM_DESIGN §10.4 SOP reference density",
+          "unit": "g/cm^3",
+          "principle": "ALGORITHM_DESIGN §10.4 SOP reference density",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 0.5,
+          "source": "ASSUMPTION",
+          "description": "FT-1 reference packing fraction",
+          "unit": "1",
+          "principle": "FT-1 reference packing fraction",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.13016306755008594,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      },
+      "yarn-1793283489292": {
+        "tex": {
+          "value": 2.22,
+          "source": "FACT",
+          "description": "SOP spandex 20D converted to tex, FT-1 rounded value",
+          "unit": "g/km",
+          "principle": "SOP spandex 20D converted to tex, FT-1 rounded value",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "densityGPerCm3": {
+          "value": 1.21,
+          "source": "ASSUMPTION",
+          "description": "FT-1 reference spandex density",
+          "unit": "g/cm^3",
+          "principle": "FT-1 reference spandex density",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "phi0": {
+          "value": 1,
+          "source": "ASSUMPTION",
+          "description": "FT-1 solid spandex reference",
+          "unit": "1",
+          "principle": "FT-1 solid spandex reference",
+          "confidence": "Caller source label retained; not independently verified by this geometry module.",
+          "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+        },
+        "diameter": {
+          "value": 0.04833245568103,
+          "unit": "mm",
+          "source": "derived",
+          "confidence": "conditionalOnInputs",
+          "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+          "applicableState": "FT-1 template geometry; not a measured diameter"
+        }
+      }
+    },
+    "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+    "sourceProjectFile": "public/current-SOP.knitscape"
+  },
+  "texture": {
+    "repeat": [
+      1,
+      1
+    ],
+    "physicalSizeMm": [
+      1.7699115044247786,
+      1.797752808988764
+    ],
+    "pixelSize": [
+      708,
+      719
+    ],
+    "unitPixelSize": [
+      708,
+      719
+    ],
+    "dx": 0.0024998750062496873,
+    "dy": 0.0025003516119454297,
+    "pixelAspectRelativeError": 0.0001906154692266071,
+    "pixelsPerMm": [
+      400.02000000000004,
+      399.94375
+    ]
+  },
+  "conventions": {
+    "technicalFace": "Unchanged coordinates, view from +z; fabricGeometry +z is the technical face",
+    "technicalBack": "Rotate (x,y,z) to (-x,y,-z), view from +z",
+    "faceSigns": {
+      "technicalFace": 1,
+      "technicalBack": -1
+    },
+    "image": "Row 0 is maximum y; +y points up",
+    "normal": "OpenGL +Y up; final visible hemisphere floor z=2/255; RGB=round((0.5*n+0.5)*255)",
+    "height": "16-bit grayscale big-endian; per-face core height range; empty pixels=0; fuzz excluded"
+  },
+  "yarns": [
+    {
+      "id": "feed-0:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 0,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 0,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.063844022817275,
+      "materialLengthMm": 9.043329438191988,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.043329438191988,
+        "lengthRelativeDeviation": 0.0022684769769250046,
+        "maxSplinePolylineDistanceMm": 0.004719626000766297,
+        "maxSampleSpacingMm": 0.005423128183832499,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 70,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.1294834860402468,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.1294834860402468,
+          "repeatCount": 70,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9947789989692917,
+          "mapAnisotropy": {
+            "baseColor": 0.9947789989692917,
+            "normal": 0.9947789989692917,
+            "roughness": 0.9947789989692917,
+            "ambientOcclusion": 0.9947789989692917
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.885430483406534,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 1,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 1,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-0:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 1,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 0,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.041836101738673,
+      "materialLengthMm": 9.022766230204715,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.022766230204715,
+        "lengthRelativeDeviation": 0.0021135282736373107,
+        "maxSplinePolylineDistanceMm": 0.0034212651980520476,
+        "maxSampleSpacingMm": 0.0020137982363709773,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 187,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.04835206471518007,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.04835206471518007,
+          "repeatCount": 187,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 1.00040571152187,
+          "mapAnisotropy": {
+            "baseColor": 1.00040571152187,
+            "normal": 1.00040571152187,
+            "roughness": 1.00040571152187,
+            "ambientOcclusion": 1.00040571152187
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.472499313936133,
+            "k_V": 26.483239511920498,
+            "f_U": 26,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 2,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 2,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-1:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 2,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 1,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.302890648228281,
+      "materialLengthMm": 8.281615649769474,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.281615649769474,
+        "lengthRelativeDeviation": 0.0025689429887270077,
+        "maxSplinePolylineDistanceMm": 0.003115163750983766,
+        "maxSampleSpacingMm": 0.005421456461045421,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 64,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.1297326663785669,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.1297326663785669,
+          "repeatCount": 64,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9966933694816816,
+          "mapAnisotropy": {
+            "baseColor": 0.9966933694816816,
+            "normal": 0.9966933694816816,
+            "roughness": 0.9966933694816816,
+            "ambientOcclusion": 0.9966933694816816
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.866443323263635,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.866443323263635,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.866443323263635,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.866443323263635,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.866443323263635,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 3,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 3,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-1:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 3,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 1,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.307395487684731,
+      "materialLengthMm": 8.287636492755524,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.287636492755524,
+        "lengthRelativeDeviation": 0.0023841531836583663,
+        "maxSplinePolylineDistanceMm": 0.003190090762996232,
+        "maxSampleSpacingMm": 0.0020136876748005086,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 172,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048298810974911226,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048298810974911226,
+          "repeatCount": 172,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 0.9993038899918346,
+          "mapAnisotropy": {
+            "baseColor": 0.9993038899918346,
+            "normal": 0.9993038899918346,
+            "roughness": 0.9993038899918346,
+            "ambientOcclusion": 0.9993038899918346
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.50168760189345,
+            "k_V": 26.483239511920498,
+            "f_U": 27,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.50168760189345,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.50168760189345,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.50168760189345,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.50168760189345,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 4,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 4,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-2:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 4,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 2,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.063844022817275,
+      "materialLengthMm": 9.043329438191975,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.043329438191975,
+        "lengthRelativeDeviation": 0.002268476976926337,
+        "maxSplinePolylineDistanceMm": 0.0047196260007662996,
+        "maxSampleSpacingMm": 0.00542312818383254,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247784,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 70,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.1294834860402468,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.1294834860402468,
+          "repeatCount": 70,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9947789989692917,
+          "mapAnisotropy": {
+            "baseColor": 0.9947789989692917,
+            "normal": 0.9947789989692917,
+            "roughness": 0.9947789989692917,
+            "ambientOcclusion": 0.9947789989692917
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.885430483406534,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.885430483406534,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 5,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 5,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-2:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 5,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 2,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.041836101738674,
+      "materialLengthMm": 9.022766230204702,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.022766230204702,
+        "lengthRelativeDeviation": 0.002113528273638865,
+        "maxSplinePolylineDistanceMm": 0.003421265198051949,
+        "maxSampleSpacingMm": 0.0020137982363709595,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247788,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 187,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048352064715180075,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048352064715180075,
+          "repeatCount": 187,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 1.0004057115218703,
+          "mapAnisotropy": {
+            "baseColor": 1.0004057115218703,
+            "normal": 1.0004057115218703,
+            "roughness": 1.0004057115218703,
+            "ambientOcclusion": 1.0004057115218703
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.472499313936133,
+            "k_V": 26.483239511920498,
+            "f_U": 26,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.472499313936133,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 6,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 6,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-3:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 6,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 3,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.3028906482283,
+      "materialLengthMm": 8.28161564976948,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.28161564976948,
+        "lengthRelativeDeviation": 0.002568942988728562,
+        "maxSplinePolylineDistanceMm": 0.003115163750983705,
+        "maxSampleSpacingMm": 0.005421456461045274,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 64,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.12973266637856717,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.12973266637856717,
+          "repeatCount": 64,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9966933694816837,
+          "mapAnisotropy": {
+            "baseColor": 0.9966933694816837,
+            "normal": 0.9966933694816837,
+            "roughness": 0.9966933694816837,
+            "ambientOcclusion": 0.9966933694816837
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.866443323263614,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.866443323263614,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.866443323263614,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.866443323263614,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.866443323263614,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 7,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 7,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-3:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 7,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 3,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.307395487684714,
+      "materialLengthMm": 8.287636492755517,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.287636492755517,
+        "lengthRelativeDeviation": 0.002384153183657256,
+        "maxSplinePolylineDistanceMm": 0.003190090762996337,
+        "maxSampleSpacingMm": 0.0020136876748003104,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 172,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.04829881097491113,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.04829881097491113,
+          "repeatCount": 172,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 0.9993038899918326,
+          "mapAnisotropy": {
+            "baseColor": 0.9993038899918326,
+            "normal": 0.9993038899918326,
+            "roughness": 0.9993038899918326,
+            "ambientOcclusion": 0.9993038899918326
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.501687601893497,
+            "k_V": 26.483239511920498,
+            "f_U": 27,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 8,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 8,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-4:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 8,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 4,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.063844022817253,
+      "materialLengthMm": 9.043329438191982,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.043329438191982,
+        "lengthRelativeDeviation": 0.0022684769769232282,
+        "maxSplinePolylineDistanceMm": 0.004719626000766272,
+        "maxSampleSpacingMm": 0.005423128183832271,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 70,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.12948348604024648,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.12948348604024648,
+          "repeatCount": 70,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9947789989692893,
+          "mapAnisotropy": {
+            "baseColor": 0.9947789989692893,
+            "normal": 0.9947789989692893,
+            "roughness": 0.9947789989692893,
+            "ambientOcclusion": 0.9947789989692893
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.885430483406557,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 9,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 9,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-4:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 9,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 4,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.041836101738687,
+      "materialLengthMm": 9.022766230204711,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.022766230204711,
+        "lengthRelativeDeviation": 0.002113528273639309,
+        "maxSplinePolylineDistanceMm": 0.003421265198052012,
+        "maxSampleSpacingMm": 0.00201379823637083,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247788,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 187,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048352064715180144,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048352064715180144,
+          "repeatCount": 187,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 1.0004057115218716,
+          "mapAnisotropy": {
+            "baseColor": 1.0004057115218716,
+            "normal": 1.0004057115218716,
+            "roughness": 1.0004057115218716,
+            "ambientOcclusion": 1.0004057115218716
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.472499313936094,
+            "k_V": 26.483239511920498,
+            "f_U": 26,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 10,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 10,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-5:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 10,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 5,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.302890648228292,
+      "materialLengthMm": 8.281615649769481,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.281615649769481,
+        "lengthRelativeDeviation": 0.0025689429887274517,
+        "maxSplinePolylineDistanceMm": 0.0031151637509840265,
+        "maxSampleSpacingMm": 0.005421456461045099,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247788,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 64,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.12973266637856706,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.12973266637856706,
+          "repeatCount": 64,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.996693369481683,
+          "mapAnisotropy": {
+            "baseColor": 0.996693369481683,
+            "normal": 0.996693369481683,
+            "roughness": 0.996693369481683,
+            "ambientOcclusion": 0.996693369481683
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.866443323263622,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.866443323263622,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.866443323263622,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.866443323263622,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.866443323263622,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 11,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 11,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-5:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 11,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 5,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.307395487684715,
+      "materialLengthMm": 8.287636492755519,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.287636492755519,
+        "lengthRelativeDeviation": 0.002384153183657256,
+        "maxSplinePolylineDistanceMm": 0.003190090762996149,
+        "maxSampleSpacingMm": 0.002013687674800269,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 172,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048298810974911136,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048298810974911136,
+          "repeatCount": 172,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 0.9993038899918327,
+          "mapAnisotropy": {
+            "baseColor": 0.9993038899918327,
+            "normal": 0.9993038899918327,
+            "roughness": 0.9993038899918327,
+            "ambientOcclusion": 0.9993038899918327
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.501687601893497,
+            "k_V": 26.483239511920498,
+            "f_U": 27,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.501687601893497,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 12,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 12,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-6:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 12,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 6,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.063844022817253,
+      "materialLengthMm": 9.043329438191986,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.043329438191986,
+        "lengthRelativeDeviation": 0.002268476976923006,
+        "maxSplinePolylineDistanceMm": 0.004719626000766214,
+        "maxSampleSpacingMm": 0.005423128183832452,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 70,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.12948348604024648,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.12948348604024648,
+          "repeatCount": 70,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9947789989692893,
+          "mapAnisotropy": {
+            "baseColor": 0.9947789989692893,
+            "normal": 0.9947789989692893,
+            "roughness": 0.9947789989692893,
+            "ambientOcclusion": 0.9947789989692893
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.885430483406557,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.885430483406557,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 13,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 13,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-6:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 13,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 6,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 9.041836101738687,
+      "materialLengthMm": 9.022766230204706,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 9.022766230204706,
+        "lengthRelativeDeviation": 0.002113528273639975,
+        "maxSplinePolylineDistanceMm": 0.003421265198052003,
+        "maxSampleSpacingMm": 0.0020137982363709044,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 187,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048352064715180144,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048352064715180144,
+          "repeatCount": 187,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 1.0004057115218716,
+          "mapAnisotropy": {
+            "baseColor": 1.0004057115218716,
+            "normal": 1.0004057115218716,
+            "roughness": 1.0004057115218716,
+            "ambientOcclusion": 1.0004057115218716
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.472499313936094,
+            "k_V": 26.483239511920498,
+            "f_U": 26,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.472499313936094,
+                "k_V": 26.483239511920498,
+                "f_U": 26,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 14,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 14,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-7:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "yarnIndex": 14,
+      "name": "N6/W(6040)",
+      "role": "main",
+      "feed": 7,
+      "diameterMm": 0.13016306755008594,
+      "diameterProvenance": {
+        "value": 0.13016306755008594,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.302890648228283,
+      "materialLengthMm": 8.281615649769481,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.281615649769481,
+        "lengthRelativeDeviation": 0.0025689429887263415,
+        "maxSplinePolylineDistanceMm": 0.003115163750983766,
+        "maxSampleSpacingMm": 0.0054214564610452765,
+        "samplingLimitMm": 0.005423461147920247,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489150/baseColor",
+          "normal": "assets/yarn/yarn-1793283489150/normal",
+          "roughness": "assets/yarn/yarn-1793283489150/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489150/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 64,
+        "repeatLengthMm": 0.13016306755008594,
+        "adjustedRepeatLengthMm": 0.12973266637856692,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 6.26171875,
+              "adjacentColumnsMean": 0.9393244455316373,
+              "firstLastRowsMean": 11.429036458333334,
+              "adjacentRowsMean": 0.6037984650195695
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.643880208333334,
+              "adjacentColumnsMean": 6.206790453767123,
+              "firstLastRowsMean": 21.944661458333332,
+              "adjacentRowsMean": 4.805909317922374
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 8.669921875,
+              "adjacentColumnsMean": 1.3202781005381605,
+              "firstLastRowsMean": 16.10546875,
+              "adjacentRowsMean": 0.849261558219178
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 38.796875,
+              "adjacentColumnsMean": 6.2299871575342465,
+              "firstLastRowsMean": 90.123046875,
+              "adjacentRowsMean": 3.931961686643836
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.13016306755008594,
+          "adjustedRepeatLengthMm": 0.12973266637856692,
+          "repeatCount": 64,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 3.9849185991170306,
+          "anisotropy": 0.9966933694816819,
+          "mapAnisotropy": {
+            "baseColor": 0.9966933694816819,
+            "normal": 0.9966933694816819,
+            "roughness": 0.9966933694816819,
+            "ambientOcclusion": 0.9966933694816819
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 9.866443323263633,
+            "k_V": 9.833818640663672,
+            "f_U": 10,
+            "f_V": 10,
+            "maps": {
+              "baseColor": {
+                "k_U": 9.866443323263633,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "normal": {
+                "k_U": 9.866443323263633,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "roughness": {
+                "k_U": 9.866443323263633,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              },
+              "ambientOcclusion": {
+                "k_U": 9.866443323263633,
+                "k_V": 9.833818640663672,
+                "f_U": 10,
+                "f_V": 10
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 15,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 15,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "T1 main-yarn appearance defaults or explicit overrides",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "feed-7:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "yarnIndex": 15,
+      "name": "20D裸氨纶",
+      "role": "plating",
+      "feed": 7,
+      "diameterMm": 0.04833245568103,
+      "diameterProvenance": {
+        "value": 0.04833245568103,
+        "unit": "mm",
+        "source": "derived",
+        "confidence": "conditionalOnInputs",
+        "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+        "applicableState": "FT-1 template geometry; not a measured diameter"
+      },
+      "centerlineLengthMm": 8.307395487684708,
+      "materialLengthMm": 8.28763649275552,
+      "centerlineDiagnostics": {
+        "interpolation": "centripetal Catmull-Rom alpha=0.5",
+        "polygonLengthMm": 8.28763649275552,
+        "lengthRelativeDeviation": 0.002384153183656146,
+        "maxSplinePolylineDistanceMm": 0.003190090762996171,
+        "maxSampleSpacingMm": 0.0020136876748003104,
+        "samplingLimitMm": 0.0020138523200429167,
+        "periodicDisplacement": [
+          1.7699115044247786,
+          0,
+          0
+        ],
+        "periodicLatticeOffset": [
+          1,
+          0
+        ]
+      },
+      "material": {
+        "color": "#C08A5A",
+        "solidColorFallback": false,
+        "usedMaps": [
+          "baseColor",
+          "normal",
+          "roughness",
+          "ambientOcclusion"
+        ],
+        "height": "NOT_USED",
+        "files": {
+          "baseColor": "assets/yarn/yarn-1793283489292/baseColor",
+          "normal": "assets/yarn/yarn-1793283489292/normal",
+          "roughness": "assets/yarn/yarn-1793283489292/roughness",
+          "ambientOcclusion": "assets/yarn/yarn-1793283489292/ambientOcclusion"
+        },
+        "normalGreen": "+Y",
+        "repeatCount": 172,
+        "repeatLengthMm": 0.04833245568103,
+        "adjustedRepeatLengthMm": 0.048298810974911094,
+        "repeatSource": "DERIVED_FROM_ASPECT",
+        "roughnessSource": "ASSET",
+        "diagnostics": {
+          "color": "#C08A5A",
+          "usedMaps": [
+            "baseColor",
+            "normal",
+            "roughness",
+            "ambientOcclusion"
+          ],
+          "imageSizes": {
+            "baseColor": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "normal": {
+              "width": 512,
+              "height": 512,
+              "channels": 3
+            },
+            "roughness": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            },
+            "ambientOcclusion": {
+              "width": 512,
+              "height": 512,
+              "channels": 1
+            }
+          },
+          "mapBoundaries": {
+            "baseColor": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 11.05078125,
+              "adjacentColumnsMean": 1.357795172863666,
+              "firstLastRowsMean": 9.893880208333334,
+              "adjacentRowsMean": 0.6142788343933464
+            },
+            "normal": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 19.307942708333332,
+              "adjacentColumnsMean": 8.673973367172211,
+              "firstLastRowsMean": 25.057942708333332,
+              "adjacentRowsMean": 4.050904833251794
+            },
+            "roughness": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 14.080078125,
+              "adjacentColumnsMean": 1.7376429488747553,
+              "firstLastRowsMean": 12.97265625,
+              "adjacentRowsMean": 0.7866851149706457
+            },
+            "ambientOcclusion": {
+              "unit": "8-bit channel value",
+              "firstLastColumnsMean": 92.408203125,
+              "adjacentColumnsMean": 8.965008102984344,
+              "firstLastRowsMean": 82.947265625,
+              "adjacentRowsMean": 4.083556292808219
+            }
+          },
+          "coreBand": [
+            0,
+            1
+          ],
+          "hairBandMode": "fullScan",
+          "hairBand": [
+            0,
+            1
+          ],
+          "rawHairBand": [
+            0,
+            1
+          ],
+          "hasAlpha": false,
+          "emptyAlpha": false,
+          "rho": 1,
+          "rawRho": 1,
+          "rhoTruncated": false,
+          "repeatLengthMm": 0.04833245568103,
+          "adjustedRepeatLengthMm": 0.048298810974911094,
+          "repeatCount": 172,
+          "repeatSource": "DERIVED_FROM_ASPECT",
+          "aspectMap": "baseColor",
+          "normalGreen": "+Y",
+          "normalProfileMaxAngleDeg": 4.996599281284802,
+          "anisotropy": 0.999303889991832,
+          "mapAnisotropy": {
+            "baseColor": 0.999303889991832,
+            "normal": 0.999303889991832,
+            "roughness": 0.999303889991832,
+            "ambientOcclusion": 0.999303889991832
+          },
+          "anisotropyWarning": false,
+          "roughnessSource": "ASSET",
+          "height": "NOT_USED",
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ],
+          "prefilter": {
+            "method": "boxPrefilter",
+            "enabled": true,
+            "k_U": 26.50168760189352,
+            "k_V": 26.483239511920498,
+            "f_U": 27,
+            "f_V": 26,
+            "maps": {
+              "baseColor": {
+                "k_U": 26.50168760189352,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "normal": {
+                "k_U": 26.50168760189352,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "roughness": {
+                "k_U": 26.50168760189352,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              },
+              "ambientOcclusion": {
+                "k_U": 26.50168760189352,
+                "k_V": 26.483239511920498,
+                "f_U": 27,
+                "f_V": 26
+              }
+            }
+          }
+        }
+      },
+      "fuzz": {
+        "fuzzSource": "off",
+        "fuzzStrength": 0.45,
+        "hairinessIndex": 7.2,
+        "meanHairLengthMm": 0.3,
+        "hairAngleDeg": 30,
+        "maxCurvaturePerMm": 6,
+        "fiberOpacity": 0.45,
+        "haloStrength": 0.45,
+        "haloWidthR": 0.6,
+        "seed": 16,
+        "provenance": {
+          "fuzzStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairinessIndex": {
+            "value": 7.2,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "16 * fuzzStrength"
+          },
+          "meanHairLengthMm": {
+            "value": 0.3,
+            "unit": "mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "hairAngleDeg": {
+            "value": 30,
+            "unit": "deg",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "maxCurvaturePerMm": {
+            "value": 6,
+            "unit": "1/mm",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "fiberOpacity": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "haloStrength": {
+            "value": 0.45,
+            "unit": "1",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DERIVED_FROM_FUZZ_STRENGTH",
+            "principle": "fuzzStrength"
+          },
+          "haloWidthR": {
+            "value": 0.6,
+            "unit": "core radius",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "DEFAULT",
+            "principle": "T6a appearance parameter"
+          },
+          "seed": {
+            "value": 16,
+            "unit": "integer",
+            "confidence": "ASSUMPTION",
+            "applicableState": "appearance only",
+            "source": "MANUAL",
+            "principle": "T6a appearance parameter"
+          }
+        },
+        "classification": "ASSUMPTION",
+        "fiberDiameterMm": 0.021,
+        "fiberCount": 0,
+        "fiberDiameterProvenance": {
+          "value": 0.021,
+          "unit": "mm",
+          "source": "FT-2 task / T1 default",
+          "principle": "Fixed appearance-only fiber diameter",
+          "confidence": "ASSUMPTION",
+          "applicableState": "rendering only"
+        },
+        "sourceAssumption": "ASSUMPTION: bare elastane has no fuzz",
+        "faces": {
+          "technicalFace": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          },
+          "technicalBack": {
+            "fiberCount": 0,
+            "fiberDiameterMm": 0.021,
+            "fuzzPixelCount": 0,
+            "fuzzPixelFraction": 0,
+            "scanPixelCount": 0,
+            "haloPixelCount": 0,
+            "haloEnabled": false,
+            "multiPassagePixelCount": 0,
+            "scanMultiPassagePixelCount": 0,
+            "haloMultiPassagePixelCount": 0
+          }
+        }
+      }
+    }
+  ],
+  "rendering": {
+    "crossSection": "per-yarn circle",
+    "union": "exact capsule union; yarn order, then spheres and cylinders; first writer retains equal z",
+    "centerline": "centripetal Catmull-Rom alpha=0.5; interpolates every relaxed geometry node; sample spacing <= own radius/12",
+    "ao": {
+      "method": "horizonRelativeToTangent",
+      "directions": 16,
+      "radiusMm": 0.2603261351001719,
+      "emptyHeight": "heightMinMm - maximum yarn diameter"
+    }
+  },
+  "faces": {
+    "technicalFace": {
+      "faceSign": 1,
+      "heightMinMm": -0.5114352322160147,
+      "heightMaxMm": 0.3256585310149289,
+      "coverageFraction": 0.9873372464895531,
+      "legFraction": 0.6856324834960188,
+      "counts": {
+        "covered": 502606,
+        "plating": 3835,
+        "leg": 344603,
+        "head": 77984,
+        "sinker": 68728,
+        "tuck": 11291,
+        "float": 0,
+        "unknown": 0
+      },
+      "yarnPixelCounts": [
+        58545,
+        525,
+        66159,
+        426,
+        58516,
+        528,
+        66175,
+        434,
+        58514,
+        524,
+        66184,
+        435,
+        58526,
+        533,
+        66152,
+        430
+      ],
+      "platingFraction": 0.007630231234804201,
+      "headFraction": 0.1551593096779585,
+      "sinkerFraction": 0.13674329395192258,
+      "tuckFraction": 0.022464912874100188,
+      "floatFraction": 0,
+      "unknownFraction": 0,
+      "visibleHemisphere": {
+        "constrainedPixelCount": 23838,
+        "corePixelCount": 502606,
+        "constrainedCoreFraction": 0.04742880108872556,
+        "maxAngleDeg": 44.78078826584255,
+        "medianAngleDeg": 8.00763980619027
+      },
+      "fuzz": {
+        "yarnCount": 16,
+        "fiberCount": 0,
+        "fuzzPixelCount": 0,
+        "fuzzPixelFraction": 0,
+        "fragmentCount": 0,
+        "maxFragmentsPerPixel": 0,
+        "scanPixelCount": 0,
+        "haloPixelCount": 0,
+        "multiPassagePixelCount": 0,
+        "scanMultiPassagePixelCount": 0,
+        "haloMultiPassagePixelCount": 0
+      }
+    },
+    "technicalBack": {
+      "faceSign": -1,
+      "heightMinMm": -0.23285810014383285,
+      "heightMaxMm": 1.0057072254868233,
+      "coverageFraction": 0.9873372464895531,
+      "legFraction": 0.0260641536312738,
+      "counts": {
+        "covered": 502606,
+        "plating": 198311,
+        "leg": 13100,
+        "head": 143986,
+        "sinker": 201025,
+        "tuck": 144495,
+        "float": 0,
+        "unknown": 0
+      },
+      "yarnPixelCounts": [
+        43385,
+        28398,
+        32691,
+        21198,
+        43404,
+        28376,
+        32656,
+        21219,
+        43405,
+        28330,
+        32679,
+        21232,
+        43416,
+        28347,
+        32659,
+        21211
+      ],
+      "platingFraction": 0.394565524486377,
+      "headFraction": 0.2864788721185183,
+      "sinkerFraction": 0.3999653804371615,
+      "tuckFraction": 0.2874915938130464,
+      "floatFraction": 0,
+      "unknownFraction": 0,
+      "visibleHemisphere": {
+        "constrainedPixelCount": 24765,
+        "corePixelCount": 502606,
+        "constrainedCoreFraction": 0.049273188143396617,
+        "maxAngleDeg": 45.70261546168466,
+        "medianAngleDeg": 9.106827339880244
+      },
+      "fuzz": {
+        "yarnCount": 16,
+        "fiberCount": 0,
+        "fuzzPixelCount": 0,
+        "fuzzPixelFraction": 0,
+        "fragmentCount": 0,
+        "maxFragmentsPerPixel": 0,
+        "scanPixelCount": 0,
+        "haloPixelCount": 0,
+        "multiPassagePixelCount": 0,
+        "scanMultiPassagePixelCount": 0,
+        "haloMultiPassagePixelCount": 0
+      }
+    }
+  },
+  "limitations": [
+    "交叉顺序模板与交叉跟踪松弛是几何构造，不是力学平衡或实物形态预测。",
+    "单元尺寸取自输入及其来源标签，尚未按实物测量标定。",
+    "纱长只报告，不作为该几何构造的长度约束。",
+    "主纱纱径由 tex、密度与填充率推断，不是实测纱径。",
+    "氨纶采用放松直径；裸氨纶默认无毛羽是外观假设。",
+    "毛羽、纤维直径与材质默认值均为外观假设，不参与受力。",
+    "高度图按本单元可见纱芯最高最低点归一，不包含毛羽；不同单元的灰度不直接代表相同毫米高度。"
+  ]
+}

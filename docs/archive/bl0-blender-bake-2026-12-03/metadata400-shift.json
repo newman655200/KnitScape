@@ -1,0 +1,627 @@
+{
+  "format": "knitscape-blender-texture",
+  "version": 1,
+  "structureSha256": "1c66d9da3e3ec8a2267e43bfaf4bbe202636492bcfca779441da8645abb2a2d3",
+  "source": {
+    "repositoryCommit": "3727051db10122432a1f4953a91a82476f9be816",
+    "case": "reference",
+    "kb": 0.002,
+    "projectFile": "public/current-SOP.knitscape",
+    "generatedAt": "2026-12-04T02:25:27.183Z",
+    "generator": "KnitScape BL-0 structure centerlines exporter",
+    "generatorVersion": "3727051db10122432a1f4953a91a82476f9be816-dirty",
+    "formatVersion": 1
+  },
+  "W": 1.7699115044247786,
+  "H": 1.797752808988764,
+  "units": "mm",
+  "width": 708,
+  "height": 719,
+  "pxPerMm": 400.0,
+  "pixelPitchMm": [
+    0.0024998750062496873,
+    0.0025003516119454297
+  ],
+  "pixelAspectRelativeError": 0.0001906154692266071,
+  "blenderVersion": "5.0.0",
+  "device": {
+    "type": "GPU",
+    "backend": "OPTIX",
+    "devices": [
+      "NVIDIA GeForce RTX 3060 Laptop GPU"
+    ]
+  },
+  "samples": 256,
+  "seed": 0,
+  "denoising": false,
+  "colorManagement": {
+    "viewTransform": "Standard",
+    "look": "None",
+    "dataEncoding": "raw linear AOV, explicit PNG encoding"
+  },
+  "radialSegments": 16,
+  "copies": [
+    {
+      "id": "feed-0:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 173584,
+      "polygonsPerMesh": 173568
+    },
+    {
+      "id": "feed-0:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 450160,
+      "polygonsPerMesh": 450144
+    },
+    {
+      "id": "feed-1:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 158224,
+      "polygonsPerMesh": 158208
+    },
+    {
+      "id": "feed-1:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 414256,
+      "polygonsPerMesh": 414240
+    },
+    {
+      "id": "feed-2:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 173584,
+      "polygonsPerMesh": 173568
+    },
+    {
+      "id": "feed-2:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        0,
+        1
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 450160,
+      "polygonsPerMesh": 450144
+    },
+    {
+      "id": "feed-3:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 158224,
+      "polygonsPerMesh": 158208
+    },
+    {
+      "id": "feed-3:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 414256,
+      "polygonsPerMesh": 414240
+    },
+    {
+      "id": "feed-4:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 173584,
+      "polygonsPerMesh": 173568
+    },
+    {
+      "id": "feed-4:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 450160,
+      "polygonsPerMesh": 450144
+    },
+    {
+      "id": "feed-5:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 158224,
+      "polygonsPerMesh": 158208
+    },
+    {
+      "id": "feed-5:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0,
+        1
+      ],
+      "yCopyCount": 3,
+      "verticesPerMesh": 414256,
+      "polygonsPerMesh": 414240
+    },
+    {
+      "id": "feed-6:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 173584,
+      "polygonsPerMesh": 173568
+    },
+    {
+      "id": "feed-6:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 450160,
+      "polygonsPerMesh": 450144
+    },
+    {
+      "id": "feed-7:main:yarn-1793283489150",
+      "yarnId": "yarn-1793283489150",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 158224,
+      "polygonsPerMesh": 158208
+    },
+    {
+      "id": "feed-7:plating:yarn-1793283489292",
+      "yarnId": "yarn-1793283489292",
+      "xPeriods": [
+        -3,
+        2
+      ],
+      "xPeriodCount": 6,
+      "yCopies": [
+        -1,
+        0
+      ],
+      "yCopyCount": 2,
+      "verticesPerMesh": 414256,
+      "polygonsPerMesh": 414240
+    }
+  ],
+  "totalYCopies": 38,
+  "uv": {
+    "logical": "v=arcLength/adjustedRepeatLengthMm; u=projected transverse mapped to coreBand",
+    "storedScanUV": "U=logical v; V=1-(coreMid+coreHalf*cos(theta)); reverse transverse for technicalBack",
+    "visibleHalf": "cos(theta) uses projected circular radius, same scan repeated on both visible semicircles",
+    "normalDetail": "raw scan tangent normal, normalGreen corrected; no FT-2 row-profile removal"
+  },
+  "yarnUV": [
+    {
+      "id": "feed-0:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.1294834860402468,
+      "repeatCount": 70,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-0:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.04835206471518007,
+      "repeatCount": 187,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-1:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.1297326663785669,
+      "repeatCount": 64,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-1:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048298810974911226,
+      "repeatCount": 172,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-2:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.1294834860402468,
+      "repeatCount": 70,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-2:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048352064715180075,
+      "repeatCount": 187,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-3:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.12973266637856717,
+      "repeatCount": 64,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-3:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.04829881097491113,
+      "repeatCount": 172,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-4:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.12948348604024648,
+      "repeatCount": 70,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-4:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048352064715180144,
+      "repeatCount": 187,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-5:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.12973266637856706,
+      "repeatCount": 64,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-5:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048298810974911136,
+      "repeatCount": 172,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-6:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.12948348604024648,
+      "repeatCount": 70,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-6:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048352064715180144,
+      "repeatCount": 187,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-7:main:yarn-1793283489150",
+      "adjustedRepeatLengthMm": 0.12973266637856692,
+      "repeatCount": 64,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    },
+    {
+      "id": "feed-7:plating:yarn-1793283489292",
+      "adjustedRepeatLengthMm": 0.048298810974911094,
+      "repeatCount": 172,
+      "coreBand": [
+        0,
+        1
+      ],
+      "normalGreen": "+Y"
+    }
+  ],
+  "conventions": {
+    "technicalFace": "+z view",
+    "technicalBack": "rotation (x,y,z)->(-x,y,-z), +z view",
+    "row0": "maximum face y",
+    "normal": "fabric plane tangent space (face +x, +y up, outward +z); OpenGL RGB=(n+1)/2",
+    "normalDirectX": "normal G=255-OpenGL G",
+    "ids": "same Blender mesh scene.ray_cast at exact pixel centers; no AA; 0=gap",
+    "yarnId": "exported yarn array index+1",
+    "classId": "nearest source sample along hit segment; same numeric sampleClasses"
+  },
+  "encodings": {
+    "baseColor": "sRGB RGB8",
+    "normal": "linear RGB8",
+    "normalDirectX": "linear RGB8",
+    "height": "linear gray16; 0=min,65535=max; gap=0",
+    "roughness": "linear gray8 material AOV",
+    "ao": "linear gray8 Cycles AO AOV",
+    "opacity": "linear gray8 AA coverage",
+    "yarnId": "raw gray8",
+    "classId": "raw gray8"
+  },
+  "aoDistanceMm": 0.2603261351001719,
+  "timing": {
+    "sceneBuildSeconds": 33.612141199999314,
+    "totalSeconds": 108.33127090000016
+  },
+  "faces": {
+    "technicalFace": {
+      "heightRangeMm": [
+        -0.5120983123779297,
+        0.32557010650634766
+      ],
+      "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+      "cameraShiftSamplePixels": [
+        354,
+        -359
+      ],
+      "cameraWindowMm": [
+        0.8849557522123892,
+        0.8976262286884094,
+        1.7699115044247786,
+        1.797752808988764
+      ],
+      "renderGroup": {
+        "id": "technicalFace",
+        "seconds": 7.978896000000532,
+        "channels": [
+          "baseColor",
+          "height",
+          "opacity"
+        ],
+        "peakProcessMemoryBytes": 5951840256
+      },
+      "idRayCastSeconds": 26.903855499998826,
+      "channelTimings": {
+        "baseColor": {
+          "renderGroup": "technicalFace",
+          "renderSeconds": null,
+          "encodeSeconds": 0.26586419999875943,
+          "peakProcessMemoryBytes": 5953384448
+        },
+        "height": {
+          "renderGroup": "technicalFace",
+          "renderSeconds": null,
+          "encodeSeconds": 0.09992369999963557,
+          "peakProcessMemoryBytes": 5953388544
+        },
+        "opacity": {
+          "renderGroup": "technicalFace",
+          "renderSeconds": null,
+          "encodeSeconds": 2.099999619531445e-06,
+          "peakProcessMemoryBytes": 5953388544
+        },
+        "yarnId": {
+          "renderGroup": "centerPixelMeshRayCast",
+          "renderSeconds": null,
+          "encodeSeconds": 0.009425700000065262,
+          "peakProcessMemoryBytes": 5953388544
+        }
+      },
+      "outputs": {
+        "baseColor": "technicalFace_baseColor.png",
+        "height": "technicalFace_height.png",
+        "yarnId": "technicalFace_yarnId.png"
+      },
+      "totalSeconds": 35.27673219999997
+    },
+    "technicalBack": {
+      "heightRangeMm": [
+        -0.23912620544433594,
+        1.0056953430175781
+      ],
+      "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+      "cameraShiftSamplePixels": [
+        354,
+        -359
+      ],
+      "cameraWindowMm": [
+        0.8849557522123892,
+        0.8976262286884094,
+        1.7699115044247786,
+        1.797752808988764
+      ],
+      "renderGroup": {
+        "id": "technicalBack",
+        "seconds": 8.278811499998483,
+        "channels": [
+          "baseColor",
+          "height",
+          "opacity"
+        ],
+        "peakProcessMemoryBytes": 7089270784
+      },
+      "idRayCastSeconds": 28.45946439999898,
+      "channelTimings": {
+        "baseColor": {
+          "renderGroup": "technicalBack",
+          "renderSeconds": null,
+          "encodeSeconds": 0.29745419999926526,
+          "peakProcessMemoryBytes": 7089270784
+        },
+        "height": {
+          "renderGroup": "technicalBack",
+          "renderSeconds": null,
+          "encodeSeconds": 0.10411279999971157,
+          "peakProcessMemoryBytes": 7089270784
+        },
+        "opacity": {
+          "renderGroup": "technicalBack",
+          "renderSeconds": null,
+          "encodeSeconds": 1.4999986888142303e-06,
+          "peakProcessMemoryBytes": 7089270784
+        },
+        "yarnId": {
+          "renderGroup": "centerPixelMeshRayCast",
+          "renderSeconds": null,
+          "encodeSeconds": 0.012645300001167925,
+          "peakProcessMemoryBytes": 7089270784
+        }
+      },
+      "outputs": {
+        "baseColor": "technicalBack_baseColor.png",
+        "height": "technicalBack_height.png",
+        "yarnId": "technicalBack_yarnId.png"
+      },
+      "totalSeconds": 39.239649199998894
+    }
+  },
+  "peakProcessMemoryBytes": 7089270784,
+  "memoryMeasurement": "OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM",
+  "renderTiming": "one Cycles render group per face produces all requested material AOVs; shared time is not additive across channels"
+}

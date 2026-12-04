@@ -1,0 +1,48 @@
+{
+  "binary": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+  "capturedAt": "2026-12-04T02:14:53.0108968Z",
+  "actualRenderDevice": "GPU / OPTIX / NVIDIA GeForce RTX 3060 Laptop GPU (400 and 200 completed)",
+  "versionExitCode": 0,
+  "devices": {
+    "OPTIX": [
+      {
+        "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "type": "CUDA",
+        "id": "CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00"
+      },
+      {
+        "name": "12th Gen Intel Core i5-12500H",
+        "type": "CPU",
+        "id": "CPU"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "type": "OPTIX",
+        "id": "CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX"
+      }
+    ],
+    "CUDA": [
+      {
+        "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "type": "CUDA",
+        "id": "CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00"
+      },
+      {
+        "name": "12th Gen Intel Core i5-12500H",
+        "type": "CPU",
+        "id": "CPU"
+      },
+      {
+        "name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+        "type": "OPTIX",
+        "id": "CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX"
+      }
+    ]
+  },
+  "headless": true,
+  "headlessExitCode": 0,
+  "originalFailedPreflight": "preflight.json",
+  "intendedRenderDevice": "GPU / OPTIX",
+  "resolutionOfInitialFailure": "PATH shim missing version subdirectory; actual exe located by read-only search; no installation or shim/config changes",
+  "version": "5.0.0"
+}

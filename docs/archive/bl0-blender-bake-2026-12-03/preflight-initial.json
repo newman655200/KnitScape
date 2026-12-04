@@ -1,0 +1,46 @@
+{
+  "task": "BL-0",
+  "standardBlenderDirectoriesFound": [],
+  "actualRenderDevice": null,
+  "branch": "main",
+  "mcpResult": "Could not connect to Blender. Make sure the Blender addon is running.",
+  "shimTarget": "D:/blender/blender.exe",
+  "cpu": {
+    "Name": "12th Gen Intel(R) Core(TM) i5-12500H"
+  },
+  "shimTargetExists": false,
+  "capturedAt": "2026-12-04T02:08:50.5752262Z",
+  "blenderCommand": "D:\\FEDZLAB\\DevTools\\shims\\blender.cmd",
+  "blenderVersion": null,
+  "trackedStatus": [],
+  "headlessLaunchExitCode": 1,
+  "attachmentSha256": "ea8bbcd45fc46847b3393dc6dd9b0db21adfe19eb73b1e639f08927bab15b710",
+  "head": "3727051db10122432a1f4953a91a82476f9be816",
+  "computer": {
+    "Manufacturer": "HP",
+    "Model": "OMEN by HP Gaming Laptop 16-k0xxx",
+    "TotalPhysicalMemory": 16829026304
+  },
+  "installedRegistryEntries": [],
+  "gpu": [
+    {
+      "Name": "NVIDIA GeForce RTX 3060 Laptop GPU",
+      "DriverVersion": "32.0.16.1091"
+    },
+    {
+      "Name": "OrayIddDriver Device",
+      "DriverVersion": "17.1.58.818"
+    },
+    {
+      "Name": "Intel(R) Iris(R) Xe Graphics",
+      "DriverVersion": "31.0.101.4032"
+    }
+  ],
+  "os": {
+    "Caption": "Microsoft Windows 11 家庭版 中文版",
+    "Version": "10.0.26200",
+    "OSArchitecture": "64 位"
+  },
+  "versionExitCode": 1,
+  "attachmentLines": 113
+}

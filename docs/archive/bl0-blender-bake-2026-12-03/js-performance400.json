@@ -1,0 +1,41 @@
+{
+  "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\js-reference-400",
+  "files": [
+    "reference_technicalFace_baseColor.png",
+    "reference_technicalFace_opacity.png",
+    "reference_technicalFace_normal.png",
+    "reference_technicalFace_height.png",
+    "reference_technicalFace_ambientOcclusion.png",
+    "reference_technicalFace_roughness.png",
+    "reference_technicalBack_baseColor.png",
+    "reference_technicalBack_opacity.png",
+    "reference_technicalBack_normal.png",
+    "reference_technicalBack_height.png",
+    "reference_technicalBack_ambientOcclusion.png",
+    "reference_technicalBack_roughness.png",
+    "reference_metadata.json",
+    "reference_technicalFace_review2x2.png",
+    "reference_technicalBack_review2x2.png"
+  ],
+  "timings": {
+    "structureGeometryMs": 223741.8244,
+    "centerlineMs": 21595.570299999992,
+    "technicalFaceGeometryMs": 9539.267399999982,
+    "technicalFaceAoMs": 98539.05760000003,
+    "technicalBackGeometryMs": 10403.12890000001,
+    "technicalBackAoMs": 98986.60100000002,
+    "materialMs": 2247.704700000002,
+    "fibersMs": 0.2888999999850057,
+    "technicalFaceFuzzMs": 3.3061999999918044,
+    "technicalFaceComposeMs": 4027.6723000000347,
+    "technicalFaceEncodeMs": 311.6194999999716,
+    "technicalBackFuzzMs": 4.32829999999376,
+    "technicalBackComposeMs": 4071.140300000028,
+    "technicalBackEncodeMs": 272.2151999999769
+  },
+  "memory": {
+    "geometryPeakRssKiB": 212592,
+    "geometryAndTexturePeakRssKiB": 573736,
+    "processPeakRssKiB": 580716
+  }
+}

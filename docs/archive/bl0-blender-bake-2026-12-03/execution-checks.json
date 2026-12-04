@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-04T02:59:23.031Z",
+  "status": "PASS",
+  "sourceAttachment": {
+    "lines": 113,
+    "sha256": "ea8bbcd45fc46847b3393dc6dd9b0db21adfe19eb73b1e639f08927bab15b710"
+  },
+  "originalTranscriptionPrefixes": "byte exact after execution append",
+  "validations": {
+    "nodeContracts": "11/11 PASS",
+    "blenderPureContracts": "3/3 PASS including camera.view_frame 200/400 and 400 old/new exact match",
+    "actualCyclesContract": "PASS both faces, normalGreen +/-Y, sRGB, roughness, DX inversion, AA opacity",
+    "formalRenders": "reference 400 / 200 / half-cell 400, 256 samples, GPU OPTIX, exit 0",
+    "artifactAudit": "42 PNG + 8 raw scan assets PASS",
+    "geometry": "npm run validate:fabric-geometry PASS; 500.02 seconds",
+    "build": "npm run build PASS; 6.52 seconds"
+  },
+  "noFullValidateClaim": "Full npm run validate not rerun; historical 55/55 is not this execution",
+  "sourceScope": "No src, existing validators, validate list, or existing bake CLI changes",
+  "visualInspection": "Root opened both 2x2 comparisons and both 3x3 tiles; no obvious rectangular seam, appearance differences retained for architect review",
+  "reviews": "Exporter clean; baker camera-aspect finding fixed and reproduced red/green; comparison and final artifact copy review clean",
+  "knownChecksException": "Original A text retains its final blank line, causing git diff --check new blank line at EOF only in docs/FT2B_PERFORMANCE_TASK.md; byte-exact original intentionally retained",
+  "localEvidence": "C:/Users/liuchen/Documents/KnitScape/archives/bl0-blender-bake-2026-12-03"
+}

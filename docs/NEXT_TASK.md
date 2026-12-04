@@ -225,3 +225,4 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-12-03：FT-1d段对段接触与可解释交叉跟踪完成，六组验收、全部负对照和主档确定性通过；本轮validate 55/55（golden-eval 7/7）、build通过，贴图validator原样通过；六摘要与20图保真归档共11546750 bytes，见[FT-1d REPORT](archive/ft1d-segment-contact-2026-12-02/REPORT.md)。一个feat推送main后停止等架构师审查，不更新ui-preview。
 
 2026-12-03：FT-2b结构几何与贴图性能任务完成；六组66根中心线+6完整摘要、generated 26项及T1 82项哈希一致，候选删减检查通过，参考主档几何4.241倍提速，宽松400默认毛羽关闭组合峰值0.974 GiB（整个命令1.044 GiB）；本轮validate 55/55（含golden-eval）、build通过，见[FT-2b REPORT](archive/ft2b-performance-2026-12-03/REPORT.md)。一个feat推送main后等待架构师审查，不更新ui-preview。
+2026-12-04：FT-2b审查通过；BL-0几何导出与Blender两面烘焙试验完成，400/200、面统计、平移对照及CLO贴图组已交付，本轮validate:fabric-geometry与build通过；见[BL-0 REPORT](archive/bl0-blender-bake-2026-12-03/REPORT.md)，一个feat推送main后停止等架构师看图审查，不更新ui-preview。

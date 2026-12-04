@@ -1,0 +1,42 @@
+{
+  "technicalFace": {
+    "normalPlusY": [
+      128,
+      191,
+      238
+    ],
+    "normalMinusY": [
+      128,
+      64,
+      238
+    ],
+    "roughnessOpaque": 204,
+    "baseColorOpaque": [
+      64,
+      128,
+      192
+    ],
+    "DirectXGreenInversion": "exact",
+    "antialiasedOpacity": true
+  },
+  "technicalBack": {
+    "normalPlusY": [
+      127,
+      64,
+      238
+    ],
+    "normalMinusY": [
+      127,
+      191,
+      238
+    ],
+    "roughnessOpaque": 204,
+    "baseColorOpaque": [
+      64,
+      128,
+      192
+    ],
+    "DirectXGreenInversion": "exact",
+    "antialiasedOpacity": true
+  }
+}

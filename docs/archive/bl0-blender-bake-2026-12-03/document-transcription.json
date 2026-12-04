@@ -1,0 +1,16 @@
+{
+  "attachmentSha256": "ea8bbcd45fc46847b3393dc6dd9b0db21adfe19eb73b1e639f08927bab15b710",
+  "review": {
+    "previousBytes": 9958,
+    "appendOffset": 9959,
+    "bytes": 2063,
+    "sha256": "985d95f509811bb12abf0e087fa04b2dab015cd3c04c336723c2f711b808cc8e",
+    "byteEqual": true
+  },
+  "task": {
+    "bytes": 9681,
+    "sha256": "955720a6ea0a0ab176232ead9c87ec263731d16eb2cf3139315518458c110edd",
+    "byteEqual": true
+  },
+  "createdAt": "2026-12-04T02:08:52.691Z"
+}

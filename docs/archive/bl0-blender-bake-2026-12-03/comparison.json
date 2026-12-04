@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04T02:42:31.795Z",
+  "structureSha256": "1c66d9da3e3ec8a2267e43bfaf4bbe202636492bcfca779441da8645abb2a2d3",
+  "inputs": {
+    "structure": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\export-reference\\structure.json",
+    "base": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\blender400",
+    "shift": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\blender400-shift",
+    "js": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\js-reference-400"
+  },
+  "physicalSizeMm": [
+    1.7699115044247786,
+    1.797752808988764
+  ],
+  "pixelSize": [
+    708,
+    719
+  ],
+  "statisticsConvention": "Coverage divides by all pixels; role plating and structural class fractions independently divide by yarnId != 0. No opacity weighting. Same denominator as FT-2.",
+  "translationConvention": "shifted(x,y) compares original(x+sampleOffsetPixels[0],y+sampleOffsetPixels[1]) modulo dimensions; row 0 is maximum y.",
+  "differenceConvention": "Raw decoded integer sample differences, no tolerance. Means average absolute RGB channel difference, including background. yarnId numeric max is an encoding diagnostic, not physical distance.",
+  "previewConvention": "Actual Blender PBR maps use the existing FT-2 createReviewImage fixed lighting; JS panel is the actual --review output. Display-only area reduction; statistics remain full resolution. Blender left / JS right.",
+  "faces": {
+    "technicalFace": {
+      "blender": {
+        "counts": {
+          "covered": 502597,
+          "plating": 3840,
+          "leg": 343448,
+          "head": 78541,
+          "sinker": 69289,
+          "tuck": 11319,
+          "float": 0,
+          "unknown": 0
+        },
+        "yarnPixelCounts": [
+          58538,
+          528,
+          66160,
+          427,
+          58516,
+          528,
+          66176,
+          434,
+          58510,
+          525,
+          66180,
+          435,
+          58524,
+          533,
+          66153,
+          430
+        ],
+        "coverageFraction": 0.9873195665668734,
+        "platingFraction": 0.007640316197669306,
+        "legFraction": 0.6833466972544603,
+        "headFraction": 0.1562703318961315,
+        "sinkerFraction": 0.137861945057372,
+        "tuckFraction": 0.022521025792036166,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "js": {
+        "counts": {
+          "covered": 502606,
+          "plating": 3835,
+          "leg": 344603,
+          "head": 77984,
+          "sinker": 68728,
+          "tuck": 11291,
+          "float": 0,
+          "unknown": 0
+        },
+        "yarnPixelCounts": [
+          58545,
+          525,
+          66159,
+          426,
+          58516,
+          528,
+          66175,
+          434,
+          58514,
+          524,
+          66184,
+          435,
+          58526,
+          533,
+          66152,
+          430
+        ],
+        "coverageFraction": 0.9873372464895531,
+        "platingFraction": 0.007630231234804201,
+        "legFraction": 0.6856324834960188,
+        "headFraction": 0.1551593096779585,
+        "sinkerFraction": 0.13674329395192258,
+        "tuckFraction": 0.022464912874100188,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "blenderMinusJs": {
+        "coverageFraction": -0.000017679922679758597,
+        "platingFraction": 0.00001008496286510497,
+        "legFraction": -0.0022857862415585073,
+        "headFraction": 0.0011110222181729967,
+        "sinkerFraction": 0.0011186511054494253,
+        "tuckFraction": 0.00005611291793597775,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "referenceThresholds": {
+        "blender": {
+          "platingFraction": {
+            "value": 0.007640316197669306,
+            "operator": "<=",
+            "limit": 0.02,
+            "pass": true
+          },
+          "legFraction": {
+            "value": 0.6833466972544603,
+            "operator": ">=",
+            "limit": 0.6,
+            "pass": true
+          }
+        },
+        "js": {
+          "platingFraction": {
+            "value": 0.007630231234804201,
+            "operator": "<=",
+            "limit": 0.02,
+            "pass": true
+          },
+          "legFraction": {
+            "value": 0.6856324834960188,
+            "operator": ">=",
+            "limit": 0.6,
+            "pass": true
+          }
+        }
+      },
+      "heightRangeMm": {
+        "blender": [
+          -0.5120983123779297,
+          0.32557010650634766
+        ],
+        "js": [
+          -0.5114352322160147,
+          0.3256585310149289
+        ]
+      },
+      "tiling": {
+        "sampleOffsetPixels": [
+          354,
+          -359
+        ],
+        "baseColor": {
+          "pixels": 509052,
+          "differentPixels": 65297,
+          "differentPixelFraction": 0.12827176791369055,
+          "maxAbsoluteDifference": 200,
+          "meanAbsoluteDifference": 0.09249808140098327,
+          "normalizedMeanAbsoluteDifference": 0.000362737574121503
+        },
+        "height": {
+          "pixels": 509052,
+          "differentPixels": 255474,
+          "differentPixelFraction": 0.5018622851889395,
+          "maxAbsoluteDifference": 59582,
+          "meanAbsoluteDifference": 20.98930364677872,
+          "normalizedMeanAbsoluteDifference": 0.0003202762439426065
+        },
+        "yarnId": {
+          "pixels": 509052,
+          "differentPixels": 0,
+          "differentPixelFraction": 0,
+          "maxAbsoluteDifference": 0,
+          "meanAbsoluteDifference": 0,
+          "normalizedMeanAbsoluteDifference": 0
+        },
+        "heightMaxAbsoluteDifferenceMm": 0.7615771684437783,
+        "yarnIdDifferenceAboveOnePercent": false
+      },
+      "jsReviewSha256": "e53c4d334c2122408e65d7b48659fa4c12e1f27e3c1328ed0a2a6d56a6e4439c"
+    },
+    "technicalBack": {
+      "blender": {
+        "counts": {
+          "covered": 502597,
+          "plating": 198324,
+          "leg": 13160,
+          "head": 143994,
+          "sinker": 201074,
+          "tuck": 144369,
+          "float": 0,
+          "unknown": 0
+        },
+        "yarnPixelCounts": [
+          43380,
+          28400,
+          32690,
+          21199,
+          43399,
+          28378,
+          32652,
+          21219,
+          43408,
+          28332,
+          32675,
+          21234,
+          43415,
+          28350,
+          32654,
+          21212
+        ],
+        "coverageFraction": 0.9873195665668734,
+        "platingFraction": 0.3945984556215019,
+        "legFraction": 0.02618400030242918,
+        "headFraction": 0.2864999194185401,
+        "sinkerFraction": 0.400070036231812,
+        "tuckFraction": 0.28724604404721876,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "js": {
+        "counts": {
+          "covered": 502606,
+          "plating": 198311,
+          "leg": 13100,
+          "head": 143986,
+          "sinker": 201025,
+          "tuck": 144495,
+          "float": 0,
+          "unknown": 0
+        },
+        "yarnPixelCounts": [
+          43385,
+          28398,
+          32691,
+          21198,
+          43404,
+          28376,
+          32656,
+          21219,
+          43405,
+          28330,
+          32679,
+          21232,
+          43416,
+          28347,
+          32659,
+          21211
+        ],
+        "coverageFraction": 0.9873372464895531,
+        "platingFraction": 0.394565524486377,
+        "legFraction": 0.0260641536312738,
+        "headFraction": 0.2864788721185183,
+        "sinkerFraction": 0.3999653804371615,
+        "tuckFraction": 0.2874915938130464,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "blenderMinusJs": {
+        "coverageFraction": -0.000017679922679758597,
+        "platingFraction": 0.00003293113512492507,
+        "legFraction": 0.00011984667115538111,
+        "headFraction": 0.000021047300021781457,
+        "sinkerFraction": 0.0001046557946504656,
+        "tuckFraction": -0.0002455497658276351,
+        "floatFraction": 0,
+        "unknownFraction": 0
+      },
+      "referenceThresholds": {
+        "blender": {
+          "platingFraction": {
+            "value": 0.3945984556215019,
+            "operator": ">=",
+            "limit": 0.3,
+            "pass": true
+          },
+          "legFraction": {
+            "value": 0.02618400030242918,
+            "operator": "<=",
+            "limit": 0.1,
+            "pass": true
+          }
+        },
+        "js": {
+          "platingFraction": {
+            "value": 0.394565524486377,
+            "operator": ">=",
+            "limit": 0.3,
+            "pass": true
+          },
+          "legFraction": {
+            "value": 0.0260641536312738,
+            "operator": "<=",
+            "limit": 0.1,
+            "pass": true
+          }
+        }
+      },
+      "heightRangeMm": {
+        "blender": [
+          -0.23912620544433594,
+          1.0056953430175781
+        ],
+        "js": [
+          -0.23285810014383285,
+          1.0057072254868233
+        ]
+      },
+      "tiling": {
+        "sampleOffsetPixels": [
+          354,
+          -359
+        ],
+        "baseColor": {
+          "pixels": 509052,
+          "differentPixels": 147372,
+          "differentPixelFraction": 0.2895028405742439,
+          "maxAbsoluteDifference": 200,
+          "meanAbsoluteDifference": 0.1824934715248475,
+          "normalizedMeanAbsoluteDifference": 0.0007156606726464608
+        },
+        "height": {
+          "pixels": 509052,
+          "differentPixels": 246081,
+          "differentPixelFraction": 0.4834103392187831,
+          "maxAbsoluteDifference": 38789,
+          "meanAbsoluteDifference": 9.130137981974336,
+          "normalizedMeanAbsoluteDifference": 0.00013931697538680608
+        },
+        "yarnId": {
+          "pixels": 509052,
+          "differentPixels": 0,
+          "differentPixelFraction": 0,
+          "maxAbsoluteDifference": 0,
+          "meanAbsoluteDifference": 0,
+          "normalizedMeanAbsoluteDifference": 0
+        },
+        "heightMaxAbsoluteDifferenceMm": 0.7367877171479238,
+        "yarnIdDifferenceAboveOnePercent": false
+      },
+      "jsReviewSha256": "c10f9ec620a9ae1958113694ff26bf05ab7c1f11a84b812619652ee2a8560754"
+    }
+  },
+  "files": [
+    {
+      "name": "technicalFace_yarnId_shift_mismatch.png",
+      "bytes": 573,
+      "width": 708,
+      "height": 719,
+      "sha256": "5f5b08a2d849f0c5370e9fd9b8508951a796a9c55d1cbfd9b2ba0ade0fe62f96"
+    },
+    {
+      "name": "technicalFace_height_shift_difference.png",
+      "bytes": 201935,
+      "width": 708,
+      "height": 719,
+      "sha256": "99d6941aef9d30144a8b40436ddb434613eeeb5c947bdd66526853751dd035f7"
+    },
+    {
+      "name": "technicalFace_baseColor_shift_difference.png",
+      "bytes": 94474,
+      "width": 708,
+      "height": 719,
+      "sha256": "c0dcc73d4ef2cb5757837205ae938ab4774c35cc32ad118dfc3c451ddf1387c5"
+    },
+    {
+      "name": "technicalFace_comparison2x2.png",
+      "bytes": 992870,
+      "width": 1456,
+      "height": 771,
+      "sha256": "9e3f2e686ebad58332c1e0bc3c0500a48729542250df123b4227b91a54afb89a"
+    },
+    {
+      "name": "technicalFace_tile3x3.png",
+      "bytes": 811046,
+      "width": 1080,
+      "height": 1097,
+      "sha256": "e45c076c822980b97713bd296cf7880c453c1b8bd7a5bf34a1d5f167673d74b9"
+    },
+    {
+      "name": "technicalBack_yarnId_shift_mismatch.png",
+      "bytes": 573,
+      "width": 708,
+      "height": 719,
+      "sha256": "5f5b08a2d849f0c5370e9fd9b8508951a796a9c55d1cbfd9b2ba0ade0fe62f96"
+    },
+    {
+      "name": "technicalBack_height_shift_difference.png",
+      "bytes": 220917,
+      "width": 708,
+      "height": 719,
+      "sha256": "b23a468e10daa96a7ffc843180693353130126d4264b838f17b6e925195c67a0"
+    },
+    {
+      "name": "technicalBack_baseColor_shift_difference.png",
+      "bytes": 172281,
+      "width": 708,
+      "height": 719,
+      "sha256": "2085b6e81fd0c5fffc23ee2a6dfaeb439883157916769987399e8a725e508110"
+    },
+    {
+      "name": "technicalBack_comparison2x2.png",
+      "bytes": 982674,
+      "width": 1456,
+      "height": 771,
+      "sha256": "415797c2cc0bd4e6f40beb6a91e6872df137e7ef52f5680566bcc802d6461b38"
+    },
+    {
+      "name": "technicalBack_tile3x3.png",
+      "bytes": 817539,
+      "width": 1080,
+      "height": 1097,
+      "sha256": "c65444e16b12f01874c25366b574f9be7762d0de27225ed3e0bc1a1880428a09"
+    }
+  ]
+}

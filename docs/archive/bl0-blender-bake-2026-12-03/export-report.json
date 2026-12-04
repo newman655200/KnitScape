@@ -1,0 +1,32 @@
+{
+  "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\bl0-blender-bake-2026-12-03\\export-reference",
+  "structureSha256": "1c66d9da3e3ec8a2267e43bfaf4bbe202636492bcfca779441da8645abb2a2d3",
+  "files": [
+    "structure.json",
+    "yarn-1793283489150_baseColor.png",
+    "yarn-1793283489150_normal.png",
+    "yarn-1793283489150_roughness.png",
+    "yarn-1793283489150_ambientOcclusion.png",
+    "yarn-1793283489292_baseColor.png",
+    "yarn-1793283489292_normal.png",
+    "yarn-1793283489292_roughness.png",
+    "yarn-1793283489292_ambientOcclusion.png"
+  ],
+  "yarnCount": 16,
+  "sampleCount": 49856,
+  "geometry": {
+    "stopCondition": null,
+    "rhoSeg": 0.9546654386857909,
+    "rhoOwn": 0.9622414378054671,
+    "maxSegmentStrain": 0.0641773874428365
+  },
+  "timings": {
+    "inputMs": 92.45909999999998,
+    "structureGeometryMs": 233666.9138,
+    "exportMs": 22856.1495,
+    "totalMs": 256615.5323
+  },
+  "memory": {
+    "processPeakRssKiB": 210808
+  }
+}

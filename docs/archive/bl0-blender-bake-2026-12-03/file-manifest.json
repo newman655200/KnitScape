@@ -1,0 +1,277 @@
+{
+  "scope": "Repository BL-0 archive; manifest excludes itself",
+  "files": [
+    {
+      "file": "artifact-audit.json",
+      "bytes": 15747,
+      "sha256": "ce6b0e060cc23aa5148c88b3e0696458d5f471b42e9a81996b2a8fcde61bb6c3"
+    },
+    {
+      "file": "clo/README.md",
+      "bytes": 2852,
+      "sha256": "39f3321cd59fb01daff2a4fe2afd22be42c3a3b303b8d08a1710ddd2e3e410dd"
+    },
+    {
+      "file": "clo/technicalBack_baseColor.png",
+      "bytes": 599532,
+      "sha256": "dc0c7e63de1bac430f5d71b4971d8e86a36d98ae6fbcf0777cba1bc4f2e082d4"
+    },
+    {
+      "file": "clo/technicalBack_height.png",
+      "bytes": 966817,
+      "sha256": "6ca78251be4461e164f9c350f031f912e8cdc060f49122683eae3b67cd34c1ac"
+    },
+    {
+      "file": "clo/technicalBack_normal.png",
+      "bytes": 1492779,
+      "sha256": "8370a102a9c56d7e34002910c180d6b417b1c6f79d5fee7013ea0fff21b0bb44"
+    },
+    {
+      "file": "clo/technicalBack_opacity.png",
+      "bytes": 10075,
+      "sha256": "4d4489c6ed1041b788189fda6f60ab7e944be0879b91133a4d9413f82897c877"
+    },
+    {
+      "file": "clo/technicalBack_roughness.png",
+      "bytes": 309676,
+      "sha256": "f93a1b9e0e24cadabbfa44b7fe8461390f4c78623c374ab8b866fa980145e2c0"
+    },
+    {
+      "file": "clo/technicalFace_baseColor.png",
+      "bytes": 535247,
+      "sha256": "036b028287713b2f4f023a692f72433fb9abce1c14b12ff1596a0738edcd6d08"
+    },
+    {
+      "file": "clo/technicalFace_height.png",
+      "bytes": 956731,
+      "sha256": "525ea04ada5b9f5c60d99789dc2006222535bcddee0377f101aa9213bd8f0ead"
+    },
+    {
+      "file": "clo/technicalFace_normal.png",
+      "bytes": 1502828,
+      "sha256": "529788b385eee6a285d01e56a42fc463f3e736f8927b1c7c4bee8bc680f1d876"
+    },
+    {
+      "file": "clo/technicalFace_opacity.png",
+      "bytes": 10083,
+      "sha256": "d9944d92b15e77749c89bf2b40aa7fa4c7e4bd235c566c48713613c6d4740862"
+    },
+    {
+      "file": "clo/technicalFace_roughness.png",
+      "bytes": 306663,
+      "sha256": "8e0bb7958b98e5bea3c41f2e25390528a1209bc81fc34623c67dd4b9f461781e"
+    },
+    {
+      "file": "comparison.json",
+      "bytes": 12465,
+      "sha256": "0b8a3c5e8b971bbb6e4b22c3e05348ee79c77740659d7ac6a8ce2365df3e8712"
+    },
+    {
+      "file": "document-transcription.json",
+      "bytes": 471,
+      "sha256": "755ae26a52016db7534b333a8ed7c4b92dd325d0d10e107d42a9d9c3c91fb948"
+    },
+    {
+      "file": "execution-checks.json",
+      "bytes": 1599,
+      "sha256": "134e1892b0c71a23884a0edb5a373ef970f642eddd54511e3def0725b5f1bc49"
+    },
+    {
+      "file": "export-report.json",
+      "bytes": 974,
+      "sha256": "9a7980c3460b40090cff7047fdf1c37e5c8ea90aa40ef84a5b4ec6617d400aaa"
+    },
+    {
+      "file": "height-difference-diagnostic.json",
+      "bytes": 32809,
+      "sha256": "bd391e16d58823294b9793c0ce2a5caaa7c5d51058495198916a66af075e05c3"
+    },
+    {
+      "file": "js-metadata400.json",
+      "bytes": 175625,
+      "sha256": "bed12c459f0cf6783171be45b9ca8c4f8f5cbcb9421b25f43b92556548d70224"
+    },
+    {
+      "file": "js-performance400.json",
+      "bytes": 1568,
+      "sha256": "3acf3c11207c4aa2646a12f92e0c9c6b498deb8176fd515c5ddb5080a0ff2d6b"
+    },
+    {
+      "file": "maps400/technicalBack_ao.png",
+      "bytes": 391975,
+      "sha256": "23a275591185602783fe4ffbe11c73e3d7c0bde5a46b79c3b21d3835ba087385"
+    },
+    {
+      "file": "maps400/technicalBack_baseColor.png",
+      "bytes": 599532,
+      "sha256": "dc0c7e63de1bac430f5d71b4971d8e86a36d98ae6fbcf0777cba1bc4f2e082d4"
+    },
+    {
+      "file": "maps400/technicalBack_classId.png",
+      "bytes": 13586,
+      "sha256": "82a5ab74449e91550bb701ac1d60c1f7ea231782f59e654b5148504cdcb5b101"
+    },
+    {
+      "file": "maps400/technicalBack_height.png",
+      "bytes": 966817,
+      "sha256": "6ca78251be4461e164f9c350f031f912e8cdc060f49122683eae3b67cd34c1ac"
+    },
+    {
+      "file": "maps400/technicalBack_normal.png",
+      "bytes": 1492779,
+      "sha256": "8370a102a9c56d7e34002910c180d6b417b1c6f79d5fee7013ea0fff21b0bb44"
+    },
+    {
+      "file": "maps400/technicalBack_normalDirectX.png",
+      "bytes": 1496594,
+      "sha256": "5720970ff050dcc8ab3accf7c5dabec11c6fb8c1cc96e3c03fa02a5a0548471f"
+    },
+    {
+      "file": "maps400/technicalBack_opacity.png",
+      "bytes": 10075,
+      "sha256": "4d4489c6ed1041b788189fda6f60ab7e944be0879b91133a4d9413f82897c877"
+    },
+    {
+      "file": "maps400/technicalBack_roughness.png",
+      "bytes": 309676,
+      "sha256": "f93a1b9e0e24cadabbfa44b7fe8461390f4c78623c374ab8b866fa980145e2c0"
+    },
+    {
+      "file": "maps400/technicalBack_yarnId.png",
+      "bytes": 22359,
+      "sha256": "7350b08cc3561c222e80be7731e7fa47e9441e24be8b37559c5f170f5b7fd63a"
+    },
+    {
+      "file": "maps400/technicalFace_ao.png",
+      "bytes": 374426,
+      "sha256": "56654c3453b2ccfb768b2454a98665e59bed31b9e0d358ed5e634df6d43ae05e"
+    },
+    {
+      "file": "maps400/technicalFace_baseColor.png",
+      "bytes": 535247,
+      "sha256": "036b028287713b2f4f023a692f72433fb9abce1c14b12ff1596a0738edcd6d08"
+    },
+    {
+      "file": "maps400/technicalFace_classId.png",
+      "bytes": 18158,
+      "sha256": "82d832fabaafeaee0495d35dfc114c16a79d29d207685bfb228bb406916f2f2f"
+    },
+    {
+      "file": "maps400/technicalFace_height.png",
+      "bytes": 956731,
+      "sha256": "525ea04ada5b9f5c60d99789dc2006222535bcddee0377f101aa9213bd8f0ead"
+    },
+    {
+      "file": "maps400/technicalFace_normal.png",
+      "bytes": 1502828,
+      "sha256": "529788b385eee6a285d01e56a42fc463f3e736f8927b1c7c4bee8bc680f1d876"
+    },
+    {
+      "file": "maps400/technicalFace_normalDirectX.png",
+      "bytes": 1504786,
+      "sha256": "6443165922c85308c75ed0841545856876027b4b39f2b2175cc91dece907adde"
+    },
+    {
+      "file": "maps400/technicalFace_opacity.png",
+      "bytes": 10083,
+      "sha256": "d9944d92b15e77749c89bf2b40aa7fa4c7e4bd235c566c48713613c6d4740862"
+    },
+    {
+      "file": "maps400/technicalFace_roughness.png",
+      "bytes": 306663,
+      "sha256": "8e0bb7958b98e5bea3c41f2e25390528a1209bc81fc34623c67dd4b9f461781e"
+    },
+    {
+      "file": "maps400/technicalFace_yarnId.png",
+      "bytes": 17747,
+      "sha256": "585c15158c47a760973622c698bbd38c0e84211d8dc67968d85d7f7fda8673a7"
+    },
+    {
+      "file": "metadata200.json",
+      "bytes": 17786,
+      "sha256": "36d2608ba6fc8fa6e299e6e09ce0d11cf25ceaaf86a22684c9a9ee08baba0cb1"
+    },
+    {
+      "file": "metadata400-shift.json",
+      "bytes": 15137,
+      "sha256": "89537740a204fa06f9219413b884325a5a805061c593c01eed44382603d3c12f"
+    },
+    {
+      "file": "metadata400.json",
+      "bytes": 17789,
+      "sha256": "f3c6927eb563c0c135244656085d5d9c0057bd387a436c8fa68474c3b9efcb0c"
+    },
+    {
+      "file": "preflight-initial.json",
+      "bytes": 1333,
+      "sha256": "9ae1fddfc25861b58be91faedf96136e19db10952ed0f0ec3bb6aba78cdeac54"
+    },
+    {
+      "file": "preflight-resolved.json",
+      "bytes": 1491,
+      "sha256": "d6344d2b33db1029f0b957251977ca849f1fa1986e7904a36d24b91f8d115c27"
+    },
+    {
+      "file": "render-contract.json",
+      "bytes": 614,
+      "sha256": "6a4dc38f9565638c142b6a6947bc75adcb130d4eadfb2a09e05d49a0641845eb"
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 15018,
+      "sha256": "eec2c4e93fbe0c5d6801f74dd5d2b3a1550cf2dac68327b83652cf76df9178ad"
+    },
+    {
+      "file": "technicalBack_baseColor_shift_difference.png",
+      "bytes": 172281,
+      "sha256": "2085b6e81fd0c5fffc23ee2a6dfaeb439883157916769987399e8a725e508110"
+    },
+    {
+      "file": "technicalBack_comparison2x2.png",
+      "bytes": 982674,
+      "sha256": "415797c2cc0bd4e6f40beb6a91e6872df137e7ef52f5680566bcc802d6461b38"
+    },
+    {
+      "file": "technicalBack_height_shift_difference.png",
+      "bytes": 220917,
+      "sha256": "b23a468e10daa96a7ffc843180693353130126d4264b838f17b6e925195c67a0"
+    },
+    {
+      "file": "technicalBack_tile3x3.png",
+      "bytes": 817539,
+      "sha256": "c65444e16b12f01874c25366b574f9be7762d0de27225ed3e0bc1a1880428a09"
+    },
+    {
+      "file": "technicalBack_yarnId_shift_mismatch.png",
+      "bytes": 573,
+      "sha256": "5f5b08a2d849f0c5370e9fd9b8508951a796a9c55d1cbfd9b2ba0ade0fe62f96"
+    },
+    {
+      "file": "technicalFace_baseColor_shift_difference.png",
+      "bytes": 94474,
+      "sha256": "c0dcc73d4ef2cb5757837205ae938ab4774c35cc32ad118dfc3c451ddf1387c5"
+    },
+    {
+      "file": "technicalFace_comparison2x2.png",
+      "bytes": 992870,
+      "sha256": "9e3f2e686ebad58332c1e0bc3c0500a48729542250df123b4227b91a54afb89a"
+    },
+    {
+      "file": "technicalFace_height_shift_difference.png",
+      "bytes": 201935,
+      "sha256": "99d6941aef9d30144a8b40436ddb434613eeeb5c947bdd66526853751dd035f7"
+    },
+    {
+      "file": "technicalFace_tile3x3.png",
+      "bytes": 811046,
+      "sha256": "e45c076c822980b97713bd296cf7880c453c1b8bd7a5bf34a1d5f167673d74b9"
+    },
+    {
+      "file": "technicalFace_yarnId_shift_mismatch.png",
+      "bytes": 573,
+      "sha256": "5f5b08a2d849f0c5370e9fd9b8508951a796a9c55d1cbfd9b2ba0ade0fe62f96"
+    }
+  ],
+  "totalBytesExcludingManifest": 21828653,
+  "largestPngBytes": 1504786
+}

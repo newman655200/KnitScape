@@ -19,6 +19,7 @@
     "validate:fabric-texture": "node scripts/validate-fabric-texture.mjs",
     "bake:fabric-texture": "node scripts/bake-fabric-texture.mjs",
     "bake:structure-texture": "node scripts/bake-structure-texture.mjs",
+    "export:structure-centerlines": "node scripts/export-structure-centerlines.mjs",
     "validate:fabric-structure-texture": "node scripts/validate-fabric-structure-texture.mjs",
     "study:fabric-form-r3b": "node scripts/run-fabric-form-r3b-study.mjs",
     "study:fabric-form-r3a": "node scripts/run-fabric-form-r3a-study.mjs",

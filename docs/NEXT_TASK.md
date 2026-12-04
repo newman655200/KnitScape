@@ -228,3 +228,5 @@ U1+U2 立项：任务栏与 Classic 2D iOS 改版，见 U1U2_CLASSIC2D_IOS_TASK�
 2026-12-04：FT-2b审查通过；BL-0几何导出与Blender两面烘焙试验完成，400/200、面统计、平移对照及CLO贴图组已交付，本轮validate:fabric-geometry与build通过；见[BL-0 REPORT](archive/bl0-blender-bake-2026-12-03/REPORT.md)，一个feat推送main后停止等架构师看图审查，不更新ui-preview。
 
 C2 立项：删除 PBR + 2.5D 页及不用的功能，C2-0 清点，见 C2_CLEANUP_TASK。
+
+2026-12-05：C2-1按第4修订启动器裁定完成验收；旧baseline-1b-1无效保留，冻结修正启动器自检通过，正式基准3次/删除后3次共30点全部字段一致，未触发代码级替代路径；本轮从第1项完整validate 52/52、build退出0。batch/structure因基准不确定不作门槛，采用静态清点、1b、误启动单次、烘焙/导出逐字节及92状态交互证据。按任务书以一个feat提交交付，推送main并更新ui-preview后停下等架构师浏览器复核；详见C2_1_DELETE_TASK.md §6。C2后另查aba身份差异并按现行契约更新四脚本至同源码连续3次一致，不自动进入C2-2。

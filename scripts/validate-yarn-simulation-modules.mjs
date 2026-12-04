@@ -9,20 +9,21 @@ assert.ok(
   "path geometry must live in its own module."
 );
 assert.ok(
-  exists("src/simulation/drawYarnSimulation.js"),
+  exists("src/simulation/classic2dRenderer.js"),
   "canvas drawing must live in its own module."
 );
 
-const orchestrator = read("src/simulation/yarnSimulation.js");
+const orchestrator = read("src/components/simulationCoordinator.js");
 assert.match(orchestrator, /computeYarnSimulation/);
 const computation = read("src/simulation/computeYarnSimulation.js");
 assert.match(computation, /buildYarnPathGeometry/);
 assert.doesNotMatch(computation, /\b(?:document|window|devicePixelRatio|Image|WebGLRenderingContext)\b/);
 assert.doesNotMatch(computation, /(?:yarnTextureBrush|drawYarnSimulation|yarnUvWebglRenderer)/);
-assert.match(orchestrator, /createPbrPreviewRenderer/);
-const pbrPreview = read("src/simulation/pbrPreviewRenderer.js");
-assert.match(pbrPreview, /drawYarnSimulation/);
-assert.doesNotMatch(pbrPreview, /computeYarnSimulation|solveFeedYarnLengths|GLOBAL_STATE/);
+const host = read("src/components/simulationPreviewHost.js");
+assert.match(host, /createClassic2dRenderer/);
+const classicPreview = read("src/simulation/classic2dRenderer.js");
+assert.match(classicPreview, /renderItems/);
+assert.doesNotMatch(classicPreview, /computeYarnSimulation|solveFeedYarnLengths|GLOBAL_STATE/);
 assert.doesNotMatch(orchestrator, /function layoutNodes/);
 assert.doesNotMatch(orchestrator, /function drawSegmentsToLayerUv/);
 assert.doesNotMatch(orchestrator, /function buildYarnLengthMetrics/);
@@ -37,18 +38,14 @@ for (const symbol of [
   assert.match(geometry, new RegExp(symbol));
 }
 
-const drawing = read("src/simulation/drawYarnSimulation.js");
-for (const symbol of [
-  "drawSegmentsToLayerFallback",
-  "drawSegmentsToLayerUv",
-  "drawYarnSimulation",
-]) {
+const drawing = read("src/simulation/classic2dRenderer.js");
+for (const symbol of ["drawSolidPath", "drawSequenceMask", "createClassic2dRenderer"]) {
   assert.match(drawing, new RegExp(symbol));
 }
 
 const items = read("src/simulation/yarnRenderItems.js");
 assert.match(items, /rowYarnPly/);
-assert.match(drawing, /resolveYarnRenderItems/);
+assert.match(host, /resolveYarnRenderItems/);
 assert.doesNotMatch(drawing, /function rowYarnPly/);
 
 console.log("PASS: yarn simulation responsibilities are separated.");

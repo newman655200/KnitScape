@@ -28,8 +28,7 @@ try {
   ]);
   const current = () => state.GLOBAL_STATE;
   const chart = Bimp.empty(48, 60, 0);
-  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4] });
   const mutations = [];
   // Observe BEFORE runner: even an early consumer must never receive new facts + old validation.
   state.StateMonitor.register([() => ({ syncState(snapshot, changes) {

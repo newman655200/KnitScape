@@ -11,14 +11,13 @@ const importers = read("src/actions/importers.js");
 const exporters = read("src/actions/exporters.js");
 const runSimulation = read("src/components/runSimulation.js");
 const simulation = [
-  "src/simulation/yarnSimulation.js",
+  "src/simulation/computeYarnSimulation.js",
   "src/simulation/yarnPathGeometry.js",
-  "src/simulation/drawYarnSimulation.js",
+  "src/simulation/classic2dRenderer.js",
 ]
   .map(read)
   .join("\n");
 const translations = read("src/i18n/translations.js");
-const codeGuideDefinitions = read("src/codeGuide/codeGuideDefinitions.json");
 
 assert.equal(
   packageJSON.scripts["validate:no-yarn-length-simulation"],
@@ -28,7 +27,7 @@ assert.equal(
 assert.match(constants, /lengthScaleY:\s*1/, "compatibility defaults remain scale 1");
 assert.match(coordinator, /FIXED_PREVIEW_YARN_PLIES/, "machine computation uses fixed preview material");
 assert.match(exporters, /yarnPlies:\s*(?:structuredClone\(DEFAULT_YARN_PLIES\)|DEFAULT_YARN_PLIES)/, "compatibility export uses default copies");
-assert.doesNotMatch(machineSettings + codeGuideDefinitions, /yarn-ply-length|yarn\.ply-length/);
+assert.doesNotMatch(machineSettings, /yarn-ply-length|yarn\.ply-length/);
 assert.doesNotMatch(importers, /normalizeYarnPly|patternJSON\.yarnPlies/);
 
 const forbiddenRuntimePatterns = [
@@ -49,7 +48,6 @@ for (const [name, source] of [
   ["runSimulation", runSimulation],
   ["simulation", simulation],
   ["translations", translations],
-  ["codeGuideDefinitions", codeGuideDefinitions],
 ]) {
   for (const pattern of forbiddenRuntimePatterns) {
     assert.doesNotMatch(source, pattern, `${name} retains ${pattern}`);

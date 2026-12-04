@@ -1,15 +1,10 @@
 import { GLOBAL_STATE, dispatch } from "../state";
-import {
-  beginTexturePreviewInteraction,
-  endTexturePreviewInteraction,
-} from "../actions/texturePerformance";
 const interactions = new Set();
 export function endSimulationTouchInteractions() { for (const end of [...interactions]) end(); }
 
 function pan(e, sim) {
   const startPos = { x: e.clientX, y: e.clientY };
   const startPan = GLOBAL_STATE.simPan;
-  beginTexturePreviewInteraction();
 
   function move(e) {
     if (!e.touches.length) {
@@ -27,7 +22,6 @@ function pan(e, sim) {
     sim.removeEventListener("touchmove", move);
     sim.removeEventListener("touchcancel", end);
     sim.removeEventListener("touchend", end);
-    endTexturePreviewInteraction();
     interactions.delete(end);
   }
 

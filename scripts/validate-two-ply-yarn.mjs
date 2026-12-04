@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createServer } from "vite";
+import { observeYarnSimulation } from "./lib/yarn-simulation-observation.mjs";
 
 const root = process.cwd();
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -24,11 +25,6 @@ assert.match(
   /DEFAULT_YARN_PLIES/,
   "constants must define DEFAULT_YARN_PLIES."
 );
-assert.match(
-  constantsSource,
-  /TEXTURE_PERFORMANCE_MODES/,
-  "constants must define texture preview performance modes."
-);
 
 const exporterSource = fs.readFileSync("src/actions/exporters.js", "utf8");
 assert.match(exporterSource, /yarnPlies/, "JSON export must include yarnPlies.");
@@ -49,25 +45,13 @@ assert.match(
 );
 assert.match(coordinatorSource, /computeYarnSimulation\(\{ \.\.\.common,/);
 assert.doesNotMatch(runSimulationSource, /"yarnPlies"/, "removed editable plies do not schedule machine work");
-assert.match(
-  runSimulationSource,
-  /texturePerformanceMode/,
-  "simulation runner must pass texture performance mode to the preview."
-);
-assert.match(
-  runSimulationSource,
-  /texturePreviewInteractionActive/,
-  "simulation runner must pass texture interaction state to the preview."
-);
 
 const simulationSource = [
-  "src/simulation/yarnSimulation.js",
   "src/simulation/computeYarnSimulation.js",
   "src/simulation/yarnRenderItems.js",
-  "src/simulation/pbrPreviewRenderer.js",
+  "src/simulation/classic2dRenderer.js",
   "src/domain/yarnMaterial.js",
   "src/simulation/yarnPathGeometry.js",
-  "src/simulation/drawYarnSimulation.js",
 ]
   .map((file) => fs.readFileSync(file, "utf8"))
   .join("\n");
@@ -98,7 +82,6 @@ assert.doesNotMatch(
 );
 
 const yarnTextureSource = readIfExists("src/yarnTexture/yarnScanTexture.js");
-const yarnTextureBrushSource = readIfExists("src/simulation/yarnTextureBrush.js");
 
 assert.match(
   yarnTextureSource,
@@ -130,7 +113,6 @@ for (const token of [
   "loadImageFromDataUrl",
   "processYarnScanDataUrl",
   "findContentBounds",
-  "createTintedTextureCanvas",
 ]) {
   assert.match(
     yarnTextureSource,
@@ -138,71 +120,6 @@ for (const token of [
     `scan texture module must include ${token}.`
   );
 }
-assert.match(
-  yarnTextureBrushSource,
-  /drawYarnTexturePath/,
-  "texture brush module must expose drawYarnTexturePath."
-);
-assert.match(
-  yarnTextureBrushSource,
-  /renderTextures/,
-  "texture brush must allow solid-color fallback while keeping texture data."
-);
-assert.match(
-  yarnTextureBrushSource,
-  /textureStrength/,
-  "texture brush must honor textureStrength."
-);
-assert.match(
-  yarnTextureBrushSource,
-  /fuzzStrength/,
-  "texture brush must honor fuzzStrength."
-);
-assert.match(
-  yarnTextureBrushSource,
-  /sequenceMaskColor/,
-  "texture brush must draw yarn sequence colors as a mask above the base yarn color."
-);
-assert.match(
-  yarnTextureBrushSource,
-  /drawYarnSequenceMaskPath/,
-  "texture brush must expose a reusable path-level sequence mask renderer."
-);
-assert.match(
-  simulationSource,
-  /drawBatchedSequenceMasks/,
-  "yarn simulation must batch sequence mask paths by layer, ply, and color."
-);
-assert.match(
-  simulationSource,
-  /drawYarnTexturePath/,
-  "yarn simulation must render yarn plies through the texture brush."
-);
-assert.match(
-  simulationSource,
-  /prepareYarnTextureImages/,
-  "yarn simulation must preload scanned yarn textures."
-);
-assert.match(
-  simulationSource,
-  /texturePerformanceMode/,
-  "yarn simulation must receive the current texture performance mode."
-);
-assert.match(
-  simulationSource,
-  /texturePreviewInteractionActive/,
-  "yarn simulation must receive the auto-mode interaction flag."
-);
-assert.match(
-  fs.readFileSync("src/events/simulationPointerInteraction.js", "utf8"),
-  /beginTexturePreviewInteraction|endTexturePreviewInteraction/,
-  "simulation pointer interactions must trigger auto texture preview fallback."
-);
-assert.match(
-  fs.readFileSync("src/events/simulationTouchInteraction.js", "utf8"),
-  /beginTexturePreviewInteraction|endTexturePreviewInteraction/,
-  "simulation touch interactions must trigger auto texture preview fallback."
-);
 assert.match(
   exporterSource,
   /yarnPlies:\s*structuredClone\(DEFAULT_YARN_PLIES\)/,
@@ -280,6 +197,8 @@ function createCanvasHarness() {
 
   function createContext(layer) {
     return {
+      save() {},
+      restore() {},
       _lineWidth: 0,
       _strokeStyle: "",
       set lineWidth(value) {
@@ -359,9 +278,16 @@ try {
   const importers = await server.ssrLoadModule("/src/actions/importers.js");
   const state = await server.ssrLoadModule("/src/state.js");
   const { Bimp } = await server.ssrLoadModule("/src/lib/Bimp.js");
-  const { simulate } = await server.ssrLoadModule(
-    "/src/simulation/yarnSimulation.js"
-  );
+  const { createClassic2dRenderer } = await server.ssrLoadModule("/src/simulation/classic2dRenderer.js");
+  async function renderPreview(...args) {
+    const observation = await observeYarnSimulation(server, args);
+    const [backCanvas, midCanvas, frontCanvas] = ["back", "mid", "front"]
+      .map(id => document.getElementById(id));
+    const renderer = createClassic2dRenderer().mount({ backCanvas, midCanvas, frontCanvas });
+    await renderer.update({ ...observation, stitchWidth: observation.snapshot.stitchWidth });
+    renderer.dispose();
+    return observation;
+  }
   const { pathDataLength, samplePathData } = await server.ssrLoadModule(
     "/src/simulation/rowLengthLoopModel.js"
   );
@@ -491,13 +417,13 @@ try {
     },
   ];
   const renderHarness = createCanvasHarness();
-  simulate(
+  await renderPreview(
     Bimp.empty(4, 8, 0),
     [0],
     ["rgba(250,250,250,1)"],
     1,
     renderPlies
-  ).stopSim();
+  );
 
   const strokes = renderHarness.operations.filter((op) => op.type == "stroke");
   assert.ok(
@@ -531,9 +457,9 @@ try {
     "second yarn must use its own smaller diameter-derived line width."
   );
 
-  function renderMainPaths(lengthScaleY) {
+  async function renderMainPaths(lengthScaleY) {
     const harness = createCanvasHarness();
-    simulate(
+    await renderPreview(
       Bimp.empty(4, 8, 0),
       [0],
       ["rgba(250,250,250,1)"],
@@ -542,7 +468,7 @@ try {
         { ...renderPlies[0], lengthScaleY },
         { ...renderPlies[1], lengthScaleY: 0.9 },
       ]
-    ).stopSim();
+    );
     return harness.operations
       .filter(
         (op) => op.type == "stroke" && op.strokeStyle == renderPlies[0].color
@@ -550,9 +476,9 @@ try {
       .map((op) => op.path);
   }
 
-  const tightPaths = renderMainPaths(0.9);
-  const baselinePaths = renderMainPaths(1);
-  const loosePaths = renderMainPaths(1.1);
+  const tightPaths = await renderMainPaths(0.9);
+  const baselinePaths = await renderMainPaths(1);
+  const loosePaths = await renderMainPaths(1.1);
   assert.notDeepEqual(
     tightPaths,
     baselinePaths,
@@ -617,13 +543,13 @@ try {
 
   const largePatternHarness = createCanvasHarness();
   const largePatternStartedAt = performance.now();
-  simulate(
+  await renderPreview(
     Bimp.empty(48, 60, 0),
     [0],
     ["rgba(250,250,250,1)"],
     1,
     [{ ...renderPlies[0], lengthScaleY: 0.9 }]
-  ).stopSim();
+  );
   const largePatternDuration = performance.now() - largePatternStartedAt;
   assert.ok(
     largePatternDuration < 2000,
@@ -635,13 +561,13 @@ try {
   );
   const repeatPatternHarness = createCanvasHarness();
   const repeatPatternStartedAt = performance.now();
-  simulate(
+  await renderPreview(
     Bimp.empty(48, 60, 0),
     [0],
     ["rgba(250,250,250,1)"],
     1,
     [{ ...renderPlies[0], lengthScaleY: 0.9 }]
-  ).stopSim();
+  );
   const repeatPatternDuration = performance.now() - repeatPatternStartedAt;
   assert.ok(
     repeatPatternDuration < 2000,
@@ -654,13 +580,13 @@ try {
 
   const sequenceMaskColor = "rgba(255,0,0,1)";
   const sequenceMaskHarness = createCanvasHarness();
-  simulate(
+  await renderPreview(
     Bimp.empty(4, 8, 0),
     [1],
     ["rgba(250,250,250,1)", sequenceMaskColor],
     1,
     renderPlies
-  ).stopSim();
+  );
   const sequenceMaskStrokes = sequenceMaskHarness.operations.filter(
     (op) => op.type == "stroke"
   );
@@ -683,13 +609,13 @@ try {
   );
 
   const disabledHarness = createCanvasHarness();
-  simulate(
+  await renderPreview(
     Bimp.empty(4, 8, 0),
     [0],
     ["rgba(250,250,250,1)"],
     1,
     [{ ...renderPlies[0] }, { ...renderPlies[1], enabled: false }]
-  ).stopSim();
+  );
   assert.ok(
     disabledHarness.operations
       .filter((op) => op.type == "stroke")

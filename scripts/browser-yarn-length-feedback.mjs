@@ -84,7 +84,7 @@ export async function runYarnLengthFeedbackBrowserTest(tab, capture = async () =
     for (let feed = 0; feed < targets.length; feed++) await commitLength(feed, 0, targets[feed]);
   };
   async function observe(testCase, validity) {
-    await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"]`).waitFor({ state: "visible", timeoutMs: 30000 });
+    await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"][data-pending="false"]`).waitFor({ state: "visible", timeoutMs: 30000 });
     const reading = await readYarnLengthBrowserState(tab);
     check(reading.text.includes("未经实机验证"), `${testCase}: model-only qualification missing`);
     readings.push({ testCase, ...reading });
@@ -119,7 +119,7 @@ export async function runYarnLengthFeedbackBrowserTest(tab, capture = async () =
   check(withdrawn.rows.every(row => row.applied === "未应用" && row.solved === "—" &&
     row.status === "尚无当前结果"), "E: stale solver feedback after machine change");
   await tab.playwright.getByRole("button", { name: "确认排针", exact: true }).click();
-  await tab.playwright.locator('#feed-yarn-table [data-preview-validity="VALIDATED"]').waitFor({ state: "visible", timeoutMs: 30000 });
+  await tab.playwright.locator('#feed-yarn-table [data-preview-validity="VALIDATED"][data-pending="false"]').waitFor({ state: "visible", timeoutMs: 30000 });
   await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
   await tab.playwright.domSnapshot();
   await tab.playwright.locator('.ios-yarn-list-item[title="Yarn 1"]').click();

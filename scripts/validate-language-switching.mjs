@@ -56,7 +56,6 @@ if (translationsSource) {
     "machine.previewNeedles",
     "machine.previewCourses",
     "newProject.confirmation",
-    "pbr.machineNotConfigured",
     "alerts.patternOnlyProject",
     "settings.title",
     "download.title",
@@ -74,14 +73,14 @@ if (!stateSource.includes("language: getInitialLanguage()")) {
 }
 const taskbarSource = read("src/views/taskbar.js");
 const settingsSource = read("src/views/settingsModal.js");
-if (!settingsSource.includes("LANGUAGES") || !/data-code-guide-key="settings.language"[\s\S]*?<select class="ios-select"/.test(settingsSource)) {
+if (!settingsSource.includes("LANGUAGES") || !/<label class="ios-row"[^>]*>[\s\S]*?t\("settings.language", language\)[\s\S]*?<select class="ios-select"/.test(settingsSource)) {
   failures.push("settings must render a language selector from LANGUAGES.");
 }
 if (!settingsSource.includes("setStoredLanguage") || !settingsSource.includes("dispatch({ language")) {
   failures.push("settings language selector must persist and dispatch language changes.");
 }
-if (settingsSource.indexOf('settings.language') > settingsSource.indexOf('settings.invertScroll')) {
-  failures.push("language must be the first settings row.");
+if ((settingsSource.match(/<label class="ios-row"/g) || []).length !== 1) {
+  failures.push("settings must contain exactly one row: language.");
 }
 if (taskbarSource.includes("language-select")) failures.push("language selector must move out of the taskbar.");
 if (!/const label = key => t\(key, language\)/.test(taskbarSource) || !taskbarSource.includes('label("taskbar.title")')) {
@@ -89,12 +88,10 @@ if (!/const label = key => t\(key, language\)/.test(taskbarSource) || !taskbarSo
 }
 
 const sourceExpectations = [
-  ["src/views/texturePerformanceControls.js", ["texturePerformance.label"]],
   ["src/views/needleArrangementBar.js", ["machine.gauge", "machine.previewHelp", "machine.previewNeedles", "machine.previewCourses"]],
   ["src/views/settingsModal.js", ["settings.title", "settings.language"]],
   ["src/views/downloadModal.js", ["download.title", "download.projectPackage", "download.saving"]],
   ["src/views/taskbar.js", ["newProject.confirmation", "newProject.cancel"]],
-  ["src/views/pbrWorkbench.js", ["pbr.machineNotConfigured"]],
   ["src/components/runSimulation.js", ["simulation.flip", "simulation.fit"]],
 ];
 

@@ -1,5 +1,4 @@
 import {
-  TEXTURE_PERFORMANCE_MODES,
   DEFAULT_MACHINE_GAUGE,
 } from "./constants.js";
 import { getInitialLanguage } from "./i18n/index.js";
@@ -16,15 +15,12 @@ let GLOBAL_STATE = {
   previewCourseCount: 60,
   workbenchMode: "classic2d",
   projectGeneration: 0,
-  pbrView: { scale: 1, pan: { x: 0, y: 0 }, flipped: false, visibleYarnId: null },
   fabricTextureView: { face: "technicalFace", tileCount: 8, exportRepeat: [1, 1] },
 
   simScale: 1,
   simPan: { x: 0, y: 0 },
   simPreviewScale: null,
   simPreviewPan: null,
-  texturePerformanceMode: TEXTURE_PERFORMANCE_MODES.AUTO,
-  texturePreviewInteractionActive: false,
   machineGauge: DEFAULT_MACHINE_GAUGE,
   knittabilitySettings: normalizeKnittabilitySettings(),
   // Derived from the current machine preview; excluded from project persistence.
@@ -40,16 +36,13 @@ let GLOBAL_STATE = {
   yarnLibraryError: null,
   pendingYarnId: null,
 
-  reverseScroll: false,
   flipped: false,
 
   // Various UI pane states
   showSettings: false,
   showDownload: false,
   projectExporting: false,
-  debug: false,
 
-  heldKeys: new Set(), // Keys that are currently held down
 };
 
 function loadWorkspace(workspace) {

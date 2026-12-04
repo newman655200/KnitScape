@@ -94,16 +94,17 @@ try {
   state.StateMonitor.register([runtime.runSimulation()]);
   const initialCam = structuredClone(current().singleJerseyCamProgram);
   const initialArrangement = [...current().needleArrangement];
-  let groups = 0;
+  let groups = 0, workbenchRadioCount;
   function group(name, run) { run(); groups++; console.log(`PASS ${name}`); }
 
   group("(a) toolbar labels, compact content and selected workbench/subpage radios", () => {
     for (const compact of [false, true]) {
       const bar = rendered(taskbarModule.taskbar({ compact }));
-      const actions = bar.controls.filter(item => item.attrs['data-code-guide-key']?.startsWith('taskbar.'));
+      const labels = ['new', 'import', 'export', 'settings', 'fullscreen'].map(key => translations.translations['zh-CN'][`taskbar.${key}`]);
+      const actions = bar.controls.filter(item => item.tag === 'button' && labels.includes(item.attrs['aria-label']));
       assert.equal(actions.length, 5);
-      for (const action of actions) {
-        const expected = translations.translations['zh-CN'][action.attrs['data-code-guide-key']];
+      for (const [index, action] of actions.entries()) {
+        const expected = labels[index];
         assert.equal(action.attrs['aria-label'], expected); assert.equal(action.attrs.title, expected);
         assert.equal(action.text, compact ? '' : expected);
       }
@@ -114,8 +115,8 @@ try {
     radios().find(item => item.text === '纱线库').fire('click');
     assert.equal(current().workspaceMode, 'yarns'); assert.equal(current().singleJerseyCamProgram, machine);
     assert.deepEqual(radios().filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text), ['Classic 2D', '纱线库']);
-    radios().find(item => item.text === 'PBR + 2.5D').fire('click');
-    assert.equal(current().workbenchMode, 'pbr25d'); assert.equal(radios().length, 3);
+    radios().find(item => item.text === translations.translations['zh-CN']['workspace.fabricTexture']).fire('click');
+    assert.equal(current().workbenchMode, 'fabricTexture'); workbenchRadioCount = radios().length;
     state.dispatch({ workbenchMode: 'classic2d', workspaceMode: 'machine' });
   });
   const defaultSettings = structuredClone(current().knittabilitySettings);
@@ -200,29 +201,18 @@ try {
     camActions.resizeSingleJerseyCamProgram(4, 9);
     assert.deepEqual(feedView.getSelectedFeedIndices(), [], "structure revision clears selection");
   });
-  group("(e) enabled demo closes on New, import, empty arrangement and null Cam", () => {
-    for (const reset of [() => importers.newPattern(), () => importers.loadJSON(sop.project),
-      () => state.dispatch({ needleArrangement: [] }), () => state.dispatch({ singleJerseyCamProgram: null })]) {
-      importers.loadJSON(sop.project); flush();
-      const menu = rendered(runtime.simulationView()).find("operation-demo-toggle");
-      assert.equal(Object.hasOwn(menu.attrs, "disabled"), false);
-      let swallowed = 0;
-      rendered(runtime.simulationView()).find("structure-line-trial-toggle").fire("keydown", {
-        event: { key: "ArrowUp", code: "ArrowUp", stopPropagation() { swallowed++; } } });
-      assert.equal(swallowed, 0, "ordinary keys reach the menu navigation handler");
-      menu.fire("click");
-      assert.equal(rendered(runtime.simulationView()).find("operation-demo-toggle").attrs["aria-checked"], "true");
-      reset();
-      assert.equal(rendered(runtime.simulationView()).find("operation-demo-toggle").attrs["aria-checked"], "false");
-      flush();
-    }
+  group("(e) ordinary menu navigation and New empty state", () => {
+    importers.loadJSON(sop.project); flush();
+    let swallowed = 0;
+    rendered(runtime.simulationView()).find("structure-line-trial-toggle").fire("keydown", {
+      event: { key: "ArrowUp", code: "ArrowUp", stopPropagation() { swallowed++; } } });
+    assert.equal(swallowed, 0, "ordinary keys reach the menu navigation handler");
     importers.newPattern(); flush();
     assert.equal(panel.getKnittabilityResult(), null);
     assert.match(rendered(panel.knittabilityPanel()).markup, /未检查/);
     assert.match(rendered(camView.singleJerseyCamProgramEditor()).markup, /还没有三角/);
     const empty = rendered(runtime.simulationView());
     assert.match(empty.markup, /class="simulation-empty-state"/);
-    assert.ok(Object.hasOwn(empty.find("operation-demo-toggle").attrs, "disabled"));
   });
   group("(f) settings inputs save valid integers, clear to null and reject invalid drafts", () => {
     settingsView.openKnittabilitySettings();
@@ -295,8 +285,7 @@ try {
   });
   const libraryView = await server.ssrLoadModule('/src/views/yarnLibrary.js');
   const domainLibrary = await server.ssrLoadModule('/src/domain/yarnLibrary.js');
-  const pbrView = await server.ssrLoadModule('/src/views/pbrWorkbench.js');
-  group("(g) library owns material editing, assignment and protected deletion; PBR links to its selected yarn", () => {
+  group("(g) library owns material editing, assignment and protected deletion", () => {
     const sameAsset = (left, right) => String(left) === String(right);
     importers.loadJSON(sop.project); flush();
     const usedId = current().singleJerseyCamProgram.feeds[0].yarns[0].yarnId;
@@ -316,22 +305,6 @@ try {
     assert.equal(current().workspaceMode, 'machine');
     assert.equal(current().singleJerseyCamProgram, camBeforeAssignment, 'choosing assignment does not yet change any feed');
     assert.match(rendered(feedView.feedYarnTable()).markup, /正在分配/);
-    state.dispatch({ workbenchMode: 'pbr25d', pbrView: { ...current().pbrView, visibleYarnId: String(used.id) } });
-    const pbr = rendered(pbrView.pbrWorkbench());
-    assert.doesNotMatch(pbr.markup, /pbr-material-editor|yarn-library-color|yarn-library-pbr-files|纯色 \/ 回退颜色/);
-    assert.match(pbr.markup, /pbr-length-summary/);
-    assert.match(pbr.markup, /data-code-guide-key="yarn.performance"/);
-    pbr.find('pbr-go-to-yarn-library').fire('click');
-    assert.equal(current().workbenchMode, 'classic2d');
-    assert.equal(current().workspaceMode, 'yarns');
-    assert.equal(library().find('yarn-library-name').attrs.value, used.name);
-    for (const visibleYarnId of [null, 'missing-yarn']) {
-      state.dispatch({ workbenchMode: 'pbr25d', pbrView: { ...current().pbrView, visibleYarnId } });
-      rendered(pbrView.pbrWorkbench()).find('pbr-go-to-yarn-library').fire('click');
-      const { queryYarnLibrary } = domainLibrary;
-      assert.equal(library().find('yarn-library-name').attrs.value,
-        queryYarnLibrary(current().yarnLibrary, current().yarnLibraryQuery)[0].name, 'all/invalid PBR filter defaults to the first library row');
-    }
     libraryView.openYarnLibraryForAsset(usedId);
     assert.match(library().markup, /第 1–8 路 · 纱线 1/);
     library().find('yarn-library-pbr-repeat').fire('change', { value: '12.5' });
@@ -414,5 +387,7 @@ try {
     assert.ok(blocks.some(block => /\[data-ui="ios"\]#site\.ios-classic-site\s*\{[^}]*overflow-y:\s*auto/.test(block)),
       "stacked overflow-y:auto has the specified ID-level specificity inside the media query");
   });
+  // Check the approved deletion-only count after all retained behavior groups.
+  assert.equal(workbenchRadioCount, 2);
   console.log(`classic2d-ios-ui: ${groups}/${groups} groups passed; (a)-(j), real SOP, issue positioning and actual UI handlers.`);
 } finally { runtime?.stopSimulation(); registry?.clear(); await server.close(); delete globalThis.window; delete globalThis.document; }

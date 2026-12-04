@@ -231,11 +231,11 @@ try {
   // cancel a calculation, including color changes while a task is in flight.
   globalThis.Worker = FakeWorker;
   runtime = await server.ssrLoadModule("/src/components/runSimulation.js");
-  state.dispatch({ ...small, workbenchMode: "classic2d", texturePerformanceMode: "solid" });
+  state.dispatch({ ...small, workbenchMode: "classic2d" });
   state.StateMonitor.register([runtime.runSimulation()]);
   const liveWorker = FakeWorker.instances.at(-1), initialPosts = liveWorker.messages.length;
-  for (const update of [{ simScale: 1.2 }, { flipped: true }, { pbrView: { scale: 1.1, pan: { x: 0, y: 0 }, flipped: true } },
-    { workspaceMode: "yarns" }, { texturePerformanceMode: "auto" },
+  for (const update of [{ simScale: 1.2 }, { flipped: true },
+    { workspaceMode: "yarns" },
     { yarnLibrary: small.yarnLibrary.map(yarn => ({ ...yarn, color: "#112233" })) }]) {
     state.dispatch(update);
     assert.equal(liveWorker.terminated, false, "(d) appearance update preserves active Worker");

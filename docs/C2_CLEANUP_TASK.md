@@ -83,3 +83,26 @@
 - 检查及辅助脚本79条（55个npm聚合+24个npm外/浏览器/helper）；建议npm整项退役3、保留并调整30（28直接、2间接helper）、原样保留22，55→52待批准。PBR lifecycle中共享映射及扫描加载断言先迁移，VRange三个加载入口一起迁移，任何保留数值/容差/计数/顺序/错误类型不放宽。
 - 38个逻辑i18n键四语152条、74条完整CSS规则及1个混合选择器列入拟删；7项未决U1–U7批准前保留。Classic像素、T1的82项哈希、结构字节和交互验收只列方案。
 - 本轮仅文档；没有运行validate、build或浏览器回放，没有更新ui-preview。外部证据：`C:/Users/liuchen/Documents/KnitScape/archives/c2-cleanup-2026-12-03/C2-0/`。一个docs提交推送main后停止，等待架构师审查，不执行C2-1/C2-2。
+
+
+### 架构师审查（2026-12-04，C2-0 @ d01d0ef）
+
+1. 核对：从 `5770450` 只有一个 `docs` 提交，只改 4 份文档，src、scripts、package.json 未动。原文 A 逐字追加在 BL-0 执行记录末尾，原文 B 逐字在 C2 任务书（开头多一个空行，无妨）：云端用仓库里的两段加上附件指令头重建附件，SHA-256 等于 `7c7bff55…de2f`、106 行。
+2. 云端独立复核（d01d0ef）：
+   - `validate:*` 55 项。`findYarnTextureVRange` 的三处加载入口（`fabricTextureWorkbench.js:204/295`、`scripts/lib/fabric-texture-material-input.mjs:30`）与报告一致。
+   - 导入图可达性（从 `src/index.js` 与两个 Worker 入口出发，含动态 import 与 `new URL`）：删掉报告列出的 18 个整删模块后，新变为不可达的只有 `src/codeGuide/` 的两个 JSON（本来就删），没有遗漏的整文件。结构几何与结构贴图模块在基准就只由命令行到达，与 C2 无关。
+   - i18n：只被删除文件字面引用的键 32 个，加上保留文件里被删行用到的 6 个（`workspace.pbr25d`、`settings.invertScroll/debug/development`、`operationDemo.title/outsideCanvas`），共 38 个，与报告一致。`ios-switch` 只有设置里两个开关用；`pbr.*` 三个键只在 `pbrWorkbench.js`；旧求解反馈模板 `yarnLengthSolverFeedback()` 只在 `pbrWorkbench.js:69`。
+3. 发现的问题：
+   - **漏项**：`validate:needle-arrangement` 标为“不受影响”，实际会失败。226–230 行断言 `runSimulation.js` 里 `GLOBAL_STATE.needleArrangement` 恰好出现 1 次（就是演示模板参数 `runSimulation.js:120`，C2-1 删除）；231–234 行直接读 `src/views/machineOperationDemo.js`。另外 `needleArrangementOverlay.js:59` 的 `getNeedleTypeAtPosition` 唯一应用使用者是 `machineOperationDemo.js`，属于函数级孤儿，报告没有列出。更正后：不受影响 21 项，受影响 34 项；55 → 52 不变。
+   - **保留附录有 28 行“依据”是复制粘贴的同一句**（“getYarnLengthFeedbackRows 仍被 feedYarnTable/yarnLengthDetailsSheet 使用……”），出现在 `Bimp.js`、`utils.js`、`iosIcons.js`、`needleArrangementOverlay.js` 等无关文件上，这些行的理由不可信。按导入图复核，这 28 个文件整文件保留的结论正确；函数级问题就是上面那一处。不返工，C2-1 加函数级孤儿扫描（原文 B §1.6）。
+4. 结论：**通过**。清点范围、VRange 第三入口、两处检查迁移前置、状态与项目格式结论均采纳；按上面的更正执行。
+5. 未决裁定：
+   - **U1 删除**：`run-fabric-form-plain-jersey.mjs`、npm 外的 `validate-fabric-form-plain-jersey.mjs`、专属 lib `fabricFormAcceptanceChecks.mjs`、`fabricFormPlots.mjs`、`fabricFormReport.mjs`。它是 T1 早期研究入口，T1 由 `validate:fabric-form-*`、golden 与 82 项哈希覆盖；研究结论文档不动。
+   - **U2 删除**三个独立 CLI：`fabric-texture-review.mjs`、`fabric-texture-part0-review.mjs`、`fabric-texture-workbench-trial.mjs`。它们是 T6a-2 / T6a-3 一次性审查与试验脚本，产物已归档，没有命令和导入者。
+   - **U3 删除** `yarnScanTexture.js:439–462 createTintedTextureCanvas` 及 two-ply 检查里只测它的块；扫描处理、规范化、导入不动。
+   - **U4 删除**旧模板 `yarnLengthSolverFeedback()`（37–77）与私有 `failureMessage`，四语删 5 键（`yarnSolver.title`、`yarnSolver.preview.*` 四个，共 20 条），`styles.css:537–557` 五条规则；`getYarnLengthFeedbackRows` 保留。`validate-yarn-length-failure-integration.mjs:174/186/196` 的三条文案断言改为对 `yarnLengthDetailsSheet` 渲染结果断言，期望子串逐字不变；对不上就停下。三角座页纱线表的 `data-preview-validity` 状态标记保留，用户仍能看到预览有效性。
+   - **U5**：用户 2026-12-04 决定**保留结构线试验**（开发模式）。“更多”菜单没有项时（正式构建）隐藏按钮；开发模式只剩结构线试验一项。
+   - **U6 不纳入 C2**：`base.css` 的 `.form-control` 系列和 `.range-value` 留给以后的样式任务。
+   - **U7 采纳**：面料纹理页按“保持现有行为”验收，不新增画布手势。
+6. 检查方案采纳 55 → 52（不合并），见原文 B §2。
+

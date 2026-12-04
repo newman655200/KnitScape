@@ -120,6 +120,31 @@ try {
   // PBR belongs to the Yarn Asset; runtime maps contain metadata and binary references.
   assert.equal(typeof actions.importYarnPbr, "function", "Yarn PBR group import must exist.");
   const scan = await server.ssrLoadModule("/src/yarnTexture/yarnScanTexture.js");
+  // Migrated verbatim from pbr-preview-lifecycle: optional abort support does
+  // not change scan-import callers that omit a signal. Isolate its Image fixture.
+  {
+    const previousImage = globalThis.Image;
+    const counters = { decodes: 0, aborts: 0 };
+    let blockDecode = false;
+    const pendingImages = [];
+    globalThis.Image = class {
+      naturalWidth = 8; naturalHeight = 8;
+      set src(value) {
+        counters.decodes++; this.source = value;
+        if (blockDecode) pendingImages.push(this);
+        else queueMicrotask(() => this.onload?.());
+      }
+      removeAttribute(name) { assert.equal(name, "src"); counters.aborts++; this.source = ""; }
+    };
+    try {
+      // Optional abort support never changes asset-import callers that omit it.
+      const importImage = await scan.loadImageFromDataUrl("data:image/png;base64,fixture");
+      assert.ok(importImage instanceof Image);
+    } finally {
+      if (previousImage === undefined) delete globalThis.Image;
+      else globalThis.Image = previousImage;
+    }
+  }
   const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
   const pixelBytes = Buffer.from(pixel.split(",")[1], "base64");
   const file = name => new File([pixelBytes], name, { type: "image/png" });

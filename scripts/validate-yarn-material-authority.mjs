@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
+import { observeYarnSimulation } from './lib/yarn-simulation-observation.mjs';
 
 // Browser drawing surfaces are doubles; domain, actions, solver, geometry and
 // renderer execute production code. Browser E2E is recorded separately.
@@ -11,15 +12,10 @@ globalThis.window = { location: { search: '' },
   setTimeout(fn) { timers.set(++timer, fn); return timer; },
   clearTimeout(id) { timers.delete(id); } };
 const flush = () => { const jobs = [...timers.values()]; timers.clear(); jobs.forEach(fn => fn()); };
-const observation = globalThis.__materialAudit = { draws: [], jobs: [], solves: 0, shaders: [] };
+const observation = globalThis.__materialAudit = { draws: [], solves: 0 };
 const server = await createServer({ appType: 'custom', logLevel: 'silent', server: { middlewareMode: true },
   plugins: [{ name: 'material-observers', enforce: 'pre', transform(source, id) {
     const file = id.replaceAll('\\', '/');
-    if (file.endsWith('/src/simulation/yarnUvWebglRenderer.js')) return source.replace(
-      'drawStrip(strip, material = {}) {', 'drawStrip(strip, material = {}) { globalThis.__materialAudit.draws.push({ strip, material });');
-    if (file.endsWith('/src/simulation/yarnTextureBrush.js')) return source.replace(
-      'export function prepareYarnTextureImages(', 'function observedPrepare(') +
-      '\nexport function prepareYarnTextureImages(...args) { const job=observedPrepare(...args); globalThis.__materialAudit.jobs.push(job); return job; }';
     if (file.endsWith('/src/simulation/yarnLengthSolver.js')) return source.replace(
       'export function solveFeedYarnLengths(', 'function observedSolve(') +
       '\nexport function solveFeedYarnLengths(...args) { globalThis.__materialAudit.solves++; return observedSolve(...args); }';
@@ -32,11 +28,7 @@ function canvas() {
   const c = { width: 320, height: 240, style: {}, toDataURL: () => 'data:image/png;base64,' + pixel.toString('base64'),
     getContext(type) {
       if (type === '2d') return context;
-      return c.gl ??= new Proxy({ canvas: c, createShader: () => ({}), createProgram: () => ({}),
-        shaderSource(_, source) { observation.shaders.push(source); },
-        createTexture: () => ({}), createBuffer: () => ({}), getShaderParameter: () => true,
-        getProgramParameter: () => true, getAttribLocation: () => 0, getUniformLocation: (_, name) => name },
-      { get(t, key) { return key in t ? t[key] : /^[A-Z_0-9]+$/.test(key) ? 1 : () => {}; } });
+      return null;
     } };
   return c;
 }
@@ -50,9 +42,9 @@ globalThis.document = { createTreeWalker: () => ({}), createElement: canvas,
     } } : { hidden: true, textContent: '' }); } };
 
 try {
-  const [library, brush, texture, { yarnAssetRegistry }, { simulate }, { Bimp }, state, actions, runner, codec, exporters, importers] = await Promise.all([
-    '/src/domain/yarnLibrary.js', '/src/simulation/yarnTextureBrush.js', '/src/yarnTexture/yarnScanTexture.js',
-    '/src/yarnTexture/yarnAssetRegistry.js', '/src/simulation/yarnSimulation.js', '/src/lib/Bimp.js',
+  const [library, materialDomain, texture, { yarnAssetRegistry }, { createClassic2dRenderer }, { Bimp }, state, actions, runner, codec, exporters, importers] = await Promise.all([
+    '/src/domain/yarnLibrary.js', '/src/domain/yarnMaterial.js', '/src/yarnTexture/yarnScanTexture.js',
+    '/src/yarnTexture/yarnAssetRegistry.js', '/src/simulation/classic2dRenderer.js', '/src/lib/Bimp.js',
     '/src/state.js', '/src/actions/yarnLibrary.js', '/src/components/runSimulation.js',
     '/src/actions/projectPackage.js', '/src/actions/exporters.js', '/src/actions/importers.js',
   ].map(path => server.ssrLoadModule(path)));
@@ -67,7 +59,7 @@ try {
   const A = asset('A', '#0000ff', 0.20, 42), B = asset('B', '#ff8800', 0.32, 65);
   const legacy = { color: '#ff0000', diameter: 0.40, enabled: true, lengthScaleY: 1, texture: null };
   const feed = (...ids) => ({ yarns: ids.map(yarnId => ({ yarnId, yarnLengthCmPer100Needles: 23, tensionCN: null, placement: 'parallel' })) });
-  const plies = brush.resolveFeedYarnPlies([feed('A'), feed('B'), feed('A', 'B')], [A, B], legacy);
+  const plies = materialDomain.resolveFeedYarnPlies([feed('A'), feed('B'), feed('A', 'B')], [A, B], legacy);
   assert.equal(plies.get(0)[0].color, A.color, 'CASE A: Asset color must override red Legacy');
   assert.equal(plies.get(0)[0].diameter, .20);
   assert.equal(plies.get(1)[0].color, B.color, 'CASE B');
@@ -99,7 +91,7 @@ try {
     const primary = { ...legacy, diameter };
     assert.equal(resolveYarnMaterial({ yarnAsset: old, legacyContext: primary }).diameter, diameter);
     assert.equal(resolveYarnMaterial({ yarnAsset: A, legacyContext: primary }).diameter, A.diameter);
-    const pair = brush.resolveFeedYarnPlies([feed('A', 'old')], [A, old], primary).get(0);
+    const pair = materialDomain.resolveFeedYarnPlies([feed('A', 'old')], [A, old], primary).get(0);
     assert.deepEqual(pair.map(ply => ply.diameter), [A.diameter, diameter],
       'Current compatibility: second missing Asset diameter uses primary, not first Asset or companion');
     assert.equal(pair[1], primary, 'Preserve historical no-field adapter identity');
@@ -138,11 +130,15 @@ try {
   const chart = Bimp.empty(4, 8, 0), sequence = Bimp.empty(1, 8, 0);
   async function render(feeds, assets = [A, B], second = false, primary = legacy) {
     observation.draws.length = 0;
-    const result = simulate(chart, sequence, [legacy.color], 1,
+    const result = await observeYarnSimulation(server, [chart, sequence, [legacy.color], 1,
       [primary, { ...legacy, diameter: .14, color: '#00ff00', enabled: second }],
-      { machineGauge: 32, feeds, yarnLibrary: assets, texturePerformanceMode: 'quality' });
-    await Promise.all(observation.jobs.splice(0));
-    result.stopSim();
+      { machineGauge: 32, feeds, yarnLibrary: assets }]);
+    observation.draws.push(...result.renderItems.items);
+    const renderer = createClassic2dRenderer().mount({
+      backCanvas: canvases.get('back'), midCanvas: canvases.get('mid'), frontCanvas: canvases.get('front'),
+    });
+    await renderer.update({ ...result, stitchWidth: result.snapshot.stitchWidth });
+    renderer.dispose();
     return result;
   }
   const separate = await render([feed('A'), feed('B')]);
@@ -151,19 +147,14 @@ try {
   assert.ok(observation.draws.some(d => d.material.color === B.color && d.material.diameter === .32));
   const mixed = await render([feed('A', 'B')]);
   assert.equal(mixed.previewValidity, 'VALIDATED');
-  const frame = observation.draws.slice(-observation.draws.length / 2);
+  const frame = observation.draws;
   for (const item of [A, B]) {
     const draws = frame.filter(d => d.material.color === item.color);
     assert.ok(draws.length);
     assert.ok(draws.every(d => d.material.diameter === item.diameter));
-    const width = d => Math.hypot(d.strip.positions[0] - d.strip.positions[2], d.strip.positions[1] - d.strip.positions[3]);
-    assert.ok(width(draws[0]) > 0);
   }
   assert.notDeepEqual([...mixed.yarnLengthSolverResults[0].solvedPathByLink], [...mixed.yarnLengthSolverResults[1].solvedPathByLink],
     'different diameters must affect centerline geometry, not only ribbon width');
-  const aWidth = frame.find(d => d.material.color === A.color), bWidth = frame.find(d => d.material.color === B.color);
-  const width = d => Math.hypot(d.strip.positions[0] - d.strip.positions[2], d.strip.positions[1] - d.strip.positions[3]);
-  assert.ok(Math.abs(width(aWidth) / width(bWidth) - .20 / .32) < 1e-5);
   const noSecondCount = observation.draws.length;
   await render([feed('A', 'B')], [A, B], true);
   assert.equal(observation.draws.length, noSecondCount, 'Legacy toggle cannot add/disable explicit assignment slots');
@@ -201,11 +192,10 @@ try {
     assert.ok(Number.isFinite(result.solvedLengthCmPer100Needles) && result.solvedLengthCmPer100Needles > 0);
     for (const data of result.solvedPathByLink.values()) assert.doesNotMatch(data, /NaN|Infinity/);
   }
-  assert.ok(observation.shaders.some(s => /texture2D\(u_metallicMap, sampleUv\)/.test(s)), 'Metallic must use the shared texture coordinates');
+
 
   state.dispatch({ previewNeedleCount: 4, previewCourseCount: 8, machineGauge: 32,
-    yarnLibrary: [A, B], needleArrangement: [1], singleJerseyCamProgram: { tracks: [['K']], feeds: [feed('A')] },
-    texturePerformanceMode: 'solid' });
+    yarnLibrary: [A, B], needleArrangement: [1], singleJerseyCamProgram: { tracks: [['K']], feeds: [feed('A')] } });
   state.StateMonitor.register([runner.runSimulation()]);
   assert.equal(state.GLOBAL_STATE.previewValidity, 'VALIDATED');
   const revision = state.GLOBAL_STATE.feedYarnStructureRevision;
@@ -235,21 +225,21 @@ try {
   assert.equal(restored.color, B.color, 'CASE H'); assert.equal(restored.diameter, B.diameter);
   assert.ok(restored.pbr.metallic.assetRef);
   assert.equal(restored.pbr.physicalRepeatLengthMm, 65);
-  const restoredPly = brush.resolveFeedYarnPlies(state.GLOBAL_STATE.singleJerseyCamProgram.feeds, state.GLOBAL_STATE.yarnLibrary, legacy).get(0)[0];
+  const restoredPly = materialDomain.resolveFeedYarnPlies(state.GLOBAL_STATE.singleJerseyCamProgram.feeds, state.GLOBAL_STATE.yarnLibrary, legacy).get(0)[0];
   assert.equal(restoredPly.color, B.color); assert.equal(restoredPly.diameter, B.diameter);
   const beforePbr = state.GLOBAL_STATE.yarnLengthSolverResults;
   await actions.importYarnPbr('B', [new File([pixel], 'Albedo.png', { type: 'image/png' })]);
   assert.equal(state.GLOBAL_STATE.yarnLengthSolverResults, beforePbr,
     'real PBR import action also writes yarnLibraryError; this UI field must not invalidate length');
   flush();
-  const fixedFallback = brush.resolveFeedYarnPlies([feed('old')], [old], FIXED_PREVIEW_YARN_PLIES[0]).get(0)[0];
+  const fixedFallback = materialDomain.resolveFeedYarnPlies([feed('old')], [old], FIXED_PREVIEW_YARN_PLIES[0]).get(0)[0];
   assert.equal(fixedFallback.color, FIXED_PREVIEW_YARN_PALETTE[0]);
   assert.equal(fixedFallback.diameter, .24);
   assert.equal(fixedFallback.lengthScaleY, 1);
   const oldNormalized = library.normalizeYarnLibrary([old]);
   assert.equal(Object.hasOwn(oldNormalized[0], 'color'), false, 'CASE I absence survives normalize');
   assert.equal(Object.hasOwn(oldNormalized[0], 'diameter'), false);
-  assert.equal(brush.resolveFeedYarnPlies([feed('old')], oldNormalized, legacy).get(0)[0].color, legacy.color);
+  assert.equal(materialDomain.resolveFeedYarnPlies([feed('old')], oldNormalized, legacy).get(0)[0].color, legacy.color);
   runner.stopSimulation(); timers.clear();
   console.log('PASS: material authority CASE A–I and diameter contract; explicit/fallback provenance, units, invalid inputs, primary/second-yarn geometry, cache reuse/invalidation and package exclusion.');
 } finally { await server.close(); delete globalThis.__materialAudit; }

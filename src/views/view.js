@@ -5,18 +5,15 @@ import { GLOBAL_STATE } from "../state";
 import { taskbar, newProjectDialog } from "./taskbar";
 import { downloadModal } from "./downloadModal";
 import { settingsModal } from "./settingsModal";
-import { debugPane } from "./debugPane";
 import { needleArrangementBar, machinePreviewSettings } from "./needleArrangementBar";
 import { singleJerseyCamProgramEditor } from "./singleJerseyCamProgramEditor";
 import { feedYarnTable } from "./feedYarnTable.js";
 import { knittabilityPanel } from "./knittabilityPanel.js";
 import { knittabilitySettingsSheet } from "./knittabilitySettingsSheet.js";
 import { yarnLibraryWorkspace } from "./yarnLibrary.js";
-import { pbrWorkbench } from "./pbrWorkbench.js";
 import { fabricTextureWorkbench } from "./fabricTextureWorkbench.js";
 import { simulationView, getCurrentSimulationSnapshots } from "../components/runSimulation";
 import { syncDocumentLanguage, t } from "../i18n";
-import { codeGuideOverlay } from "../codeGuide/codeGuideOverlay";
 
 export function view() {
   syncDocumentLanguage(GLOBAL_STATE.language);
@@ -30,7 +27,7 @@ export function view() {
     ${when(GLOBAL_STATE.showDownload, downloadModal)}
     ${settingsModal()} ${newProjectDialog()} ${knittabilitySettingsSheet()} ${taskbar()}
 
-    <div id="site" data-ui=${classicMachine || classicLibrary ? "ios" : nothing} class="${classicMachine ? "ios-classic-site" : classicLibrary ? "ios-library-site" : ""} ${GLOBAL_STATE.workspaceMode === "yarns" ? "yarn-library-active" : ""} ${GLOBAL_STATE.workbenchMode === "pbr25d" ? "pbr-workbench-active" : ""} ${GLOBAL_STATE.workbenchMode === "fabricTexture" ? "fabric-texture-active" : ""}">
+    <div id="site" data-ui=${classicMachine || classicLibrary ? "ios" : nothing} class="${classicMachine ? "ios-classic-site" : classicLibrary ? "ios-library-site" : ""} ${GLOBAL_STATE.workspaceMode === "yarns" ? "yarn-library-active" : ""} ${GLOBAL_STATE.workbenchMode === "fabricTexture" ? "fabric-texture-active" : ""}">
       <div id="chart-pane" data-ui="ios">
         <div id="chart-layout">
           <main id="chart-workspace">
@@ -55,10 +52,7 @@ export function view() {
         aria-hidden=${GLOBAL_STATE.workspaceMode !== "yarns"}>
         ${yarnLibraryWorkspace()}
       </main>
-      ${pbrWorkbench()}
       ${fabricTextureWorkbench()}
     </div>
-    ${when(GLOBAL_STATE.debug, debugPane)}
-    ${codeGuideOverlay()}
   `;
 }

@@ -27,7 +27,7 @@ export async function findTextureVRange(base) {
     }
     const server = await createServer({ appType: "custom", logLevel: "silent", server: { middlewareMode: true } });
     try {
-      const { findYarnTextureVRange } = await server.ssrLoadModule("/src/simulation/yarnUvWebglRenderer.js");
+      const { findYarnTextureVRange } = await server.ssrLoadModule("/src/yarnTexture/yarnTextureVRange.js");
       return findYarnTextureVRange({ width: base.width, height: base.height, data });
     } finally { await server.close(); }
 }

@@ -1,4 +1,4 @@
-import { GLOBAL_STATE, dispatch } from "../state";
+import { dispatch } from "../state";
 
 const ctrlShortcuts = {
   s: () => dispatch({ showDownload: true }),
@@ -11,10 +11,6 @@ const hotkeys = {
       showSettings: false,
       showDownload: false,
     }),
-  d: () =>
-    dispatch({
-      debug: !GLOBAL_STATE.debug,
-    }),
 };
 
 export function addKeypressListeners() {
@@ -23,14 +19,6 @@ export function addKeypressListeners() {
       e.preventDefault();
       ctrlShortcuts[e.key.toLowerCase()]();
     } else if (e.key in hotkeys) hotkeys[e.key]();
-    const newHeldKeys = new Set(GLOBAL_STATE.heldKeys);
-    newHeldKeys.add(e.key);
-    dispatch({ heldKeys: newHeldKeys });
   });
 
-  window.addEventListener("keyup", (e) => {
-    const newHeldKeys = new Set(GLOBAL_STATE.heldKeys);
-    newHeldKeys.delete(e.key);
-    dispatch({ heldKeys: newHeldKeys });
-  });
 }

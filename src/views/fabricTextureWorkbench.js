@@ -201,7 +201,7 @@ async function loadMaterial(c, changed = false) {
         if (key !== "height") material[key] = await decodeMap(c, pbr[key], registry, signal);
       }
       if (material.baseColor?.channels === 4) {
-        const { findYarnTextureVRange } = await import("../simulation/yarnUvWebglRenderer.js");
+        const { findYarnTextureVRange } = await import("../yarnTexture/yarnTextureVRange.js");
         material.vRange = findYarnTextureVRange(material.baseColor);
       }
     }
@@ -292,7 +292,7 @@ async function buildYarn(c, sequence) {
   const started = performance.now();
   const strip = await runWorker(c, sequence, "yarn", { params: c.result.params, ...settings, prefix: "fabric" });
   if (!latest(c, sequence)) return null;
-  const { findYarnTextureVRange } = await import("../simulation/yarnUvWebglRenderer.js");
+  const { findYarnTextureVRange } = await import("../yarnTexture/yarnTextureVRange.js");
   if (!latest(c, sequence)) return null;
   const range = findYarnTextureVRange(strip.maps.baseColor), usesFullImage = range[0] === 0 && range[1] === 1;
   strip.metadata.preview = { vRange: range, usesFullImage,

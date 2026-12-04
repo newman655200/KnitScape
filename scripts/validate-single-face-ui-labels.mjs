@@ -25,8 +25,8 @@ function expectSourceKey(source, key, description) {
 
 const sourceFiles = [
   "src/views/taskbar.js", "src/views/settingsModal.js", "src/views/needleArrangementBar.js",
-  "src/views/texturePerformanceControls.js", "src/views/singleJerseyCamProgramEditor.js",
-  "src/views/debugPane.js", "src/views/downloadModal.js", "src/views/view.js",
+  "src/views/singleJerseyCamProgramEditor.js",
+  "src/views/downloadModal.js", "src/views/view.js",
   "src/components/runSimulation.js",
 ];
 
@@ -59,14 +59,6 @@ for (const [key, label] of [
   expectTranslation(label, key);
 }
 
-const performanceControls = read("src/views/texturePerformanceControls.js");
-for (const [key, label] of [
-  ["texturePerformance.label", "预览性能"], ["texturePerformance.auto", "自动"],
-  ["texturePerformance.quality", "质量"], ["texturePerformance.solid", "纯色"],
-]) {
-  expectSourceKey(performanceControls, key, "PBR preview performance UI");
-  expectTranslation(label, key);
-}
 const camEditor = read("src/views/singleJerseyCamProgramEditor.js");
 if (!/<img src=\$\{OPERATION_ICON_URLS\[operation\]\}/.test(camEditor)) failures.push("machine K/T/M controls must use image icons.");
 for (const [key, label] of [["camProgram.knit", "成圈（下）"], ["camProgram.tuck", "半针"], ["camProgram.miss", "平针"]]) {

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createServer } from "vite";
+import { observeYarnSimulation } from "./lib/yarn-simulation-observation.mjs";
 import { auditFinalYarnLength } from "./fixtures/independent-auditor.mjs";
 
 const sourceFile = "scripts/fixtures/SOP-001-N6W6040-main-yarn-with-cam.knitscape";
@@ -18,13 +19,11 @@ const canvas = { style: {} };
 globalThis.document = { createTreeWalker: () => ({}), getElementById: id =>
   ["back", "mid", "front"].includes(id) ? canvas :
     { getBoundingClientRect: () => ({ width: 640, height: 480 }) } };
-const observation = globalThis.__processContractObservation = { geometries: [], draw: null };
+const observation = globalThis.__processContractObservation = { geometries: [] };
 const server = await createServer({ configFile: false, appType: "custom", logLevel: "silent",
   server: { middlewareMode: true }, plugins: [{ name: "process-contract-observer", enforce: "pre",
     transform(source, id) {
       const file = id.replaceAll("\\", "/");
-      if (file.endsWith("/src/simulation/drawYarnSimulation.js"))
-        return "export function drawYarnSimulation(args) { globalThis.__processContractObservation.draw = args; }";
       if (file.endsWith("/src/simulation/yarnPathGeometry.js"))
         return source.replace("export function buildYarnPathGeometry(", "function originalBuild(") +
           "\nexport function buildYarnPathGeometry(args) { const g = originalBuild(args); globalThis.__processContractObservation.geometries.push({ args, g }); return g; }";
@@ -32,8 +31,8 @@ const server = await createServer({ configFile: false, appType: "custom", logLev
   }] });
 
 try {
-  const [pkg, simulation, execution, { Bimp }, cam, input, { loadJSON }, { getProjectData }, state] = await Promise.all([
-    "/src/actions/projectPackage.js", "/src/simulation/yarnSimulation.js",
+  const [pkg, execution, { Bimp }, cam, input, { loadJSON }, { getProjectData }, state] = await Promise.all([
+    "/src/actions/projectPackage.js",
     "/src/components/singleJerseyExecutionInput.js", "/src/lib/Bimp.js",
     "/src/actions/singleJerseyCamProgram.js", "/src/domain/yarnLengthInput.js",
     "/src/actions/importers.js", "/src/actions/exporters.js", "/src/state.js",
@@ -57,19 +56,18 @@ try {
       relaxedLengthCmPer100Needles: 8, draftRatio: 3, tensionCN: 4, placement: "parallel" });
   });
   fixture.singleJerseyCamProgram = cam.normalizeSingleJerseyCamProgram(fixture.singleJerseyCamProgram);
-  const diagnostics = p => {
+  const diagnostics = async p => {
     observation.geometries.length = 0;
     const pattern = execution.createSingleJerseyExecutionInput(p.singleJerseyCamProgram, p.needleArrangement, p.width, p.height);
-    const result = simulation.simulate(pattern, Array(p.height).fill(0), FIXED_PREVIEW_YARN_PALETTE, 1, FIXED_PREVIEW_YARN_PLIES,
-      { feeds: p.singleJerseyCamProgram.feeds, yarnLibrary: p.yarnLibrary, machineGauge: 32, texturePerformanceMode: "solid" });
-    result.stopSim();
+    const result = await observeYarnSimulation(server, [pattern, Array(p.height).fill(0), FIXED_PREVIEW_YARN_PALETTE, 1, FIXED_PREVIEW_YARN_PLIES,
+      { feeds: p.singleJerseyCamProgram.feeds, yarnLibrary: p.yarnLibrary, machineGauge: 32 }]);
     const base = observation.geometries.find(item => !item.args.measurementWindow);
     const points = base.args.yarnGraph.makeNice();
     const geometry = { gauge: 32, width: 30, height: 40, feedCount: 8, coordinateKind: "model", coordinateScale: 1,
       links: base.g.yarnPathLinks.map(link => ({ ...link,
         sourceNeedle: Math.floor(points[link.index].i / 2) - 1,
         targetNeedle: Math.floor(points[link.index + 1].i / 2) - 1 })),
-      strands: observation.draw.yarnStrands.map(strand => ({ paths: [...strand.modelPathByLink] })) };
+      strands: result.snapshot.yarnStrands.map(strand => ({ paths: [...strand.modelPathByLink] })) };
     return { previewValidity: result.previewValidity, rows: result.yarnLengthSolverResults.map(r => ({
       feed: r.feedIndex + 1, yarnIndex: r.yarnIndex, input: r.lengthInput,
       target: r.targetLengthCmPer100Needles, status: r.status, applied: r.appliedToSimulation,
@@ -78,8 +76,8 @@ try {
       M3: auditFinalYarnLength({ geometry, feedIndex: r.feedIndex, yarnIndex: r.yarnIndex }).normalizedCmPer100Needles,
     })) };
   };
-  const directControl = diagnostics(project);
-  const nominal = diagnostics(fixture);
+  const directControl = await diagnostics(project);
+  const nominal = await diagnostics(fixture);
   assert.equal(nominal.rows.length, 16);
   assert.equal(nominal.previewValidity, "VALIDATED");
   for (const row of nominal.rows) {
@@ -104,14 +102,14 @@ try {
     feed.yarns[1].draftRatio = [2.8, 3, 3.2, 2.4, 2, 4, 6, 8][index];
     assert.equal(input.resolveYarnLengthInput(feed.yarns[1]).effectiveTargetLengthCmPer100Needles, expectedTargets[index]);
   });
-  const perFeed = diagnostics(varying);
+  const perFeed = await diagnostics(varying);
   assert.deepEqual(perFeed.rows.filter(row => row.yarnIndex === 1).map(row => row.target), expectedTargets);
   assert.ok(perFeed.rows.every(row => row.status === "CONVERGED"));
   const old8 = structuredClone(fixture);
   old8.singleJerseyCamProgram.feeds.forEach(feed => {
     feed.yarns[1] = { yarnId: "sop001-bare-spandex", yarnLengthCmPer100Needles: 8, tensionCN: 4, placement: "parallel" };
   });
-  const oldDiagnostic = diagnostics(old8);
+  const oldDiagnostic = await diagnostics(old8);
   assert.ok(oldDiagnostic.rows.filter(row => row.yarnIndex === 1).every(row => row.status === "UNREACHABLE_TARGET"));
   for (const row of oldDiagnostic.rows) {
     const old = historical.runs.find(run => run.id === "A-old8").diagnostics
@@ -133,7 +131,7 @@ try {
   });
   loadJSON(JSON.parse(serialized), roundTrip.registry);
   assert.deepEqual(getProjectData().singleJerseyCamProgram.feeds, fixture.singleJerseyCamProgram.feeds);
-  assert.deepEqual(diagnostics(getProjectData()).rows, nominal.rows, "Reimported SOP results and metadata must match.");
+  assert.deepEqual((await diagnostics(getProjectData())).rows, nominal.rows, "Reimported SOP results and metadata must match.");
   assert.equal(sha(await fs.readFile(sourceFile)), sourceHash, "Historical fixture is immutable.");
   if (outputDirectory) {
     await fs.mkdir(outputDirectory, { recursive: true });

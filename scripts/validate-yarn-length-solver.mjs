@@ -457,7 +457,7 @@ for (const outOfRange of [null, "", 0, 0.000001, 100]) {
 }
 
 const runtimeSources = [
-  "src/simulation/drawYarnSimulation.js",
+  "src/simulation/classic2dRenderer.js",
   "src/components/runSimulation.js",
 ].map((file) => fs.readFileSync(file, "utf8"));
 for (const source of runtimeSources) {

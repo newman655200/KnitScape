@@ -56,15 +56,3 @@ export function isValidNeedleArrangement(arrangement) {
   );
 }
 
-export function getNeedleTypeAtPosition(arrangement, position) {
-  if (
-    !Array.isArray(arrangement) ||
-    arrangement.length === 0 ||
-    !Number.isInteger(position) ||
-    position < 0
-  ) {
-    return null;
-  }
-
-  return arrangement[position % arrangement.length];
-}

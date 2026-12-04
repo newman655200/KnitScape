@@ -56,8 +56,11 @@ for (const asset of ["knit.svg", "slip.svg", "tuck.svg"]) {
 for (const file of ["src/views/chartEditorToolbar.js", "src/views/leftBar.js", "src/views/repeatTools.js", "src/actions/selectedCell.js"]) {
   if (fs.existsSync(path.join(root, file))) failures.push(`${file} must be deleted.`);
 }
-for (const key of ["machine.gauge", "machine.preview-needles", "machine.preview-courses"]) {
-  if (!preview.includes(`data-code-guide-key="${key}"`)) failures.push(`machine settings are missing ${key}.`);
+if (!preview.includes('aria-label=${t("machine.gauge", language)}') || !preview.includes('.value=${String(gauge)}')) {
+  failures.push("machine settings are missing machine.gauge.");
+}
+for (const [key, id] of [["machine.preview-needles", "preview-needle-count"], ["machine.preview-courses", "preview-course-count"]]) {
+  if (!preview.includes(`id="${id}"`)) failures.push(`machine settings are missing ${key}.`);
 }
 if (!view.includes("chart-workspace") || !view.includes("machinePreviewSettings()") ||
   view.indexOf("${machinePreviewSettings()}") > view.indexOf("${needleArrangementBar()}")) {

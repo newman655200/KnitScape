@@ -436,27 +436,3 @@ export async function processYarnScanFile(file, options = {}) {
   });
 }
 
-export async function createTintedTextureCanvas(
-  dataUrl,
-  color,
-  strength = DEFAULT_YARN_SCAN_TEXTURE.textureStrength,
-  { signal } = {}
-) {
-  const image = await loadImageFromDataUrl(dataUrl, { signal });
-  if (signal?.aborted) throw signal.reason || new DOMException("Image loading aborted.", "AbortError");
-  const canvas = makeCanvas(
-    image.naturalWidth || image.width,
-    image.naturalHeight || image.height
-  );
-  const context = canvas.getContext("2d");
-
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  context.globalCompositeOperation = "source-atop";
-  context.globalAlpha = clamp01(strength, 0.75) * 0.82;
-  context.fillStyle = color;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.globalAlpha = 1;
-  context.globalCompositeOperation = "source-over";
-
-  return canvas;
-}

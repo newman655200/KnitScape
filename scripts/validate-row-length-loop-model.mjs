@@ -257,10 +257,8 @@ assert.equal(
 );
 
 const simulationSource = [
-  "src/simulation/yarnSimulation.js",
   "src/simulation/computeYarnSimulation.js",
   "src/simulation/yarnPathGeometry.js",
-  "src/simulation/drawYarnSimulation.js",
 ]
   .map((file) => fs.readFileSync(file, "utf8"))
   .join("\n");

@@ -51,7 +51,7 @@ try {
   const chart = Bimp.empty(48, 60, 0);
   const pixelsBefore = Array.from(chart.pixels);
   state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    texturePerformanceMode: "solid" });
+    });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   // dispatch replaces the top-level state; always inspect its current snapshot.
@@ -155,7 +155,8 @@ try {
     assert.ok(result.reachableRange.maxLengthCmPer100Needles < 100);
     assert.ok(result.reachableRange.minLengthCmPer100Needles > 0);
   });
-  const { getYarnLengthFeedbackRows, yarnLengthSolverFeedback } = await server.ssrLoadModule("/src/views/yarnLengthSolverFeedback.js");
+  const { getYarnLengthFeedbackRows } = await server.ssrLoadModule("/src/views/yarnLengthSolverFeedback.js");
+  const { openYarnLengthDetailsSheet, yarnLengthDetailsSheet } = await server.ssrLoadModule("/src/views/yarnLengthDetailsSheet.js");
   const rows = getYarnLengthFeedbackRows(current);
   assert.equal(rows.length, 5);
   assert.equal(rows.find(row => row.feedIndex === 0 && row.yarnIndex === 1).result.appliedToSimulation, false);
@@ -171,7 +172,8 @@ try {
     assert.equal(result.failureReason, "ERROR");
     assert.equal(result.errorMessage, "solver integration fault");
   });
-  assert.ok(templateText(yarnLengthSolverFeedback()).includes("求解失败：solver integration fault"));
+  openYarnLengthDetailsSheet(0, 0, null);
+  assert.ok(templateText(yarnLengthDetailsSheet()).includes("求解失败：solver integration fault"));
   globalThis.solverFaultForTest = null;
   actions.setSingleJerseyFeedYarnLength(0, 0, 23); flushTimers();
   assert.equal(current.previewValidity, "PARTIAL", "Solver error -> normal computation recovers");
@@ -183,7 +185,8 @@ try {
     assert.equal(result.appliedToSimulation, false);
     assert.equal(result.failureReason, "MAX_ITERATIONS");
   });
-  assert.ok(templateText(yarnLengthSolverFeedback()).includes("达到迭代上限，未在容差内收敛"));
+  openYarnLengthDetailsSheet(0, 0, null);
+  assert.ok(templateText(yarnLengthDetailsSheet()).includes("达到迭代上限，未在容差内收敛"));
   delete globalThis.solverOptionsForTest;
   globalThis.pathNotAppliedForTest = true;
   setLengths([23, 23, 23, 23]);
@@ -193,7 +196,8 @@ try {
     assert.equal(result.appliedToSimulation, false);
     assert.equal(result.failureReason, "PATH_NOT_APPLIED");
   });
-  assert.ok(templateText(yarnLengthSolverFeedback()).includes("求解路径未能应用到当前预览"));
+  openYarnLengthDetailsSheet(0, 0, null);
+  assert.ok(templateText(yarnLengthDetailsSheet()).includes("求解路径未能应用到当前预览"));
   delete globalThis.pathNotAppliedForTest;
   // Application must be re-evaluated even when the solver result cache is reused.
   const resultsBeforeZoom = current.yarnLengthSolverResults;

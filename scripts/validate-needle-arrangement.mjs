@@ -33,7 +33,6 @@ try {
     normalizeNeedleArrangementInput,
     combineNeedleArrangementInputs,
     formatNeedleArrangement,
-    getNeedleTypeAtPosition,
     isValidNeedleArrangement,
     parseNeedleArrangement,
     parseNeedleArrangementInputs,
@@ -80,16 +79,6 @@ try {
     combineNeedleArrangementInputs(["1,2,2,10,10,4", "", "", ""]),
     "1,2,2,10,10,4"
   );
-
-  const parsedArrangement = parseNeedleArrangement("122334");
-  assert.deepEqual(
-    Array.from({ length: 12 }, (_, position) =>
-      getNeedleTypeAtPosition(parsedArrangement, position)
-    ),
-    [1, 2, 2, 3, 3, 4, 1, 2, 2, 3, 3, 4]
-  );
-  assert.equal(getNeedleTypeAtPosition([], 0), null);
-  assert.equal(getNeedleTypeAtPosition(parsedArrangement, -1), null);
 
   for (const [width, height, arrangementValue] of [
     [4, 4, [1, 5]],
@@ -223,15 +212,6 @@ for (const rejectedTerm of [
     `runner, coordinator and host must not contain ${rejectedTerm}.`
   );
 }
-assert.equal(
-  (simulationSource.match(/GLOBAL_STATE\.needleArrangement/g) || []).length,
-  1,
-  "outside the coordinator, only the read-only operation display may read needleArrangement."
-);
-const operationViewSource = fs.readFileSync("src/views/machineOperationDemo.js", "utf8");
-assert.match(operationViewSource, /getNeedleTypeAtPosition/);
-assert.doesNotMatch(operationViewSource, /resolveSingleJerseyOperations|createSingleJerseySimulationInput|buildYarnPathGeometry|simulate\(/,
-  "The operation display must consume execution results, never create another execution or path authority.");
 assert.doesNotMatch(simulationSource, /sim-before-container|showDesignComparison|simulation\.compareDesign/);
 assert.match(simulationSource, /id="sim-after-container"/);
 assert.equal((simulationSource.match(/GLOBAL_STATE\.flipped \? "mirrored" : ""/g) || []).length, 1,
@@ -275,6 +255,12 @@ assert.equal(
 assert.equal(
   packageJSON.scripts["validate:needle-execution"],
   undefined
+);
+
+assert.equal(
+  (simulationSource.match(/GLOBAL_STATE\.needleArrangement/g) || []).length,
+  0,
+  "协调器之外，最终织物视图不读排针"
 );
 
 console.log(

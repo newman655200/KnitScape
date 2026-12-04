@@ -22,7 +22,7 @@ export function createYarnLengthBatchBrowserTest(tab, capture = async () => {}) 
   async function observe(name, validity) {
     let reading;
     for (let attempt = 0; attempt < 20; attempt++) {
-      await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"]`).waitFor({ state: "visible", timeoutMs: 30000 });
+      await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"][data-pending="false"]`).waitFor({ state: "visible", timeoutMs: 30000 });
       reading = await read();
       if (reading.validity === validity) break;
     }

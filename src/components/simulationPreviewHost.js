@@ -1,19 +1,17 @@
 import { createClassic2dRenderer } from "../simulation/classic2dRenderer.js";
 import { resolveYarnRenderItems } from "../simulation/yarnRenderItems.js";
 import { projectSimulationViewport } from "../simulation/simulationViewport.js";
-import { simulationPointerInteraction, endSimulationPointerInteractions } from "../events/simulationPointerInteraction.js";
+import { endSimulationPointerInteractions } from "../events/simulationPointerInteraction.js";
 import { endSimulationTouchInteractions } from "../events/simulationTouchInteraction.js";
-import { cancelTexturePreviewInteraction } from "../actions/texturePerformance.js";
 import { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } from "../domain/yarnMaterial.js";
 
 const targets = {
   machine: { container: "sim-after-container", ids: ["back-arranged", "mid-arranged", "front-arranged"] },
-  pbr: { container: "pbr-preview-container", ids: ["pbr-back", "pbr-mid", "pbr-front"] },
 };
 
-export function createSimulationPreviewHost({ getState, getSnapshots, getClassicView, onViewportChange }) {
-  let mode = null, generation = null, epoch = 0, dirty = false, disposed = false, transitioning = false;
-  let frame = null, loading = null, pbrFactory = null, observer = null, interactionCleanup = null;
+export function createSimulationPreviewHost({ getState, getSnapshots, getClassicView }) {
+  let mode = null, generation = null, dirty = false, disposed = false, transitioning = false;
+  let frame = null, observer = null;
   const renderers = new Map(), projections = new Map();
   let status = Object.freeze({ phase: "unmounted", sceneScope: null, derivedGeometry: null });
   function setStatus(phase, sceneScope = null, snapshot = null) {
@@ -34,16 +32,13 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
     renderers.delete(name); projections.delete(name);
     entry?.renderer.dispose();
     if (entry) observer?.unobserve?.(entry.container);
-    if (name === "pbr") { const cleanup = interactionCleanup; interactionCleanup = null; cleanup?.(); }
     clearTarget(name);
   }
   function releaseAll() {
     transitioning = true;
-    epoch++;
     for (const name of [...renderers.keys()]) release(name);
     observer?.disconnect(); observer = null;
-    interactionCleanup?.(); interactionCleanup = null;
-    endSimulationPointerInteractions(); endSimulationTouchInteractions(); cancelTexturePreviewInteraction();
+    endSimulationPointerInteractions(); endSimulationTouchInteractions();
     transitioning = false;
   }
   function request() {
@@ -55,7 +50,7 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
     frame = window.requestAnimationFrame(() => { frame = null; flush(); });
   }
   function viewport(name, state) {
-    const view = name === "pbr" ? state.pbrView : getClassicView();
+    const view = getClassicView();
     const container = document.getElementById(targets[name].container);
     const bbox = container?.getBoundingClientRect(), dpi = globalThis.devicePixelRatio || 1;
     const width = (bbox?.width ?? 0) * view.scale, height = (bbox?.height ?? 0) * view.scale;
@@ -80,11 +75,9 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
       release(name); entry = null;
     }
     if (!entry) {
-      const renderer = (name === "pbr" ? pbrFactory : createClassic2dRenderer)().mount(canvases);
+      const renderer = createClassic2dRenderer().mount(canvases);
       entry = { renderer, canvasList, container, scope: snapshot.scope }; renderers.set(name, entry);
       if (typeof ResizeObserver !== "undefined") { observer ??= new ResizeObserver(resize); observer.observe(container); }
-      if (name === "pbr" && container.addEventListener)
-        interactionCleanup = simulationPointerInteraction(container, { viewKey: "pbrView" });
     }
     const { view, width, height, canvasWidth, canvasHeight } = viewport(name, state);
     if (canvasWidth <= 0 || canvasHeight <= 0) return;
@@ -101,8 +94,6 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
       visibleYarnId: view.visibleYarnId });
     entry.renderer.update({ ...projected, renderItems, yarnPathLinks: snapshot.yarnPathLinks,
       machineGauge: snapshot.machineGauge, structureLineStyle: name === "machine" ? view.structureLineStyle : null,
-      texturePerformanceMode: state.texturePerformanceMode,
-      texturePreviewInteractionActive: state.texturePreviewInteractionActive,
       derivedGeometry: null });
   }
   function flush() {
@@ -110,25 +101,11 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
     dirty = false;
     const state = getState(), snapshots = getSnapshots();
     if (snapshots.pending) { setStatus("pending"); return; }
-    if (mode === "pbr25d") {
-      const snapshot = snapshots.machine;
-      if (!snapshot) {
-        release("pbr"); setStatus(snapshots.machineExecutionError ? "invalid" : "empty"); return;
-      }
-      if (!pbrFactory) {
-        const currentEpoch = epoch;
-        loading ??= import("../simulation/pbrPreviewRenderer.js").then(module => { pbrFactory = module.createPbrPreviewRenderer; });
-        loading.then(() => { if (!disposed && currentEpoch === epoch && mode === "pbr25d") request(); });
-        setStatus("loading", snapshot.scope, snapshot); return;
-      }
-      draw("pbr", snapshot, state); setStatus("ready", snapshot.scope, snapshot);
-    } else {
-      draw("machine", snapshots.machine, state);
-      setStatus(snapshots.machineExecutionError ? "invalid" : snapshots.machine ? "ready" : "empty",
-        snapshots.machine ? "machine" : null, snapshots.machine);
-    }
+    draw("machine", snapshots.machine, state);
+    setStatus(snapshots.machineExecutionError ? "invalid" : snapshots.machine ? "ready" : "empty",
+      snapshots.machine ? "machine" : null, snapshots.machine);
   }
-  const resize = () => { request(); if (!disposed) onViewportChange?.(); };
+  const resize = () => { request(); };
   window.addEventListener?.("resize", resize);
   return {
     request, flush,
@@ -145,14 +122,8 @@ export function createSimulationPreviewHost({ getState, getSnapshots, getClassic
       for (const entry of renderers.values()) entry.renderer.suspend();
       setStatus("pending");
     },
-    projection(name) {
-      const snapshot = getSnapshots()[name];
-      if (!snapshot) return null;
-      const { canvasWidth, canvasHeight } = viewport(name, getState());
-      return project(name, snapshot, canvasWidth, canvasHeight);
-    },
     get status() { return status; },
-    async ready() { await loading; await Promise.all([...renderers.values()].map(entry => entry.renderer.ready)); return status; },
+    async ready() { await Promise.all([...renderers.values()].map(entry => entry.renderer.ready)); return status; },
     dispose() {
       if (disposed) return;
       disposed = true; releaseAll();

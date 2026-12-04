@@ -16,8 +16,6 @@ import { simulationTouchInteraction } from "./events/simulationTouchInteraction"
 import { runSimulation, flushSimulationPreviews } from "./components/runSimulation";
 import { closeModals } from "./events/closeModals";
 import { isMobile } from "./utils";
-import { isCodeGuideMode } from "./codeGuide/mode";
-import { initCodeGuideEvents } from "./codeGuide/codeGuideEvents";
 import { createAppRenderer } from "./components/renderApp";
 
 let simContainer;
@@ -69,8 +67,6 @@ function syncResponsiveLayout() {
   const options = getClassicSplitOptions(window.innerWidth);
   if (options) {
     classicSplit = Split(["#chart-pane", "#sim-pane"], options);
-    if (isCodeGuideMode()) document.querySelector("#site > .gutter")
-      ?.setAttribute("data-code-guide-key", "layout.split"); // data-code-guide-key="layout.split"
   }
   return true;
 }
@@ -82,11 +78,7 @@ function init() {
 
   syncResponsiveLayout();
 
-  if (isCodeGuideMode()) {
-    initCodeGuideEvents();
-  } else {
-    isMobile() ? initTouch() : initKeyboard();
-  }
+  isMobile() ? initTouch() : initKeyboard();
 
   StateMonitor.register([
     () => appRenderer,

@@ -6,7 +6,7 @@ import http from "node:http";
 import { createServer } from "vite";
 
 // Only browser surfaces and scheduling are fixtures. All calculation, state,
-// project actions, material resolution and both renderers execute real code.
+// project actions, material resolution and the Classic renderer execute real code.
 globalThis.devicePixelRatio = 1;
 globalThis.Path2D = class { constructor(data = "") { this.data = data; } };
 const timers = new Map(), windows = new Map();
@@ -28,9 +28,8 @@ function canvas(id) {
     assert.equal(kind, "2d", "No texture-free scene needs WebGL."); return context;
   } };
 }
-for (const id of ["back-arranged", "mid-arranged", "front-arranged",
-  "pbr-back", "pbr-mid", "pbr-front"]) nodes.set(id, canvas(id));
-for (const id of ["sim-container", "sim-after-container", "pbr-preview-container", "desktop"])
+for (const id of ["back-arranged", "mid-arranged", "front-arranged"]) nodes.set(id, canvas(id));
+for (const id of ["sim-container", "sim-after-container", "desktop"])
   nodes.set(id, { getBoundingClientRect: () => ({ ...dimensions, left: 0, top: 0 }),
     addEventListener() {}, removeEventListener() {} });
 nodes.set("machine-execution-error", { hidden: true, textContent: "" });
@@ -52,8 +51,7 @@ const server = await createServer({ configFile: false, appType: "custom", logLev
   cacheDir: process.env.KNITSCAPE_TEST_CACHE_DIR || path.join(os.tmpdir(), "knitscape-validation", "validation-cache", "preview-mode-isolation"),
   server: { middlewareMode: true, hmr: { server: http.createServer() } },
   plugins: [{ name: "observe-calculation-boundaries", enforce: "pre", transform(source, id) {
-    const renderer = id.replaceAll("\\", "/").endsWith("/simulation/pbrPreviewRenderer.js") ? "pbr"
-      : id.replaceAll("\\", "/").endsWith("/simulation/classic2dRenderer.js") ? "classic" : null;
+    const renderer = id.replaceAll("\\", "/").endsWith("/simulation/classic2dRenderer.js") ? "classic" : null;
     if (renderer) return source.replace("mount(nextCanvases) {",
       `mount(nextCanvases) { globalThis.__previewLifecycle.push(["${renderer}", "mount"]);`)
       .replace("dispose() {", `dispose() { globalThis.__previewLifecycle.push(["${renderer}", "dispose"]);`)
@@ -164,13 +162,12 @@ try {
   assert.deepEqual(counts(), before);
   assert.deepEqual(regressions, [], "Quality-review regression cases");
 
-  for (const mode of ["pbr25d", "classic2d", "pbr25d", "classic2d"]) {
+  for (const mode of ["fabricTexture", "classic2d", "fabricTexture", "classic2d"]) {
     stateModule.dispatch({ workbenchMode: mode }); await runner.whenSimulationPreviewsReady();
     assertUnchanged(mode); assert.deepEqual(counts(), before);
   }
   for (const patch of [ { simScale: 1.2, simPan: { x: 3, y: -9 } }, { flipped: true },
-    { pbrView: { scale: 1.8, pan: { x: 8, y: 3 }, flipped: true, visibleYarnId: "B" } },
-    { texturePerformanceMode: "solid" } ]) {
+    ]) {
     stateModule.dispatch(patch); await runner.whenSimulationPreviewsReady(); assertUnchanged(JSON.stringify(patch));
   }
   updateYarnAssetColor("A", "#123456");
@@ -196,7 +193,7 @@ try {
   actions.setSingleJerseyFeedYarnLength(0, 0, 25);
   assert.equal(runner.getCurrentSimulationSnapshots().pending, true);
   assert.deepEqual(current().yarnLengthSolverResults, []);
-  stateModule.dispatch({ workbenchMode: "pbr25d" });
+  stateModule.dispatch({ workbenchMode: "fabricTexture" });
   await runner.whenSimulationPreviewsReady();
   assert.deepEqual(current().yarnLengthSolverResults, []);
   assert.equal(runner.getSimulationPreviewStatus().phase, "pending");
@@ -260,11 +257,11 @@ try {
   assert.equal(runner.getSimulationPreviewStatus().phase, "empty");
   stateModule.dispatch({ needleArrangement: [1] }); flush(); await runner.whenSimulationPreviewsReady();
   assert.equal(runner.getSimulationPreviewStatus().sceneScope, "machine");
-  const pbrDisposals = () => globalThis.__previewLifecycle.filter(([kind, operation]) => kind === "pbr" && operation === "dispose").length;
-  const beforeWithdrawal = pbrDisposals();
+  const classicDisposals = () => globalThis.__previewLifecycle.filter(([kind, operation]) => kind === "classic" && operation === "dispose").length;
+  const beforeWithdrawal = classicDisposals();
   stateModule.dispatch({ needleArrangement: [] }); flush(); await runner.whenSimulationPreviewsReady();
-  assert.equal(pbrDisposals(), beforeWithdrawal + 1,
-    "Withdrawing Machine explicitly disposes its PBR instance and leaves an empty preview.");
+  assert.equal(classicDisposals(), beforeWithdrawal + 1,
+    "Withdrawing Machine explicitly disposes its Classic instance and leaves an empty preview.");
   const beforeWorkspaceLoad = current().projectGeneration;
   stateModule.loadWorkspace({ previewNeedleCount: current().previewNeedleCount });
   assert.equal(current().projectGeneration, beforeWorkspaceLoad + 1);
@@ -276,7 +273,7 @@ try {
   window.cancelAnimationFrame = id => frames.delete(id);
   const beforeFrames = counts();
   stateModule.dispatch({ workbenchMode: "classic2d" });
-  stateModule.dispatch({ workbenchMode: "pbr25d" });
+  stateModule.dispatch({ workbenchMode: "fabricTexture" });
   stateModule.dispatch({ workbenchMode: "classic2d" });
   assert.equal(frames.size, 1, "Mode changes coalesce into one bounded preview frame.");
   runner.flushSimulationPreviews();
@@ -312,17 +309,6 @@ try {
     "The app runner never imports the legacy PBR facade.");
   const classicLibrary = fs.readFileSync("src/views/view.js", "utf8");
   assert.match(classicLibrary, /yarnLibraryWorkspace\(\)/, "Classic keeps its metadata library.");
-  const { pbrWorkbench } = await server.ssrLoadModule("/src/views/pbrWorkbench.js");
-  const pbrTemplate = pbrWorkbench();
-  for (const eventName of ["keydown", "keyup"]) {
-    const index = pbrTemplate.strings.findIndex(text => text.trimEnd().endsWith(`@${eventName}=`));
-    const handler = pbrTemplate.values[index];
-    assert.equal(typeof handler, "function", `Advanced native controls must isolate ${eventName} from Classic shortcuts.`);
-    const prior = current(); let stopped = 0;
-    handler({ target: { tagName: "INPUT" }, stopPropagation() { stopped++; },
-      preventDefault() { assert.fail("Native color/repeat editing and Ctrl+Z must keep their default action."); } });
-    assert.equal(stopped, 1); assert.equal(current(), prior);
-  }
   const { yarnLibraryWorkspace } = await server.ssrLoadModule("/src/views/yarnLibrary.js");
   const libraryTemplate = yarnLibraryWorkspace();
   for (const eventName of ["keydown", "keyup"]) {

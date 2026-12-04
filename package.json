@@ -3,14 +3,12 @@
   "version": "1.0.0",
   "productName": "KnitScape",
   "description": "KnitScape 针织花型与纱线仿真工具",
-  "main": "electron/main.cjs",
   "type": "module",
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
     "review:fabric-geometry": "node scripts/run-fabric-geometry-review.mjs",
     "validate:fabric-geometry": "node scripts/validate-fabric-geometry.mjs",
-    "study:fabric-form-section-a": "node scripts/run-fabric-form-section-stage-a.mjs",
     "validate:yarn-simulation-worker": "node scripts/validate-yarn-simulation-worker.mjs",
     "validate:classic2d-ios-ui": "node scripts/validate-classic2d-ios-ui.mjs",
     "validate:u1u2-domain": "node scripts/validate-u1u2-domain.mjs",
@@ -21,15 +19,11 @@
     "bake:structure-texture": "node scripts/bake-structure-texture.mjs",
     "export:structure-centerlines": "node scripts/export-structure-centerlines.mjs",
     "validate:fabric-structure-texture": "node scripts/validate-fabric-structure-texture.mjs",
-    "study:fabric-form-r3b": "node scripts/run-fabric-form-r3b-study.mjs",
-    "study:fabric-form-r3a": "node scripts/run-fabric-form-r3a-study.mjs",
-    "study:fabric-form-r2": "node scripts/run-fabric-form-r2-study.mjs",
     "validate:fabric-form-locked-lattice": "node scripts/validate-fabric-form-locked-lattice.mjs",
     "validate:fabric-form-golden-eval": "node scripts/validate-fabric-form-golden-eval.mjs",
     "validate:fabric-form-topology-equivalence": "node scripts/validate-fabric-form-topology-equivalence.mjs",
     "golden:fabric-form-solve": "node scripts/golden-fabric-form-solve.mjs",
     "validate:fabric-form-solver-math": "node scripts/validate-fabric-form-solver-math.mjs",
-    "validate:operation-demo": "node scripts/validate-operation-demo.mjs",
     "validate:spandex-process-contract": "node scripts/validate-spandex-process-contract.mjs",
     "validate:gauge-authority": "node scripts/validate-gauge-authority.mjs",
     "validate:project-load-lifecycle": "node scripts/validate-project-load-lifecycle.mjs",
@@ -39,9 +33,7 @@
     "dev": "vite",
     "host": "vite --host",
     "build": "vite build",
-    "generate:code-guide-lines": "node scripts/generate-code-guide-lines.mjs",
     "validate:single-only": "node scripts/validate-single-only.mjs",
-    "validate:code-guide": "node scripts/validate-code-guide.mjs",
     "validate:intranet": "node scripts/validate-intranet-build.mjs",
     "validate:single-ui": "node scripts/validate-single-face-ui-labels.mjs",
     "validate:i18n": "node scripts/validate-language-switching.mjs",
@@ -66,21 +58,17 @@
     "validate:workspace-mode": "node scripts/validate-workspace-mode.mjs",
     "validate:yarn-library": "node scripts/validate-yarn-library.mjs",
     "validate:pbr-persistence": "node scripts/validate-pbr-persistence.mjs",
-    "validate:path-uv-yarn-texture": "node scripts/validate-path-uv-yarn-texture.mjs",
-    "validate:feed-yarn-pbr-renderer": "node scripts/validate-feed-yarn-pbr-renderer.mjs",
+    "validate:yarn-scan-texture": "node scripts/validate-yarn-scan-texture.mjs",
+    "validate:feed-yarn-material-assets": "node scripts/validate-feed-yarn-material-assets.mjs",
     "validate:multi-yarn-renderer": "node scripts/validate-multi-yarn-renderer.mjs",
     "validate:event-driven-render": "node scripts/validate-event-driven-render.mjs",
-    "validate:texture-cache-lifecycle": "node scripts/validate-texture-cache-lifecycle.mjs",
+    "validate:yarn-texture-v-range": "node scripts/validate-yarn-texture-v-range.mjs",
     "validate:yarn-simulation-characterization": "node scripts/validate-yarn-simulation-characterization.mjs",
     "validate:yarn-simulation-modules": "node scripts/validate-yarn-simulation-modules.mjs",
     "preview": "vite build && vite preview",
-    "deploy": "vite build && echo knitscape.net > ./dist/CNAME && gh-pages -d dist",
     "validate:shared-yarn-computation": "node scripts/validate-shared-yarn-computation.mjs",
-    "validate:pbr-preview-lifecycle": "node scripts/validate-pbr-preview-lifecycle.mjs",
     "validate:classic-preview": "node scripts/validate-classic-preview.mjs",
-    "validate:preview-mode-isolation": "node scripts/validate-preview-mode-isolation.mjs",
-    "app": "vite build && electron .",
-    "dist:win": "vite build && electron-builder --win"
+    "validate:preview-mode-isolation": "node scripts/validate-preview-mode-isolation.mjs"
   },
   "dependencies": {
     "@eastdesire/jscolor": "^2.5.1",
@@ -92,48 +80,7 @@
     "split.js": "^1.6.5"
   },
   "devDependencies": {
-    "electron": "^45.4.1",
-    "electron-builder": "^26.18.0",
     "gh-pages": "^5.0.0",
     "vite": "^4.4.7"
-  },
-  "build": {
-    "appId": "net.knitscape.desktop",
-    "productName": "KnitScape",
-    "copyright": "MIT License",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "electron/**/*",
-      "dist/**/*",
-      "package.json",
-      "LICENSE",
-      "!node_modules/**/*"
-    ],
-    "asar": true,
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "KnitScape-Setup-${version}.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "KnitScape",
-      "installerLanguages": [
-        "zh_CN"
-      ],
-      "language": "2052"
-    }
   }
 }

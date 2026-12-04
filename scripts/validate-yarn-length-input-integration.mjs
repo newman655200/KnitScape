@@ -41,8 +41,7 @@ try {
     server.ssrLoadModule("/src/actions/importers.js"),
   ]);
   const chart = Bimp.empty(48, 60, 0);
-  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4] });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   const current = new Proxy({}, { get(_target, key) { return state.GLOBAL_STATE[key]; } });

@@ -15,7 +15,7 @@ export function createYarnLengthInputBrowserTest(tab, capture = async () => {}) 
   }
   const read = () => readYarnLengthBrowserState(tab);
   async function observe(name, validity) {
-    await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"]`).waitFor({ state: "visible", timeoutMs: 30000 });
+    await tab.playwright.locator(`#feed-yarn-table [data-preview-validity="${validity}"][data-pending="false"]`).waitFor({ state: "visible", timeoutMs: 30000 });
     const reading = await read();
     readings.push({ testCase: name, ...reading });
     await capture(name, reading, await tab.screenshot({ fullPage: true }));

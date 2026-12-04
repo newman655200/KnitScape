@@ -186,7 +186,6 @@ const runtimeState = {
     { id: "unused", name: "Unused library yarn" },
   ],
   machineGauge: 1,
-  texturePerformanceMode: "solid",
   texturePreviewInteractionActive: false,
 };
 
@@ -291,9 +290,6 @@ function assertClassicEmptyState(simulationView, reason) {
     assert.ok(emptyState, `${reason} (${language}): Classic must render an empty-state paragraph inside the final-fabric viewport.`);
     assert.equal(emptyState[1].trim(), text, `${reason} (${language}): show the machineNotConfigured translation.`);
     assert.doesNotMatch(markup, /class="yarn-solver-feedback"/, `${reason} (${language}): do not render solver feedback.`);
-    const checkbox = templateWithId(simulationView(), "operation-demo-toggle");
-    assert.ok(checkbox && binding(checkbox, "role") === "menuitemcheckbox" && binding(checkbox, "?disabled"),
-      `${reason} (${language}): the demo menu checkbox must be disabled.`);
   }
   runtimeState.language = originalLanguage;
 }
@@ -336,14 +332,6 @@ const virtualModules = new Map([
     {
       id: "\0single-jersey-zoom-stub",
       code: "export const centerZoomSimulation = () => {};",
-    },
-  ],
-  [
-    "../actions/texturePerformance",
-    {
-      id: "\0single-jersey-texture-stub",
-      code: `export const beginTexturePreviewInteraction = () => {};
-        export const endTexturePreviewInteraction = () => {};`,
     },
   ],
   [

@@ -32,7 +32,7 @@ export function machinePreviewSettings() {
     <header class="ios-section-header"><h2>${t("machine.previewSettings", language)}</h2>
       <span class="ios-tag quick">${t("machine.previewImmediate", language)}</span></header>
     <div class="ios-group">
-    <label class="ios-row" data-code-guide-key="machine.gauge">
+    <label class="ios-row">
       <span class="ios-row-label">${iconTile("b_gauge")}${t("machine.gauge", language)}</span>
       <span class="ios-row-value"><input class="ios-input" type="number" min=${MIN_MACHINE_GAUGE} max=${MAX_MACHINE_GAUGE} step="any"
         aria-label=${t("machine.gauge", language)}
@@ -47,20 +47,20 @@ export function machinePreviewSettings() {
           dispatch({ machineGauge: value });
         }} /><span class="ios-unit">G</span></span>
     </label>
-    <div class="ios-row" data-code-guide-key="machine.preview-needles">
+    <div class="ios-row">
       <label class="ios-row-label" for="preview-needle-count">${iconTile("b_needles")}${t("machine.previewNeedles", language)}</label>
       <span class="ios-row-value"><input class="ios-input" id="preview-needle-count" type="number" min="5" max="300" step="1" .value=${String(GLOBAL_STATE.previewNeedleCount)}
         @change=${event => { event.target.value = updatePreviewRange("previewNeedleCount", event.target.value); }} />
         ${stepper("previewNeedleCount", "machine.previewNeedles")}</span>
     </div>
-    <div class="ios-row" data-code-guide-key="machine.preview-courses">
+    <div class="ios-row">
       <label class="ios-row-label" for="preview-course-count">${iconTile("b_courses")}${t("machine.previewCourses", language)}</label>
       <span class="ios-row-value"><input class="ios-input" id="preview-course-count" type="number" min="5" max="300" step="1" .value=${String(GLOBAL_STATE.previewCourseCount)}
         @change=${event => { event.target.value = updatePreviewRange("previewCourseCount", event.target.value); }} />
         ${stepper("previewCourseCount", "machine.previewCourses")}</span>
     </div>
     </div>
-    <p class="ios-section-footer" data-code-guide-key="machine.needle-pitch">
+    <p class="ios-section-footer">
       ${t("machine.previewHelp", language, { pitch: needlePitchMm.toFixed(3) })}
     </p>
   </section>`;

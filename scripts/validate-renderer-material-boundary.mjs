@@ -2,33 +2,15 @@ import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
+import { observeYarnSimulation } from './lib/yarn-simulation-observation.mjs';
 
-// Characterization, not a proposed companion/mask policy. Run real simulation,
-// resolver and draw code; observe draw calls without comparing GPU pixels.
+// Characterization of the shared decisions and the retained Classic renderer.
 globalThis.devicePixelRatio = 1;
 globalThis.Path2D = class { constructor(data) { this.data = data; } };
 globalThis.window = { location: { search: '' }, setTimeout, clearTimeout };
-const observed = globalThis.__rendererBoundary = { draws: [], masks: [] };
-function replaceOnce(source, before, after) {
-  assert.equal(source.split(before).length, 2, `Observer seam changed: ${before}`);
-  return source.replace(before, after);
-}
+const observed = { masks: [], paths: [] };
 const server = await createServer({ appType: 'custom', logLevel: 'silent',
-  server: { middlewareMode: true }, plugins: [{ name: 'renderer-boundary-observer', enforce: 'pre',
-    transform(source, id) {
-      if (!id.replaceAll('\\', '/').endsWith('/src/simulation/drawYarnSimulation.js')) return;
-      source = replaceOnce(source, 'export function drawYarnSimulation(', 'function observedDraw(');
-      source = replaceOnce(source, 'drawYarnTexturePath(context, path, rowPly, stitchWidth, {',
-        `globalThis.__rendererBoundary.draws.push({ link: link.index, row: link.row, yarnIndex,
-          companion: ply !== activeYarnPlies[0], material: rowPly });
-        drawYarnTexturePath(context, path, rowPly, stitchWidth, {`);
-      source = replaceOnce(source, 'renderer.drawStrip(command.strip, command.ply);',
-        `globalThis.__rendererBoundary.draws.push({ link: link.index, row: link.row, yarnIndex,
-          companion: ply !== activeYarnPlies[0], material: command.ply });
-        renderer.drawStrip(command.strip, command.ply);`);
-      return source + '\nexport function drawYarnSimulation(args) { globalThis.__rendererBoundary.args = args; return observedDraw(args); }';
-    },
-  }] });
+  server: { middlewareMode: true } });
 
 function canvas() {
   const context = { clearRect() {}, save() {}, restore() {}, drawImage() {},
@@ -37,14 +19,11 @@ function canvas() {
       if (this.globalCompositeOperation === 'multiply') observed.masks.push({
         path: path.data, color: this.strokeStyle, alpha: this.globalAlpha,
       });
+      else if (this.strokeStyle !== 'rgba(0, 0, 0, 0.16)') observed.paths.push(path.data);
     } };
   const element = { width: 320, height: 240, style: {}, getContext(type) {
     if (type === '2d') return context;
-    return element.gl ??= new Proxy({ canvas: element,
-      createShader: () => ({}), createProgram: () => ({}), createTexture: () => ({}), createBuffer: () => ({}),
-      getShaderParameter: () => true, getProgramParameter: () => true,
-      getAttribLocation: () => 0, getUniformLocation: (_, name) => name,
-    }, { get(target, key) { return key in target ? target[key] : /^[A-Z_0-9]+$/.test(key) ? 1 : () => {}; } });
+    throw new Error('Classic must use Canvas 2D');
   } };
   return element;
 }
@@ -55,9 +34,9 @@ globalThis.document = { createElement: canvas, getElementById(id) {
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 try {
-  const [{ simulate }, { drawYarnSimulation }, { resolveYarnMaterial, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE }, { Bimp },
+  const [{ createClassic2dRenderer }, { resolveYarnMaterial, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE }, { Bimp },
     { resolveSingleJerseyOperations }, { createSingleJerseySimulationInput }, { YARN_PBR_MAP_KEYS }] =
-    await Promise.all(['/src/simulation/yarnSimulation.js', '/src/simulation/drawYarnSimulation.js',
+    await Promise.all(['/src/simulation/classic2dRenderer.js',
       '/src/domain/yarnMaterial.js', '/src/lib/Bimp.js', '/src/domain/singleJerseyMachine.js',
       '/src/adapters/singleJerseySimulationInput.js', '/src/yarnTexture/yarnScanTexture.js']
       .map(file => server.ssrLoadModule(file)));
@@ -76,7 +55,7 @@ try {
       pbr: { ...Object.fromEntries(YARN_PBR_MAP_KEYS.map(key => [key, map])), physicalRepeatLengthMm: 12 } },
   };
   const rows = [];
-  function run(label, kinds, { enabled = true, neutral = false, legacy = false, fixed = false } = {}) {
+  async function run(label, kinds, { enabled = true, neutral = false, legacy = false, fixed = false } = {}) {
     const assets = kinds.map((kind, index) => ({ id: String(index), name: `fixture-${index}`, ...variants[kind] }));
     const feeds = legacy ? null : [{ yarns: assets.map(asset => ({ yarnId: asset.id,
       yarnLengthCmPer100Needles: 0, tensionCN: null, placement: 'parallel' })) }];
@@ -84,11 +63,20 @@ try {
     const plies = fixed ? FIXED_PREVIEW_YARN_PLIES : [primary, { ...companion, enabled }];
     const input = () => JSON.stringify({ machine, arrangement, chart, sequence, palette, feeds, assets, plies });
     const before = input();
-    observed.draws = []; observed.masks = [];
-    const result = simulate(chart, sequence, fixed ? FIXED_PREVIEW_YARN_PALETTE : palette, 1, plies,
-      { machineGauge: 32, feeds, yarnLibrary: assets, texturePerformanceMode: 'solid' });
-    result.stopSim();
-    const args = observed.args, canvasDraws = observed.draws.slice(), maskCalls = observed.masks.length;
+    observed.paths = []; observed.masks = [];
+    const result = await observeYarnSimulation(server, [chart, sequence, fixed ? FIXED_PREVIEW_YARN_PALETTE : palette, 1, plies,
+      { machineGauge: 32, feeds, yarnLibrary: assets }]);
+    const renderer = createClassic2dRenderer().mount({ backCanvas: canvases.get('back'),
+      midCanvas: canvases.get('mid'), frontCanvas: canvases.get('front') });
+    renderer.update({ ...result, stitchWidth: result.snapshot.stitchWidth });
+    renderer.dispose();
+    const args = result.snapshot, canvasDraws = result.renderItems.items.map(item => ({
+      link: item.link.index, row: item.link.row, yarnIndex: item.yarnIndex,
+      companion: item.legacyCompanion, material: item.material,
+    })), maskCalls = observed.masks.length;
+    assert.deepEqual(observed.paths, result.renderItems.items.map(item =>
+      args.yarnStrands[item.yarnIndex].resolvedPathByLink.get(item.link.index)),
+    'Classic consumes every shared render item in snapshot path order');
     assert.ok(args.yarnPathLinks.length && canvasDraws.length, 'Non-empty test scene');
     const identityCount = feeds?.[0].yarns.length ?? 0;
     const resolved = args.feedYarnPlies.get(0) ?? [];
@@ -99,13 +87,7 @@ try {
         .map(draw => draw.yarnIndex), Array.from({ length: Math.max(1, identityCount) }, (_, i) => i),
       'Every explicit slot must draw, independently of material metadata');
     }
-    // Force the existing UV draw branch on identical input, including no-map
-    // cases. This tests its decisions, not automatic GPU selection or pixels.
-    observed.draws = []; observed.masks = [];
-    drawYarnSimulation({ ...args, renderTextures: true, renderUvTextures: true });
-    const uvDraws = observed.draws;
-    const signature = draws => draws.map(d => [d.link, d.yarnIndex, d.companion, d.material.sequenceMaskColor ?? null]);
-    assert.deepEqual(signature(uvDraws), signature(canvasDraws), 'Canvas/UV draw decisions agree');
+    // Retired: deleted Canvas/UV branch equivalence and UV draw-call observations.
     assert.equal(maskCalls > 0, canvasDraws.some(d => Boolean(d.material.sequenceMaskColor)));
     assert.equal(input(), before, 'Material/render processing must not mutate project inputs');
     const oneLink = canvasDraws.filter(d => d.link === args.yarnPathLinks[0].index);
@@ -116,22 +98,22 @@ try {
       sequenceMaskApplied: oneLink.map(d => Boolean(d.material.sequenceMaskColor)),
       assetMaterial: resolved.map(ply => Boolean(ply.assetMaterial)),
       materialSource: assets.map(yarnAsset => resolveYarnMaterial({ yarnAsset, legacyContext: primary }).source),
-      canvasDrawCalls: canvasDraws.length, uvDrawCalls: uvDraws.length, canvasMaskBatchCalls: maskCalls,
+      canvasDrawCalls: canvasDraws.length, canvasMaskBatchCalls: maskCalls,
       topologyHash: hash(args.yarnPathLinks.map(link => [link.index, link.row, link.layer])),
       geometryHash: hash(args.yarnStrands.map(strand => [...strand.modelPathByLink])),
       previewMetric: result.yarnLengthMetrics, solverResults: result.yarnLengthSolverResults };
     rows.push(row);
     return row;
   }
-  for (const kind of Object.keys(variants)) run(`single-${kind}`, [kind]);
+  for (const kind of Object.keys(variants)) await run(`single-${kind}`, [kind]);
   for (const first of Object.keys(variants)) for (const second of Object.keys(variants))
-    run(`double-${first}-${second}`, [first, second]);
-  run('legacy-only-active', [], { legacy: true });
-  run('legacy-only-neutral', [], { legacy: true, neutral: true });
-  run('single-no-companion', ['A_metadata'], { enabled: false });
-  run('double-no-companion', ['A_metadata', 'F_full'], { enabled: false });
-  run('single-neutral-metadata', ['A_metadata'], { neutral: true });
-  run('single-neutral-full', ['F_full'], { neutral: true });
+    await run(`double-${first}-${second}`, [first, second]);
+  await run('legacy-only-active', [], { legacy: true });
+  await run('legacy-only-neutral', [], { legacy: true, neutral: true });
+  await run('single-no-companion', ['A_metadata'], { enabled: false });
+  await run('double-no-companion', ['A_metadata', 'F_full'], { enabled: false });
+  await run('single-neutral-metadata', ['A_metadata'], { neutral: true });
+  await run('single-neutral-full', ['F_full'], { neutral: true });
   const singles = rows.slice(0, 6), doubles = rows.slice(6, 42);
   for (const row of rows) assert.equal(row.topologyHash, singles[0].topologyHash);
   for (const row of singles) {
@@ -142,7 +124,7 @@ try {
     assert.equal(row.geometryHash, doubles[0].geometryHash);
     assert.deepEqual(row.previewMetric, doubles[0].previewMetric);
   }
-  const fixed = run('fixed-machine-fallback', ['A_metadata'], { fixed: true });
+  const fixed = await run('fixed-machine-fallback', ['A_metadata'], { fixed: true });
   assert.equal(fixed.legacyCompanionVisible, false);
   assert.deepEqual(fixed.sequenceMaskApplied, [false]);
   assert.equal(fixed.renderedPassesPerLink, 1);
@@ -155,7 +137,7 @@ try {
         confidence: 'software-only', applicableState: '4x4 uncalibrated model' } }, rows };
   const destination = process.argv.find(arg => arg.startsWith('--output='))?.slice('--output='.length);
   if (destination) writeFileSync(destination, JSON.stringify(output, null, 2) + '\n');
-  console.log(`PASS: ${rows.length} cases; all explicit slots draw; Canvas/UV decisions agree; same-diameter geometry unchanged.`);
+  console.log(`PASS: ${rows.length} cases; all explicit slots draw; Classic consumes shared decisions; same-diameter geometry unchanged.`);
   console.log('Observed single-assignment metadata matrix (not a normative expectation):');
   console.table(singles.map(row => ({ case: row.label, assignments: row.assignmentCount,
     resolved: row.resolvedYarnCount, geometry: row.geometryStrandCount,
@@ -163,5 +145,4 @@ try {
     mask: row.sequenceMaskApplied.join(',') })));
 } finally {
   await server.close();
-  delete globalThis.__rendererBoundary;
 }

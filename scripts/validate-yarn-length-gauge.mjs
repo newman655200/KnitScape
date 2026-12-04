@@ -376,10 +376,9 @@ const metricsSource = read("src/simulation/yarnLengthMetrics.js");
 assert.doesNotMatch(metricsSource, /geometryArcLengthToPhysical/);
 
 const simulationSource = [
-  "src/simulation/yarnSimulation.js",
   "src/simulation/yarnPathGeometry.js",
   "src/simulation/simulationViewport.js",
-  "src/simulation/drawYarnSimulation.js",
+  "src/simulation/classic2dRenderer.js",
 ]
   .map(read)
   .join("\n");
@@ -403,7 +402,7 @@ assert.match(simulationSource, /y:\s*offsetY\s*\+\s*point\.y\s*\*\s*stitchWidth/
 assert.doesNotMatch(simulationSource, /yarnPathPhysicalArcLength/);
 for (const file of [
   "src/simulation/yarnPathGeometry.js",
-  "src/simulation/drawYarnSimulation.js",
+  "src/simulation/classic2dRenderer.js",
 ]) {
   assert.doesNotMatch(read(file), /yarnLengthCmPer100Needles/);
 }

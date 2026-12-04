@@ -27,7 +27,6 @@ try {
   const metrics = await server.ssrLoadModule("/src/simulation/yarnLengthMetrics.js");
   const { buildYarnPathGeometry } = await server.ssrLoadModule("/src/simulation/yarnPathGeometry.js");
   const { solveFeedYarnLengths } = await server.ssrLoadModule("/src/simulation/yarnLengthSolver.js");
-  const { buildYarnUvStrip } = await server.ssrLoadModule("/src/simulation/yarnPathUvStrip.js");
   const { Bimp } = await server.ssrLoadModule("/src/lib/Bimp.js");
   const { Pattern } = await server.ssrLoadModule("/src/simulation/Pattern.js");
   const { ProcessModel } = await server.ssrLoadModule("/src/simulation/ProcessModel.js");
@@ -67,7 +66,7 @@ try {
     }
   } else {
     for (const gauge of [1, 32, 32.5, 120]) {
-      await check(`${gauge}: import -> State -> UI -> geometry -> Solver -> UV -> export`, async () => {
+      await check(`${gauge}: import -> State -> UI -> geometry -> Solver -> export`, async () => {
         loadJSON(project(gauge));
         assert.equal(state.GLOBAL_STATE.machineGauge, gauge);
         assert.equal(uiGauge(), gauge);
@@ -85,10 +84,6 @@ try {
         assert.equal(solved.status, "CONVERGED");
         near(solved.targetModelLengthPer100Needles, measured);
         near(solved.solvedLengthCmPer100Needles, solved.solvedModelLengthPer100Needles * 25.4 / gauge / 10);
-        const uv = buildYarnUvStrip({ pathData: "M 0 0 L 10 0", yarnWidth: 0.2,
-          physicalRepeatLengthMm: 10, machineGauge: gauge });
-        near(uv.uvs.at(-2), 25.4 / gauge, 1e-6);
-        assert.ok([...uv.positions, ...uv.uvs].every(Number.isFinite));
         const packed = await createProjectPackage(getProjectData());
         const opened = await readProjectPackage(packed);
         assert.equal(opened.project.machineGauge, gauge);

@@ -87,8 +87,7 @@ try {
   // Match the existing user-audit reproduction's standard 48 × 60 preview.
   const chart = Bimp.empty(48, 60, 0);
   const patternBefore = Array.from(chart.pixels);
-  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4],
-    texturePerformanceMode: "solid" });
+  state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4] });
   actions.createSingleJerseyCamProgram(4, 4);
   state.StateMonitor.register([runner.runSimulation()]);
   assert.equal(state.GLOBAL_STATE.previewValidity, "DESIGN_PREVIEW");

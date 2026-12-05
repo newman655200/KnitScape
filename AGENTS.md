@@ -54,11 +54,11 @@ Cam Program 不得直接写入 Pattern。
 
 FACT：当前项目导出/包白名单及导入链已包含 `needleArrangementInputs`、`needleArrangement`、`singleJerseyCamProgram`、Gauge、Library/Feed targets；“机器字段尚未保存”是旧说明，不能再作为下一任务。
 
-当前阶段（2026-11-20 更新）：
+当前阶段（2026-12-05 更新）：
 
 - FACT：2026-10-20 已收到生产确认——23 / 8 cm/100机针为拆纱放松实测，牵伸倍率 3.0（氨纶织造态参考 24），见 [YARN_LENGTH_CONTRACT.md](docs/YARN_LENGTH_CONTRACT.md) 顶部。旧的 `P0-C0 Correctness Preparation` 及“七问全部 PENDING”是 10-17 快照，已过时，不得再作为阻塞或下一任务。
 - FACT：纱长线已闭合——指定 SOP 包 16 槽收敛，回归保护齐全。不再继续打磨求解器。
-- 2026-11-21：三维几何代码（样布、TEST_ONLY 三维实验、松弛工作台）已全部移除，旧实现见 `fc56f2b`。当前任务是与用户讨论“纱线组织 → 面料形态”新算法，方案确认前不写三维代码。见 [NEXT_TASK.md](docs/NEXT_TASK.md)。
+- FACT：2026-11-21 删除旧三维样布、TEST_ONLY 三维实验及松弛工作台属于历史，旧实现见 `fc56f2b`；之后按任务书实现了 T1 [面料形态求解](src/fabricForm/solveFabricCell.js)、[面料纹理](src/fabricTexture/fabricTexturePipeline.js)和[结构几何](src/fabricGeometry/index.js)（FT-1～FT-2b），以及结构中心线导出与 Blender 烘焙试验（[BL-0](docs/BL0_BLENDER_BAKE_TASK.md)）；当前任务以 [NEXT_TASK.md](docs/NEXT_TASK.md) 末行为准。
 - UNKNOWN：真实纱径及其他物性；不得用默认值冒充实测。
 
 以 [NEXT_TASK.md](docs/NEXT_TASK.md)、[当前架构](docs/ARCHITECTURE.md)、[纱长契约](docs/YARN_LENGTH_CONTRACT.md) 为当前交接入口。
@@ -98,3 +98,11 @@ FACT：当前项目导出/包白名单及导入链已包含 `needleArrangementIn
 - 任务书里的每一步单独提交，回报写在提交信息正文里，提交后立即推送 `origin main`。架构师只从 GitHub 读取代码和提交信息。
 - 遇到任务书列出的停止条件，停下并用文档提交回报，等待架构师或用户的指示，不自行变通。
 - 完整日志和大体积证据仍按 §6 放在 `C:\Users\liuchen\Documents\KnitScape\archives\`，提交信息中写明路径。
+
+## 9. 执行与验证约定（2026-12-05）
+
+1. 测试启动器、临时副本和运行产物放在仓库工作区以外，即 [§6 归档目录](#6-文件归档位置2026-10-31-用户要求)，不进提交。
+2. 比较上一次运行结果和启动下一次运行分两步做：比较完、判定写下来以后，再决定是否启动；约定来源见 [C2-2 任务书 §3.3](docs/C2_2_DOCS_TASK.md#33-agentsmd)。
+3. 浏览器读数的等待条件要覆盖每一个被比较的字段，至少包括相关计算已结束（例如三角座 / 排针页纱线表的 `data-pending="false"`，见[纱线表](src/views/feedYarnTable.js)）和界面已渲染或 DOM 静止；不能用状态的初始值作等待条件。
+4. 所有运行（含无效、中断）照实记录，不挑选、不补造；中断后续跑的部分单独记录、单独计数；约定来源见 [C2-2 任务书 §3.3](docs/C2_2_DOCS_TASK.md#33-agentsmd)。
+5. 收到任务书或裁定附件，先核对 HEAD 和附件 SHA-256，只执行到附件写明的停下点；约定来源见 [C2-2 任务书 §3.3](docs/C2_2_DOCS_TASK.md#33-agentsmd)。

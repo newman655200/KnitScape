@@ -40,10 +40,10 @@ Pattern / ProcessModel / YarnModel → XY 路径模板
     ↓ { id, data }
 主线程：读取结果 → 立即终止本任务 Worker → createSimulationSnapshot → 共享只读机器快照
     ↓ simulationPreviewHost
-分层 ribbon / stroke → front / mid / back → Canvas / WebGL（主线程绘制）
+Classic 2D 分层 stroke → front / mid / back → Canvas（主线程绘制）
 ```
 
-入口与证据：[Machine Domain](../src/domain/singleJerseyMachine.js)、[调用包装](../src/components/singleJerseyExecutionInput.js)、[Adapter](../src/adapters/singleJerseySimulationInput.js)、[调度](../src/components/runSimulation.js)、[协调器](../src/components/simulationCoordinator.js)、[Worker](../src/simulation/yarnSimulationWorker.js)、[计算](../src/simulation/computeYarnSimulation.js)。调用包装先调用 Domain，再将其输出交给 Adapter；Worker 只消费机器动作输入，不另行解释三角或排针。
+入口与证据：[Machine Domain](../src/domain/singleJerseyMachine.js)、[调用包装](../src/components/singleJerseyExecutionInput.js)、[Adapter](../src/adapters/singleJerseySimulationInput.js)、[调度](../src/components/runSimulation.js)、[协调器](../src/components/simulationCoordinator.js)、[Worker](../src/simulation/yarnSimulationWorker.js)、[计算](../src/simulation/computeYarnSimulation.js)、[Classic 绘制](../src/simulation/classic2dRenderer.js)。调用包装先调用 Domain，再将其输出交给 Adapter；Worker 只消费机器动作输入，不另行解释三角或排针。
 
 ### 机器预览计算与生命周期（W1-1）
 
@@ -56,7 +56,7 @@ Pattern / ProcessModel / YarnModel → XY 路径模板
 | 结果或错误到达 | 任务序号及 Worker 实例必须匹配；读取消息后立即终止 Worker。成功时再包装快照并发布，错误时报告且保持 pending。runner 另检查计算版本，覆盖 Promise 结果已完成但发布回调前又编辑输入的竞态。 |
 | 下一次计算 | 新建 Worker，不复用已完成任务的 Worker 或其求解缓存；Node 同步路径缓存不变。 |
 | stopSimulation / 重新挂载 | 终止 Worker，取消防抖，丢弃未完成结果，释放渲染。 |
-| 等待期间画面 | invalidate 只挂起渲染，不清空旧图；Classic 由已有 opacity 0.35 变淡，PBR 保留旧图及已有等待状态。纱线表仍显示待更新与 `—`，不保留上一份求解数值。 |
+| 等待期间画面 | invalidate 只挂起渲染，不清空旧图；[Classic](../src/components/runSimulation.js) 由已有 opacity 0.35 变淡。[纱线表](../src/views/feedYarnTable.js)仍显示待更新与 `—`，不保留上一份求解数值。 |
 | 切换工作台 / projectGeneration 改变 / 无可用快照或机器配置错误 | 沿用释放与清空逻辑，旧图不会跨工作台或项目冒充当前结果。 |
 
 计算参数 referenceViewport 在发任务时量取，不作为计算触发条件。绘制仍在主线程，接收大结果时的反序列化、快照包装和 Canvas 绘制也仍有主线程开销。完整输入清单、错误规则和裁定原文见 [W1 任务书 §3.3、§8](W1_YARN_SIMULATION_WORKER_TASK.md)。面料纹理实验页仍只按纬平针计算，不读取三角座 / 排针；本轮补充明确脚注，显示平铺默认 8×8，范围保持 2～8。
@@ -126,7 +126,7 @@ solveFabricCell.js                             T1 校验、锁定、初值及报
 
 ## Layer 4：fabricTexture
 
-**FACT — T6a-3d 后的实现**：该层消费 T1 结果，不改求解节点、材料物理参数或机器动作。命令行与浏览器共用 [fabricTexturePipeline.js](../src/fabricTexture/fabricTexturePipeline.js)；二维 PBR + 2.5D 页仍是原有二维路径渲染。任务范围和后续裁定见 [T6A_FABRIC_TEXTURE_TASK](T6A_FABRIC_TEXTURE_TASK.md) §3、§10。
+**FACT — T6a-3d 后的实现**：该层消费 T1 结果，不改求解节点、材料物理参数或机器动作。命令行与浏览器共用 [fabricTexturePipeline.js](../src/fabricTexture/fabricTexturePipeline.js)。已于 C2（2026-12-05，`e61e16a`）删除：二维 PBR + 2.5D 页。任务范围和后续裁定见 [T6A_FABRIC_TEXTURE_TASK](T6A_FABRIC_TEXTURE_TASK.md) §3、§10。
 
 ```text
 已有 T1 结果 /（solveTextureInput() → solveFabricCell()）
@@ -214,9 +214,11 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 
 ## 网页端界面与共享控件（iOS v1）
 
-规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。面料纹理页、任务栏、Classic 2D 的三角座 / 排针页与纱线库、设置面板及新建确认框已完成迁移；U-3 的架构师浏览器复核记录见 [U1U2_CLASSIC2D_IOS_TASK.md](U1U2_CLASSIC2D_IOS_TASK.md) §10。新样式在 [styles.css](../styles.css) 的 `[data-ui="ios"]` 作用域内启用；全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。PBR 页仅迁移了材质编辑入口，导出弹窗、调试面板与 code-guide 覆盖层仍保留原样式。
+规范在 [UI_STYLE_GUIDE.md](UI_STYLE_GUIDE.md)；图标在 [iosIcons.js](../src/ui/iosIcons.js)，由 `iconTile`、`glyph` 提供。面料纹理页、任务栏、Classic 2D 的三角座 / 排针页与纱线库、设置面板及新建确认框已完成迁移；U-3 的架构师浏览器复核记录见 [U1U2_CLASSIC2D_IOS_TASK.md](U1U2_CLASSIC2D_IOS_TASK.md) §10。新样式在 [styles.css](../styles.css) 的 `[data-ui="ios"]` 作用域内启用；全局 `* { margin: 0 }` 会覆盖模态 `<dialog>` 的默认居中，须为 dialog 自己写 `margin: auto`。导出弹窗仍保留原样式。
 
 [view.js](../src/views/view.js) 组合任务栏、全局面板与工作区。Classic 2D 机器页由左侧预览设置 / 排针 / 可织性检查、中间三角与每路纱线表、右侧最终织物组成；纱线库由列表与详情组成。两页的 `#site` 分别使用 `ios-classic-site`、`ios-library-site` 和 `data-ui="ios"`。视图消费现有状态与计算结果，通过 action 修改输入，不复制 Machine Domain 或求解规则。
+
+[最终织物区](../src/components/runSimulation.js)的“更多”菜单在开发模式下只有“结构线试验”，该开关获得焦点时可按 Alt+Shift+L；正式构建里菜单没有项，不显示“更多”按钮。
 
 | 视图 / 共享模块 | 职责与边界 |
 |---|---|
@@ -225,10 +227,8 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 | [knittabilitySettingsSheet.js](../src/views/knittabilitySettingsSheet.js) | 六项机台值与工艺上限的编辑面板，通过 `setKnittabilitySetting()` 保存；空值表示未填。逐键更新时保留聚焦前值，非法中间输入恢复该值；设置只影响可织性检查。 |
 | [yarnLengthBatchSheet.js](../src/views/yarnLengthBatchSheet.js) | “选纱线 → 设置纱长”两步流程：从领域函数读取候选、共同值与逐槽修改预览，确认时调用 `applyYarnLengthBatchByFeeds()`。面板保留错误与草稿；过期的分配结构拒绝提交并通知表格清空勾选。 |
 | [yarnLengthDetailsSheet.js](../src/views/yarnLengthDetailsSheet.js) | 从同一反馈行读取目标、求解值、状态、应用情况、原因与模型可解范围；仅展示，不再次求解或保存旧结果。 |
-| [yarnLibrary.js](../src/views/yarnLibrary.js) | 重写为列表 / 详情，复用原查询、资产与材质 action。选中资产只存视图状态；详情承载改名、分类、纯色、PBR 导入 / 替换 / 清除、物理重复长度、用路汇总与受保护的删除。“分配到路…”设置既有 `pendingYarnId` 后回机器页；`openYarnLibraryForAsset(id = null)` 供表格和 PBR 页定位详情。 |
+| [yarnLibrary.js](../src/views/yarnLibrary.js) | 重写为列表 / 详情，复用原查询、资产与材质 action。选中资产只存视图状态；详情承载改名、分类、纯色、PBR 导入 / 替换 / 清除、物理重复长度、用路汇总与受保护的删除。“分配到路…”设置既有 `pendingYarnId` 后回机器页；`openYarnLibraryForAsset(id = null)` 供三角座 / 排针页纱线表定位详情。 |
 | [iosControls.js](../src/ui/iosControls.js) | 共享 `iosDialog`、`iosMenu`、`iosSegment`、`iosStepper` 及针型配色。原生 dialog / popover 承担显示与键盘生命周期；菜单触发按钮带 `popovertarget`，再次触发会关闭。dialog 关闭时仅在原触发节点仍连接的情况下恢复焦点；组件不拥有业务状态。 |
-
-[pbrWorkbench.js](../src/views/pbrWorkbench.js) 保留预览、原二维长度摘要、求解反馈和性能档位。材质编辑只在纱线库详情保留一处；PBR 页“去纱线库”携带当前有效的纱线筛选，全部或失效筛选回到列表第一支。实际交互与已记录的后续界面问题以任务书 §10 为准。
 
 ### 可织性设置与按路批量纱长
 
@@ -237,10 +237,10 @@ buildCenterline() → 两面 bakeGeometry() → computeAmbientOcclusion()
 
 ### U1+U2 验证入口
 
-[package.json](../package.json) 登记两个新检查，并由 [validate.mjs](../scripts/validate.mjs) 的 `validate:*` 枚举纳入全量验证；当前共 52 项。下列为检查覆盖范围，U-4 纯文档步骤未运行它们：
+[package.json](../package.json) 当前登记 52 个 `validate:*` 检查，由 [validate.mjs](../scripts/validate.mjs) 枚举纳入全量验证。下列为检查覆盖范围，U-4 纯文档步骤未运行它们：
 
 - [validate:u1u2-domain](../scripts/validate-u1u2-domain.mjs)：设置规范化、可织性结构化详情、导出 / 包 / 导入往返、新建复位、按路批量选择与规划、原子提交 / 拒绝、输入不可变性。
-- [validate:classic2d-ios-ui](../scripts/validate-classic2d-ios-ui.mjs)：通过 Vite SSR 加载实际 Lit 模板并调用事件处理器，覆盖任务栏、SOP / 问题状态、定位、四语、批量流程、演示复位、设置输入、纱线库材质 / 分配 / 删除保护及 PBR 跳转；另检查模板节点所有权和窄屏滚动选择器。该脚本不开浏览器，不替代浏览器尺寸与交互复核。
+- [validate:classic2d-ios-ui](../scripts/validate-classic2d-ios-ui.mjs)：通过 Vite SSR 加载实际 Lit 模板并调用事件处理器，覆盖任务栏、SOP / 问题状态、定位、四语显示、批量流程、菜单键盘导航、新建空态、可织性设置输入、求解失败反馈和纱线库材质 / 分配 / 删除保护；另检查模板节点所有权和窄屏滚动选择器。该脚本不开浏览器，不替代浏览器尺寸与交互复核。
 
 ## 状态与持久化 — FACT
 
@@ -264,16 +264,17 @@ Feed.yarns[slot].yarnId → 项目 YarnAsset
 Asset 字段 / C1 共享固定备用材质 / 软件默认值
     ↓ resolveFeedYarnPlies()
 逐纱 diameter profile → 几何与 Solver
-color / PBR / physicalRepeatLengthMm → 绘制与 UV
+color / diameter → Classic 2D 绘制（线宽 = 每针宽度 × 直径）
+扫描 / PBR 贴图与 physicalRepeatLengthMm → 面料纹理页与结构贴图
 ```
 
 二维工作流已有 Asset 可选 color/diameter、Metallic 和逐纱直径解析；不能只依据旧报告宣称这些能力仍完全缺失，也不能据此宣称物理标定已验收。`source` 标记 `ASSET / LEGACY_FALLBACK / DEFAULT` 是运行时选择来源，不是物理测量 provenance。默认 `0.24` 是未标定模型单位，真实 yarn diameter 为 **UNKNOWN**。
 
-证据：[resolver](../src/domain/yarnMaterial.js)、[资产规范化](../src/domain/yarnLibrary.js)、[材质适配](../src/simulation/yarnTextureBrush.js)、[逐纱几何](../src/simulation/yarnSimulation.js)。C1 保留共享 resolver 与归一化函数；UI、coordinator 使用同一处固定主纱备用值，旧包自定义双纱参数不再作为输入。历史 Legacy 条件见 [LEGACY_MAP.md](LEGACY_MAP.md)。
+证据：[resolver](../src/domain/yarnMaterial.js)、[资产规范化](../src/domain/yarnLibrary.js)、[逐纱几何](../src/simulation/computeYarnSimulation.js)、[Classic 绘制](../src/simulation/classic2dRenderer.js)、[面料纹理工作台](../src/views/fabricTextureWorkbench.js)、[结构贴图](../src/fabricTexture/structureTexturePipeline.js)。Classic 2D 不使用贴图。C1 保留共享 resolver 与归一化函数；UI、coordinator 使用同一处固定主纱备用值，旧包自定义双纱参数不再作为输入。历史 Legacy 条件见 [LEGACY_MAP.md](LEGACY_MAP.md)。
 
 ## 当前能力上限 — FACT / UNKNOWN
 
-- **FACT**：二维工作台的中心线是 XY，WebGL 顶点为 `vec2` 且 Z=0；翻面是层序/镜像展示。该工作台是 2D layered preview。[shader](../src/simulation/yarnUvWebglRenderer.js)
+- **FACT**：二维工作台的中心线是 XY，以 Canvas 分层绘制；翻面是层序/镜像展示。该工作台是 2D layered preview。[Classic 绘制](../src/simulation/classic2dRenderer.js)、[翻面展示](../src/components/runSimulation.js)
 - **FACT**：二维工作台中的 tensionCN 可记录/保存，placement 字符串不选择独立 topology。独立 T1 `fabricForm` 已有弯曲、周期接触、段长约束和周期平衡求解；T6a 通过独立面料纹理工作台调用它，未接入旧二维路径工作台，也未增加氨纶、集圈几何或摩擦模型。
 - **FACT**：Solver/UI 的周期化有限窗口平均，与完整 repeat 独立复算存在差异；`VALIDATED` 只检查当前软件结果与应用条件。[长度契约](YARN_LENGTH_CONTRACT.md)
 - **FACT**：SOP-001 的 23/8 cm/100机针已确认是拆纱放松实测，牵伸倍率为 3.0；见 [长度契约](YARN_LENGTH_CONTRACT.md) 顶部生产确认。**UNKNOWN**：真实纱径、材料曲线、两纱实际路径与尚未确认的 Feed/负载关系及实物标定数据。
@@ -299,3 +300,9 @@ FT-1c 按模板局部刚度计算每点步长并对对称轨道取保守值，�
 FT-1d 将接触与间距验收改为段对段，纳入本路主纱与添纱的远段交叉并按跨边界材料坐标继承编号，所有新生与消失须由同上下关系的成对事件或本路主纱在上的单事件解释，身份与区间签名及旧采样点间距仅报告，模板、每点步长、主档刚度和对称投影不变，当前标准见 [FT-1d](FT1D_SEGMENT_CONTACT_TASK.md)。
 
 FT-2b 在保留几何累加顺序与完整枚举验收的前提下采用逐对候选边界、每步排除、整数网格键及数组复用；结构贴图主纱与添纱默认关闭毛羽，显式 generated 保留原输出，默认原因记录为锦纶长丝的用户决定，详见 [FT-2b](FT2B_PERFORMANCE_TASK.md)。
+
+## BL-0：结构中心线导出与 Blender 烘焙（试验）
+
+- [export:structure-centerlines](../scripts/export-structure-centerlines.mjs) 导出毫米单位的 `structure.json`，包括周期单元、逐纱中心线采样 / 切向 / 弧长、分类、每条曲线的材质周期参数和几何报告，并原样复制项目包内扫描 PNG。
+- `tools/blender/` 的六个文件分工：[bake_knit_texture.py](../tools/blender/bake_knit_texture.py) 生成纱管并用无界面 Cycles 渲染两面贴图；[compare_knit_texture.mjs](../tools/blender/compare_knit_texture.mjs) 做面统计、平移比较和 JS 对照图；[test_export_structure_centerlines.mjs](../tools/blender/test_export_structure_centerlines.mjs)、[compare_knit_texture.test.mjs](../tools/blender/compare_knit_texture.test.mjs) 检查导出与比较契约，[validate_bake.py](../tools/blender/validate_bake.py)、[validate_render.py](../tools/blender/validate_render.py) 检查 Blender 几何 / 编码及真实渲染。
+- 对照图、元数据和 CLO 贴图组在 [BL-0 归档](archive/bl0-blender-bake-2026-12-03/REPORT.md)，审查记录见 [BL-0 任务书 §9](BL0_BLENDER_BAKE_TASK.md#9-执行记录codex-填写架构师审查意见原文追加在此)；完整本地产物在 `C:/Users/liuchen/Documents/KnitScape/archives/bl0-blender-bake-2026-12-03`。该试验没有接入页面；页面出图属于后续 FT-3，形式待用户反馈后确定。

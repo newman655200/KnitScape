@@ -1,6 +1,6 @@
 # KnitScape 当前功能与算法
 
-核对日期：2026-11-29（Asia/Shanghai）；下方 10-17 HEAD 及软件审计为历史快照。
+核对日期：2026-12-05（Asia/Shanghai）；下方 10-17 HEAD 及软件审计为历史快照。本次更新范围见 [C2-2 任务书](C2_2_DOCS_TASK.md)。
 
 2026-10-17 核对的 main HEAD：`7ababf264d495f6b96d4d66652c529424938ac4d`
 当前主线：`main`
@@ -13,15 +13,17 @@
 
 KnitScape 当前是一套面向 **单面纬编 / Single Jersey** 的浏览器端开发工具。
 
-C1 已删除花型编辑，当前机器预览工作流为：
+C1 已删除花型编辑，当前机器预览工作流如下，入口见 [runSimulation.js](../src/components/runSimulation.js)：
 
 ```text
 排针
 → 三角座 Cam Program
 → Needle Type × Feed 机器动作
 → K/T/M 执行结果
-→ 排针后纱线路径预览
+→ 最终织物（Classic 2D）
 ```
+
+另有面料纹理页，见 [§2.8](#28-面料纹理页)。
 
 当前仍属于数字开发与机器逻辑模拟工具，不是 PLC 控制系统，也不是完整物理数字孪生。
 
@@ -38,7 +40,9 @@ Classic 2D 只保留两个子页面：
 - `machine`：三角座 / 排针，启动和导入后默认进入。
 - `yarns`：纱线库。
 
-PBR + 2.5D、面料纹理（实验）工作台继续保留。左栏已取消，机器设置与最终织物占满 Classic 2D 宽度。语言选择移入设置第一行。
+任务栏工作区只有 Classic 2D 与面料纹理（实验）。左栏已取消，机器设置与最终织物占满 Classic 2D 宽度。设置面板只有语言；滚轮缩放方向固定，`deltaY < 0` 时放大，否则缩小。证据：[taskbar.js](../src/views/taskbar.js)、[settingsModal.js](../src/views/settingsModal.js)、[simulationPointerInteraction.js](../src/events/simulationPointerInteraction.js)。
+
+最终织物区的“更多”菜单在开发模式下只有“结构线试验”；该开关获得焦点且机器预览存在时可按 Alt+Shift+L 切换。正式构建里菜单没有项，不显示“更多”按钮。证据：[runSimulation.js](../src/components/runSimulation.js)。
 
 “机器与预览”在四个排针输入框之前，提供机号 G、预览针数、预览行数。启动与新建默认 48 × 60，编辑范围 5～300 整数（2026-11-30 起；500 × 500 会耗尽浏览器内存）；旧包的任意正整数范围原值导入。机号的数值、范围和统一校验不变。
 
@@ -152,7 +156,7 @@ T -> 3
 
 当前机器执行结果不产生 Purl。
 
-### 2.7 排针前 / 排针后双预览
+### 2.7 最终织物
 
 已于 C1 删除（2026-11-29）：设计原稿预览与比较开关已移除。保留的“最终织物”由唯一机器链产生：
 
@@ -165,7 +169,15 @@ singleJerseyCamProgram + needleArrangement
 → 机器预览共享快照
 ```
 
-Classic 2D 和 PBR 共用机器快照。Cam 或排针未设置时预览为空，PBR 提示到 Classic 2D 的“三角座 / 排针”页设置；机器配置非法时继续显示配置错误。
+Classic 2D 消费唯一机器快照。Cam 或排针未设置时预览为空；机器配置非法时继续显示配置错误。证据：[runSimulation.js](../src/components/runSimulation.js)、[simulationCoordinator.js](../src/components/simulationCoordinator.js)。
+
+### 2.8 面料纹理页
+
+面料纹理（实验）页使用 T1 求解结果生成正反面面料贴图；单根纱线贴图采用结果中的模型参数和当前材质，另行生成直纱贴图。两者均提供预览和 zip 导出。证据：[fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js)、[fabricTexturePipeline.js](../src/fabricTexture/fabricTexturePipeline.js)。
+
+材质使用纱线库的颜色、扫描 / PBR 图（颜色、法线、粗糙度、AO、金属度）、`physicalRepeatLengthMm` 与毛羽强度；高度图未参与合成。证据：[fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js)。
+
+结构几何（FT-1～FT-2b）、结构贴图和 Blender 烘焙目前只有命令行入口，尚未接入页面；页面导入链见 [view.js](../src/views/view.js) 与 [index.js](../src/index.js)，命令见 [package.json](../package.json)。详细链路见 [Layer 3](ARCHITECTURE.md#layer-3fabricform)、[Layer 4](ARCHITECTURE.md#layer-4fabrictexture) 与 [FT-2](ARCHITECTURE.md#ft-2-结构几何贴图)。
 
 ## 3. 实际运行架构
 
@@ -175,10 +187,10 @@ needleArrangement + singleJerseyCamProgram + 预览范围
 → K/T/M matrix
 → createSingleJerseySimulationInput()
 → simulationCoordinator
-→ Classic 2D / PBR 共享机器计算结果
+→ Classic 2D 消费机器计算结果
 ```
 
-Machine Domain 与 Simulation 之间通过 adapter 连接；Simulation 不自行解释 Cam / Needle 规则。预览范围变化沿现有结果作废与重算路径处理。
+Machine Domain 与 Simulation 之间通过 adapter 连接；Simulation 不自行解释 Cam / Needle 规则。预览范围变化沿现有结果作废与重算路径处理。证据：[singleJerseySimulationInput.js](../src/adapters/singleJerseySimulationInput.js)、[simulationCoordinator.js](../src/components/simulationCoordinator.js)、[runSimulation.js](../src/components/runSimulation.js)。
 
 ## 4. 核心数据结构
 
@@ -199,7 +211,9 @@ singleJerseyCamProgram = {
 - Cam Program：按 Feed 循环取对应 Cam 动作；
 - Machine Domain：`Needle Type × Feed → K/T/M`；
 - Adapter：`K -> 0`、`M -> 2`、`T -> 3`，转换成现有 Bimp simulation 输入；
-- 纱线路径、UV ribbon、纹理与二维纱长估算算法继续保留；Repeat 编辑与组织图生成已删除。
+- 纱线路径计算与二维纱长估算算法继续保留，材质资源与面料纹理链仍保留。证据：[computeYarnSimulation.js](../src/simulation/computeYarnSimulation.js)、[fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js)。
+
+已于 C2（2026-12-05，`e61e16a`）删除：二维路径 UV ribbon 渲染链。Repeat 编辑与组织图生成已于 C1 删除。见 [C2 删除任务](C2_1_DELETE_TASK.md)、[C1 删除任务](C1_PATTERN_REMOVAL_TASK.md)。
 
 ## 6. 技术栈与开发方式
 
@@ -207,8 +221,8 @@ singleJerseyCamProgram = {
 - Vite；
 - lit-html；
 - D3；
-- Canvas / WebGL；
-- Node 脚本做结构、领域和回归验证。
+- Canvas；
+- Node 脚本做结构、领域和回归验证。证据：[package.json](../package.json)、[classic2dRenderer.js](../src/simulation/classic2dRenderer.js)。
 
 开发必须从 `main` 继续，并遵守 `AGENTS.md`。
 
@@ -231,7 +245,7 @@ singleJerseyCamProgram = {
 
 ## 9. 理论与使用边界
 
-当前机器执行层是离散 K/T/M 逻辑模型；当前外观模拟仍主要是 2D/2.5D 纱线路径可视化。
+当前机器执行层是离散 K/T/M 逻辑模型；当前机器预览是 Classic 2D 分层纱线路径预览。证据：[singleJerseyMachine.js](../src/domain/singleJerseyMachine.js)、[classic2dRenderer.js](../src/simulation/classic2dRenderer.js)。
 
 因此：
 
@@ -242,13 +256,17 @@ singleJerseyCamProgram = {
 
 ## 10. 外观与纱线模拟
 
-色纱 / 逐行配色、双纱参数、左栏“当前纱长”基础读数已于 C1 删除（2026-11-29）。保留：纱线库及 Feed 分配、扫描/PBR 资源、Canvas 与 WebGL UV ribbon 渲染、性能模式、正反面、缩放/平移、机号及目标纱长求解、机器动作演示。
+色纱 / 逐行配色、双纱参数、左栏“当前纱长”基础读数已于 C1 删除（2026-11-29）。见 [C1 删除任务](C1_PATTERN_REMOVAL_TASK.md)。
 
-机器预览每路优先采用分配纱线库资产的颜色、直径与纹理。未分配或资产缺色/直径时，最终织物、面料纹理和纱线库预览共用固定备用主纱：`DEFAULT_YARN_COLOR`、直径 0.24 模型单位（不是毫米）、`lengthScaleY=1`、`enabled=true`、`texture=null`。这是软件显示默认值，来源为既有默认常量，无实测依据；适用于预览备用材质，不能作为真实纱径测量值。
+保留：纱线库及 Feed 分配、扫描 / PBR 资源、Classic 2D Canvas 绘制、正反面、缩放/平移、机号及目标纱长求解。证据：[yarnLibrary.js](../src/views/yarnLibrary.js)、[feedYarnTable.js](../src/views/feedYarnTable.js)、[runSimulation.js](../src/components/runSimulation.js)、[classic2dRenderer.js](../src/simulation/classic2dRenderer.js)。
+
+已于 C2（2026-12-05，`e61e16a`）删除：PBR + 2.5D 页、纹理性能模式、调试面板、代码定位模式（`?codeGuide=1`）、机器动作演示、反向滚动设置、Electron 桌面安装包、deploy 发布脚本。见 [C2 删除任务](C2_1_DELETE_TASK.md)。
+
+机器预览每路采用分配纱线库资产的颜色与直径，贴图只由面料纹理页和结构贴图使用。未分配或资产缺色/直径时，最终织物、面料纹理和纱线库预览共用固定备用主纱：`DEFAULT_YARN_COLOR`、直径 0.24 模型单位（不是毫米）、`lengthScaleY=1`、`enabled=true`、`texture=null`。这是软件显示默认值，来源为既有默认常量，无实测依据；适用于预览备用材质，不能作为真实纱径测量值。证据：[yarnMaterial.js](../src/domain/yarnMaterial.js)、[classic2dRenderer.js](../src/simulation/classic2dRenderer.js)、[fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js)、[structureTexturePipeline.js](../src/fabricTexture/structureTexturePipeline.js)。
 
 非 SOP 旧项目中自定义双纱外观、行配色及倍数被忽略，打开后外观可能改变，不迁入纱线库。指定 `public/current-SOP.knitscape` 机器预览输入由删除前冻结的精确基准保护。
 
-当前 2D/2.5D 路径可视化不代表真实三维受力、碰撞或织造动力学。
+当前 Classic 2D 分层路径预览不代表真实三维受力、碰撞或织造动力学。证据：[classic2dRenderer.js](../src/simulation/classic2dRenderer.js)。
 
 ## 11. 当前数据主线
 
@@ -260,11 +278,11 @@ singleJerseyCamProgram ───┼→ resolveSingleJerseyOperations()
                                       ↓
                           createSingleJerseySimulationInput()
                                       ↓
-                          机器计算快照 / Classic 2D / PBR
+                          机器计算快照 / Classic 2D
 Feed.yarns → YarnAsset → 共享材质解析 ───┘
 ```
 
-面料纹理实验使用独立已批准的 T1 算法链；C1 仅将其备用材质来源改为上述共享固定值。
+面料纹理实验使用独立已批准的 T1 算法链；C1 仅将其备用材质来源改为上述共享固定值。机器链与独立纹理链见 [runSimulation.js](../src/components/runSimulation.js)、[yarnMaterial.js](../src/domain/yarnMaterial.js)、[fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js)。
 
 ## 12. JSON 当前边界
 
@@ -320,7 +338,9 @@ batch selection / pending / draft
 | `src/domain/singleJerseyMachine.js` | Cam + Needle → K/T/M 纯领域逻辑 |
 | `src/components/singleJerseyExecutionInput.js` | 机器 Domain 调用入口 |
 | `src/adapters/singleJerseySimulationInput.js` | K/T/M → Bimp |
-| `src/components/runSimulation.js` | 唯一机器快照与 Classic / PBR 预览调度 |
+| [src/components/runSimulation.js](../src/components/runSimulation.js) | 唯一机器快照与 Classic 2D 预览调度 |
+| [src/simulation/classic2dRenderer.js](../src/simulation/classic2dRenderer.js) | 按解析后的颜色、直径与层序绘制 Classic 2D Canvas 路径 |
+| [src/views/fabricTextureWorkbench.js](../src/views/fabricTextureWorkbench.js) | 面料纹理页的 T1 计算、材质加载、贴图预览与 zip 导出 |
 | `src/actions/exporters.js` | 当前项目导出 |
 | `src/actions/importers.js` | 当前项目导入 |
 

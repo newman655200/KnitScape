@@ -233,3 +233,4 @@ C2 立项：删除 PBR + 2.5D 页及不用的功能，C2-0 清点，见 C2_CLEAN
 2026-12-05：Y1 aba只定位完成；按逐步DOM判据为B（R1正确20/20、R2身份错误20/20），定位即时DOM更新滞后，旧持续Batch B异常仍未复现、原因未知；证据与边界见 [Y1任务书 §7](Y1_ABA_DIAGNOSIS_TASK.md#7-执行记录codex-填写架构师审查意见原文追加在此)。仅docs提交推送main后停下等架构师审查，不进入C2-2。
 C2-2：文档正文按 C2 后现状更新，见 C2_2_DOCS_TASK。
 C2-2 审查通过，C2 结束；fabricTextureWorkbench.js:534 的旧页面文字并入下一个改该文件的任务，见 C2_2_DOCS_TASK §7.6。
+FT-3-0：Blender 出图接入面料纹理页的清点与两项验证，见 FT3_0_INVENTORY。

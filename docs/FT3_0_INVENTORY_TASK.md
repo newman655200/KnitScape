@@ -100,3 +100,34 @@
 - 执行范围无变更；未实现FT-3本机服务或页面，未删除C3链，未安装/升级软件，不永久修改环境变量/Git配置。P3实测与任务书预期不同：条目检查先于能力检查，因此实际仍报Invalid project asset entry.，没有改包来制造预期错误。D3和内存遥测差均照实报告。辅助脚本失败、E2计划中断、失效PATH探测与主动停止服务均单列，没有挑选运行。
 - 文档任务未运行npm validate/build；不以历史npm通过冒充本轮验证。本轮验证为原文要求的两项实验、E1/E2、读码清点，以及交付前文档/范围检查。
 - 只交付本任务书原文+§8、FT3_0_INVENTORY.md和NEXT_TASK.md指定末行。交付前核验原文未变、附件归档hash与行数、原SOPhash、源码相对e61e16a无差、git diff --check、三文件范围与main基线。完成后一个docs提交推送origin main；ui-preview保持244c8abfa7aa420e04c86a68cb4068b0f9568b48，不开始FT-3-1，停下等架构师审查。最终提交/推送SHA见本次提交与回报，完整命令输出归档。
+
+### 8.4 架构师审查（2026-12-05）：通过
+
+- 依据 `main @ 901680d`。**架构师自己核对的**：一个 docs 提交，只改 3 个文件；本文件 §8 之前 78 行与附件原文第 11～88 行逐字节相同；读码结论抽查与源码一致（`projectPackage.js:173–179` 条目白名单先于 `:188–190` 能力校验，P3 实测与架构师预期不同的原因属实；`structure-texture-input.mjs:23` 写死颜色；`vite.config.js` 无插件）。**以执行方归档为准、架构师没有复核的**：A1/A2、B1/B2 的哈希与逐图统计、差异图、P1～P3 与浏览器记录、E1/E2 进程记录、耗时与内存。
+- 执行符合任务书：判定先落盘再启动下一次运行；辅助脚本失败、失效 PATH 启动器、E2 计划中断都单列；P3 没有为得到预期错误而改包；报告分清实测与读码。
+
+**下列裁定供 FT-3-1 / FT-3-2 任务书引用；任务书另发。**
+
+1. **服务出图与命令行出图的等价口径**（同一台电脑、同一 Blender、同一设备；两边的单元尺寸、逐纱物性、k_b、px/mm、采样数相同，对照组用 SOP reference 的固定参数；D3 下采用）：
+   - `yarnId`、`classId`：解码像素完全相同（来自射线求交，不经 Cycles 采样）。
+   - `opacity`、`ao`、`baseColor`、`normal`、`normalDirectX`、`roughness`：各通道最大绝对差 ≤ 1，且不同像素占比 ≤ 0.1%（实测 opacity、ao 为 0，其余最大 0.0061%；只有一对样本，不把 0 差定为门槛）。
+   - `height`（16 位）：最大绝对差 ≤ 2，且不同像素占比 ≤ 2%（实测最大差 1、占比 0.73%；1 级约为本面高度范围的 1/65535）。
+   - `structure.json`：去掉 `source.generatedAt` 后完全相同。
+   - `metadata.json`：去掉时间与耗时类（`timing` 下全部键、以 `Seconds` 结尾的键）、内存类（`peakProcessMemoryBytes`）、记录输入 / 输出路径的键、记录 `structure.json` 哈希的键，以及 `source` 中的 `generatedAt`、`repositoryCommit`、`generatorVersion` 后完全相同；实际去掉的键逐个列进报告。
+   - 超出任一条：停下回报统计，不放宽。差异来源（GPU 渲染的非逐位确定、两条 Cycles 警告）不再单独追查。
+2. **项目格式**：
+   - 有出图结果时，`requiredCapabilities` 加 `fabric-texture-bake-v1`，`version` 仍为 3；字段 `fabricTextureBake` 与条目 `fabricTexture/...` 只在声明该能力时允许。没有出图结果的项目，保存格式与现在完全相同。
+   - 新版本读包：条目数量与大小上限照旧先查；然后先读 `project.json` 并校验能力，再按已声明的能力校验条目白名单，使以后遇到更新的能力时能给出“需要更新 KnitScape”的明确提示（四语）。
+   - 拆开 `projectPackage.js:37–39` 的耦合：只有用到“实测 × 牵伸”输入时才要求 `relaxed-yarn-length-with-draft-v1`；不再要求任何非空能力列表都含它。
+   - 已发布版本（含 ui-preview `244c8ab`）打开带出图结果的包会报 “Invalid project asset entry.” 并拒绝打开，不会丢数据；已发布版本无法修改，接受，在说明里写明。
+   - 导入 / 导出（`importers.js`、`exporters.js`）必须带上出图结果与其资产，否则界面另存会丢（P1 实测）。codec 部分放 FT-3-1，界面状态放 FT-3-2。
+3. **尺寸输入**：页面填横密（纵行 / cm）、路密（路 / cm；单面机一路即一横列）和来源（实测 / 工艺卡推导 / 估计），与现有 `size.wpc / cpc` 一致；W × H 由程序派生并显示，不另设“直接填 W × H”。
+4. **逐纱物性**（用户 2026-12-05 请架构师代定）：纱线库每支纱新增“线密度”（tex 或旦，出图前必填）、“纤维密度”与“填充率”（有默认值，标“假设值”）。缺线密度时页面列出缺的纱线，不出图。`public/current-SOP.knitscape` 不改；命令行与检查用的 SOP 固定参数（`fabric-geometry-review.mjs:19–34`）保持不变，输出逐字节不变。纱线库默认值不必等于这些固定参数，所以第 1 条的等价对照显式传入 SOP 固定参数，不用纱线库默认值。默认值与单位由 FT-3-1 任务书定。
+5. **几何档位与失败**：`k_b` 固定 0.002；其余松弛参数、现有重试、`stopCondition`、`ρ_seg ≥ 0.90`、`S = 0` 照旧。几何不通过时不出图，页面显示原因，不放宽。非 SOP 尺寸由 FT-3-1 用 loose 尺寸跑一次记录表现，不作门槛。
+6. **页面范围**（用户未回答，架构师按建议暂定，FT-3-2 任务书发出前可改）：新页面只保留出图相关内容——尺寸输入、出图 / 取消、“面料预览 / 贴图”与“工艺正面 / 工艺反面”两组切换、技术详情、“导出 CLO 贴图包”与“导出面料预览图”。T1 计算输入、单根纱线视图与导出、JS 毛羽控制、导出重复不再出现在页面上；对应代码留到 C3 再删。覆盖旧页面的检查（例如 `validate-fabric-texture.mjs:233–255`、`validate-yarn-simulation-worker.mjs:289–294` 的旧页面断言）由 FT-3-2 任务书写明怎么迁移。
+7. **文字**：新页面文字走 i18n 四语（`UI_STYLE_GUIDE.md` §4）；`fabricTextureWorkbench.js:534` 的旧文字随 FT-3-2 改掉。
+8. **服务输入**：页面用现有 `createProjectPackage` 把当前项目（不含已有的出图结果）打成字节交给服务；服务写入任务临时目录，先用 `readProjectPackage` 校验，再走现有导出链（文件路径），尺寸与逐纱物性作为显式参数传入新的参数化入口。材质颜色只在这个新入口里改：有 baseColor 图时不变，没有时用纱线库颜色；现有 CLI 与检查用的读取函数（含 `structure-texture-input.mjs:23` 的 `#C08A5A`）不改，输出逐字节不变。
+9. **Blender 查找与取消**：按 `KNITSCAPE_BLENDER` → `PATH` → 常见安装目录查找，每个候选必须 `--version` 成功才接受（本机 PATH 里的启动器已失效）；页面显示实际使用的路径与版本。取消用结束整棵进程树（E2 已验证）；是否完成以退出码与 `metadata.json` 为准，不看输出目录是否存在。
+10. **记入 BL-1 待办**：两条 Cycles 警告、`Material.use_nodes` 弃用警告、HIP 库警告；Blender 进程峰值约 6.7 GiB（本机物理内存 16 GB），面料预览铺开必须用实例复制。
+
+**结论：通过。**

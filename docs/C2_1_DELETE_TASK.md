@@ -641,3 +641,26 @@ batch前两轮原:155/156已满足ID变化/选路清空，但固定replacement�
 验收结束后对接手时690个tracked/untracked路径的完整哈希快照核对，除本任务书及NEXT_TASK记录外没有本轮新增源码改动；119个保留src模块仍与最初停止快照一致。外部启动器及产物不在Git工作区。既有三处检查更名保留，原已记录的四处EOF空行未在本轮另作清理，不将diff --check写为通过。
 
 提交正文包含：整删/保留路径修改/更名/新增与最终staged统计；55→52及三项更名；基准3条获准失败断言；截图6/7逐像素相同、1张347像素/最大差2；等待条件的实际次数与input仍FAIL的限定；batch/structure排除理由及原始读数；静态清点、1b、误启动单次、烘焙/导出逐字节、92状态交互证据；旧无效run、新启动器完整hash；1b开发服务器及同一SOP；本轮validate/build实际结果及归档路径。
+
+### 架构师审查（2026-12-05，C2-1 @ e61e16a，ui-preview @ 244c8ab）
+
+1. **结论：C2-1 通过。**
+2. **云端复核过的**（浅克隆 main 与 ui-preview）：
+   - 提交：从 `d01d0ef` 只有一个提交 `e61e16a`，132 个文件，+2,337 / −15,886；删 73、增 6、改 53。
+   - 整文件删除：73 个删除与批准范围逐个对上。清点报告标“整文件删除”的 57 个全部删了；另外 16 个各有出处：U1 五个、U2 三个、`generate-code-guide-lines.mjs`（执行文件 §1.4）、退役的 3 个检查、更名前的 3 个旧检查名、迁移后删除的 `yarnUvWebglRenderer.js`（§1.3）。没有清点报告以外的删除。
+   - 不许动的路径没有改动：`tools/`、`public/`、`docs/archive/`、`.gitignore`、`README.md`、`AGENTS.md`、`docs/ARCHITECTURE.md`、`docs/UI_STYLE_GUIDE.md`。docs 只改了 `C2_1_DELETE_TASK.md`（新增）、`C2_CLEANUP_TASK.md`（+23 行）、`NEXT_TASK.md`（+1 行）。
+   - `package.json`：`validate:*` 52 项；`main`、Electron 依赖和顶层 `build` 对象已去掉；`bake:*`、`export:structure-centerlines`、`golden:*`、`review:*`、`dev`、`build`、`preview` 和 gh-pages 都在。`package-lock.json` 只有删除：414 个包减到 124 个，没有新增，留下的包版本和校验值都没变（只有 `@types/node`、`undici-types` 两个的 dev 标记变了）。
+   - `src/yarnTexture/yarnTextureVRange.js` 与基准 `src/simulation/yarnUvWebglRenderer.js` 第 82–115 行逐字节相同。
+   - §6 里停止⑥第 5 修订版的追加段 31 行，SHA-256 等于 `f4ef0fbe…7844`；停止⑦第 4 修订版原文与附件逐字相同。仓库里没有裁定附件、参考稿或 zip。
+   - 提交说明：执行文件 §4.7 要求的各项，以及裁定①②③⑦要求写进提交的行都在；input 脚本照实写“前后同一断言失败、读数一致，脚本本身仍 FAIL”，没有写成通过。
+3. **浏览器复核**（云端 Chrome，直接打开 ui-preview 的 18 个文件、3,601,090 字节；1600×1000 与 1280×800）：
+   - 工作区只剩 Classic 2D / 面料纹理（实验）；任务栏新建、导入、导出、设置、全屏 5 个，正式构建没有“更多”按钮。设置面板只有语言一行。
+   - 首次打开是“尚未配置织物”空状态；导入 `current-SOP.knitscape` 后纱长求解 16/16 收敛，最终织物正、反面都有内容；滚轮向上放大、向下还原，放大后拖动画面会动。
+   - 每路勾选：勾 1 → “批量设置纱长（1 路）…”，勾 2 → “（2 路）”，取消 1 → “（1 路）”，取消 2 → 禁用；批量设置弹窗列出两支纱线。“模型求解”格子点开求解详情，字段齐全。
+   - Classic 页切换四种语言后没有未翻译的键名（只查了 Classic 页）；1280 宽时任务栏只显示图标，布局正常。
+   - 纱线库：给 N6/W(6040) 和 20D 裸氨纶换上新生成的纱线 PBR 贴图（`*_yarn_baseColor/normal/roughness/height/ambientOcclusion.png`），5 张都被识别，物理重复长度可填 2。
+   - 面料纹理页：选 N6/W(6040)、毛羽“扫描 + 生成”，计算 45 s 完成（13.23 纵行/cm、20.01 横列/cm、150.3 g/m²）；单根纱线 10 s 生成；“导出纱线贴图”得到 6 个文件，“导出面料贴图”得到 13 个文件。把扫描毛羽范围改成“纱线主体”（vRange）后重导出，元数据里毛羽带为 [0.336, 0.660]，与我对这张图按同一规则手算的 [0.334, 0.664] 相符；网络请求里加载了 `yarnTextureVRange-*.js`。VRange 新路径在浏览器里可用。
+   - 构建产物里搜不到 `pbr25d`、`operationDemo`、`codeGuide`、`yarnSolver.title`、`texturePerformanceMode`、`pbrView`、`createTintedTextureCanvas`、`getNeedleTypeAtPosition`、`invertScroll`、`electron`。
+   - 控制台只有测试服务器的 `favicon.ico` 404，没有页面错误。
+4. **没有复跑、以执行方归档为准的**（云端无法安装依赖）：全量 validate 52/52 与 build；Classic 三层画布 RGBA、结构贴图烘焙、中心线导出的删除前后逐字节对照；1b 的 3 + 3 次；92 状态交互复测；ui-preview 是否由 `e61e16a` 构建（只核对了文件数和总字节数与回报一致）；“部分删除”文件的逐行范围（由上述检查间接覆盖，没有逐行对照清点报告）；开发模式下的结构线试验（Alt+Shift+L），ui-preview 是正式构建看不到。
+5. **之后**：下一步由用户定优先级。C2 之后的待办（四个浏览器纱长脚本按现行契约更新；aba 纱线身份差异）不变；其中 aba 的候选原因②“批量设置作用到上一步的选择”如果成立，是用户可见的产品缺陷（纱线会被设到没选的路上），不只是测试脚本问题。

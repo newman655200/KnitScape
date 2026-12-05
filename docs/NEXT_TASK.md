@@ -235,3 +235,4 @@ C2-2：文档正文按 C2 后现状更新，见 C2_2_DOCS_TASK。
 C2-2 审查通过，C2 结束；fabricTextureWorkbench.js:534 的旧页面文字并入下一个改该文件的任务，见 C2_2_DOCS_TASK §7.6。
 FT-3-0：Blender 出图接入面料纹理页的清点与两项验证，见 FT3_0_INVENTORY。
 FT-3-0 审查通过；FT-3-1 的等价口径、项目格式等裁定见 FT3_0_INVENTORY_TASK §8.4，FT-3-1 任务书另发。
+FT-3-1a：Blender 面料预览样图（8 张），见 FT3_1A_FABRIC_PREVIEW_TASK，等用户挑画面。

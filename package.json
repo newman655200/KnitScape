@@ -7,6 +7,8 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "validate:fabric-bake-service": "node scripts/validate-fabric-bake-service.mjs",
+    "verify:fabric-bake-service": "node scripts/verify-fabric-bake-service.mjs",
     "validate:fabric-bake-format": "node scripts/validate-fabric-bake-format.mjs",
     "review:fabric-geometry": "node scripts/run-fabric-geometry-review.mjs",
     "validate:fabric-geometry": "node scripts/validate-fabric-geometry.mjs",

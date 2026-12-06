@@ -278,3 +278,31 @@
 - 一次合并 PowerShell 服务探测/启动命令在执行前被自动审批以 `blocked by policy` 拒绝；拆成只读 Node fetch 与启动已落盘验证器后成功，未重复建立出图任务。记录见 `command-review-record.json`。
 - 已释放完成任务临时目录并停止仅用于验证的 5180 服务。实现草稿共 14 个文件、143858 bytes，复制与 SHA-256 核验后归档于 `implementation-draft/`。归档后的源码恢复/清理组合命令被自动审批以 `blocked by policy` 拒绝，整条命令未执行；保留工作区实现草稿，不再清理，只提交本任务书、停止回报、summary 与 NEXT_TASK 的停止行，不更新 ui-preview。工作区不是干净 baseline，代码草稿未提交。
 - 偏离任务书：未到达 §11 feat 交付点；依 §10.3 与 AGENTS.md §8 改为文档停止回报。其他执行选择：基线工作树按桌面工作树规则位于 .codex/worktrees，产物均在 §6 归档；JSON 写请求沿用 2 GiB 流式上限；诊断目录复制失败时记录错误并继续清理临时目录。完整边界与需裁定事项见 [STOP_REPORT](archive/ft3-1c-bake-service-2026-12-06/STOP_REPORT.md)。
+
+### 12.6 架构师裁定（2026-12-06）：耗时字段与继续执行
+
+- 依据 `main @ c59b0ed`（停止回报）。**架构师自己核对的**：停止回报与 `summary.json` 的 `steps.compare`；`tools/blender/bake_knit_texture.py:423` 写入的 `renderGroup.seconds` 是 `bpy.ops.render.render()` 的实际耗时（`:371` 的 `render_seconds`），不影响任何像素或结构数据；该脚本写进元数据的键里，以小写 `seconds` 结尾的只有这一个（其余耗时键都以大写 `Seconds` 结尾）。**以执行方为准**：CLI 与服务两次运行、18 张 PNG 的逐通道统计、54/54 与 build 结果、构建不变性。
+- 停止正确：FT-3-0 §8.4 第 1 条的本意是去掉“时间与耗时类”字段，列举时只写了以大写 `Seconds` 结尾的键，漏了键名就是小写 `seconds` 的情况，是任务书措辞的缺口，不是实现问题。执行方没有自行扩大排除范围，符合要求。
+
+**1. 口径修正（只针对上述措辞缺口，不放宽其他任何一条）**：§8.2 第 3 条 `metadata.json` 的“时间与耗时类”排除改为：`timing` 下全部键，加上**任意路径上**键名以 `seconds` 结尾的键（不区分大小写，含 `seconds` 本身与 `renderSeconds`、`encodeSeconds` 等）。新口径比旧口径多去掉的路径（不论两边值是否相同）应恰好是 `faces.technicalFace.renderGroup.seconds`、`faces.technicalBack.renderGroup.seconds` 两项；在报告里逐个列出两边的值。多于这两项就停下回报，不继续。
+
+**2. 继续执行的口径**：
+- 不重跑第 1、2 步（CLI、服务）：两次运行已完成，输出完整保存在外部归档，像素与结构都在口径内。只改 `verify` 脚本里的排除规则，用已保存的输出**重新执行第 3 步 compare 一次**；结果连同第一次 compare（保留，标明“按旧口径，已由 §12.6 裁定修正”）一起写进 `summary.json`。
+- compare 通过后，按任务书 §8.2 依次执行第 4～7 步（cancel ×2、loose、not-found、calibrate），每步先写盘、判定后再启动下一步，停止条件照旧（§10）。特别是 calibrate 有纱线色差 > 10 时，仍按 §10 第 3 条停下回报，不在本次调整 `render_fabric_preview.py` 后重跑。
+- **验证范围**：如果到最终提交为止，相对归档草稿除 `docs/` 下的文件外只改了 `scripts/verify-fabric-bake-service.mjs`，不必重跑全量 `npm run validate`，§11 提交信息引用归档草稿的 54/54 与 build 结果，并写明“之后只改了 verify 脚本和文档，verify 脚本不在 validate 内”；但要重跑一次 `npm run validate:fabric-bake-service`（单项）并记录结果。只要还改了 `docs/` 以外的任何别的文件（例如把排除规则放进了 `tools/local-service/` 的共享模块），就重跑全量 validate 与 build，并重做构建不变性比较。
+- 工作区里的未提交草稿就是继续的起点，不要恢复或清理；被拒绝的“恢复 / 清理组合命令”不必再执行。最终 `feat` 提交只用逐个文件显式暂存，不用 `git add -A` / `git add .`，`PBR/` 与转交附件都不得进入提交。
+- 停止回报提交 `c59b0ed` 里的 `STOP_REPORT.md` 保留在归档目录里不删；`summary.json` 在其上更新。
+
+**3. 结论**：按修正后的口径继续执行 FT-3-1c。§11 的提交信息另写一句：compare 按 §12.6 修正后的口径重做，新去掉的路径与两边的值。
+
+
+### 12.7 按 §12.6 继续与审查图体积停止（2026-12-06）
+
+- 当前 main @ c59b0ed，26 行裁定 SHA-256 6cb3d2e1edc81c4e8b37938a95f8aad0ede97d6175022b747eb1648492fddb96 与 14 份归档草稿哈希全部吻合；附件移至外部归档，§12.6 原文原样追加。
+- 不重跑 CLI/service。compare 按 §12.6 仅重做一次通过，旧 compare 保留并标注裁定。新排除恰好 faces.technicalFace.renderGroup.seconds（CLI 8.195426600000246 / service 7.379553800000394）与 faces.technicalBack.renderGroup.seconds（7.907840600000782 / 7.771874699999898），均为秒。
+- cancel 两次均通过；loose 一次成功，stopCondition=null、rhoSeg=0.9822708059650356；not-found 一次通过（51 个候选，503 BLENDER_NOT_FOUND），原 Blender 设置已恢复。每步先写盘判定再启动下一步。
+- 本轮单项 validate:fabric-bake-service 19/19、退出 0；相对归档草稿仅改 verify 和文档，按 §12.6 引用历史全量 54/54、build 与 18 文件构建不变性，不冒称本轮全量验证。verify 脚本不在 validate 内。
+- calibrate 四个面全部通过，SOP 两支纱最大色差 0.116878124 / 0.668036332，用户项目 0.480175894 / 0.482338524。正常正面渲染完成，过曝 0、孔区/底板亮度比 0.2405553052474719；编码 800×600 审查 PNG 时因 1,080,378 bytes > 1,000,000 断言失败，第 7 步退出 1，正常反面未启动。
+- 离线无损编码诊断共 4 次，已测全图最小 1,020,005 bytes，仍不满足 §8.3；不修改尺寸、颜色、阈值或生产渲染，不重跑校准/正面，不启动后续渲染。失败不是 §10.3 色差超限或 §10.5 外部中断；本轮没有续跑和外部中断。
+- 偏离任务书：按 §10.6 将未列明的审查图归档超限记为停止事项，改文档提交而未到 §11 feat 交付。原失败和全部子命令记录保留，待架构师裁定归档方式及恢复口径，详见 [审查图停止回报](archive/ft3-1c-bake-service-2026-12-06/IMAGE_SIZE_STOP_REPORT.md) 与 [summary](archive/ft3-1c-bake-service-2026-12-06/summary.json)。
+- 全部证据在 C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1c/；实现草稿另存 implementation-draft-12-6/ 并逐文件核验，工作区保留未提交。已释放 loose 任务并停止验证服务，无 Blender 进程；原 STOP_REPORT 保留，不更新 ui-preview、不开始 Y2 或 FT-3-2。

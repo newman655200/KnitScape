@@ -239,3 +239,4 @@ FT-3-1a：Blender 面料预览样图（8 张），见 FT3_1A_FABRIC_PREVIEW_TASK
 FT-3-1a 审查通过；用户选定面料预览为斜视 20 mm，并要求调亮，见 FT3_1A_FABRIC_PREVIEW_TASK §8.3。
 FT-3-1b：项目格式（出图结果）、纱线物性、默认 40 × 40，见 FT3_1B_FORMAT_YARN_PROPS_TASK。
 FT-3-1b 审查通过；剩余两项浏览器验收由架构师在 ui-preview 上完成，见 FT3_1B_FORMAT_YARN_PROPS_TASK §9.10。
+2026-12-06：FT-3-1c 在本机等价比较触发 §10.3 停止：18 张贴图与结构数据通过，metadata 仅两个 renderGroup.seconds 耗时字段不同；实现草稿与全部证据已归档，工作区草稿保留未提交，仅提交停止文档，等待架构师裁定，见 docs/archive/ft3-1c-bake-service-2026-12-06/STOP_REPORT.md。

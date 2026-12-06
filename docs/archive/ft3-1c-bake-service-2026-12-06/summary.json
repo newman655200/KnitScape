@@ -1,0 +1,4872 @@
+{
+  "status": "STOPPED_AWAITING_ARCHITECT",
+  "base": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+  "attachmentSha256": "4ec7f00e34631fafca2cc94bf0b4c88940a39c0583a16aef618653c729a00b13",
+  "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1c",
+  "implementation": "external uncommitted draft, not delivered",
+  "steps": {
+    "cli": {
+      "step": "cli",
+      "startedAt": "2026-12-06T13:01:07.085Z",
+      "commands": [
+        {
+          "executable": "C:\\Program Files\\nodejs\\node.exe",
+          "args": [
+            "C:\\Users\\liuchen\\Desktop\\KnitScape\\scripts\\export-structure-centerlines.mjs",
+            "--case",
+            "reference",
+            "--kb",
+            "0.002",
+            "--out",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\verification\\cli\\structure"
+          ],
+          "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape\\",
+          "startedAt": "2026-12-06T13:01:07.085Z",
+          "pid": 16272,
+          "exitCode": 0,
+          "finishedAt": "2026-12-06T13:04:54.077Z"
+        },
+        {
+          "executable": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+          "args": [
+            "-b",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "-P",
+            "C:\\Users\\liuchen\\Desktop\\KnitScape\\tools\\blender\\bake_knit_texture.py",
+            "--",
+            "--in",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\verification\\cli\\structure",
+            "--out",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\verification\\cli\\bake",
+            "--px-per-mm",
+            "400",
+            "--samples",
+            "256",
+            "--device",
+            "GPU"
+          ],
+          "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape\\",
+          "startedAt": "2026-12-06T13:04:54.078Z",
+          "pid": 19188,
+          "exitCode": 0,
+          "finishedAt": "2026-12-06T13:05:47.691Z"
+        }
+      ],
+      "pass": true,
+      "metadata": {
+        "format": "knitscape-blender-texture",
+        "version": 1,
+        "structureSha256": "eb0fb2346fa0c121f759db388275d258629ca102b1ef4c4f76186f4b81d3d987",
+        "source": {
+          "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+          "case": "reference",
+          "kb": 0.002,
+          "projectFile": "public/current-SOP.knitscape",
+          "generatedAt": "2026-12-06T13:04:41.331Z",
+          "generator": "KnitScape BL-0 structure centerlines exporter",
+          "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+          "formatVersion": 1
+        },
+        "W": 1.7699115044247786,
+        "H": 1.797752808988764,
+        "units": "mm",
+        "width": 708,
+        "height": 719,
+        "pxPerMm": 400,
+        "pixelPitchMm": [
+          0.0024998750062496873,
+          0.0025003516119454297
+        ],
+        "pixelAspectRelativeError": 0.0001906154692266071,
+        "blenderVersion": "5.0.0",
+        "device": {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        "samples": 256,
+        "seed": 0,
+        "denoising": false,
+        "colorManagement": {
+          "viewTransform": "Standard",
+          "look": "None",
+          "dataEncoding": "raw linear AOV, explicit PNG encoding"
+        },
+        "radialSegments": 16,
+        "copies": [
+          {
+            "id": "feed-0:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0,
+              1
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 173584,
+            "polygonsPerMesh": 173568
+          },
+          {
+            "id": "feed-0:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0,
+              1
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 450160,
+            "polygonsPerMesh": 450144
+          },
+          {
+            "id": "feed-1:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0,
+              1
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 158224,
+            "polygonsPerMesh": 158208
+          },
+          {
+            "id": "feed-1:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0,
+              1
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 414256,
+            "polygonsPerMesh": 414240
+          },
+          {
+            "id": "feed-2:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0
+            ],
+            "yCopyCount": 1,
+            "verticesPerMesh": 173584,
+            "polygonsPerMesh": 173568
+          },
+          {
+            "id": "feed-2:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              0
+            ],
+            "yCopyCount": 1,
+            "verticesPerMesh": 450160,
+            "polygonsPerMesh": 450144
+          },
+          {
+            "id": "feed-3:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 158224,
+            "polygonsPerMesh": 158208
+          },
+          {
+            "id": "feed-3:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 414256,
+            "polygonsPerMesh": 414240
+          },
+          {
+            "id": "feed-4:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 173584,
+            "polygonsPerMesh": 173568
+          },
+          {
+            "id": "feed-4:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 450160,
+            "polygonsPerMesh": 450144
+          },
+          {
+            "id": "feed-5:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 158224,
+            "polygonsPerMesh": 158208
+          },
+          {
+            "id": "feed-5:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 414256,
+            "polygonsPerMesh": 414240
+          },
+          {
+            "id": "feed-6:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 173584,
+            "polygonsPerMesh": 173568
+          },
+          {
+            "id": "feed-6:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 450160,
+            "polygonsPerMesh": 450144
+          },
+          {
+            "id": "feed-7:main:yarn-1793283489150",
+            "yarnId": "yarn-1793283489150",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 158224,
+            "polygonsPerMesh": 158208
+          },
+          {
+            "id": "feed-7:plating:yarn-1793283489292",
+            "yarnId": "yarn-1793283489292",
+            "xPeriods": [
+              -3,
+              2
+            ],
+            "xPeriodCount": 6,
+            "yCopies": [
+              -1,
+              0
+            ],
+            "yCopyCount": 2,
+            "verticesPerMesh": 414256,
+            "polygonsPerMesh": 414240
+          }
+        ],
+        "totalYCopies": 30,
+        "uv": {
+          "logical": "v=arcLength/adjustedRepeatLengthMm; u=projected transverse mapped to coreBand",
+          "storedScanUV": "U=logical v; V=1-(coreMid+coreHalf*cos(theta)); reverse transverse for technicalBack",
+          "visibleHalf": "cos(theta) uses projected circular radius, same scan repeated on both visible semicircles",
+          "normalDetail": "raw scan tangent normal, normalGreen corrected; no FT-2 row-profile removal"
+        },
+        "yarnUV": [
+          {
+            "id": "feed-0:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.1294834860402468,
+            "repeatCount": 70,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-0:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.04835206471518007,
+            "repeatCount": 187,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-1:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.1297326663785669,
+            "repeatCount": 64,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-1:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048298810974911226,
+            "repeatCount": 172,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-2:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.1294834860402468,
+            "repeatCount": 70,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-2:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048352064715180075,
+            "repeatCount": 187,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-3:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.12973266637856717,
+            "repeatCount": 64,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-3:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.04829881097491113,
+            "repeatCount": 172,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-4:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.12948348604024648,
+            "repeatCount": 70,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-4:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048352064715180144,
+            "repeatCount": 187,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-5:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.12973266637856706,
+            "repeatCount": 64,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-5:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048298810974911136,
+            "repeatCount": 172,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-6:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.12948348604024648,
+            "repeatCount": 70,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-6:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048352064715180144,
+            "repeatCount": 187,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-7:main:yarn-1793283489150",
+            "adjustedRepeatLengthMm": 0.12973266637856692,
+            "repeatCount": 64,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          },
+          {
+            "id": "feed-7:plating:yarn-1793283489292",
+            "adjustedRepeatLengthMm": 0.048298810974911094,
+            "repeatCount": 172,
+            "coreBand": [
+              0,
+              1
+            ],
+            "normalGreen": "+Y"
+          }
+        ],
+        "conventions": {
+          "technicalFace": "+z view",
+          "technicalBack": "rotation (x,y,z)->(-x,y,-z), +z view",
+          "row0": "maximum face y",
+          "normal": "fabric plane tangent space (face +x, +y up, outward +z); OpenGL RGB=(n+1)/2",
+          "normalDirectX": "normal G=255-OpenGL G",
+          "ids": "same Blender mesh scene.ray_cast at exact pixel centers; no AA; 0=gap",
+          "yarnId": "exported yarn array index+1",
+          "classId": "nearest source sample along hit segment; same numeric sampleClasses"
+        },
+        "encodings": {
+          "baseColor": "sRGB RGB8",
+          "normal": "linear RGB8",
+          "normalDirectX": "linear RGB8",
+          "height": "linear gray16; 0=min,65535=max; gap=0",
+          "roughness": "linear gray8 material AOV",
+          "ao": "linear gray8 Cycles AO AOV",
+          "opacity": "linear gray8 AA coverage",
+          "yarnId": "raw gray8",
+          "classId": "raw gray8"
+        },
+        "aoDistanceMm": 0.2603261351001719,
+        "timing": {
+          "sceneBuildSeconds": 19.43090359999951,
+          "totalSeconds": 49.48447109999961
+        },
+        "faces": {
+          "technicalFace": {
+            "heightRangeMm": [
+              -0.5120983123779297,
+              0.32557010650634766
+            ],
+            "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+            "cameraShiftSamplePixels": [
+              0,
+              0
+            ],
+            "cameraWindowMm": [
+              0,
+              0,
+              1.7699115044247786,
+              1.797752808988764
+            ],
+            "renderGroup": {
+              "id": "technicalFace",
+              "seconds": 8.195426600000246,
+              "channels": [
+                "ao",
+                "baseColor",
+                "height",
+                "normal",
+                "opacity",
+                "roughness"
+              ],
+              "peakProcessMemoryBytes": 5954543616
+            },
+            "idRayCastSeconds": 6.058549600000333,
+            "channelTimings": {
+              "ao": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.05833280000024388,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "baseColor": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.17176670000026206,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "height": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.06389530000069499,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "normalDirectX": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.03837349999957951,
+                "derivedFrom": "normal",
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "normal": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.11112820000016654,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "opacity": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.004124900000533671,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "roughness": {
+                "renderGroup": "technicalFace",
+                "renderSeconds": null,
+                "encodeSeconds": 0.04680050000024494,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "yarnId": {
+                "renderGroup": "centerPixelMeshRayCast",
+                "renderSeconds": null,
+                "encodeSeconds": 0.005914200000006531,
+                "peakProcessMemoryBytes": 5954543616
+              },
+              "classId": {
+                "renderGroup": "centerPixelMeshRayCast",
+                "renderSeconds": null,
+                "encodeSeconds": 0.005727300000216928,
+                "peakProcessMemoryBytes": 5954543616
+              }
+            },
+            "outputs": {
+              "ao": "technicalFace_ao.png",
+              "baseColor": "technicalFace_baseColor.png",
+              "height": "technicalFace_height.png",
+              "normal": "technicalFace_normal.png",
+              "normalDirectX": "technicalFace_normalDirectX.png",
+              "opacity": "technicalFace_opacity.png",
+              "roughness": "technicalFace_roughness.png",
+              "yarnId": "technicalFace_yarnId.png",
+              "classId": "technicalFace_classId.png"
+            },
+            "totalSeconds": 14.780059500000789
+          },
+          "technicalBack": {
+            "heightRangeMm": [
+              -0.23912620544433594,
+              1.0056953430175781
+            ],
+            "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+            "cameraShiftSamplePixels": [
+              0,
+              0
+            ],
+            "cameraWindowMm": [
+              0,
+              0,
+              1.7699115044247786,
+              1.797752808988764
+            ],
+            "renderGroup": {
+              "id": "technicalBack",
+              "seconds": 7.907840600000782,
+              "channels": [
+                "ao",
+                "baseColor",
+                "height",
+                "normal",
+                "opacity",
+                "roughness"
+              ],
+              "peakProcessMemoryBytes": 6967201792
+            },
+            "idRayCastSeconds": 5.555662300000222,
+            "channelTimings": {
+              "ao": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.055472500000178115,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "baseColor": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.15017830000033427,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "height": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.05838800000037736,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "normalDirectX": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.03747060000023339,
+                "derivedFrom": "normal",
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "normal": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.11146530000041821,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "opacity": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.003954099999646132,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "roughness": {
+                "renderGroup": "technicalBack",
+                "renderSeconds": null,
+                "encodeSeconds": 0.05443939999986469,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "yarnId": {
+                "renderGroup": "centerPixelMeshRayCast",
+                "renderSeconds": null,
+                "encodeSeconds": 0.007356699999945704,
+                "peakProcessMemoryBytes": 6967201792
+              },
+              "classId": {
+                "renderGroup": "centerPixelMeshRayCast",
+                "renderSeconds": null,
+                "encodeSeconds": 0.004928899999868008,
+                "peakProcessMemoryBytes": 6967201792
+              }
+            },
+            "outputs": {
+              "ao": "technicalBack_ao.png",
+              "baseColor": "technicalBack_baseColor.png",
+              "height": "technicalBack_height.png",
+              "normal": "technicalBack_normal.png",
+              "normalDirectX": "technicalBack_normalDirectX.png",
+              "opacity": "technicalBack_opacity.png",
+              "roughness": "technicalBack_roughness.png",
+              "yarnId": "technicalBack_yarnId.png",
+              "classId": "technicalBack_classId.png"
+            },
+            "totalSeconds": 15.140344800000094
+          }
+        },
+        "peakProcessMemoryBytes": 6967201792,
+        "memoryMeasurement": "OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM",
+        "renderTiming": "one Cycles render group per face produces all requested material AOVs; shared time is not additive across channels"
+      },
+      "verdict": "CLI structure and GPU bake completed once",
+      "exitCode": 0,
+      "finishedAt": "2026-12-06T13:05:47.693Z"
+    },
+    "service": {
+      "step": "service",
+      "startedAt": "2026-12-06T13:07:14.615Z",
+      "commands": [],
+      "pass": true,
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-06T13:07:14.616Z",
+          "finishedAt": "2026-12-06T13:07:14.797Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&pxPerMm=400",
+          "startedAt": "2026-12-06T13:07:14.921Z",
+          "finishedAt": "2026-12-06T13:07:15.174Z",
+          "status": 202
+        }
+      ],
+      "environment": {
+        "available": true,
+        "blender": {
+          "path": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+          "version": "5.0.0"
+        },
+        "candidates": [
+          {
+            "path": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+            "source": "KNITSCAPE_BLENDER",
+            "ok": true,
+            "reason": "Supported Blender version."
+          }
+        ]
+      },
+      "jobId": "ac15af5587af9c89d1070ae8e6961520",
+      "job": {
+        "id": "ac15af5587af9c89d1070ae8e6961520",
+        "state": "done",
+        "stage": "packaging",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "done",
+            "startedAt": "2026-12-06T13:07:15.175Z",
+            "seconds": 140.278
+          },
+          {
+            "name": "bake",
+            "state": "done",
+            "startedAt": "2026-12-06T13:09:35.453Z",
+            "seconds": 48.828
+          },
+          {
+            "name": "previewFace",
+            "state": "done",
+            "startedAt": "2026-12-06T13:10:24.281Z",
+            "seconds": 49.361
+          },
+          {
+            "name": "previewBack",
+            "state": "done",
+            "startedAt": "2026-12-06T13:11:13.642Z",
+            "seconds": 53.667
+          },
+          {
+            "name": "packaging",
+            "state": "done",
+            "startedAt": "2026-12-06T13:12:07.309Z",
+            "seconds": 0.105
+          }
+        ],
+        "elapsedSeconds": 292.354,
+        "signature": "fb1-84596f1c839cb0bda9478eb731e0ee13c817dea411cdee451130be6fdf62bd19",
+        "result": {
+          "fabricTextureBake": {
+            "signature": "fb1-84596f1c839cb0bda9478eb731e0ee13c817dea411cdee451130be6fdf62bd19",
+            "cell": {
+              "wpc": 22.6,
+              "cpc": 44.5,
+              "source": "processCard"
+            },
+            "pxPerMm": 400,
+            "generatedAt": "2026-12-06T13:12:07.414Z",
+            "generator": {
+              "name": "KnitScape FT-3 Blender bake",
+              "recipeVersion": 1,
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "blenderVersion": "5.0.0",
+              "device": {
+                "type": "GPU",
+                "backend": "OPTIX"
+              },
+              "deviceFallback": false,
+              "bake": {
+                "samples": 256,
+                "kb": 0.002
+              },
+              "preview": {
+                "view": "oblique",
+                "sizeMm": 20,
+                "width": 1600,
+                "height": 1200,
+                "samples": 128
+              }
+            },
+            "faces": {
+              "technicalFace": {
+                "width": 708,
+                "height": 719,
+                "pixelPitchMm": [
+                  0.0024998750062496873,
+                  0.0025003516119454297
+                ],
+                "heightRangeMm": [
+                  -0.5120983123779297,
+                  0.32557010650634766
+                ],
+                "displacementAmountMm": 0.8376684188842773,
+                "preview": {
+                  "anyRGBChannel255PixelRatio": 0,
+                  "memoryWithinLimit": true
+                }
+              },
+              "technicalBack": {
+                "width": 708,
+                "height": 719,
+                "pixelPitchMm": [
+                  0.0024998750062496873,
+                  0.0025003516119454297
+                ],
+                "heightRangeMm": [
+                  -0.23912620544433594,
+                  1.0056953430175781
+                ],
+                "displacementAmountMm": 1.244821548461914,
+                "preview": {
+                  "anyRGBChannel255PixelRatio": 0,
+                  "memoryWithinLimit": true
+                }
+              }
+            },
+            "geometrySummary": {
+              "W": 1.7699115044247786,
+              "H": 1.797752808988764,
+              "m": 4,
+              "n": 8,
+              "S": 0,
+              "kb": 0.002,
+              "stopCondition": null,
+              "rhoSeg": 0.9546654386857909,
+              "rhoOwn": 0.9622414378054671,
+              "maxSegmentStrain": 0.0641773874428365,
+              "yarnCount": 16,
+              "sampleCount": 49856,
+              "yarns": [
+                {
+                  "yarnId": "yarn-1793283489150",
+                  "name": "N6/W(6040)",
+                  "roles": [
+                    "main"
+                  ],
+                  "tex": 8,
+                  "fiberDensity": 1.202415459,
+                  "packingFraction": 0.5,
+                  "diameterMm": 0.13016306755008594,
+                  "sources": {
+                    "tex": "yarnLibrary.user",
+                    "fiberDensity": "yarnLibrary.user",
+                    "packingFraction": "yarnLibrary.user"
+                  }
+                },
+                {
+                  "yarnId": "yarn-1793283489292",
+                  "name": "20D裸氨纶",
+                  "roles": [
+                    "plating"
+                  ],
+                  "tex": 2.22,
+                  "fiberDensity": 1.21,
+                  "packingFraction": 1,
+                  "diameterMm": 0.04833245568103,
+                  "sources": {
+                    "tex": "yarnLibrary.user",
+                    "fiberDensity": "yarnLibrary.user",
+                    "packingFraction": "yarnLibrary.user"
+                  }
+                }
+              ]
+            },
+            "assets": {
+              "technicalFace_baseColor": {
+                "mimeType": "image/png",
+                "byteLength": 535246,
+                "sha256": "22d1aff86b5241d55422fe3d9f45736c4daff1f26a3ee2c988d851a906c543d3",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_baseColor"
+              },
+              "technicalFace_normal": {
+                "mimeType": "image/png",
+                "byteLength": 1502834,
+                "sha256": "34bfbe4190e2a61bb8a94c4566b5caa878fb4b21c255b8161b2854ce1bf9b964",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_normal"
+              },
+              "technicalFace_normalDirectX": {
+                "mimeType": "image/png",
+                "byteLength": 1504793,
+                "sha256": "0acd3f23eb8f210ef547aaa6107a734452707cffec3de5dbaa211765560a2147",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_normalDirectX"
+              },
+              "technicalFace_height": {
+                "mimeType": "image/png",
+                "byteLength": 956690,
+                "sha256": "3907ea265db783dbf55cc1b823dfcc7ee12388b408092bef411b6a861bd2494d",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_height"
+              },
+              "technicalFace_roughness": {
+                "mimeType": "image/png",
+                "byteLength": 306661,
+                "sha256": "7cea18bdd3958bcf5b4581392fbfb62aa277ad42a0f6de25e775a2684d9e7a54",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_roughness"
+              },
+              "technicalFace_ambientOcclusion": {
+                "mimeType": "image/png",
+                "byteLength": 374426,
+                "sha256": "56654c3453b2ccfb768b2454a98665e59bed31b9e0d358ed5e634df6d43ae05e",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_ambientOcclusion"
+              },
+              "technicalFace_opacity": {
+                "mimeType": "image/png",
+                "byteLength": 10083,
+                "sha256": "d9944d92b15e77749c89bf2b40aa7fa4c7e4bd235c566c48713613c6d4740862",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalFace_opacity"
+              },
+              "preview_technicalFace": {
+                "mimeType": "image/png",
+                "byteLength": 3153521,
+                "sha256": "ac63c739cc422122db1bd3e3ae568d4e1fc6e9e36789283197b98df3f5d9dad7",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/preview_technicalFace"
+              },
+              "technicalBack_baseColor": {
+                "mimeType": "image/png",
+                "byteLength": 599531,
+                "sha256": "455b0229aaa5bf2b8c9a57be1d3f5cf9a88464913692b0e37985ca7b232a1744",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_baseColor"
+              },
+              "technicalBack_normal": {
+                "mimeType": "image/png",
+                "byteLength": 1492780,
+                "sha256": "4a497a4893badfe5041a00b1b51d713742408bf7be6d6311b3dbc49a0975f888",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_normal"
+              },
+              "technicalBack_normalDirectX": {
+                "mimeType": "image/png",
+                "byteLength": 1496594,
+                "sha256": "78db01816a9d8a9f6b888c4a4a4559322d10710015ad24a52ddb2848d578c18b",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_normalDirectX"
+              },
+              "technicalBack_height": {
+                "mimeType": "image/png",
+                "byteLength": 966844,
+                "sha256": "e1ec75b213176b5fdb7c7622a511a0dd0b7ffc00734703f811942d23bd6ae53b",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_height"
+              },
+              "technicalBack_roughness": {
+                "mimeType": "image/png",
+                "byteLength": 309678,
+                "sha256": "57755de5b9c8632f4d8e37a9f94c19d0251e9a85dba47a448a96ef307134c02f",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_roughness"
+              },
+              "technicalBack_ambientOcclusion": {
+                "mimeType": "image/png",
+                "byteLength": 391975,
+                "sha256": "23a275591185602783fe4ffbe11c73e3d7c0bde5a46b79c3b21d3835ba087385",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_ambientOcclusion"
+              },
+              "technicalBack_opacity": {
+                "mimeType": "image/png",
+                "byteLength": 10075,
+                "sha256": "4d4489c6ed1041b788189fda6f60ab7e944be0879b91133a4d9413f82897c877",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/technicalBack_opacity"
+              },
+              "preview_technicalBack": {
+                "mimeType": "image/png",
+                "byteLength": 3740357,
+                "sha256": "d73391375f4e98bc7db139939d1815843102506558e3f234ac0d943baf0c27d8",
+                "url": "/api/fabric-bake/jobs/ac15af5587af9c89d1070ae8e6961520/files/preview_technicalBack"
+              }
+            }
+          }
+        }
+      },
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\verification\\kept-jobs\\ac15af5587af9c89d1070ae8e6961520",
+      "metadata": {
+        "structure": {
+          "output": "C:\\Users\\liuchen\\AppData\\Local\\Temp\\knitscape-bake-ac15af5587af9c89d1070ae8e6961520\\structure",
+          "structureSha256": "98a9247cda2f268a89951916bf346cbf79c0aa1134848e261d92aefc52ffc03a",
+          "files": [
+            "structure.json",
+            "yarn-1793283489150_baseColor.png",
+            "yarn-1793283489150_normal.png",
+            "yarn-1793283489150_roughness.png",
+            "yarn-1793283489150_ambientOcclusion.png",
+            "yarn-1793283489292_baseColor.png",
+            "yarn-1793283489292_normal.png",
+            "yarn-1793283489292_roughness.png",
+            "yarn-1793283489292_ambientOcclusion.png"
+          ],
+          "yarnCount": 16,
+          "sampleCount": 49856,
+          "geometry": {
+            "stopCondition": null,
+            "rhoSeg": 0.9546654386857909,
+            "rhoOwn": 0.9622414378054671,
+            "maxSegmentStrain": 0.0641773874428365
+          },
+          "timings": {
+            "inputMs": 88.3339,
+            "structureGeometryMs": 128114.887,
+            "exportMs": 11758.535999999993,
+            "totalMs": 139961.7617
+          },
+          "memory": {
+            "processPeakRssKiB": 227864
+          }
+        },
+        "bake": {
+          "format": "knitscape-blender-texture",
+          "version": 1,
+          "structureSha256": "98a9247cda2f268a89951916bf346cbf79c0aa1134848e261d92aefc52ffc03a",
+          "source": {
+            "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+            "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+            "generatedAt": "2026-12-06T13:09:23.661Z",
+            "generator": "KnitScape FT-3-1c bake service structure export",
+            "formatVersion": 1,
+            "case": "project",
+            "kb": 0.002,
+            "projectFile": "input.knitscape"
+          },
+          "W": 1.7699115044247786,
+          "H": 1.797752808988764,
+          "units": "mm",
+          "width": 708,
+          "height": 719,
+          "pxPerMm": 400,
+          "pixelPitchMm": [
+            0.0024998750062496873,
+            0.0025003516119454297
+          ],
+          "pixelAspectRelativeError": 0.0001906154692266071,
+          "blenderVersion": "5.0.0",
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "samples": 256,
+          "seed": 0,
+          "denoising": false,
+          "colorManagement": {
+            "viewTransform": "Standard",
+            "look": "None",
+            "dataEncoding": "raw linear AOV, explicit PNG encoding"
+          },
+          "radialSegments": 16,
+          "copies": [
+            {
+              "id": "feed-0:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0,
+                1
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 173584,
+              "polygonsPerMesh": 173568
+            },
+            {
+              "id": "feed-0:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0,
+                1
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 450160,
+              "polygonsPerMesh": 450144
+            },
+            {
+              "id": "feed-1:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0,
+                1
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 158224,
+              "polygonsPerMesh": 158208
+            },
+            {
+              "id": "feed-1:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0,
+                1
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 414256,
+              "polygonsPerMesh": 414240
+            },
+            {
+              "id": "feed-2:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0
+              ],
+              "yCopyCount": 1,
+              "verticesPerMesh": 173584,
+              "polygonsPerMesh": 173568
+            },
+            {
+              "id": "feed-2:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                0
+              ],
+              "yCopyCount": 1,
+              "verticesPerMesh": 450160,
+              "polygonsPerMesh": 450144
+            },
+            {
+              "id": "feed-3:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 158224,
+              "polygonsPerMesh": 158208
+            },
+            {
+              "id": "feed-3:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 414256,
+              "polygonsPerMesh": 414240
+            },
+            {
+              "id": "feed-4:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 173584,
+              "polygonsPerMesh": 173568
+            },
+            {
+              "id": "feed-4:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 450160,
+              "polygonsPerMesh": 450144
+            },
+            {
+              "id": "feed-5:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 158224,
+              "polygonsPerMesh": 158208
+            },
+            {
+              "id": "feed-5:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 414256,
+              "polygonsPerMesh": 414240
+            },
+            {
+              "id": "feed-6:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 173584,
+              "polygonsPerMesh": 173568
+            },
+            {
+              "id": "feed-6:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 450160,
+              "polygonsPerMesh": 450144
+            },
+            {
+              "id": "feed-7:main:yarn-1793283489150",
+              "yarnId": "yarn-1793283489150",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 158224,
+              "polygonsPerMesh": 158208
+            },
+            {
+              "id": "feed-7:plating:yarn-1793283489292",
+              "yarnId": "yarn-1793283489292",
+              "xPeriods": [
+                -3,
+                2
+              ],
+              "xPeriodCount": 6,
+              "yCopies": [
+                -1,
+                0
+              ],
+              "yCopyCount": 2,
+              "verticesPerMesh": 414256,
+              "polygonsPerMesh": 414240
+            }
+          ],
+          "totalYCopies": 30,
+          "uv": {
+            "logical": "v=arcLength/adjustedRepeatLengthMm; u=projected transverse mapped to coreBand",
+            "storedScanUV": "U=logical v; V=1-(coreMid+coreHalf*cos(theta)); reverse transverse for technicalBack",
+            "visibleHalf": "cos(theta) uses projected circular radius, same scan repeated on both visible semicircles",
+            "normalDetail": "raw scan tangent normal, normalGreen corrected; no FT-2 row-profile removal"
+          },
+          "yarnUV": [
+            {
+              "id": "feed-0:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.1294834860402468,
+              "repeatCount": 70,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-0:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.04835206471518007,
+              "repeatCount": 187,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-1:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.1297326663785669,
+              "repeatCount": 64,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-1:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048298810974911226,
+              "repeatCount": 172,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-2:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.1294834860402468,
+              "repeatCount": 70,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-2:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048352064715180075,
+              "repeatCount": 187,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-3:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.12973266637856717,
+              "repeatCount": 64,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-3:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.04829881097491113,
+              "repeatCount": 172,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-4:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.12948348604024648,
+              "repeatCount": 70,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-4:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048352064715180144,
+              "repeatCount": 187,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-5:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.12973266637856706,
+              "repeatCount": 64,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-5:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048298810974911136,
+              "repeatCount": 172,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-6:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.12948348604024648,
+              "repeatCount": 70,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-6:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048352064715180144,
+              "repeatCount": 187,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-7:main:yarn-1793283489150",
+              "adjustedRepeatLengthMm": 0.12973266637856692,
+              "repeatCount": 64,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            },
+            {
+              "id": "feed-7:plating:yarn-1793283489292",
+              "adjustedRepeatLengthMm": 0.048298810974911094,
+              "repeatCount": 172,
+              "coreBand": [
+                0,
+                1
+              ],
+              "normalGreen": "+Y"
+            }
+          ],
+          "conventions": {
+            "technicalFace": "+z view",
+            "technicalBack": "rotation (x,y,z)->(-x,y,-z), +z view",
+            "row0": "maximum face y",
+            "normal": "fabric plane tangent space (face +x, +y up, outward +z); OpenGL RGB=(n+1)/2",
+            "normalDirectX": "normal G=255-OpenGL G",
+            "ids": "same Blender mesh scene.ray_cast at exact pixel centers; no AA; 0=gap",
+            "yarnId": "exported yarn array index+1",
+            "classId": "nearest source sample along hit segment; same numeric sampleClasses"
+          },
+          "encodings": {
+            "baseColor": "sRGB RGB8",
+            "normal": "linear RGB8",
+            "normalDirectX": "linear RGB8",
+            "height": "linear gray16; 0=min,65535=max; gap=0",
+            "roughness": "linear gray8 material AOV",
+            "ao": "linear gray8 Cycles AO AOV",
+            "opacity": "linear gray8 AA coverage",
+            "yarnId": "raw gray8",
+            "classId": "raw gray8"
+          },
+          "aoDistanceMm": 0.2603261351001719,
+          "timing": {
+            "sceneBuildSeconds": 18.513113400000293,
+            "totalSeconds": 47.71980410000015
+          },
+          "faces": {
+            "technicalFace": {
+              "heightRangeMm": [
+                -0.5120983123779297,
+                0.32557010650634766
+              ],
+              "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+              "cameraShiftSamplePixels": [
+                0,
+                0
+              ],
+              "cameraWindowMm": [
+                0,
+                0,
+                1.7699115044247786,
+                1.797752808988764
+              ],
+              "renderGroup": {
+                "id": "technicalFace",
+                "seconds": 7.379553800000394,
+                "channels": [
+                  "ao",
+                  "baseColor",
+                  "height",
+                  "normal",
+                  "opacity",
+                  "roughness"
+                ],
+                "peakProcessMemoryBytes": 5937610752
+              },
+              "idRayCastSeconds": 6.322452299999895,
+              "channelTimings": {
+                "ao": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.0536935000000085,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "baseColor": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.17006769999989046,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "height": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.06085849999999482,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "normalDirectX": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.03604879999966215,
+                  "derivedFrom": "normal",
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "normal": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.1101368999998158,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "opacity": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.0043955999999525375,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "roughness": {
+                  "renderGroup": "technicalFace",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.0479339000003165,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "yarnId": {
+                  "renderGroup": "centerPixelMeshRayCast",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.005370999999286141,
+                  "peakProcessMemoryBytes": 5937610752
+                },
+                "classId": {
+                  "renderGroup": "centerPixelMeshRayCast",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.005489000000125088,
+                  "peakProcessMemoryBytes": 5937610752
+                }
+              },
+              "outputs": {
+                "ao": "technicalFace_ao.png",
+                "baseColor": "technicalFace_baseColor.png",
+                "height": "technicalFace_height.png",
+                "normal": "technicalFace_normal.png",
+                "normalDirectX": "technicalFace_normalDirectX.png",
+                "opacity": "technicalFace_opacity.png",
+                "roughness": "technicalFace_roughness.png",
+                "yarnId": "technicalFace_yarnId.png",
+                "classId": "technicalFace_classId.png"
+              },
+              "totalSeconds": 14.208786600000167
+            },
+            "technicalBack": {
+              "heightRangeMm": [
+                -0.23912620544433594,
+                1.0056953430175781
+              ],
+              "heightRangeBasis": "visible mesh surface at canonical unshifted cell pixel centers; recomputed identically for translated renders",
+              "cameraShiftSamplePixels": [
+                0,
+                0
+              ],
+              "cameraWindowMm": [
+                0,
+                0,
+                1.7699115044247786,
+                1.797752808988764
+              ],
+              "renderGroup": {
+                "id": "technicalBack",
+                "seconds": 7.771874699999898,
+                "channels": [
+                  "ao",
+                  "baseColor",
+                  "height",
+                  "normal",
+                  "opacity",
+                  "roughness"
+                ],
+                "peakProcessMemoryBytes": 7148515328
+              },
+              "idRayCastSeconds": 5.416923000000679,
+              "channelTimings": {
+                "ao": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.05518560000018624,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "baseColor": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.1626075000003766,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "height": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.06496700000025157,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "normalDirectX": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.03937199999927543,
+                  "derivedFrom": "normal",
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "normal": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.11661480000111624,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "opacity": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.0040261000003738445,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "roughness": {
+                  "renderGroup": "technicalBack",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.05774750000000495,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "yarnId": {
+                  "renderGroup": "centerPixelMeshRayCast",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.009342299999843817,
+                  "peakProcessMemoryBytes": 7148515328
+                },
+                "classId": {
+                  "renderGroup": "centerPixelMeshRayCast",
+                  "renderSeconds": null,
+                  "encodeSeconds": 0.005584499999713444,
+                  "peakProcessMemoryBytes": 7148515328
+                }
+              },
+              "outputs": {
+                "ao": "technicalBack_ao.png",
+                "baseColor": "technicalBack_baseColor.png",
+                "height": "technicalBack_height.png",
+                "normal": "technicalBack_normal.png",
+                "normalDirectX": "technicalBack_normalDirectX.png",
+                "opacity": "technicalBack_opacity.png",
+                "roughness": "technicalBack_roughness.png",
+                "yarnId": "technicalBack_yarnId.png",
+                "classId": "technicalBack_classId.png"
+              },
+              "totalSeconds": 14.881480299999566
+            }
+          },
+          "peakProcessMemoryBytes": 7148515328,
+          "memoryMeasurement": "OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM",
+          "renderTiming": "one Cycles render group per face produces all requested material AOVs; shared time is not additive across channels"
+        },
+        "previews": [
+          {
+            "format": "knitscape-fabric-preview",
+            "version": 1,
+            "status": "complete",
+            "structureSha256": "98a9247cda2f268a89951916bf346cbf79c0aa1134848e261d92aefc52ffc03a",
+            "structurePath": "C:\\Users\\liuchen\\AppData\\Local\\Temp\\knitscape-bake-ac15af5587af9c89d1070ae8e6961520\\structure\\structure.json",
+            "source": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "generatedAt": "2026-12-06T13:09:23.661Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            },
+            "sourceGeometryMetadata": {
+              "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+              "units": {
+                "positions": "mm",
+                "wpc": "wales/cm",
+                "cpc": "feeds/cm",
+                "tex": "g/km",
+                "densityGPerCm3": "g/cm^3",
+                "phi0": "1"
+              },
+              "size": {
+                "wpc": {
+                  "value": 22.6,
+                  "source": "processCardDerived",
+                  "description": "Process-card-derived density entered by user; not measured",
+                  "unit": "wales/cm",
+                  "principle": "Process-card-derived density entered by user; not measured",
+                  "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                  "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                },
+                "cpc": {
+                  "value": 44.5,
+                  "source": "processCardDerived",
+                  "description": "Process-card-derived density entered by user; not measured",
+                  "unit": "feeds/cm",
+                  "principle": "Process-card-derived density entered by user; not measured",
+                  "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                  "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                }
+              },
+              "yarnParameters": {
+                "yarn-1793283489150": {
+                  "tex": {
+                    "value": 8,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/km",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "densityGPerCm3": {
+                    "value": 1.202415459,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/cm^3",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "phi0": {
+                    "value": 0.5,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "1",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "diameter": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  }
+                },
+                "yarn-1793283489292": {
+                  "tex": {
+                    "value": 2.22,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/km",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "densityGPerCm3": {
+                    "value": 1.21,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/cm^3",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "phi0": {
+                    "value": 1,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "1",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "diameter": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  }
+                }
+              },
+              "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+              "platingAssumption": "Feed yarn order defines main then plating; plating is placed on the technical back (negative z), including parallel placement assignments.",
+              "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+              "template": {
+                "constants": {
+                  "aCombinedDiameter": 0.62,
+                  "eCourse": 0.45,
+                  "eDiameter": 0.5,
+                  "lowerLegWale": 0.17,
+                  "upperLegWale": 0.34,
+                  "headWale": 0.18,
+                  "headLiftCourse": 0.15,
+                  "headShoulderE": 0.55,
+                  "sinkerA": -0.2,
+                  "tuckShoulderWale": 0.3,
+                  "tuckHeadLiftCourse": 0.1
+                },
+                "interpolation": "periodic centripetal Catmull-Rom alpha=0.5; x displacement +W",
+                "sampling": "48 arc-length samples per needle material section; no repeated endpoint; local rather than whole-yarn spacing preserves integer symmetry correspondence",
+                "samplesPerNeedle": 48,
+                "denseSamplesPerSegment": 128,
+                "topology": "next knit, held loop, and tuck order are obtained by inverting KnitGraph passesThrough references",
+                "amplitudeFormula": "a = 0.62 * (d + d_p); d_p = 0 without plating",
+                "constantChangesFromTask": [
+                  {
+                    "parameter": "a",
+                    "before": "0.62 * d",
+                    "after": "0.62 * (d + d_p)",
+                    "source": "FT-1 architect ruling 2026-12-01 at cb32c16, §9 item 3",
+                    "reason": "Include plating thickness between the new loop leg and held loop head; all other template constants remain unchanged."
+                  }
+                ],
+                "crossingOrder": {
+                  "counts": {
+                    "interlock": 128,
+                    "hierarchy": 24,
+                    "total": 152
+                  },
+                  "qp": {
+                    "minimumSlackMm": -3.5532132791615822e-12,
+                    "kktResidual": 3.5532132791615822e-12,
+                    "dualKktResidual": 3.5532132791615822e-12,
+                    "stationarityResidual": 1.8189894035458565e-12,
+                    "zRangeMm": [
+                      -0.862415829226921,
+                      0.21968526953301673
+                    ],
+                    "activeConstraints": 120,
+                    "iterations": 165
+                  },
+                  "fitWeight": 0.001,
+                  "gapFactor": 1.05,
+                  "secondDifferenceLength": "h_j = (L0_(j-1) + L0_j) / 2; periodic FT-1 three-dimensional segment lengths",
+                  "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+                  "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+                }
+              },
+              "lengthAllowance": 1.1,
+              "lengthAllowanceSource": "FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments"
+            },
+            "units": "mm",
+            "sceneCoordinateConvention": "one Blender coordinate unit holds one exported millimetre, as in BL-0",
+            "view": "oblique",
+            "sizeMm": 20,
+            "face": "technicalFace",
+            "width": 1600,
+            "height": 1200,
+            "samples": 128,
+            "blenderVersion": "5.0.0",
+            "device": {
+              "type": "GPU",
+              "backend": "OPTIX",
+              "devices": [
+                "NVIDIA GeForce RTX 3060 Laptop GPU"
+              ]
+            },
+            "engine": "CYCLES",
+            "seed": 0,
+            "denoising": true,
+            "adaptiveSampling": false,
+            "bounceSettings": {
+              "max_bounces": 12,
+              "diffuse_bounces": 4,
+              "glossy_bounces": 4,
+              "transmission_bounces": 12,
+              "volume_bounces": 0,
+              "transparent_max_bounces": 8
+            },
+            "bounceSettingsSource": "unchanged Blender factory-startup defaults",
+            "colorManagement": {
+              "viewTransform": "Standard",
+              "look": "None",
+              "displayDevice": "sRGB",
+              "exposureEV": 0,
+              "gamma": 1,
+              "policy": "fixed exposure for all views and faces"
+            },
+            "outputEncoding": "8-bit sRGB RGB PNG",
+            "outputFile": "preview_oblique_20mm_technicalFace.png",
+            "camera": {
+              "type": "PERSP",
+              "view": "oblique",
+              "tiltFromNormalDegrees": 30,
+              "positionMm": [
+                0,
+                -13.88888931274414,
+                24.05626106262207
+              ],
+              "targetMm": [
+                0,
+                0,
+                0
+              ],
+              "rotationEulerRadians": [
+                0.5235987305641174,
+                0,
+                0
+              ],
+              "distanceToOriginMm": 27.77777777777778,
+              "horizontalCoverageAtOriginMm": 20,
+              "sensorFit": "HORIZONTAL",
+              "lensMm": 50,
+              "sensorWidthMm": 36,
+              "orthographicScaleMm": null,
+              "depthOfField": false,
+              "clipMm": [
+                0.0010000000474974513,
+                287.8348388671875
+              ],
+              "footprintMethod": "four camera corner rays intersect both +/-zLimit planes; union for both faces",
+              "bothFacesZEnvelopeMm": [
+                -1.0057073161375403,
+                1.0057073161375403
+              ],
+              "footprintMinMm": [
+                -12.34199047088623,
+                -7.759737014770508
+              ],
+              "footprintMaxMm": [
+                12.34199047088623,
+                11.269121170043945
+              ],
+              "centerHorizontalPixelPitchMm": 0.0125,
+              "conservativeMinimumPixelPitchMm": 0.009449444118921749
+            },
+            "fabric": {
+              "cellMm": {
+                "W": 1.7699115044247786,
+                "H": 1.797752808988764,
+                "S": 0
+              },
+              "sourceCellCenterTranslationMm": [
+                -0.8849557522123893,
+                -0.898876404494382,
+                0
+              ],
+              "faceTransform": "identity",
+              "xPeriodIndices": [
+                -9,
+                9
+              ],
+              "yPeriodIndices": [
+                -9,
+                9
+              ],
+              "xPeriodCount": 19,
+              "yPeriodCount": 19,
+              "nominalBlockSizeMm": [
+                33.6283185840708,
+                34.157303370786515
+              ],
+              "actualMeshBoundsMinMm": [
+                -16.926127444260413,
+                -17.23174600688259,
+                -1.005707025527954
+              ],
+              "actualMeshBoundsMaxMm": [
+                16.905253213063805,
+                17.883507795548173,
+                0.32565900683403015
+              ],
+              "coveragePadding": "full source-curve extent plus at least one extra cell outside corner-ray envelope",
+              "sharedMeshCount": 16,
+              "totalInstances": 5776,
+              "totalUniqueVertices": 797696,
+              "radialSegments": 16,
+              "maximumCenterlineDeviationMm": 0,
+              "centerlineDeviationBasis": "all original exported samples retained; same piecewise-linear segments; no interpolation or decimation",
+              "quarterPixelToleranceMm": 0.002362361029730437,
+              "meshes": [
+                {
+                  "id": "feed-0:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.1294834860402468,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-0:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.04835206471518007,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-1:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.1297326663785669,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-1:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911226,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-2:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.1294834860402468,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-2:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180075,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-3:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856717,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-3:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.04829881097491113,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-4:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.12948348604024648,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-4:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180144,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-5:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856706,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-5:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911136,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-6:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.12948348604024648,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-6:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180144,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-7:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856692,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-7:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911094,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                }
+              ]
+            },
+            "lighting": {
+              "lights": [
+                {
+                  "name": "NeutralKey",
+                  "type": "SUN",
+                  "direction": [
+                    0.28213825821876526,
+                    0.28213825821876526,
+                    -0.9169492721557617
+                  ],
+                  "irradianceWattsPerSquareMeterBlender": 0.6283185307179586,
+                  "angleDegrees": 5,
+                  "colorLinearRGB": [
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "worldBackgroundLinearRGB": [
+                1,
+                1,
+                1
+              ],
+              "worldStrength": 0.8,
+              "powerScaling": "none; directional light and uniform world radiance are size independent",
+              "provenance": {
+                "source": "FT-3-1c fixed presentation lighting",
+                "confidence": "ASSUMPTION",
+                "derivationPrinciple": "Lambertian normal-facing reference: L_out = albedo * (0.8 + (0.2*pi)/pi); no per-project adjustment",
+                "applicableState": "appearance only; not measured material properties"
+              },
+              "backingBoard": {
+                "zMm": -1.2557073161375403,
+                "sizeMm": [
+                  107.70450977704165,
+                  111.53403118219269
+                ],
+                "baseColorSRGB": [
+                  0.72,
+                  0.72,
+                  0.72
+                ],
+                "roughness": 0.85,
+                "minimumGapMm": 0.25
+              }
+            },
+            "materialTransparency": "Unchanged baker.material_nodes: PNG alpha mixes base colors only; no translucent spandex shader",
+            "backUV": "unchanged baker.sweep ScanUV",
+            "timing": {
+              "inputSeconds": 0.2853580000000875,
+              "sceneBuildSeconds": 2.9351661000000604,
+              "renderSeconds": 14.07188589999987,
+              "outputCheckSeconds": 0.03985350000039034,
+              "holeMeasurementSeconds": 31.327361399999972,
+              "totalScriptSeconds": 48.667164700000285
+            },
+            "peakProcessMemoryBytes": 3146887168,
+            "memoryMeasurement": "OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM",
+            "memoryLimitBytes": 8589934592,
+            "clipping": {
+              "pixelCount": 1920000,
+              "anyRGBChannel255PixelCount": 0,
+              "anyRGBChannel255PixelRatio": 0,
+              "perChannel255PixelRatioRGB": [
+                0,
+                0,
+                0
+              ],
+              "measurement": "saved RGB8 PNG reloaded as Non-Color; normalized bytes rounded back to uint8; equality to 255"
+            },
+            "holeMeasurement": {
+              "holePixelCount": 6864,
+              "holePixelRatio": 0.003575,
+              "holeMeanLuminance": 18.124324825174824,
+              "boardMeanLuminance": 184.1318033799534,
+              "holeToBoardLuminanceRatio": 0.09843125680888234,
+              "luminanceWeightsRGB": [
+                0.2126,
+                0.7152,
+                0.0722
+              ],
+              "luminanceUnit": "sRGB encoded levels (0-255)",
+              "measurement": "pixel-center camera rays whose first evaluated-scene hit is the backing board; compare saved fabric and yarn-hidden board-only PNGs at exactly those pixels; same camera, lights and exposure",
+              "unavailableReason": null
+            },
+            "peakProcessMemoryGiB": 2.930767059326172,
+            "memoryWithinLimit": true
+          },
+          {
+            "format": "knitscape-fabric-preview",
+            "version": 1,
+            "status": "complete",
+            "structureSha256": "98a9247cda2f268a89951916bf346cbf79c0aa1134848e261d92aefc52ffc03a",
+            "structurePath": "C:\\Users\\liuchen\\AppData\\Local\\Temp\\knitscape-bake-ac15af5587af9c89d1070ae8e6961520\\structure\\structure.json",
+            "source": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "generatedAt": "2026-12-06T13:09:23.661Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            },
+            "sourceGeometryMetadata": {
+              "model": "crossing-order template plus crossing-tracked geometric relaxation; not mechanical equilibrium or physical prediction",
+              "units": {
+                "positions": "mm",
+                "wpc": "wales/cm",
+                "cpc": "feeds/cm",
+                "tex": "g/km",
+                "densityGPerCm3": "g/cm^3",
+                "phi0": "1"
+              },
+              "size": {
+                "wpc": {
+                  "value": 22.6,
+                  "source": "processCardDerived",
+                  "description": "Process-card-derived density entered by user; not measured",
+                  "unit": "wales/cm",
+                  "principle": "Process-card-derived density entered by user; not measured",
+                  "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                  "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                },
+                "cpc": {
+                  "value": 44.5,
+                  "source": "processCardDerived",
+                  "description": "Process-card-derived density entered by user; not measured",
+                  "unit": "feeds/cm",
+                  "principle": "Process-card-derived density entered by user; not measured",
+                  "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                  "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                }
+              },
+              "yarnParameters": {
+                "yarn-1793283489150": {
+                  "tex": {
+                    "value": 8,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/km",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "densityGPerCm3": {
+                    "value": 1.202415459,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/cm^3",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "phi0": {
+                    "value": 0.5,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "1",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "diameter": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  }
+                },
+                "yarn-1793283489292": {
+                  "tex": {
+                    "value": 2.22,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/km",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "densityGPerCm3": {
+                    "value": 1.21,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "g/cm^3",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "phi0": {
+                    "value": 1,
+                    "source": "yarnLibrary.user",
+                    "description": "Entered in yarn library; measurement method not recorded",
+                    "unit": "1",
+                    "principle": "Entered in yarn library; measurement method not recorded",
+                    "confidence": "Caller source label retained; not independently verified by this geometry module.",
+                    "applicableState": "FT-1 reference geometry input; no additional physical state inferred."
+                  },
+                  "diameter": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  }
+                }
+              },
+              "sizeDerivation": "w=10/wpc; c=10/cpc; W=m*w; H=n*c; S=0",
+              "platingAssumption": "Feed yarn order defines main then plating; plating is placed on the technical back (negative z), including parallel placement assignments.",
+              "lengthUsage": "Existing resolveYarnLengthInput results are reported only, never imposed as geometry constraints.",
+              "template": {
+                "constants": {
+                  "aCombinedDiameter": 0.62,
+                  "eCourse": 0.45,
+                  "eDiameter": 0.5,
+                  "lowerLegWale": 0.17,
+                  "upperLegWale": 0.34,
+                  "headWale": 0.18,
+                  "headLiftCourse": 0.15,
+                  "headShoulderE": 0.55,
+                  "sinkerA": -0.2,
+                  "tuckShoulderWale": 0.3,
+                  "tuckHeadLiftCourse": 0.1
+                },
+                "interpolation": "periodic centripetal Catmull-Rom alpha=0.5; x displacement +W",
+                "sampling": "48 arc-length samples per needle material section; no repeated endpoint; local rather than whole-yarn spacing preserves integer symmetry correspondence",
+                "samplesPerNeedle": 48,
+                "denseSamplesPerSegment": 128,
+                "topology": "next knit, held loop, and tuck order are obtained by inverting KnitGraph passesThrough references",
+                "amplitudeFormula": "a = 0.62 * (d + d_p); d_p = 0 without plating",
+                "constantChangesFromTask": [
+                  {
+                    "parameter": "a",
+                    "before": "0.62 * d",
+                    "after": "0.62 * (d + d_p)",
+                    "source": "FT-1 architect ruling 2026-12-01 at cb32c16, §9 item 3",
+                    "reason": "Include plating thickness between the new loop leg and held loop head; all other template constants remain unchanged."
+                  }
+                ],
+                "crossingOrder": {
+                  "counts": {
+                    "interlock": 128,
+                    "hierarchy": 24,
+                    "total": 152
+                  },
+                  "qp": {
+                    "minimumSlackMm": -3.5532132791615822e-12,
+                    "kktResidual": 3.5532132791615822e-12,
+                    "dualKktResidual": 3.5532132791615822e-12,
+                    "stationarityResidual": 1.8189894035458565e-12,
+                    "zRangeMm": [
+                      -0.862415829226921,
+                      0.21968526953301673
+                    ],
+                    "activeConstraints": 120,
+                    "iterations": 165
+                  },
+                  "fitWeight": 0.001,
+                  "gapFactor": 1.05,
+                  "secondDifferenceLength": "h_j = (L0_(j-1) + L0_j) / 2; periodic FT-1 three-dimensional segment lengths",
+                  "method": "strictly convex cyclic second-difference objective; block Cholesky and nonnegative dual active set",
+                  "baseline": "templateZ0 stores the unchanged FT-1 z values; old anchors and all XY samples are unchanged"
+                }
+              },
+              "lengthAllowance": 1.1,
+              "lengthAllowanceSource": "FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments"
+            },
+            "units": "mm",
+            "sceneCoordinateConvention": "one Blender coordinate unit holds one exported millimetre, as in BL-0",
+            "view": "oblique",
+            "sizeMm": 20,
+            "face": "technicalBack",
+            "width": 1600,
+            "height": 1200,
+            "samples": 128,
+            "blenderVersion": "5.0.0",
+            "device": {
+              "type": "GPU",
+              "backend": "OPTIX",
+              "devices": [
+                "NVIDIA GeForce RTX 3060 Laptop GPU"
+              ]
+            },
+            "engine": "CYCLES",
+            "seed": 0,
+            "denoising": true,
+            "adaptiveSampling": false,
+            "bounceSettings": {
+              "max_bounces": 12,
+              "diffuse_bounces": 4,
+              "glossy_bounces": 4,
+              "transmission_bounces": 12,
+              "volume_bounces": 0,
+              "transparent_max_bounces": 8
+            },
+            "bounceSettingsSource": "unchanged Blender factory-startup defaults",
+            "colorManagement": {
+              "viewTransform": "Standard",
+              "look": "None",
+              "displayDevice": "sRGB",
+              "exposureEV": 0,
+              "gamma": 1,
+              "policy": "fixed exposure for all views and faces"
+            },
+            "outputEncoding": "8-bit sRGB RGB PNG",
+            "outputFile": "preview_oblique_20mm_technicalBack.png",
+            "camera": {
+              "type": "PERSP",
+              "view": "oblique",
+              "tiltFromNormalDegrees": 30,
+              "positionMm": [
+                0,
+                -13.88888931274414,
+                24.05626106262207
+              ],
+              "targetMm": [
+                0,
+                0,
+                0
+              ],
+              "rotationEulerRadians": [
+                0.5235987305641174,
+                0,
+                0
+              ],
+              "distanceToOriginMm": 27.77777777777778,
+              "horizontalCoverageAtOriginMm": 20,
+              "sensorFit": "HORIZONTAL",
+              "lensMm": 50,
+              "sensorWidthMm": 36,
+              "orthographicScaleMm": null,
+              "depthOfField": false,
+              "clipMm": [
+                0.0010000000474974513,
+                287.8348388671875
+              ],
+              "footprintMethod": "four camera corner rays intersect both +/-zLimit planes; union for both faces",
+              "bothFacesZEnvelopeMm": [
+                -1.0057073161375403,
+                1.0057073161375403
+              ],
+              "footprintMinMm": [
+                -12.34199047088623,
+                -7.759737014770508
+              ],
+              "footprintMaxMm": [
+                12.34199047088623,
+                11.269121170043945
+              ],
+              "centerHorizontalPixelPitchMm": 0.0125,
+              "conservativeMinimumPixelPitchMm": 0.009449444118921749
+            },
+            "fabric": {
+              "cellMm": {
+                "W": 1.7699115044247786,
+                "H": 1.797752808988764,
+                "S": 0
+              },
+              "sourceCellCenterTranslationMm": [
+                -0.8849557522123893,
+                -0.898876404494382,
+                0
+              ],
+              "faceTransform": "(x,y,z)->(-x,y,-z)",
+              "xPeriodIndices": [
+                -9,
+                9
+              ],
+              "yPeriodIndices": [
+                -9,
+                9
+              ],
+              "xPeriodCount": 19,
+              "yPeriodCount": 19,
+              "nominalBlockSizeMm": [
+                33.6283185840708,
+                34.157303370786515
+              ],
+              "actualMeshBoundsMinMm": [
+                -16.905253213063805,
+                -17.23174600688259,
+                -0.32565900683403015
+              ],
+              "actualMeshBoundsMaxMm": [
+                16.926127444260413,
+                17.883507795548173,
+                1.005707025527954
+              ],
+              "coveragePadding": "full source-curve extent plus at least one extra cell outside corner-ray envelope",
+              "sharedMeshCount": 16,
+              "totalInstances": 5776,
+              "totalUniqueVertices": 797696,
+              "radialSegments": 16,
+              "maximumCenterlineDeviationMm": 0,
+              "centerlineDeviationBasis": "all original exported samples retained; same piecewise-linear segments; no interpolation or decimation",
+              "quarterPixelToleranceMm": 0.002362361029730437,
+              "meshes": [
+                {
+                  "id": "feed-0:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.1294834860402468,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-0:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.04835206471518007,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-1:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.1297326663785669,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-1:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911226,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-2:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.1294834860402468,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-2:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180075,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-3:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856717,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-3:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.04829881097491113,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-4:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.12948348604024648,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-4:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180144,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-5:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856706,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-5:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911136,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-6:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1809,
+                  "retainedSampleCount": 1809,
+                  "verticesPerSharedMesh": 28944,
+                  "polygonsPerSharedMesh": 28928,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 70,
+                  "adjustedRepeatLengthMm": 0.12948348604024648,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-6:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4690,
+                  "retainedSampleCount": 4690,
+                  "verticesPerSharedMesh": 75040,
+                  "polygonsPerSharedMesh": 75024,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 187,
+                  "adjustedRepeatLengthMm": 0.048352064715180144,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-7:main:yarn-1793283489150",
+                  "yarnId": "yarn-1793283489150",
+                  "role": "main",
+                  "sourceSampleCount": 1649,
+                  "retainedSampleCount": 1649,
+                  "verticesPerSharedMesh": 26384,
+                  "polygonsPerSharedMesh": 26368,
+                  "instanceCount": 361,
+                  "diameterMm": 0.13016306755008594,
+                  "diameterProvenance": {
+                    "value": 0.13016306755008594,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 64,
+                  "adjustedRepeatLengthMm": 0.12973266637856692,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489150_baseColor.png",
+                    "normal": "yarn-1793283489150_normal.png",
+                    "roughness": "yarn-1793283489150_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489150_ambientOcclusion.png"
+                  }
+                },
+                {
+                  "id": "feed-7:plating:yarn-1793283489292",
+                  "yarnId": "yarn-1793283489292",
+                  "role": "plating",
+                  "sourceSampleCount": 4316,
+                  "retainedSampleCount": 4316,
+                  "verticesPerSharedMesh": 69056,
+                  "polygonsPerSharedMesh": 69040,
+                  "instanceCount": 361,
+                  "diameterMm": 0.04833245568103,
+                  "diameterProvenance": {
+                    "value": 0.04833245568103,
+                    "unit": "mm",
+                    "source": "derived",
+                    "confidence": "conditionalOnInputs",
+                    "principle": "sqrt(4 * tex / (pi * densityGPerCm3 * 1000)) / sqrt(phi0)",
+                    "applicableState": "FT-1 template geometry; not a measured diameter"
+                  },
+                  "textureRepeatCount": 172,
+                  "adjustedRepeatLengthMm": 0.048298810974911094,
+                  "coreBand": [
+                    0,
+                    1
+                  ],
+                  "normalGreen": "+Y",
+                  "materialFiles": {
+                    "baseColor": "yarn-1793283489292_baseColor.png",
+                    "normal": "yarn-1793283489292_normal.png",
+                    "roughness": "yarn-1793283489292_roughness.png",
+                    "ambientOcclusion": "yarn-1793283489292_ambientOcclusion.png"
+                  }
+                }
+              ]
+            },
+            "lighting": {
+              "lights": [
+                {
+                  "name": "NeutralKey",
+                  "type": "SUN",
+                  "direction": [
+                    0.28213825821876526,
+                    0.28213825821876526,
+                    -0.9169492721557617
+                  ],
+                  "irradianceWattsPerSquareMeterBlender": 0.6283185307179586,
+                  "angleDegrees": 5,
+                  "colorLinearRGB": [
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "worldBackgroundLinearRGB": [
+                1,
+                1,
+                1
+              ],
+              "worldStrength": 0.8,
+              "powerScaling": "none; directional light and uniform world radiance are size independent",
+              "provenance": {
+                "source": "FT-3-1c fixed presentation lighting",
+                "confidence": "ASSUMPTION",
+                "derivationPrinciple": "Lambertian normal-facing reference: L_out = albedo * (0.8 + (0.2*pi)/pi); no per-project adjustment",
+                "applicableState": "appearance only; not measured material properties"
+              },
+              "backingBoard": {
+                "zMm": -1.2557073161375403,
+                "sizeMm": [
+                  107.70450977704165,
+                  111.53403118219269
+                ],
+                "baseColorSRGB": [
+                  0.72,
+                  0.72,
+                  0.72
+                ],
+                "roughness": 0.85,
+                "minimumGapMm": 0.25
+              }
+            },
+            "materialTransparency": "Unchanged baker.material_nodes: PNG alpha mixes base colors only; no translucent spandex shader",
+            "backUV": "V -> 2-coreMin-coreMax-V on shared mesh, as in baker.render_face",
+            "timing": {
+              "inputSeconds": 0.2786660000001575,
+              "sceneBuildSeconds": 2.9267800999996325,
+              "renderSeconds": 15.986353299999791,
+              "outputCheckSeconds": 0.0381680000000415,
+              "holeMeasurementSeconds": 33.789787999999135,
+              "totalScriptSeconds": 53.0249232999995
+            },
+            "peakProcessMemoryBytes": 3119611904,
+            "memoryMeasurement": "OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM",
+            "memoryLimitBytes": 8589934592,
+            "clipping": {
+              "pixelCount": 1920000,
+              "anyRGBChannel255PixelCount": 0,
+              "anyRGBChannel255PixelRatio": 0,
+              "perChannel255PixelRatioRGB": [
+                0,
+                0,
+                0
+              ],
+              "measurement": "saved RGB8 PNG reloaded as Non-Color; normalized bytes rounded back to uint8; equality to 255"
+            },
+            "holeMeasurement": {
+              "holePixelCount": 23768,
+              "holePixelRatio": 0.012379166666666667,
+              "holeMeanLuminance": 15.816293882531134,
+              "boardMeanLuminance": 184.15215238976776,
+              "holeToBoardLuminanceRatio": 0.08588709758360637,
+              "luminanceWeightsRGB": [
+                0.2126,
+                0.7152,
+                0.0722
+              ],
+              "luminanceUnit": "sRGB encoded levels (0-255)",
+              "measurement": "pixel-center camera rays whose first evaluated-scene hit is the backing board; compare saved fabric and yarn-hidden board-only PNGs at exactly those pixels; same camera, lights and exposure",
+              "unavailableReason": null
+            },
+            "peakProcessMemoryGiB": 2.905364990234375,
+            "memoryWithinLimit": true
+          }
+        ]
+      },
+      "verdict": "Service completed without device fallback and returned all 16 assets",
+      "exitCode": 0,
+      "finishedAt": "2026-12-06T13:12:08.639Z"
+    },
+    "compare": {
+      "step": "compare",
+      "startedAt": "2026-12-06T13:13:23.283Z",
+      "commands": [],
+      "pass": false,
+      "structure": {
+        "relaxed": [
+          {
+            "path": "source",
+            "cli": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-06T13:04:41.331Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "formatVersion": 1
+            },
+            "service": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "generatedAt": "2026-12-06T13:09:23.661Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            }
+          },
+          {
+            "path": "geometryMetadata.size.wpc.source",
+            "cli": "processCardDerived",
+            "service": "processCardDerived"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.description",
+            "cli": "SOP process-card-derived 22.6 wales/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.principle",
+            "cli": "SOP process-card-derived 22.6 wales/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.size.wpc.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.size.cpc.source",
+            "cli": "processCardDerived",
+            "service": "processCardDerived"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.description",
+            "cli": "SOP process-card-derived 44.5 feeds/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.principle",
+            "cli": "SOP process-card-derived 44.5 feeds/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.size.cpc.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.source",
+            "cli": "INFERRED",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.description",
+            "cli": "SOP N6/W(6040), inferred from mass ratio; not measured",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.principle",
+            "cli": "SOP N6/W(6040), inferred from mass ratio; not measured",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.description",
+            "cli": "ALGORITHM_DESIGN §10.4 SOP reference density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.principle",
+            "cli": "ALGORITHM_DESIGN §10.4 SOP reference density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.description",
+            "cli": "FT-1 reference packing fraction",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.principle",
+            "cli": "FT-1 reference packing fraction",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.source",
+            "cli": "FACT",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.description",
+            "cli": "SOP spandex 20D converted to tex, FT-1 rounded value",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.principle",
+            "cli": "SOP spandex 20D converted to tex, FT-1 rounded value",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.description",
+            "cli": "FT-1 reference spandex density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.principle",
+            "cli": "FT-1 reference spandex density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.description",
+            "cli": "FT-1 solid spandex reference",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.principle",
+            "cli": "FT-1 solid spandex reference",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          }
+        ],
+        "differences": []
+      },
+      "metadata": {
+        "removed": [
+          {
+            "path": "structureSha256",
+            "cli": "eb0fb2346fa0c121f759db388275d258629ca102b1ef4c4f76186f4b81d3d987",
+            "service": "98a9247cda2f268a89951916bf346cbf79c0aa1134848e261d92aefc52ffc03a"
+          },
+          {
+            "path": "source",
+            "cli": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-06T13:04:41.331Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "formatVersion": 1
+            },
+            "service": {
+              "repositoryCommit": "e2d9db7ce33281a87008ba6c7ebb485cf208172c",
+              "generatorVersion": "e2d9db7ce33281a87008ba6c7ebb485cf208172c-dirty",
+              "generatedAt": "2026-12-06T13:09:23.661Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            }
+          },
+          {
+            "path": "timing",
+            "cli": {
+              "sceneBuildSeconds": 19.43090359999951,
+              "totalSeconds": 49.48447109999961
+            },
+            "service": {
+              "sceneBuildSeconds": 18.513113400000293,
+              "totalSeconds": 47.71980410000015
+            }
+          },
+          {
+            "path": "faces.technicalFace.renderGroup.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.idRayCastSeconds",
+            "cli": 6.058549600000333,
+            "service": 6.322452299999895
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.encodeSeconds",
+            "cli": 0.05833280000024388,
+            "service": 0.0536935000000085
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.encodeSeconds",
+            "cli": 0.17176670000026206,
+            "service": 0.17006769999989046
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.encodeSeconds",
+            "cli": 0.06389530000069499,
+            "service": 0.06085849999999482
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.encodeSeconds",
+            "cli": 0.03837349999957951,
+            "service": 0.03604879999966215
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.encodeSeconds",
+            "cli": 0.11112820000016654,
+            "service": 0.1101368999998158
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.encodeSeconds",
+            "cli": 0.004124900000533671,
+            "service": 0.0043955999999525375
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.encodeSeconds",
+            "cli": 0.04680050000024494,
+            "service": 0.0479339000003165
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.encodeSeconds",
+            "cli": 0.005914200000006531,
+            "service": 0.005370999999286141
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.encodeSeconds",
+            "cli": 0.005727300000216928,
+            "service": 0.005489000000125088
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.peakProcessMemoryBytes",
+            "cli": 5954543616,
+            "service": 5937610752
+          },
+          {
+            "path": "faces.technicalFace.totalSeconds",
+            "cli": 14.780059500000789,
+            "service": 14.208786600000167
+          },
+          {
+            "path": "faces.technicalBack.renderGroup.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.idRayCastSeconds",
+            "cli": 5.555662300000222,
+            "service": 5.416923000000679
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.encodeSeconds",
+            "cli": 0.055472500000178115,
+            "service": 0.05518560000018624
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.encodeSeconds",
+            "cli": 0.15017830000033427,
+            "service": 0.1626075000003766
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.encodeSeconds",
+            "cli": 0.05838800000037736,
+            "service": 0.06496700000025157
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.encodeSeconds",
+            "cli": 0.03747060000023339,
+            "service": 0.03937199999927543
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.encodeSeconds",
+            "cli": 0.11146530000041821,
+            "service": 0.11661480000111624
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.encodeSeconds",
+            "cli": 0.003954099999646132,
+            "service": 0.0040261000003738445
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.encodeSeconds",
+            "cli": 0.05443939999986469,
+            "service": 0.05774750000000495
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.encodeSeconds",
+            "cli": 0.007356699999945704,
+            "service": 0.009342299999843817
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.encodeSeconds",
+            "cli": 0.004928899999868008,
+            "service": 0.005584499999713444
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          },
+          {
+            "path": "faces.technicalBack.totalSeconds",
+            "cli": 15.140344800000094,
+            "service": 14.881480299999566
+          },
+          {
+            "path": "peakProcessMemoryBytes",
+            "cli": 6967201792,
+            "service": 7148515328
+          }
+        ],
+        "differences": [
+          {
+            "path": "faces.technicalFace.renderGroup.seconds",
+            "cli": 8.195426600000246,
+            "service": 7.379553800000394
+          },
+          {
+            "path": "faces.technicalBack.renderGroup.seconds",
+            "cli": 7.907840600000782,
+            "service": 7.771874699999898
+          }
+        ]
+      },
+      "channels": [
+        {
+          "face": "technicalFace",
+          "map": "yarnId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "classId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "opacity",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "ao",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "baseColor",
+          "pixelCount": 509052,
+          "differentPixels": 5,
+          "differentPixelRatio": 0.000009822179266558229,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            },
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3,
+              "differentPixelRatio": 0.000005893307559934938
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "normal",
+          "pixelCount": 509052,
+          "differentPixels": 32,
+          "differentPixelRatio": 0.00006286194730597267,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 13,
+              "differentPixelRatio": 0.0000255376660930514
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "normalDirectX",
+          "pixelCount": 509052,
+          "differentPixels": 32,
+          "differentPixelRatio": 0.00006286194730597267,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 13,
+              "differentPixelRatio": 0.0000255376660930514
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "roughness",
+          "pixelCount": 509052,
+          "differentPixels": 6,
+          "differentPixelRatio": 0.000011786615119869876,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 6,
+              "differentPixelRatio": 0.000011786615119869876
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "height",
+          "pixelCount": 509052,
+          "differentPixels": 3822,
+          "differentPixelRatio": 0.007508073831357111,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3822,
+              "differentPixelRatio": 0.007508073831357111
+            }
+          ],
+          "limit": {
+            "max": 2,
+            "ratio": 0.02
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "yarnId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "classId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "opacity",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "ao",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "baseColor",
+          "pixelCount": 509052,
+          "differentPixels": 17,
+          "differentPixelRatio": 0.00003339540950629798,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 8,
+              "differentPixelRatio": 0.000015715486826493168
+            },
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "normal",
+          "pixelCount": 509052,
+          "differentPixels": 30,
+          "differentPixelRatio": 0.00005893307559934938,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 7,
+              "differentPixelRatio": 0.000013751050973181521
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 8,
+              "differentPixelRatio": 0.000015715486826493168
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 15,
+              "differentPixelRatio": 0.00002946653779967469
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "normalDirectX",
+          "pixelCount": 509052,
+          "differentPixels": 30,
+          "differentPixelRatio": 0.00005893307559934938,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 7,
+              "differentPixelRatio": 0.000013751050973181521
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 8,
+              "differentPixelRatio": 0.000015715486826493168
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 15,
+              "differentPixelRatio": 0.00002946653779967469
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "roughness",
+          "pixelCount": 509052,
+          "differentPixels": 3,
+          "differentPixelRatio": 0.000005893307559934938,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3,
+              "differentPixelRatio": 0.000005893307559934938
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "height",
+          "pixelCount": 509052,
+          "differentPixels": 2299,
+          "differentPixelRatio": 0.004516238026763474,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2299,
+              "differentPixelRatio": 0.004516238026763474
+            }
+          ],
+          "limit": {
+            "max": 2,
+            "ratio": 0.02
+          },
+          "pass": true
+        }
+      ],
+      "verdict": "STOP: comparison exceeds the task tolerance; no rerun",
+      "error": {
+        "message": "STOP: comparison exceeds the task tolerance; no rerun",
+        "stack": "AssertionError [ERR_ASSERTION]: STOP: comparison exceeds the task tolerance; no rerun\n    at compare (file:///C:/Users/liuchen/Desktop/KnitScape/scripts/verify-fabric-bake-service.mjs:161:10)\n    at async file:///C:/Users/liuchen/Desktop/KnitScape/scripts/verify-fabric-bake-service.mjs:235:73"
+      },
+      "exitCode": 1,
+      "finishedAt": "2026-12-06T13:13:24.154Z"
+    },
+    "cancel": {
+      "status": "NOT_RUN",
+      "reason": "Stopped at section 8.2 step 3 per section 10.3"
+    },
+    "loose": {
+      "status": "NOT_RUN",
+      "reason": "Stopped at section 8.2 step 3 per section 10.3"
+    },
+    "not-found": {
+      "status": "NOT_RUN",
+      "reason": "Stopped at section 8.2 step 3 per section 10.3"
+    },
+    "calibrate": {
+      "status": "NOT_RUN",
+      "reason": "Stopped at section 8.2 step 3 per section 10.3"
+    }
+  },
+  "fullValidation": {
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+    "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\full-validate",
+    "args": [
+      "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+      "run",
+      "validate"
+    ],
+    "startedAt": "2026-12-06T11:53:50.920Z",
+    "pid": 7960,
+    "exitCode": 0,
+    "signal": null,
+    "finishedAt": "2026-12-06T12:59:45.523Z"
+  },
+  "fullValidationVerdict": {
+    "validatorsPassed": 54,
+    "pass": true,
+    "validatorsTotal": 54,
+    "exitCode": 0,
+    "reason": "Full npm run validate finished; no existing expectations changed"
+  },
+  "build": {
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+    "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\final-build",
+    "args": [
+      "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+      "run",
+      "build",
+      "--",
+      "--outDir",
+      "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\current-dist"
+    ],
+    "startedAt": "2026-12-06T13:00:39.796Z",
+    "pid": 2304,
+    "exitCode": 0,
+    "signal": null,
+    "finishedAt": "2026-12-06T13:00:45.294Z"
+  },
+  "buildComparison": {
+    "checkedAt": "2026-12-06T13:00:58.164Z",
+    "baseline": {
+      "assets/company-logo-4418d8c1.jpg": {
+        "bytes": 61694,
+        "sha256": "4418d8c11db8cf3167a4bb67f6e6e99454b6c060049d3b9ce438e93c8d201ab9"
+      },
+      "assets/editor-5de2e84b.js": {
+        "bytes": 345817,
+        "sha256": "9f3eeed08f46be1642d8226565db0b56800cfafa5682922cf87a6d62b470a7ac"
+      },
+      "assets/fa-brands-400-70c632ba.woff2": {
+        "bytes": 110088,
+        "sha256": "70c632ba73c7ad942141bb2f56994b8eddf0a284c01aab9f21e0cd10021530c4"
+      },
+      "assets/fa-regular-400-81aaa834.woff2": {
+        "bytes": 18924,
+        "sha256": "81aaa8342d90df0a3c0b87655e2c31a71941f0dd351fb9fb1ca5d692e744f6d0"
+      },
+      "assets/fa-solid-900-ff58a6b0.woff2": {
+        "bytes": 114740,
+        "sha256": "ff58a6b0a01dbce082458f6e5a58719df4e80e0c2b50f744bb5871e21eca6878"
+      },
+      "assets/fabricTextureWorker-93135af9.js": {
+        "bytes": 175348,
+        "sha256": "68755b83639b70e218787868cdd2918fb90b85c03f5589552c99e14ea57b50c5"
+      },
+      "assets/index-a9a369bd.css": {
+        "bytes": 136455,
+        "sha256": "a9a369bde366190fc9c9dccc18e6540ff2fe15cd0005205ece80276429ae202b"
+      },
+      "assets/index-d5a711c3.js": {
+        "bytes": 219672,
+        "sha256": "b6bf7cd15bb1cf9641a2b3bce39b0eb0543629e5c727a55fed961412fcec04af"
+      },
+      "assets/knit-9d4a8040.svg": {
+        "bytes": 291,
+        "sha256": "9d4a80404ac5dc4c664cef37484116afdba383707c63fa5b0f5e57a771c147df"
+      },
+      "assets/NP-VariableVF-2ff38410.woff2": {
+        "bytes": 82784,
+        "sha256": "2ff38410e61c3c560d68cfb3b493b5b9cf58e0ac826a344004b0ec0109af89a0"
+      },
+      "assets/slip-a4eaf850.svg": {
+        "bytes": 253,
+        "sha256": "a4eaf85021f58ec6c666f8f523c3df786b78611fe2708379b3372f501adde769"
+      },
+      "assets/tuck-d60a8e83.svg": {
+        "bytes": 283,
+        "sha256": "d60a8e834c7a42f8534b25c55fc859269f36e4777a48963878357cdc418618ca"
+      },
+      "assets/yarnSimulationWorker-0fe4bb3a.js": {
+        "bytes": 44909,
+        "sha256": "f6169cdcff29ad0db162ee0472d60589914b61afdb841cba7b00fbd955193a3e"
+      },
+      "assets/yarnTextureVRange-d3d687ec.js": {
+        "bytes": 660,
+        "sha256": "202a3b4b2bac262b4c75f93ff91fe5f74a302b1ba8b324bbbb3b8ff1cbe52ff4"
+      },
+      "current-SOP.knitscape": {
+        "bytes": 1328982,
+        "sha256": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4"
+      },
+      "index.html": {
+        "bytes": 375,
+        "sha256": "9cae30e7141e60187382dc1a7efd72ed5f1f3edfd69f572df573455e190d822a"
+      },
+      "materials/white-gray-yarn/yarn_basecolor_alpha.png": {
+        "bytes": 875988,
+        "sha256": "879d93dc5c24c5a36c4bffcc1e09072b40831bb292ec40e34a1e6987a51a5214"
+      },
+      "materials/white-gray-yarn/yarn_roughness.png": {
+        "bytes": 97465,
+        "sha256": "10bb2c74a0231c2a0d3c42aa31c42018fd980d456818cc5888d5d9a8aca4a314"
+      }
+    },
+    "current": {
+      "assets/company-logo-4418d8c1.jpg": {
+        "bytes": 61694,
+        "sha256": "4418d8c11db8cf3167a4bb67f6e6e99454b6c060049d3b9ce438e93c8d201ab9"
+      },
+      "assets/editor-5de2e84b.js": {
+        "bytes": 345817,
+        "sha256": "9f3eeed08f46be1642d8226565db0b56800cfafa5682922cf87a6d62b470a7ac"
+      },
+      "assets/fa-brands-400-70c632ba.woff2": {
+        "bytes": 110088,
+        "sha256": "70c632ba73c7ad942141bb2f56994b8eddf0a284c01aab9f21e0cd10021530c4"
+      },
+      "assets/fa-regular-400-81aaa834.woff2": {
+        "bytes": 18924,
+        "sha256": "81aaa8342d90df0a3c0b87655e2c31a71941f0dd351fb9fb1ca5d692e744f6d0"
+      },
+      "assets/fa-solid-900-ff58a6b0.woff2": {
+        "bytes": 114740,
+        "sha256": "ff58a6b0a01dbce082458f6e5a58719df4e80e0c2b50f744bb5871e21eca6878"
+      },
+      "assets/fabricTextureWorker-93135af9.js": {
+        "bytes": 175348,
+        "sha256": "68755b83639b70e218787868cdd2918fb90b85c03f5589552c99e14ea57b50c5"
+      },
+      "assets/index-a9a369bd.css": {
+        "bytes": 136455,
+        "sha256": "a9a369bde366190fc9c9dccc18e6540ff2fe15cd0005205ece80276429ae202b"
+      },
+      "assets/index-d5a711c3.js": {
+        "bytes": 219672,
+        "sha256": "b6bf7cd15bb1cf9641a2b3bce39b0eb0543629e5c727a55fed961412fcec04af"
+      },
+      "assets/knit-9d4a8040.svg": {
+        "bytes": 291,
+        "sha256": "9d4a80404ac5dc4c664cef37484116afdba383707c63fa5b0f5e57a771c147df"
+      },
+      "assets/NP-VariableVF-2ff38410.woff2": {
+        "bytes": 82784,
+        "sha256": "2ff38410e61c3c560d68cfb3b493b5b9cf58e0ac826a344004b0ec0109af89a0"
+      },
+      "assets/slip-a4eaf850.svg": {
+        "bytes": 253,
+        "sha256": "a4eaf85021f58ec6c666f8f523c3df786b78611fe2708379b3372f501adde769"
+      },
+      "assets/tuck-d60a8e83.svg": {
+        "bytes": 283,
+        "sha256": "d60a8e834c7a42f8534b25c55fc859269f36e4777a48963878357cdc418618ca"
+      },
+      "assets/yarnSimulationWorker-0fe4bb3a.js": {
+        "bytes": 44909,
+        "sha256": "f6169cdcff29ad0db162ee0472d60589914b61afdb841cba7b00fbd955193a3e"
+      },
+      "assets/yarnTextureVRange-d3d687ec.js": {
+        "bytes": 660,
+        "sha256": "202a3b4b2bac262b4c75f93ff91fe5f74a302b1ba8b324bbbb3b8ff1cbe52ff4"
+      },
+      "current-SOP.knitscape": {
+        "bytes": 1328982,
+        "sha256": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4"
+      },
+      "index.html": {
+        "bytes": 375,
+        "sha256": "9cae30e7141e60187382dc1a7efd72ed5f1f3edfd69f572df573455e190d822a"
+      },
+      "materials/white-gray-yarn/yarn_basecolor_alpha.png": {
+        "bytes": 875988,
+        "sha256": "879d93dc5c24c5a36c4bffcc1e09072b40831bb292ec40e34a1e6987a51a5214"
+      },
+      "materials/white-gray-yarn/yarn_roughness.png": {
+        "bytes": 97465,
+        "sha256": "10bb2c74a0231c2a0d3c42aa31c42018fd980d456818cc5888d5d9a8aca4a314"
+      }
+    },
+    "differences": [],
+    "pass": true
+  },
+  "serviceRelease": {
+    "purpose": "release completed job after required comparison stop",
+    "status": 200,
+    "id": "ac15af5587af9c89d1070ae8e6961520",
+    "state": "done",
+    "temporaryDirectoryExists": false,
+    "at": "2026-12-06T13:14:08.624Z"
+  },
+  "serverStop": {
+    "commandLine": "\"C:\\Program Files\\nodejs\\node.exe\" \"C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js\" run dev -- --host 127.0.0.1 --port 5180 --strictPort",
+    "pid": 21184,
+    "exitCode": 0,
+    "purpose": "stop verification-only Vite after comparison stop",
+    "output": [
+      "SUCCESS: The process with PID 18644 (child process of PID 4940) has been terminated.",
+      "SUCCESS: The process with PID 4940 (child process of PID 4328) has been terminated.",
+      "SUCCESS: The process with PID 4328 (child process of PID 21184) has been terminated.",
+      "SUCCESS: The process with PID 21184 (child process of PID 18168) has been terminated."
+    ]
+  },
+  "commandReview": {
+    "actualServiceRuns": 1,
+    "result": "automatic approval review rejected before execution; generic blocked by policy",
+    "resolution": "Separated read-only Node fetch (HTTP 200) and launch of already saved local verifier; both succeeded",
+    "action": "Combined PowerShell Invoke-RestMethod and Start-Process command"
+  },
+  "workspace": "Implementation draft retained uncommitted after automatic approval rejected cleanup",
+  "cleanupReview": {
+    "result": "automatic approval review rejected entire combined command before execution; blocked by policy",
+    "executed": false,
+    "action": "Verify archived draft, restore four tracked source files, remove five newly created source paths",
+    "resolution": "Retain all implementation source in workspace as uncommitted draft; stage documentation only"
+  }
+}

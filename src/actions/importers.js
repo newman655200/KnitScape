@@ -55,13 +55,13 @@ function validatePreviewDimensions(project) {
   }
 }
 
-export function loadJSON(patternJSON, assetRegistry = null) {
+export function loadJSON(patternJSON, assetRegistry = null, { allowBake = false } = {}) {
   if (!patternJSON || typeof patternJSON !== "object") throw new TypeError("Invalid project JSON.");
   const replaceAssets = Object.hasOwn(patternJSON, "yarnLibrary");
   const staged = replaceAssets ? assetRegistry ?? yarnAssetRegistry.fork() : null;
   let action;
   try {
-    assertProjectCompatibility(patternJSON);
+    assertProjectCompatibility(patternJSON, { allowBake });
     if (!hasProjectAssets(patternJSON)) {
       assetRegistry?.clear();
       window.alert(t("alerts.patternOnlyProject", GLOBAL_STATE.language));
@@ -76,8 +76,12 @@ export function loadJSON(patternJSON, assetRegistry = null) {
       workspaceMode: "machine",
       previewNeedleCount: project.width,
       previewCourseCount: project.height,
+      fabricTextureBake: project.fabricTextureBake ?? null,
     };
-    if (staged) staged.retain(action.yarnLibrary.flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
+    if (staged) staged.retain([
+      ...action.yarnLibrary.flatMap(asset => getYarnPbrAssetRefs(asset.pbr)),
+      ...Object.values(action.fabricTextureBake?.assets ?? {}).map(asset => asset.assetRef),
+    ]);
   } catch (error) {
     staged?.clear();
     throw error;
@@ -86,6 +90,8 @@ export function loadJSON(patternJSON, assetRegistry = null) {
   projectLoadRequest++;
   if (hasProjectAssets(patternJSON)) cancelYarnPbrImports();
   if (staged) yarnAssetRegistry.replaceWith(staged);
+  else yarnAssetRegistry.retain((action.yarnLibrary ?? GLOBAL_STATE.yarnLibrary)
+    .flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
   dispatch(action, { replaceFeedYarnStructure: Object.hasOwn(action, "singleJerseyCamProgram"), replaceProject: true });
   return true;
 }
@@ -94,8 +100,9 @@ export async function loadProjectFile(file) {
   const request = ++projectLoadRequest;
   let staged = null;
   let project;
+  const isPackage = /\.knitscape$/i.test(file.name) || file.type === "application/zip";
   try {
-    if (/\.knitscape$/i.test(file.name) || file.type === "application/zip") {
+    if (isPackage) {
       const opened = await readProjectPackage(file);
       project = opened.project; staged = opened.registry;
     } else {
@@ -109,19 +116,21 @@ export async function loadProjectFile(file) {
   }
   if (request !== projectLoadRequest) { staged?.clear(); return false; }
   // loadJSON owns staging and commit errors; its generation increment is not stale source work.
-  return loadJSON(project, staged);
+  return loadJSON(project, staged, { allowBake: isPackage });
 }
 
 export function newPattern() {
   projectLoadRequest++;
+  yarnAssetRegistry.retain(GLOBAL_STATE.yarnLibrary.flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
   dispatch({
     singleJerseyCamProgram: null,
     needleArrangement: [],
     needleArrangementInputs: ["", "", "", ""],
     machineGauge: DEFAULT_MACHINE_GAUGE,
     knittabilitySettings: normalizeKnittabilitySettings(),
-    previewNeedleCount: 48,
-    previewCourseCount: 60,
+    previewNeedleCount: 40,
+    previewCourseCount: 40,
+    fabricTextureBake: null,
     workspaceMode: "machine",
   }, { replaceProject: true });
 }
@@ -136,7 +145,9 @@ export function uploadFile() {
     try {
       if (file) await loadProjectFile(file);
     } catch (error) {
-      window.alert(t("alerts.projectImportFailed", GLOBAL_STATE.language) + "\n" + error.message);
+      window.alert(error.code === "PROJECT_NEEDS_NEWER_VERSION"
+        ? t("alerts.projectNeedsNewerVersion", GLOBAL_STATE.language)
+        : t("alerts.projectImportFailed", GLOBAL_STATE.language) + "\n" + error.message);
     } finally { input.remove(); }
   };
   input.oncancel = () => input.remove();

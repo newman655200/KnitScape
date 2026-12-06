@@ -367,5 +367,118 @@ try {
   for (const language of Object.values(translations)) {
     for (const key of ["download.projectPackage", "alerts.projectImportFailed", "alerts.projectExportFailed"]) assert.ok(language[key]);
   }
+  // FT-3-1b: optional bake properties must never change machine solving or display geometry.
+  assert.equal(typeof actions.updateYarnPhysicalProperty, "function");
+  const [{ yarnLibraryWorkspace, openYarnLibraryForAsset }, { computeYarnSimulation },
+    { createSingleJerseyExecutionInput }, { resolveYarnRenderItems }, material] = await Promise.all([
+    "/src/views/yarnLibrary.js", "/src/simulation/computeYarnSimulation.js",
+    "/src/components/singleJerseyExecutionInput.js", "/src/simulation/yarnRenderItems.js", "/src/domain/yarnMaterial.js",
+  ].map(file => server.ssrLoadModule(file)));
+  const physicalId = ids[0];
+  const physicalAsset = () => state().yarnLibrary.find(asset => asset.id === physicalId);
+  const computePhysicalProbe = () => computeYarnSimulation({
+    pattern: createSingleJerseyExecutionInput(state().singleJerseyCamProgram, state().needleArrangement, 8, 4),
+    yarnSequence: [0], palette: material.FIXED_PREVIEW_YARN_PALETTE, yarnPlies: material.FIXED_PREVIEW_YARN_PLIES,
+    canvasWidth: 640, canvasHeight: 480, machineGauge: state().machineGauge,
+    feeds: state().singleJerseyCamProgram.feeds, yarnLibrary: state().yarnLibrary, scope: "machine",
+  });
+  const physicalBefore = computePhysicalProbe();
+  assert.ok(physicalBefore.originalSolverResults.some(result => result.converged), "probe must contain an actual solved target");
+  openYarnLibraryForAsset(physicalId);
+  const physicalView = () => renderedPhysicalControls(yarnLibraryWorkspace());
+  for (const [field, value] of [["linearDensity", 78], ["fiberDensity", 1.18], ["packingFraction", 0.63]]) {
+    const input = physicalView().find(`yarn-library-${field}`);
+    const node = input.fire("focus");
+    node.value = String(value);
+    input.fire("input", node);
+    assert.equal(Object.hasOwn(physicalAsset(), field), false, "typing must not commit a physical property");
+    input.fire("blur", node);
+    assert.deepEqual(physicalAsset()[field], field === "linearDensity" ? { value, unit: "tex" } : value);
+    const saved = structuredClone(physicalAsset()[field]);
+    for (const invalid of ["-1", "0", "Infinity", ...(field === "packingFraction" ? ["1.01"] : [])]) {
+      const control = physicalView().find(`yarn-library-${field}`);
+      const target = control.fire("focus");
+      target.value = invalid; control.fire("input", target); control.fire("blur", target);
+      assert.deepEqual(physicalAsset()[field], saved, "invalid editing restores the focus snapshot");
+      assert.equal(target.value, String(value));
+      assert.ok(target.validationMessage, "invalid entry explains its range");
+    }
+    const enter = physicalView().find(`yarn-library-${field}`), target = enter.fire("focus");
+    target.value = (value + (field === "packingFraction" ? 0.01 : 1)).toFixed(2);
+    enter.fire("keydown", target, "Enter");
+    assert.equal(field === "linearDensity" ? physicalAsset()[field].value : physicalAsset()[field], Number(target.value));
+    const badInput = physicalView().find(`yarn-library-${field}`), badNode = badInput.fire("focus");
+    const beforeBadInput = structuredClone(physicalAsset()[field]);
+    badNode.value = ""; badNode.validity.badInput = true;
+    badInput.fire("blur", badNode);
+    assert.deepEqual(physicalAsset()[field], beforeBadInput, "native badInput must not become a clearing request");
+    assert.ok(badNode.validationMessage);
+  }
+  physicalView().radio("D").fire("click");
+  assert.deepEqual(physicalAsset().linearDensity, { value: 79, unit: "denier" }, "unit segment commits the chosen unit");
+  const physicalAfter = computePhysicalProbe();
+  assert.deepEqual(physicalAfter.originalSolverResults, physicalBefore.originalSolverResults,
+    "only physical property edits leave actual Cam solver results unchanged");
+  assert.deepEqual(resolveYarnRenderItems({ snapshot: physicalAfter }), resolveYarnRenderItems({ snapshot: physicalBefore }),
+    "physical properties leave resolved preview paths and materials unchanged");
+  const physicalProject = getProjectData(); loadJSON(physicalProject);
+  assert.deepEqual(physicalAsset().linearDensity, { value: 79, unit: "denier" });
+  assert.equal(physicalAsset().fiberDensity, 2.18);
+  assert.equal(physicalAsset().packingFraction, 0.64);
+  for (const field of ["linearDensity", "fiberDensity", "packingFraction"]) {
+    openYarnLibraryForAsset(physicalId);
+    const input = physicalView().find(`yarn-library-${field}`), node = input.fire("focus");
+    node.value = ""; input.fire("blur", node);
+    assert.equal(Object.hasOwn(physicalAsset(), field), false, "clearing removes optional metadata");
+    const previous = state();
+    for (const value of [null, undefined, 0, -1, Infinity, NaN, "12"]) {
+      assert.equal(actions.updateYarnPhysicalProperty(physicalId, field, value), false);
+      assert.equal(state(), previous, "invalid action leaves state unchanged");
+    }
+  }
+  for (const language of Object.values(translations)) for (const key of ["physicalProperties", "physicalPropertiesEffect",
+    "linearDensity", "linearDensityUnit", "fiberDensity", "packingFraction", "physicalMissing", "physicalAssumed",
+    "physicalPropertiesHelp", "physicalPositiveInvalid", "physicalPackingInvalid"]) assert.ok(language[`yarnLibrary.${key}`]);
+  for (const language of Object.values(translations)) assert.ok(language["alerts.projectNeedsNewerVersion"]);
   console.log("PASS: Yarn Library supports 100 Assets, query, CRUD, N slots, safe references, binary PBR references, lazy access and project round-trip.");
 } finally { await server.close(); }
+
+// Evaluate the existing Lit templates and invoke their bound input handlers.
+function renderedPhysicalControls(template) {
+  const handlers = [];
+  function markup(value) {
+    if (value?.strings) return value.values.reduce((text, item, index) => {
+      let prefix = value.strings[index];
+      const event = prefix.match(/@([\w-]+)=$/);
+      if (event) return text + prefix.replace(/@[\w-]+=$/, `data-event-${event[1]}="${handlers.push(item) - 1}"`);
+      prefix = prefix.replace(/\.([\w-]+)=$/, "$1=");
+      const content = markup(item);
+      return text + prefix + (/\b[\w-]+=$/.test(prefix) ? `"${content.replaceAll('"', '&quot;')}"` : content);
+    }, "") + value.strings.at(-1);
+    if (Array.isArray(value)) return value.map(markup).join("");
+    if (value?.values) {
+      if (Array.isArray(value.values[0]) && typeof value.values.at(-1) === "function")
+        return value.values[0].map((item, index) => markup(value.values.at(-1)(item, index))).join("");
+      return value.values.map(markup).join("");
+    }
+    return ["string", "number", "boolean"].includes(typeof value) ? String(value) : "";
+  }
+  const html = markup(template);
+  function control(match, label) {
+    assert.ok(match, `physical control ${label} exists`);
+    const attrs = Object.fromEntries([...match[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(item => [item[1], item[2]]));
+    return { fire(type, target = { value: attrs.value ?? "", validity: { badInput: false },
+      setCustomValidity(message) { this.validationMessage = message; }, reportValidity() {} }, key) {
+      const handler = handlers[Number(attrs[`data-event-${type}`])];
+      assert.equal(typeof handler, "function", `${label} ${type} must bind a handler`);
+      handler({ currentTarget: target, target, key, preventDefault() {}, stopPropagation() {} });
+      return target;
+    } };
+  }
+  const controls = [...html.matchAll(/<(input|button)\b([^>]*)>/g)];
+  return {
+    find(id) { return control(controls.find(match => match[2].includes(`id="${id}"`)), id); },
+    radio(label) { return control(controls.find(match => match[2].includes('role="radio"') &&
+      html.slice(match.index + match[0].length).startsWith(`${label}</button>`)), label); },
+  };
+}

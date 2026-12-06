@@ -11,8 +11,8 @@ import { normalizeKnittabilitySettings } from "./domain/knittabilitySettings.js"
 let GLOBAL_STATE = {
   language: getInitialLanguage(),
   workspaceMode: "machine",
-  previewNeedleCount: 48,
-  previewCourseCount: 60,
+  previewNeedleCount: 40,
+  previewCourseCount: 40,
   workbenchMode: "classic2d",
   projectGeneration: 0,
   fabricTextureView: { face: "technicalFace", tileCount: 8, exportRepeat: [1, 1] },
@@ -32,6 +32,7 @@ let GLOBAL_STATE = {
   // Runtime assignment identity generation; never accepted from project data.
   feedYarnStructureRevision: 0,
   yarnLibrary: [createYarnAsset(0, "Yarn 1")],
+  fabricTextureBake: null,
   yarnLibraryQuery: { search: "", category: "ALL", sort: "name" },
   yarnLibraryError: null,
   pendingYarnId: null,

@@ -1,4 +1,5 @@
 import { normalizeYarnPbr } from "../yarnTexture/yarnScanTexture.js";
+import { normalizeYarnPhysicalProperties } from "./yarnPhysicalProperties.js";
 
 export const YARN_CATEGORIES = Object.freeze(["T", "CD", "N", "OP", "OTHER"]);
 
@@ -27,6 +28,7 @@ export function normalizeYarnLibrary(assets = [], feeds = []) {
     }
     const pbr = normalizeYarnPbr(asset.pbr);
     if (pbr) normalized.pbr = pbr;
+    Object.assign(normalized, normalizeYarnPhysicalProperties(asset));
     if (![normalized.createdAt, normalized.updatedAt].every(value =>
       typeof value === "string" && Number.isFinite(Date.parse(value)))) {
       throw new TypeError("Yarn timestamps must be valid date strings.");

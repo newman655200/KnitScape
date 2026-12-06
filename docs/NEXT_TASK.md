@@ -237,3 +237,4 @@ FT-3-0：Blender 出图接入面料纹理页的清点与两项验证，见 FT3_0
 FT-3-0 审查通过；FT-3-1 的等价口径、项目格式等裁定见 FT3_0_INVENTORY_TASK §8.4，FT-3-1 任务书另发。
 FT-3-1a：Blender 面料预览样图（8 张），见 FT3_1A_FABRIC_PREVIEW_TASK，等用户挑画面。
 FT-3-1a 审查通过；用户选定面料预览为斜视 20 mm，并要求调亮，见 FT3_1A_FABRIC_PREVIEW_TASK §8.3。
+FT-3-1b：项目格式（出图结果）、纱线物性、默认 40 × 40，见 FT3_1B_FORMAT_YARN_PROPS_TASK。

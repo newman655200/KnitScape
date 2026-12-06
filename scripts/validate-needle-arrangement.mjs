@@ -39,7 +39,7 @@ try {
   } = arrangement;
 
   assert.deepEqual(GLOBAL_STATE.needleArrangement, []);
-  assert.deepEqual([GLOBAL_STATE.previewNeedleCount, GLOBAL_STATE.previewCourseCount], [48, 60]);
+  assert.deepEqual([GLOBAL_STATE.previewNeedleCount, GLOBAL_STATE.previewCourseCount], [40, 40]);
   assert.equal(Object.hasOwn(GLOBAL_STATE, "showDesignComparison"), false);
 
   assert.equal(normalizeNeedleArrangementInput("111"), "111");

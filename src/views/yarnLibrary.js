@@ -2,13 +2,14 @@ import { html } from "lit-html";
 import { repeat } from "lit-html/directives/repeat.js";
 import { GLOBAL_STATE, dispatch } from "../state.js";
 import { YARN_CATEGORIES, queryYarnLibrary } from "../domain/yarnLibrary.js";
+import { resolveYarnPhysicalProperties } from "../domain/yarnPhysicalProperties.js";
 import { addYarnAsset, updateYarnAsset, deleteYarnAsset,
   selectYarnForAssignment, getYarnPbr, importYarnPbr, clearYarnPbr,
-  setYarnPbrPhysicalRepeatLength, updateYarnAssetColor } from "../actions/yarnLibrary.js";
+  setYarnPbrPhysicalRepeatLength, updateYarnAssetColor, updateYarnPhysicalProperty } from "../actions/yarnLibrary.js";
 import { normalizeSingleJerseyCamProgram } from "../actions/singleJerseyCamProgram.js";
 import { normalizeYarnPlies, resolveYarnMaterial, FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } from "../domain/yarnMaterial.js";
 import { YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
-import { iosDialog, iosMenu } from "../ui/iosControls.js";
+import { iosDialog, iosMenu, iosSegment } from "../ui/iosControls.js";
 import { glyph, iconTile } from "../ui/iosIcons.js";
 import { t } from "../i18n/index.js";
 
@@ -19,9 +20,15 @@ let deleteYarnId = null;
 let deleteTrigger = null;
 const stopKeys = event => event.stopPropagation();
 const sameId = (left, right) => String(left) === String(right);
+const physicalFocus = new WeakMap();
+const physicalErrors = new Map();
+const physicalUnits = new Map();
 
 // Both Classic's Feed table and PBR reveal the same selected library detail.
 export function openYarnLibraryForAsset(id = null) {
+  if (selectionGeneration !== GLOBAL_STATE.projectGeneration) {
+    physicalErrors.clear(); physicalUnits.clear();
+  }
   const asset = GLOBAL_STATE.yarnLibrary.find(yarn => id !== null && sameId(yarn.id, id));
   selectedYarnId = asset?.id ?? null;
   selectionGeneration = GLOBAL_STATE.projectGeneration;
@@ -160,6 +167,78 @@ function yarnAppearance(asset, language) {
   </section>`;
 }
 
+function physicalPropertyInput(asset, field, placeholder, language) {
+  const id = `yarn-library-${field}`;
+  const key = `${asset.id}:${field}`;
+  const value = field === "linearDensity" ? asset.linearDensity?.value : asset[field];
+  const unit = asset.linearDensity?.unit ?? physicalUnits.get(asset.id) ?? "tex";
+  const errorKey = field === "packingFraction" ? "physicalPackingInvalid" : "physicalPositiveInvalid";
+  function commit(input) {
+    const snapshot = physicalFocus.get(input);
+    if (!snapshot || snapshot.generation !== GLOBAL_STATE.projectGeneration) return;
+    const raw = input.value.trim();
+    const number = Number(raw);
+    const next = raw === "" ? "" : field === "linearDensity" ? { value: number, unit } : number;
+    if (input.validity.badInput || !updateYarnPhysicalProperty(asset.id, field, next)) {
+      input.value = snapshot.value;
+      input.setCustomValidity(t(`yarnLibrary.${errorKey}`, language));
+      physicalErrors.set(key, errorKey);
+      input.reportValidity();
+      dispatch({});
+      return;
+    }
+    physicalFocus.set(input, { ...snapshot, value: input.value });
+    input.setCustomValidity("");
+    if (physicalErrors.delete(key)) dispatch({});
+  }
+  return html`<span class="ios-library-physical-field">
+    <input id=${id} class="ios-input" type="number" step="any" inputmode="decimal"
+      aria-label=${t(`yarnLibrary.${field}`, language)} aria-describedby=${`${id}-error`}
+      aria-invalid=${physicalErrors.has(key)} placeholder=${placeholder} .value=${String(value ?? "")}
+      @focus=${event => {
+        physicalFocus.set(event.currentTarget, { value: event.currentTarget.value, generation: GLOBAL_STATE.projectGeneration });
+      }}
+      @input=${event => { event.currentTarget.setCustomValidity(""); if (physicalErrors.delete(key)) dispatch({}); }}
+      @blur=${event => commit(event.currentTarget)}
+      @keydown=${event => { if (event.key === "Enter") { event.preventDefault(); commit(event.currentTarget); } }} />
+    <span id=${`${id}-error`} class="ios-error" role="status">${physicalErrors.has(key)
+      ? t(`yarnLibrary.${physicalErrors.get(key)}`, language) : ""}</span>
+  </span>`;
+}
+
+function yarnPhysicalProperties(asset, language) {
+  const properties = resolveYarnPhysicalProperties(asset);
+  const placeholder = field => properties[field].source === "missing" ? t("yarnLibrary.physicalMissing", language)
+    : t("yarnLibrary.physicalAssumed", language, { value: properties[field].value });
+  const unit = asset.linearDensity?.unit ?? physicalUnits.get(asset.id) ?? "tex";
+  return html`<section class="ios-library-physical-properties">
+    <header class="ios-section-header"><h3>${t("yarnLibrary.physicalProperties", language)}</h3>
+      <span class="ios-tag recompute">${t("yarnLibrary.physicalPropertiesEffect", language)}</span></header>
+    <div class="ios-group">
+      <div class="ios-row"><label class="ios-row-label" for="yarn-library-linearDensity">
+        ${iconTile("o_tex")}${t("yarnLibrary.linearDensity", language)}</label>
+        <div class="ios-row-value">${physicalPropertyInput(asset, "linearDensity", placeholder("tex"), language)}
+          ${iosSegment({ id: "yarn-library-linearDensity-unit", label: t("yarnLibrary.linearDensityUnit", language), value: unit,
+            options: [{ value: "tex", label: "tex" }, { value: "denier", label: "D" }], onChange: next => {
+              physicalUnits.set(asset.id, next);
+              const current = GLOBAL_STATE.yarnLibrary.find(yarn => sameId(yarn.id, asset.id));
+              if (current?.linearDensity) updateYarnPhysicalProperty(asset.id, "linearDensity", { ...current.linearDensity, unit: next });
+              else dispatch({});
+            } })}</div>
+      </div>
+      <div class="ios-row"><label class="ios-row-label" for="yarn-library-fiberDensity">
+        ${iconTile("o_density")}${t("yarnLibrary.fiberDensity", language)}</label>
+        <div class="ios-row-value">${physicalPropertyInput(asset, "fiberDensity", placeholder("fiberDensity"), language)}
+          <span class="ios-unit">g/cm³</span></div>
+      </div>
+      <div class="ios-row"><label class="ios-row-label" for="yarn-library-packingFraction">
+        ${iconTile("o_packing")}${t("yarnLibrary.packingFraction", language)}</label>
+        <div class="ios-row-value">${physicalPropertyInput(asset, "packingFraction", placeholder("packingFraction"), language)}</div>
+      </div>
+    </div><p class="ios-section-footer">${t("yarnLibrary.physicalPropertiesHelp", language)}</p>
+  </section>`;
+}
+
 function yarnDetail(asset, usage, language) {
   const inUse = usage.feeds.length > 0;
   return html`<div id="yarn-library-detail" class="ios-library-detail-content" data-yarn-id=${asset.id}>
@@ -198,6 +277,7 @@ function yarnDetail(asset, usage, language) {
       </div><p class="ios-section-footer">${t("yarnLibrary.categoryHelp", language)}</p>
     </section>
     ${yarnAppearance(asset, language)}
+    ${yarnPhysicalProperties(asset, language)}
     <section><header class="ios-section-header"><h3>${t("yarnLibrary.usageTitle", language)}</h3></header>
       ${inUse ? html`<div id="yarn-library-usage" class="ios-group">${usage.slots.map(([slot, feeds]) =>
         html`<button class="ios-row ios-library-usage-row" type="button" data-yarn-slot=${slot}
@@ -228,6 +308,7 @@ export function yarnLibraryWorkspace() {
   const { language, yarnLibrary, yarnLibraryQuery, yarnLibraryError, singleJerseyCamProgram, projectGeneration } = GLOBAL_STATE;
   if (selectionGeneration !== projectGeneration) {
     selectedYarnId = null; deleteYarnId = null; selectionGeneration = projectGeneration;
+    physicalErrors.clear(); physicalUnits.clear();
   }
   const yarns = queryYarnLibrary(yarnLibrary, yarnLibraryQuery);
   const asset = yarns.find(yarn => selectedYarnId !== null && sameId(yarn.id, selectedYarnId)) ?? yarns[0];

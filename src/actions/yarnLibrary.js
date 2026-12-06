@@ -1,6 +1,7 @@
 import { yarnAssetRegistry, getYarnPbrAssetRefs } from "../yarnTexture/yarnAssetRegistry.js";
 import { dispatch, GLOBAL_STATE } from "../state.js";
 import { createYarnAsset, isYarnReferenced } from "../domain/yarnLibrary.js";
+import { normalizeYarnPhysicalProperties } from "../domain/yarnPhysicalProperties.js";
 import { normalizeSingleJerseyCamProgram, setSingleJerseyFeedYarns } from "./singleJerseyCamProgram.js";
 import { importPbrFiles } from "../yarnTexture/yarnScanTexture.js";
 
@@ -40,6 +41,20 @@ export function updateYarnAssetColor(id, color) {
   if (typeof color !== "string" || !color.trim()) return false;
   dispatch({ yarnLibrary: GLOBAL_STATE.yarnLibrary.map(yarn => yarn.id === asset.id
     ? { ...yarn, color: color.trim(), updatedAt: new Date().toISOString() } : yarn) });
+  return true;
+}
+
+export function updateYarnPhysicalProperty(id, field, value) {
+  const current = assetById(id);
+  if (!["linearDensity", "fiberDensity", "packingFraction"].includes(field)) return false;
+  let normalized;
+  try { normalized = normalizeYarnPhysicalProperties(value === "" ? {} : { [field]: value }); }
+  catch { return false; }
+  if (JSON.stringify(current[field]) === JSON.stringify(normalized[field])) return true;
+  const asset = { ...current, updatedAt: new Date().toISOString() };
+  delete asset[field];
+  Object.assign(asset, normalized);
+  dispatch({ yarnLibrary: GLOBAL_STATE.yarnLibrary.map(yarn => yarn.id === current.id ? asset : yarn) });
   return true;
 }
 

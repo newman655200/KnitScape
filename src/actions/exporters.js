@@ -21,6 +21,7 @@ export function getProjectData() {
     needleArrangementInputs: GLOBAL_STATE.needleArrangementInputs,
     machineGauge: GLOBAL_STATE.machineGauge,
     knittabilitySettings: GLOBAL_STATE.knittabilitySettings,
+    fabricTextureBake: GLOBAL_STATE.fabricTextureBake,
   });
 }
 

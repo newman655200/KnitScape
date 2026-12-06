@@ -93,7 +93,7 @@ try {
           const library = state().yarnLibrary;
           const cam = state().singleJerseyCamProgram;
           newPattern();
-          assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [48, 60]);
+          assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [40, 40]);
           assert.equal(state().yarnLibrary, library, "New preserves the current library");
           assert.equal(state().singleJerseyCamProgram, null);
         } else if (boundary === "Load JSON") loadJSON(project("Project B", 7, 9));
@@ -380,7 +380,7 @@ try {
     try {
       assert.deepEqual(Object.keys(opened.project).sort(), [...Object.keys(data), "format", "version"].sort());
       assert.equal(opened.project.version, 2);
-      assert.deepEqual([opened.project.width, opened.project.height], [48, 60]);
+      assert.deepEqual([opened.project.width, opened.project.height], [40, 40]);
       assert.equal(opened.project.yarnLibrary[0].name, "Round trip");
     } finally { opened.registry.clear(); }
   });
@@ -517,7 +517,7 @@ try {
     assert.equal(state().singleJerseyCamProgram, null);
     assert.deepEqual(state().needleArrangement, []);
     assert.deepEqual(state().needleArrangementInputs, ["", "", "", ""]);
-    assert.deepEqual([state().machineGauge, state().previewNeedleCount, state().previewCourseCount], [32, 48, 60]);
+    assert.deepEqual([state().machineGauge, state().previewNeedleCount, state().previewCourseCount], [32, 40, 40]);
     assert.equal(state().workspaceMode, "machine");
     assert.equal(state().yarnLibrary, library);
     assert.equal(await yarnAssetRegistry.getBlob(before.ref), before.blob);

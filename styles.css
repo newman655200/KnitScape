@@ -933,6 +933,15 @@ button.btn:hover {
 [data-ui="ios"] .ios-yarn-pbr-maps li > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-ui="ios"] .ios-yarn-pbr-controls > .ios-section-footer { padding: 0; overflow-wrap: anywhere; }
 [data-ui="ios"] .ios-library-repeat .ios-input { width: 100px; }
+[data-ui="ios"] .ios-library-physical-properties .ios-section-header { flex-wrap: wrap; }
+[data-ui="ios"] .ios-library-physical-properties .ios-tag { max-width: 100%; white-space: normal; }
+[data-ui="ios"] .ios-library-physical-properties .ios-row { flex-wrap: wrap; }
+[data-ui="ios"] .ios-library-physical-properties .ios-row-value { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+[data-ui="ios"] .ios-library-physical-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 230px; }
+[data-ui="ios"] .ios-library-physical-field .ios-input { width: 180px; max-width: 100%; }
+[data-ui="ios"] .ios-library-physical-field .ios-input::placeholder { color: var(--ios-ter); opacity: 1; }
+[data-ui="ios"] .ios-library-physical-field .ios-error { font-size: 12px; white-space: normal; }
+[data-ui="ios"] .ios-library-physical-field .ios-error:empty { display: none; }
 [data-ui="ios"] .ios-library-usage-row { gap: 16px; flex-wrap: wrap; }
 [data-ui="ios"] .ios-library-usage-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ios-tint-text); font-size: 13px; }
 [data-ui="ios"]#yarn-library-delete-dialog .ios-sheet-header h2 { min-width: 0; overflow-wrap: anywhere; }

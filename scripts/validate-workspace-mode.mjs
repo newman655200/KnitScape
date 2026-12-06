@@ -21,7 +21,7 @@ try {
     "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs", "yarnLengthSolverResults", "previewValidity"];
   const snapshotWorkspaceData = () => Object.fromEntries(fields.map(key => [key, state()[key]]));
   assert.equal(state().workspaceMode, "machine");
-  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [48, 60]);
+  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [40, 40]);
   camActions.createSingleJerseyCamProgram(4, 3);
   stateModule.dispatch({ needleArrangementInputs: ["1", "22", "3", "44"], needleArrangement: [1, 2, 2, 3, 4, 4] });
   const beforeModeSwitch = snapshotWorkspaceData();
@@ -44,7 +44,7 @@ try {
   newPattern();
   assert.equal(state().workspaceMode, "machine");
   assert.equal(state().yarnLibrary, library);
-  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount, state().machineGauge], [48, 60, 32]);
+  assert.deepEqual([state().previewNeedleCount, state().previewCourseCount, state().machineGauge], [40, 40, 32]);
   assert.equal(state().singleJerseyCamProgram, null);
   assert.deepEqual(state().needleArrangement, []);
 

@@ -244,3 +244,5 @@ FT-3-1b 审查通过；剩余两项浏览器验收由架构师在 ui-preview 上
 2026-12-06：FT-3-1c 按 §12.6 继续，compare、cancel×2、loose、not-found 与四面色差校准通过；第 7 步正面审查 PNG 超过 1 MB，正常反面未启动，按 §10.6 提交文档停止回报，工作区草稿保留，等待架构师裁定归档方式与恢复口径，见 docs/archive/ft3-1c-bake-service-2026-12-06/IMAGE_SIZE_STOP_REPORT.md。
 
 FT-3-1c：本机服务（出图接口、项目存取接口）、等价对照、面料预览调亮，见 FT3_1C_BAKE_SERVICE_TASK。
+
+FT-3-1c 审查通过，见 FT3_1C_BAKE_SERVICE_TASK §12.10。

@@ -258,7 +258,7 @@ try {
         snapshot(feed.yarns) ===
         snapshot([
           {
-            yarnId: 0,
+            yarnId: "0",
             yarnLengthCmPer100Needles: 0,
             tensionCN: null,
             placement: "parallel",

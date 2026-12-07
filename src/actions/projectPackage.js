@@ -1,13 +1,14 @@
-import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
+import { normalizeYarnId } from "../domain/yarnIdentity.js";
 import { normalizeYarnLengthFields } from "../domain/yarnLengthInput.js";
 import { normalizeKnittabilitySettings } from "../domain/knittabilitySettings.js";
 import { YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
 import { YarnAssetRegistry, yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
+import { MAX_PACKAGE_ENTRIES as MAX_PROJECT_ENTRIES, MAX_PACKAGE_BYTES as MAX_PROJECT_BYTES,
+  MAX_MAP_BYTES, MAX_MANIFEST_BYTES, openPackageReader, collectPackageFiles,
+  registerPackageAsset, mapAssets, migrateYarnLibraryAssets } from "./packageCommon.js";
 
-const MAX_PROJECT_ENTRIES = 20000;
-const MAX_PROJECT_BYTES = 2 * 1024 ** 3;
-const MAX_MAP_BYTES = 256 * 1024 ** 2;
-const MAX_MANIFEST_BYTES = 16 * 1024 ** 2;
+export { migrateYarnLibraryAssets } from "./packageCommon.js";
+
 const PROJECT_FIELDS = ["width", "height", "repeats", "yarnPalette", "yarnSequence",
   "yarnPlies", "yarnLibrary", "singleJerseyCamProgram", "needleArrangement",
   "needleArrangementInputs", "machineGauge"];
@@ -133,7 +134,7 @@ export function prepareProjectForSave(project) {
   if (cam) captured.singleJerseyCamProgram = {
     tracks: cam.tracks,
     ...(cam.feeds ? { feeds: cam.feeds.map(feed => ({ yarns: feed.yarns.map(yarn => ({
-      yarnId: yarn.yarnId, ...normalizeYarnLengthFields(yarn),
+      yarnId: normalizeYarnId(yarn.yarnId), ...normalizeYarnLengthFields(yarn),
       tensionCN: yarn.tensionCN, placement: yarn.placement,
     })) })) } : {}),
   };
@@ -156,48 +157,6 @@ export function prepareProjectForSave(project) {
 function assetPath(id, slot) {
   const segment = encodeURIComponent(String(id)).replace(/\./g, "%2E");
   return `assets/yarn/${segment}/${slot}`;
-}
-
-function mapAssets(library, transform) {
-  return normalizeYarnLibrary(library).map(asset => {
-    if (!asset.pbr) return asset;
-    const pbr = { ...asset.pbr };
-    for (const slot of YARN_PBR_MAP_KEYS) {
-      if (!pbr[slot]) continue;
-      const { original, ...map } = pbr[slot];
-      pbr[slot] = { ...transform(map, asset.id, slot),
-        ...(original ? { original: transform(original, asset.id, slot + ".original") } : {}) };
-    }
-    return { ...asset, pbr };
-  });
-}
-
-function embeddedImageBlob(dataUrl) {
-  const match = /^data:(image\/(?:png|jpeg|webp));base64,([\s\S]+)$/i.exec(dataUrl);
-  if (!match) throw new TypeError("Invalid legacy PBR image.");
-  const binary = atob(match[2].replace(/\s/g, ""));
-  const blob = new Blob([Uint8Array.from(binary, character => character.charCodeAt(0))],
-    { type: match[1].toLowerCase() });
-  if (!blob.size || blob.size > MAX_MAP_BYTES) throw new RangeError("Invalid PBR image size.");
-  return blob;
-}
-
-function registerBlob(blob, registry) {
-  return { assetRef: registry.register(blob), mimeType: blob.type, byteLength: blob.size };
-}
-
-export function migrateYarnLibraryAssets(library, registry) {
-  return mapAssets(library, map => {
-    if (map.assetRef) {
-      if (!registry.has(map.assetRef)) throw new Error("Yarn PBR asset is missing.");
-      return map;
-    }
-    const effective = map.processedDataUrl || map.dataUrl;
-    return { fileName: map.fileName, ...registerBlob(embeddedImageBlob(effective), registry),
-      // V1 duplicates collapse to one map. Preserve distinct legacy originals.
-      ...(map.dataUrl !== effective
-        ? { original: registerBlob(embeddedImageBlob(map.dataUrl), registry) } : {}) };
-  });
 }
 
 function validateProjectFields(project) {
@@ -258,31 +217,12 @@ export async function createProjectPackage(project, registry = yarnAssetRegistry
 }
 
 export async function readProjectPackage(blob) {
-  if (!(blob instanceof Blob) || blob.size > MAX_PROJECT_BYTES) {
-    throw new TypeError("Invalid project package size.");
-  }
-  const { ZipReader, BlobReader, BlobWriter, TextWriter } = await import("@zip.js/zip.js");
-  const reader = new ZipReader(new BlobReader(blob), {
-    strictness: "strict", checkSignature: true, useWebWorkers: false,
-  });
+  const { reader, BlobWriter, TextWriter } = await openPackageReader(blob, "project");
   const registry = new YarnAssetRegistry();
   try {
     const entries = await reader.getEntries();
-    if (entries.length > MAX_PROJECT_ENTRIES) throw new RangeError("Too many project assets.");
-    const files = new Map();
-    let totalSize = 0;
+    const files = collectPackageFiles(entries, "project.json", "project");
     const mapPath = new RegExp(`^assets/yarn/[^/]+/(${YARN_PBR_MAP_KEYS.join("|")})(\\.original)?$`);
-    for (const entry of entries) {
-      if (entry.directory) continue;
-      if (entry.encrypted || files.has(entry.filename)) {
-        throw new TypeError("Invalid project asset entry.");
-      }
-      totalSize += entry.uncompressedSize;
-      if (!Number.isSafeInteger(entry.uncompressedSize) || entry.uncompressedSize <= 0 ||
-        entry.uncompressedSize > (entry.filename === "project.json" ? MAX_MANIFEST_BYTES : MAX_MAP_BYTES) ||
-        totalSize > MAX_PROJECT_BYTES) throw new RangeError("Invalid project asset size.");
-      files.set(entry.filename, entry);
-    }
     const manifest = files.get("project.json");
     if (!manifest) throw new TypeError("Project is missing project.json.");
     const project = JSON.parse(await manifest.getData(new TextWriter(), { checkSignature: true }));
@@ -301,35 +241,11 @@ export async function readProjectPackage(blob) {
     if (Object.hasOwn(project, "knittabilitySettings")) {
       project.knittabilitySettings = normalizeKnittabilitySettings(project.knittabilitySettings);
     }
-    project.yarnLibrary = mapAssets(project.yarnLibrary, (map, id, slot) => {
-      if (!map.assetRef || map.assetRef !== assetPath(id, slot)) {
-        throw new TypeError("Invalid project asset reference.");
-      }
-      const entry = files.get(map.assetRef);
-      if (!entry) throw new TypeError("Project asset is missing.");
-      if (entry.uncompressedSize !== map.byteLength) throw new TypeError("Project asset size mismatch.");
-      return { ...map, assetRef: registry.register(async () => {
-        const data = await entry.getData(new BlobWriter(map.mimeType), {
-          checkSignature: true, useWebWorkers: false,
-        });
-        if (data.size !== map.byteLength) throw new TypeError("Project asset size mismatch.");
-        return data;
-      }) };
-    });
+    project.yarnLibrary = mapAssets(project.yarnLibrary, (map, id, slot) =>
+      registerPackageAsset(map, assetPath(id, slot), files, registry, BlobWriter, "project"));
     if (project.fabricTextureBake) project.fabricTextureBake = mapBakeAssets(project.fabricTextureBake,
-      (map, path) => {
-        if (map.assetRef !== path) throw new TypeError("Invalid project asset reference.");
-        const entry = files.get(path);
-        if (!entry) throw new TypeError("Project asset is missing.");
-        if (entry.uncompressedSize !== map.byteLength) throw new TypeError("Project asset size mismatch.");
-        return { ...map, assetRef: registry.register(async () => {
-          const data = await entry.getData(new BlobWriter(map.mimeType), {
-            checkSignature: true, useWebWorkers: false,
-          });
-          if (data.size !== map.byteLength) throw new TypeError("Project asset size mismatch.");
-          return data;
-        }) };
-      });
+      (map, path) => registerPackageAsset(map, path, files, registry, BlobWriter, "project"));
+    for (const yarn of projectYarns(project)) yarn.yarnId = normalizeYarnId(yarn.yarnId);
     return { project, registry };
   } catch (error) {
     registry.clear();

@@ -9,12 +9,13 @@ import { readProjectPackage, createProjectPackage } from '../src/actions/project
 import { decodePng } from './lib/fabric-texture-png.mjs';
 import { encodePng } from '../src/fabricTexture/png.js';
 import { killTree } from '../tools/local-service/process.mjs';
+import { ZipReader, ZipWriter, BlobReader, BlobWriter, Uint8ArrayReader, Uint8ArrayWriter } from '@zip.js/zip.js';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const argv=process.argv.slice(2),options={};
 for(let i=0;i<argv.length;i+=2){assert.ok(['--step','--out','--url','--keep-dir','--calibration-project'].includes(argv[i])&&argv[i+1],'Expected --step, --out and optional --url, --keep-dir, --calibration-project');options[argv[i]]=argv[i+1];}
 const step=options['--step'],out=path.resolve(options['--out']??'');
-assert.ok(['cli','service','compare','cancel','loose','not-found','calibrate'].includes(step),'Unknown verification step');
+assert.ok(['cli','service','compare','cancel','loose','not-found','calibrate','numeric-id'].includes(step),'Unknown verification step');
 const relativeOut=path.relative(root,out);
 assert.ok(options['--out']&&path.isAbsolute(options['--out'])&&(relativeOut==='..'||relativeOut.startsWith('..'+path.sep)||path.isAbsolute(relativeOut)), '--out must be an absolute directory outside the checkout');
 const url=options['--url']??'http://127.0.0.1:5180',keep=options['--keep-dir']??path.join(out,'kept-jobs');
@@ -267,8 +268,81 @@ async function calibrate(){
   assert.ok(record.reviewArchive.totalPass,'STOP: §12.8 review archive exceeds 8,000,000 bytes');
   record.verdict='Every yarn calibration channel is within ten encoded levels; clipping and hole/board ratios recorded';
 }
+// Y2-1: build the legacy numeric-ID input directly from ZIP entries, independently
+// of the codec under test. This one-shot step never retries a failed bake.
+async function numericIdRun(){
+  record.commands.push({executable:process.execPath,args:process.argv.slice(1),cwd:root,startedAt:record.startedAt});
+  const source=path.join(root,'public/current-SOP.knitscape');
+  const reader=new ZipReader(new BlobReader(await openAsBlob(source)),{useWebWorkers:false}),entries=new Map();
+  try{for(const entry of await reader.getEntries())if(!entry.directory)entries.set(entry.filename,new Uint8Array(await entry.getData(new Uint8ArrayWriter())));}
+  finally{await reader.close();}
+  const project=JSON.parse(new TextDecoder().decode(entries.get('project.json')));
+  const assigned=new Set(project.singleJerseyCamProgram.feeds.flatMap(feed=>feed.yarns.map(y=>y.yarnId)));
+  const defaultYarn=project.yarnLibrary.find(y=>y.id===0);assert.ok(defaultYarn&&defaultYarn.name==='Yarn 1'&&!assigned.has(0));
+  project.yarnLibrary=project.yarnLibrary.filter(y=>y!==defaultYarn);
+  const main=project.yarnLibrary.find(y=>y.name==='N6/W(6040)'),spandex=project.yarnLibrary.find(y=>y.name==='20D裸氨纶');
+  assert.ok(main&&spandex);const oldId=main.id;main.id=0;
+  for(const feed of project.singleJerseyCamProgram.feeds)for(const yarn of feed.yarns)if(yarn.yarnId===oldId)yarn.yarnId=0;
+  const renames=[];
+  function moveReference(value){
+    if(!value||typeof value!=='object')return;
+    if(value.assetRef){const before=value.assetRef,after=before.replace(`assets/yarn/${encodeURIComponent(String(oldId)).replace(/\./g,'%2E')}/`,'assets/yarn/0/');assert.notEqual(before,after);assert.ok(entries.has(before));assert.ok(!entries.has(after));entries.set(after,entries.get(before));entries.delete(before);value.assetRef=after;renames.push({before,after});}
+    for(const item of Object.values(value))moveReference(item);
+  }
+  moveReference(main.pbr);
+  Object.assign(main,{linearDensity:{value:8,unit:'tex'},fiberDensity:1.202415459,packingFraction:.5});
+  Object.assign(spandex,{linearDensity:{value:2.22,unit:'tex'},fiberDensity:1.21,packingFraction:1});
+  entries.set('project.json',new TextEncoder().encode(JSON.stringify(project)));
+  const writer=new ZipWriter(new BlobWriter('application/octet-stream'),{useWebWorkers:false});
+  for(const [name,bytes]of entries)await writer.add(name,new Uint8ArrayReader(bytes));
+  const input=path.join(directory,'numeric-id-SOP.knitscape'),bytes=new Uint8Array(await(await writer.close()).arrayBuffer());
+  await writeFile(input,bytes);
+  record.input={file:input,sha256:createHash('sha256').update(bytes).digest('hex'),size:bytes.length,oldId,newId:0,renames,
+    preparation:'Direct ZIP edit without project codec; removed only the unassigned numeric default yarn',
+    properties:[main,spandex].map(y=>({id:y.id,name:y.name,linearDensity:y.linearDensity,fiberDensity:{value:y.fiberDensity,unit:'g/cm^3'},packingFraction:{value:y.packingFraction,unit:'1'},
+      source:'FT-3-1c §8.1',principle:'Explicit reference inputs for software comparison',confidence:'Reference fixture, not a new measurement',applicableState:'SOP bake software verification'}))};
+  await json(path.join(directory,'input.json'),record.input);
+  record.environment=(await api('/api/fabric-bake/environment')).body;
+  const created=await api('/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&pxPerMm=400',{method:'POST',body:await openAsBlob(input)});
+  assert.equal(created.status,202,JSON.stringify(created.body));record.jobId=created.body.id;await json(path.join(directory,'created.json'),created.body);
+  const job=await poll(created.body.id);record.job=job;await json(path.join(directory,'job.json'),job);
+  assert.equal(job.state,'done',JSON.stringify(job.error));
+  const assets=job.result.fabricTextureBake.assets;assert.equal(Object.keys(assets).length,16);
+  await mkdir(path.join(directory,'assets'));record.assets=[];
+  for(const [key,asset]of Object.entries(assets)){
+    const response=await fetch(url+asset.url,{headers:{'X-KnitScape-Api':'1'}});assert.equal(response.status,200);
+    const data=new Uint8Array(await response.arrayBuffer());assert.ok(data.length>0);await writeFile(path.join(directory,'assets',key+'.png'),data);
+    record.assets.push({key,size:data.length,sha256:createHash('sha256').update(data).digest('hex')});
+  }
+  const retained=path.join(keep,job.id);record.retainedDirectory=retained;
+  record.metadata={structure:await load(path.join(retained,'structure/summary.json')),bake:await load(path.join(retained,'bake/metadata.json')),
+    previews:await Promise.all(['technicalFace','technicalBack'].map(face=>load(path.join(retained,`preview/preview_oblique_20mm_${face}.json`))))};
+  record.device=job.result.fabricTextureBake.generator;
+  record.channelComparison={acceptanceGate:false,channels:[]};
+  try{
+    const reference=process.env.KNITSCAPE_NUMERIC_REFERENCE_DIR??(await load(path.join(root,'docs/archive/ft3-1c-bake-service-2026-12-06/summary.json'))).steps.service.retainedDirectory;
+    record.channelComparison.referenceDirectory=reference;
+    for(const face of ['technicalFace','technicalBack'])for(const map of ['opacity','ao','baseColor','normal','normalDirectX','roughness','height']){
+      try{
+      const name=`${face}_${map}.png`,left=decodePng(await readFile(path.join(reference,'bake',name))),right=decodePng(await readFile(path.join(retained,'bake',name)));
+      const row={face,map,referenceFormat:[left.width,left.height,left.channels,left.bitDepth],numericFormat:[right.width,right.height,right.channels,right.bitDepth]};
+      if(JSON.stringify(row.referenceFormat)!==JSON.stringify(row.numericFormat)){row.comparable=false;record.channelComparison.channels.push(row);continue;}
+      const stats=Array.from({length:left.channels},()=>({maxAbsoluteDifference:0,differentPixels:0}));let differentPixels=0;
+      for(let pixel=0;pixel<left.width*left.height;pixel++){
+        let changed=false;for(let channel=0;channel<left.channels;channel++){const i=pixel*left.channels+channel,diff=Math.abs(left.data[i]-right.data[i]);stats[channel].maxAbsoluteDifference=Math.max(stats[channel].maxAbsoluteDifference,diff);if(diff){stats[channel].differentPixels++;changed=true;}}if(changed)differentPixels++;
+      }
+      const pixelCount=left.width*left.height;
+      Object.assign(row,{comparable:true,pixelCount,differentPixels,differentPixelRatio:differentPixels/pixelCount,channels:stats.map(s=>({...s,differentPixelRatio:s.differentPixels/pixelCount})),referenceTolerance:map==='height'?{max:2,ratio:.02}:{max:1,ratio:.001}});
+      record.channelComparison.channels.push(row);
+      }catch(error){record.channelComparison.channels.push({face,map,comparable:false,error:error.message});}
+    }
+  }catch(error){record.channelComparison.error=error.message;}
+  record.channelComparison.complete=record.channelComparison.channels.length===14&&record.channelComparison.channels.every(row=>row.comparable);
+  record.verdict='Numeric-ID project completed and all 16 assets retrieved; device fallback and 14-map comparison are recorded only';
+}
 try{
-  if(step==='cli'){
+  if(step==='numeric-id')await numericIdRun();
+  else if(step==='cli'){
     assert.ok(blender,'Set KNITSCAPE_BLENDER');await command(process.execPath,[path.join(root,'scripts/export-structure-centerlines.mjs'),'--case','reference','--kb','0.002','--out',path.join(directory,'structure')],'structure');
     await command(blender,bakeArgs(path.join(directory,'structure'),path.join(directory,'bake')),'bake');record.metadata=await load(path.join(directory,'bake/metadata.json'));record.verdict='CLI structure and GPU bake completed once';
   }else if(step==='service')await serviceRun();else if(step==='compare')await compare();else if(step==='cancel')await cancellation();else if(step==='loose')await serviceRun(true);

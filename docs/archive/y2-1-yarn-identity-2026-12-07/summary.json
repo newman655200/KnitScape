@@ -1,0 +1,1073 @@
+{
+  "task": "Y2-1",
+  "date": "2026-12-07",
+  "timezone": "Asia/Shanghai",
+  "baseCommit": "667bf735424623bed8a87e9e728741539fa38615",
+  "intake": {
+    "head": "667bf735424623bed8a87e9e728741539fa38615",
+    "sha256": "fede625e15e7d3d8b2a33828fa56ee7cbf677991c9ef3f79a2fded91ccec62ca",
+    "lines": 180,
+    "bodyBytes": 21743
+  },
+  "externalArchive": "C:/Users/liuchen/Documents/KnitScape/archives/y2-public-yarn-library-2026-12-06/Y2-1",
+  "sourceSop": {
+    "path": "public/current-SOP.knitscape",
+    "sha256": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4",
+    "unchanged": true
+  },
+  "validation": {
+    "startedAt": "2026-12-07T09:47:29.1047017+08:00",
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "arguments": [
+      "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+      "run",
+      "validate"
+    ],
+    "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+    "pid": 6476,
+    "exitCode": 0,
+    "finishedAt": "2026-12-07T10:37:37.7076945+08:00",
+    "total": 55,
+    "passed": 55,
+    "log": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\validate-02.log",
+    "newChecks": [
+      {
+        "name": "ID normalization and library identity rules",
+        "startedAt": "2026-12-07T01:47:29.688Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:29.690Z"
+      },
+      {
+        "name": "content hashes and leaf differences",
+        "startedAt": "2026-12-07T01:47:29.691Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:29.699Z"
+      },
+      {
+        "name": "single-yarn package round trip, validation and lazy sources",
+        "startedAt": "2026-12-07T01:47:29.699Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:29.835Z"
+      },
+      {
+        "name": "SOP assigned yarns retain content through single-yarn packages",
+        "startedAt": "2026-12-07T01:47:29.835Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:29.900Z"
+      },
+      {
+        "name": "state, legacy package imports, save and structure-export boundaries",
+        "startedAt": "2026-12-07T01:47:29.901Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:30.638Z"
+      },
+      {
+        "name": "HTTP yarn library lifecycle, isolation, conflicts and unreadable entries",
+        "startedAt": "2026-12-07T01:47:30.641Z",
+        "passed": true,
+        "finishedAt": "2026-12-07T01:47:31.217Z"
+      }
+    ]
+  },
+  "build": {
+    "startedAt": "2026-12-07T10:39:10.9560714+08:00",
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "arguments": [
+      "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+      "run",
+      "build",
+      "--",
+      "--outDir",
+      "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\build-01-output"
+    ],
+    "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+    "pid": 4448,
+    "exitCode": 0,
+    "finishedAt": "2026-12-07T10:39:15.6298198+08:00",
+    "passed": true,
+    "log": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\build-01.log",
+    "warnings": [
+      "yarnLibrary.js is both dynamically and statically imported, so the dynamic import does not create a separate chunk."
+    ]
+  },
+  "existingCheckMigrations": [
+    {
+      "file": "scripts/validate-single-jersey-cam-editor.mjs",
+      "line": 261,
+      "category": "6.2.1",
+      "before": "yarnId: 0",
+      "after": "yarnId: \"0\"",
+      "verification": "Only the yarnId value in this expected object changed; the actual numeric input fixtures remain unchanged. Before migration failed; after migration passed; full validate passed."
+    }
+  ],
+  "runs": [
+    {
+      "name": "red-01",
+      "status": "EXPECTED_RED",
+      "exitCode": 1,
+      "evidence": "red-01.log",
+      "reason": "createYarnAsset returned numeric 0 before implementation"
+    },
+    {
+      "name": "red-02",
+      "status": "EXPECTED_RED",
+      "evidence": "red-02.json",
+      "reason": "identity/package exports absent and API returned 404 instead of 200 before implementation"
+    },
+    {
+      "name": "new-check-01",
+      "status": "PASS",
+      "groups": "6/6",
+      "startedAt": "2026-12-07T09:28:39.7174601+08:00",
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "arguments": [
+        "scripts/validate-yarn-library-service.mjs"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "pid": 24312,
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T09:28:41.5786490+08:00",
+      "evidence": "new-check-01.log"
+    },
+    {
+      "name": "validate-01",
+      "status": "INTERRUPTED_NOT_COUNTED",
+      "startedAt": "2026-12-07T09:29:17.4905696+08:00",
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "arguments": [
+        "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "validate"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "pid": 17180,
+      "exitCode": -1,
+      "finishedAt": "2026-12-07T09:44:12.1497852+08:00",
+      "interruption": {
+        "at": "2026-12-07T09:44:11.8936050+08:00",
+        "status": "INTERRUPTED_NOT_COUNTED",
+        "reason": "classic2d-ios-ui produced no first group; CPU remained1.5s across several minutes. Suspected new static yarnLibrary/yarnIdentity import cycle; isolate before restarting.",
+        "knownPids": [
+          9404,
+          12044,
+          29404
+        ],
+        "run": "validate-01",
+        "interruptions": 1
+      },
+      "evidence": "validate-01.log"
+    },
+    {
+      "name": "repro-import-before",
+      "status": "TIMEOUT_REPRODUCTION",
+      "exitCode": 124,
+      "evidence": "repro-import-before.log",
+      "reason": "Unchanged classic2d validator reproduced static import cycle stall under a 20-second wrapper"
+    },
+    {
+      "name": "repro-import-after",
+      "status": "PASS",
+      "exitCode": 0,
+      "groups": "12/12",
+      "evidence": "repro-import-after.log",
+      "reason": "Move normalizeYarnLibrary import inside the already-async content function"
+    },
+    {
+      "name": "new-check-02",
+      "status": "EXPECTED_RED",
+      "exitCode": 1,
+      "groups": "5/6",
+      "evidence": "new-check-02.log",
+      "reason": "Added forged nonempty directory entry regression before fixing yarn-only ZIP validation"
+    },
+    {
+      "name": "new-check-03",
+      "status": "PASS",
+      "exitCode": 0,
+      "groups": "6/6",
+      "evidence": "new-check-03.log"
+    },
+    {
+      "name": "cam-editor-before",
+      "status": "EXPECTED_MIGRATION_FAILURE",
+      "exitCode": 1,
+      "evidence": "cam-editor-before.log"
+    },
+    {
+      "name": "cam-editor-after",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "cam-editor-after.log",
+      "migration": "6.2.1; one expected ID converted to string"
+    },
+    {
+      "name": "validate-02",
+      "status": "PASS",
+      "exitCode": 0,
+      "validators": "55/55",
+      "evidence": "validate-02.log"
+    },
+    {
+      "name": "build-01",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "build-01.log"
+    },
+    {
+      "name": "numeric-id-01",
+      "status": "PASS",
+      "exitCode": 0,
+      "evidence": "verification/numeric-id/result.json",
+      "attempts": 1
+    },
+    {
+      "name": "dev-01",
+      "status": "NORMAL_CLEANUP_AFTER_PASS",
+      "startedAt": "2026-12-07T10:40:53.3903861+08:00",
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "arguments": [
+        "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "pid": 8124,
+      "exitCode": -1,
+      "finishedAt": "2026-12-07T10:47:51.0753072+08:00",
+      "evidence": "dev-shutdown.json",
+      "explanation": "Verification server was deliberately stopped after completed bake and downloaded assets; exit -1 is not a test failure or a bake interruption."
+    }
+  ],
+  "numericId": {
+    "attempts": 1,
+    "pass": true,
+    "runner": {
+      "startedAt": "2026-12-07T10:41:18.9451046+08:00",
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "arguments": [
+        "scripts/verify-fabric-bake-service.mjs",
+        "--step",
+        "numeric-id",
+        "--out",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification",
+        "--url",
+        "http://127.0.0.1:5180",
+        "--keep-dir",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\kept-jobs"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "pid": 15452,
+      "exitCode": 0,
+      "finishedAt": "2026-12-07T10:46:22.4629305+08:00"
+    },
+    "commands": [
+      {
+        "executable": "C:\\Program Files\\nodejs\\node.exe",
+        "args": [
+          "C:\\Users\\liuchen\\Desktop\\KnitScape\\scripts\\verify-fabric-bake-service.mjs",
+          "--step",
+          "numeric-id",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification",
+          "--url",
+          "http://127.0.0.1:5180",
+          "--keep-dir",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\kept-jobs"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape\\",
+        "startedAt": "2026-12-07T02:41:19.063Z"
+      }
+    ],
+    "server": {
+      "arguments": [
+        "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "log": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\dev-01.log",
+      "env": {
+        "KNITSCAPE_PROJECTS_DIR": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\Projects",
+        "KNITSCAPE_BAKE_KEEP_DIR": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\kept-jobs",
+        "KNITSCAPE_BLENDER": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+        "KNITSCAPE_YARNS_DIR": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\Yarns"
+      },
+      "executable": "C:\\Program Files\\nodejs\\node.exe",
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape"
+    },
+    "startedAt": "2026-12-07T02:41:19.063Z",
+    "finishedAt": "2026-12-07T02:46:22.443Z",
+    "exitCode": 0,
+    "input": {
+      "file": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\numeric-id\\numeric-id-SOP.knitscape",
+      "sha256": "3f6077a32889da1f927929954dd02244380ecbfcb5f0f1e47fe3172ee65a657b",
+      "size": 1321791,
+      "oldId": "yarn-1793283489150",
+      "newId": 0,
+      "renames": [
+        {
+          "before": "assets/yarn/yarn-1793283489150/baseColor",
+          "after": "assets/yarn/0/baseColor"
+        },
+        {
+          "before": "assets/yarn/yarn-1793283489150/normal",
+          "after": "assets/yarn/0/normal"
+        },
+        {
+          "before": "assets/yarn/yarn-1793283489150/roughness",
+          "after": "assets/yarn/0/roughness"
+        },
+        {
+          "before": "assets/yarn/yarn-1793283489150/height",
+          "after": "assets/yarn/0/height"
+        },
+        {
+          "before": "assets/yarn/yarn-1793283489150/ambientOcclusion",
+          "after": "assets/yarn/0/ambientOcclusion"
+        }
+      ],
+      "preparation": "Direct ZIP edit without project codec; removed only the unassigned numeric default yarn",
+      "properties": [
+        {
+          "id": 0,
+          "name": "N6/W(6040)",
+          "linearDensity": {
+            "value": 8,
+            "unit": "tex"
+          },
+          "fiberDensity": {
+            "value": 1.202415459,
+            "unit": "g/cm^3"
+          },
+          "packingFraction": {
+            "value": 0.5,
+            "unit": "1"
+          },
+          "source": "FT-3-1c §8.1",
+          "principle": "Explicit reference inputs for software comparison",
+          "confidence": "Reference fixture, not a new measurement",
+          "applicableState": "SOP bake software verification"
+        },
+        {
+          "id": "yarn-1793283489292",
+          "name": "20D裸氨纶",
+          "linearDensity": {
+            "value": 2.22,
+            "unit": "tex"
+          },
+          "fiberDensity": {
+            "value": 1.21,
+            "unit": "g/cm^3"
+          },
+          "packingFraction": {
+            "value": 1,
+            "unit": "1"
+          },
+          "source": "FT-3-1c §8.1",
+          "principle": "Explicit reference inputs for software comparison",
+          "confidence": "Reference fixture, not a new measurement",
+          "applicableState": "SOP bake software verification"
+        }
+      ]
+    },
+    "httpRequests": [
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+        "startedAt": "2026-12-07T02:41:19.188Z",
+        "finishedAt": "2026-12-07T02:41:19.950Z",
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&pxPerMm=400",
+        "startedAt": "2026-12-07T02:41:19.951Z",
+        "finishedAt": "2026-12-07T02:41:20.227Z",
+        "status": 202
+      }
+    ],
+    "environment": {
+      "available": true,
+      "blender": {
+        "path": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+        "version": "5.0.0"
+      },
+      "candidates": [
+        {
+          "path": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+          "source": "KNITSCAPE_BLENDER",
+          "ok": true,
+          "reason": "Supported Blender version."
+        }
+      ]
+    },
+    "jobId": "439713557bc4c09a7cab81b453eb1e4a",
+    "job": {
+      "state": "done",
+      "stages": [
+        {
+          "name": "geometry",
+          "state": "done",
+          "startedAt": "2026-12-07T02:41:20.226Z",
+          "seconds": 142.518
+        },
+        {
+          "name": "bake",
+          "state": "done",
+          "startedAt": "2026-12-07T02:43:42.744Z",
+          "seconds": 52.389
+        },
+        {
+          "name": "previewFace",
+          "state": "done",
+          "startedAt": "2026-12-07T02:44:35.133Z",
+          "seconds": 50.173
+        },
+        {
+          "name": "previewBack",
+          "state": "done",
+          "startedAt": "2026-12-07T02:45:25.306Z",
+          "seconds": 55.472
+        },
+        {
+          "name": "packaging",
+          "state": "done",
+          "startedAt": "2026-12-07T02:46:20.778Z",
+          "seconds": 0.103
+        }
+      ],
+      "elapsedSeconds": 300.774,
+      "signature": "fb1-bec32307458bff7d709cd80e059edc049cfa2f73f74a66a7531399a088945c91"
+    },
+    "generator": {
+      "name": "KnitScape FT-3 Blender bake",
+      "recipeVersion": 1,
+      "repositoryCommit": "667bf735424623bed8a87e9e728741539fa38615",
+      "generatorVersion": "667bf735424623bed8a87e9e728741539fa38615-dirty",
+      "blenderVersion": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX"
+      },
+      "deviceFallback": false,
+      "bake": {
+        "samples": 256,
+        "kb": 0.002
+      },
+      "preview": {
+        "view": "oblique",
+        "sizeMm": 20,
+        "width": 1600,
+        "height": 1200,
+        "samples": 128
+      }
+    },
+    "assetsRetrieved": 16,
+    "assets": [
+      {
+        "key": "technicalFace_baseColor",
+        "size": 535246,
+        "sha256": "0ecb26cf9152d82cc4a8bde3321c57f372509e7d86e133d27f297fec17355e56"
+      },
+      {
+        "key": "technicalFace_normal",
+        "size": 1502831,
+        "sha256": "f5537bee28f5d23b60f22ea38b98f16edcac74690f6c41e0689de550c47359cf"
+      },
+      {
+        "key": "technicalFace_normalDirectX",
+        "size": 1504792,
+        "sha256": "1951aeeea582d3b57febf8e2526b1c4f33dd5ac38080654d6eb149575044731a"
+      },
+      {
+        "key": "technicalFace_height",
+        "size": 956700,
+        "sha256": "d6c455f9a051a75bc8b87f2d03b91b8852e01a7c9b11574bc089a2f6cfe1cf2e"
+      },
+      {
+        "key": "technicalFace_roughness",
+        "size": 306660,
+        "sha256": "4b460e3fe4a4bb41695198619d26f06ad714b3b81bd757227d25b96dc1d397bf"
+      },
+      {
+        "key": "technicalFace_ambientOcclusion",
+        "size": 374426,
+        "sha256": "56654c3453b2ccfb768b2454a98665e59bed31b9e0d358ed5e634df6d43ae05e"
+      },
+      {
+        "key": "technicalFace_opacity",
+        "size": 10083,
+        "sha256": "d9944d92b15e77749c89bf2b40aa7fa4c7e4bd235c566c48713613c6d4740862"
+      },
+      {
+        "key": "preview_technicalFace",
+        "size": 3153474,
+        "sha256": "4056e0f15328d7a29fa5d23d5dd83b22469e79e64925ee0a38c2e0e39b4bab0f"
+      },
+      {
+        "key": "technicalBack_baseColor",
+        "size": 599530,
+        "sha256": "a92fd612fdc02e25ca2ece15669837fef196d23cc716f96796c467a1dedecc73"
+      },
+      {
+        "key": "technicalBack_normal",
+        "size": 1492778,
+        "sha256": "5b295eb9779b01c86099038321d73f224d0a9280b724c4b6ff2f85e447ef4ec2"
+      },
+      {
+        "key": "technicalBack_normalDirectX",
+        "size": 1496587,
+        "sha256": "c34fe5945af636ea7d0ea9c83520ff6567492847af023bce10000f0fe62f9616"
+      },
+      {
+        "key": "technicalBack_height",
+        "size": 966863,
+        "sha256": "59e50ced758e754a2355ad3a421a49448fb6d51acc6e0cdf05eff01a6f13e9e8"
+      },
+      {
+        "key": "technicalBack_roughness",
+        "size": 309677,
+        "sha256": "46aab5a34433db147748ca5b76c86c5f109c0e5273f51e1dd0314c888729f11a"
+      },
+      {
+        "key": "technicalBack_ambientOcclusion",
+        "size": 391975,
+        "sha256": "23a275591185602783fe4ffbe11c73e3d7c0bde5a46b79c3b21d3835ba087385"
+      },
+      {
+        "key": "technicalBack_opacity",
+        "size": 10075,
+        "sha256": "4d4489c6ed1041b788189fda6f60ab7e944be0879b91133a4d9413f82897c877"
+      },
+      {
+        "key": "preview_technicalBack",
+        "size": 3740373,
+        "sha256": "2ee501b029349d94783f5cda4769521b4713a020840094434f725a1182722232"
+      }
+    ],
+    "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\y2-public-yarn-library-2026-12-06\\Y2-1\\verification\\kept-jobs\\439713557bc4c09a7cab81b453eb1e4a",
+    "channelComparison": {
+      "acceptanceGate": false,
+      "channels": [
+        {
+          "face": "technicalFace",
+          "map": "opacity",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "ao",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "baseColor",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 6,
+          "differentPixelRatio": 0.000011786615119869876,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 1,
+              "differentPixelRatio": 0.000001964435853311646
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3,
+              "differentPixelRatio": 0.000005893307559934938
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "normal",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 28,
+          "differentPixelRatio": 0.000055004203892726085,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 8,
+              "differentPixelRatio": 0.000015715486826493168
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "normalDirectX",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 28,
+          "differentPixelRatio": 0.000055004203892726085,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 8,
+              "differentPixelRatio": 0.000015715486826493168
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "roughness",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 5,
+          "differentPixelRatio": 0.000009822179266558229,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 5,
+              "differentPixelRatio": 0.000009822179266558229
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalFace",
+          "map": "height",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            16
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            16
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 3845,
+          "differentPixelRatio": 0.007553255855983279,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3845,
+              "differentPixelRatio": 0.007553255855983279
+            }
+          ],
+          "referenceTolerance": {
+            "max": 2,
+            "ratio": 0.02
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "opacity",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "ao",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "baseColor",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 17,
+          "differentPixelRatio": 0.00003339540950629798,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 5,
+              "differentPixelRatio": 0.000009822179266558229
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3,
+              "differentPixelRatio": 0.000005893307559934938
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "normal",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 34,
+          "differentPixelRatio": 0.00006679081901259596,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 6,
+              "differentPixelRatio": 0.000011786615119869876
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 18,
+              "differentPixelRatio": 0.00003535984535960963
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "normalDirectX",
+          "referenceFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            3,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 34,
+          "differentPixelRatio": 0.00006679081901259596,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 6,
+              "differentPixelRatio": 0.000011786615119869876
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 18,
+              "differentPixelRatio": 0.00003535984535960963
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "roughness",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            8
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 2,
+          "differentPixelRatio": 0.000003928871706623292,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            }
+          ],
+          "referenceTolerance": {
+            "max": 1,
+            "ratio": 0.001
+          }
+        },
+        {
+          "face": "technicalBack",
+          "map": "height",
+          "referenceFormat": [
+            708,
+            719,
+            1,
+            16
+          ],
+          "numericFormat": [
+            708,
+            719,
+            1,
+            16
+          ],
+          "comparable": true,
+          "pixelCount": 509052,
+          "differentPixels": 2254,
+          "differentPixelRatio": 0.00442783841336445,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2254,
+              "differentPixelRatio": 0.00442783841336445
+            }
+          ],
+          "referenceTolerance": {
+            "max": 2,
+            "ratio": 0.02
+          }
+        }
+      ],
+      "referenceDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1c\\verification\\kept-jobs\\ac15af5587af9c89d1070ae8e6961520",
+      "complete": true
+    },
+    "verdict": "Numeric-ID project completed and all 16 assets retrieved; device fallback and 14-map comparison are recorded only"
+  },
+  "implementationNotes": [
+    "loadJSON already normalizes library and Cam; importers.js is unchanged.",
+    "Single-yarn ZIP directory payload must be zero; existing project package directory behavior and error messages are unchanged.",
+    "No color is represented as null; no preview as an empty string; hasPbr means a real PBR slot exists.",
+    "Unreadable entries sort as empty names then by ID; conflict contentHash is null for unreadable files.",
+    "Writes are queued in this service instance; cross-process writers are outside this task.",
+    "Only Windows was executed in this round; the new validator is written without Blender dependency or Windows-only runtime logic.",
+    "No scope or acceptance deviations; original instructions, UI, save scope, topology IDs, ui-preview and FT-3-2a are unchanged."
+  ],
+  "stopPoint": "One feat commit pushed to main; await architect review; do not start FT-3-2a."
+}

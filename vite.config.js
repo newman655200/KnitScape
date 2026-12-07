@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   base: "./",
   build: { rollupOptions: { input: { editor: "index.html" } } },
-  server: { watch: { ignored: ["**/Projects/**"] } },
+  server: { watch: { ignored: ["**/Projects/**", "**/Yarns/**"] } },
   plugins: [{
     name: "knitscape-local-service",
     apply: "serve",
@@ -13,7 +13,7 @@ export default defineConfig({
         let pathname;
         try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname).replaceAll("\\", "/"); }
         catch { return next(); }
-        if (/^\/Projects(?:\/|$)/i.test(pathname) || /^\/@fs\/.*\/Projects(?:\/|$)/i.test(pathname)) {
+        if (/^\/(Projects|Yarns)(?:\/|$)/i.test(pathname) || /^\/@fs\/.*\/(Projects|Yarns)(?:\/|$)/i.test(pathname)) {
           res.writeHead(404); res.end(); return;
         }
         if (!pathname.startsWith("/api/")) return next();

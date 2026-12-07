@@ -2,6 +2,7 @@ import { yarnAssetRegistry, getYarnPbrAssetRefs } from "../yarnTexture/yarnAsset
 import { dispatch, GLOBAL_STATE } from "../state.js";
 import { createYarnAsset, isYarnReferenced } from "../domain/yarnLibrary.js";
 import { normalizeYarnPhysicalProperties } from "../domain/yarnPhysicalProperties.js";
+import { createLibraryYarnId } from "../domain/yarnIdentity.js";
 import { normalizeSingleJerseyCamProgram, setSingleJerseyFeedYarns } from "./singleJerseyCamProgram.js";
 import { importPbrFiles } from "../yarnTexture/yarnScanTexture.js";
 
@@ -20,11 +21,8 @@ function assetById(id) {
 }
 
 export function addYarnAsset(name, category) {
-  const prefix = `yarn-${Date.now()}`;
-  let id = prefix;
-  for (let suffix = 1; GLOBAL_STATE.yarnLibrary.some(yarn => yarn.id === id); suffix++) {
-    id = `${prefix}-${suffix}`;
-  }
+  let id = createLibraryYarnId();
+  while (GLOBAL_STATE.yarnLibrary.some(yarn => yarn.id === id)) id = createLibraryYarnId();
   const asset = createYarnAsset(id, name, category);
   dispatch({ yarnLibrary: [...GLOBAL_STATE.yarnLibrary, asset] });
   return id;

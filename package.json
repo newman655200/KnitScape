@@ -7,6 +7,7 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "validate:yarn-library-service": "node scripts/validate-yarn-library-service.mjs",
     "validate:fabric-bake-service": "node scripts/validate-fabric-bake-service.mjs",
     "verify:fabric-bake-service": "node scripts/verify-fabric-bake-service.mjs",
     "validate:fabric-bake-format": "node scripts/validate-fabric-bake-format.mjs",

@@ -7,6 +7,7 @@ import { ApiError, sendJson, sendError, isAllowedRequest, streamBody, readPackag
 import { findBlender as discoverBlender } from './blender.mjs';
 import { runProcess, killTree, killTreeSync } from './process.mjs';
 import { createProjectStore } from './projects.mjs';
+import { createYarnStore } from './yarns.mjs';
 import { prepareFabricBakeParameters, computeFabricBakeSignature, FABRIC_BAKE_RECIPE_VERSION } from '../../src/domain/fabricBakeInput.js';
 import { prepareStructureInput } from '../../src/fabricGeometry/index.js';
 
@@ -34,14 +35,16 @@ async function validPng(file,width,height) {
 }
 
 /** All injection is in this factory; no test mode is exposed through HTTP or environment variables. */
-export function createLocalService({ repositoryRoot, httpServer, projectsDirectory, keepDirectory,
+export function createLocalService({ repositoryRoot, httpServer, projectsDirectory, yarnsDirectory, keepDirectory,
   findBlender=discoverBlender, geometryCommand, stageTimeouts={}, completedLifetimeMs=3600000 }={}) {
   const root=path.resolve(repositoryRoot ?? '.'), directory=path.resolve(projectsDirectory ??
     (path.isAbsolute(process.env.KNITSCAPE_PROJECTS_DIR ?? '') ? process.env.KNITSCAPE_PROJECTS_DIR : path.join(root,'Projects')));
+  const yarnDirectory=path.resolve(yarnsDirectory ??
+    (path.isAbsolute(process.env.KNITSCAPE_YARNS_DIR ?? '') ? process.env.KNITSCAPE_YARNS_DIR : path.join(root,'Yarns')));
   const keepInput=keepDirectory ?? process.env.KNITSCAPE_BAKE_KEEP_DIR;
   let keep=keepInput && path.isAbsolute(keepInput) && !inside(path.resolve(keepInput),root) ? path.resolve(keepInput) : null;
   if (keepInput && !keep) console.warn('KNITSCAPE_BAKE_KEEP_DIR ignored: expected an absolute path outside the repository.');
-  const projects=createProjectStore({directory}), jobs=new Map();
+  const projects=createProjectStore({directory}), yarns=createYarnStore({directory:yarnDirectory}), jobs=new Map();
   let active=null, pendingJob=null, accepting=false, closed=false;
   const snapshot=job=>({id:job.id,state:job.state,stage:job.stage,stages:job.stages.map(stage=>({...stage,
     seconds:stage.state==='running' ? (Date.now()-Date.parse(stage.startedAt))/1000 : stage.seconds})),
@@ -215,7 +218,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       const port=httpServer?.address()?.port ?? req.socket.localPort;
       if (!isAllowedRequest(req,port)) {req.resume();throw new ApiError(403,'FORBIDDEN','Only same-origin local API requests are allowed.');}
       if(closed)throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
-      if(req.method==='GET'&&url.pathname==='/api/service')return sendJson(res,200,{service:'knitscape-local',apiVersion:1,projectsDirectory:directory});
+      if(req.method==='GET'&&url.pathname==='/api/service')return sendJson(res,200,{service:'knitscape-local',apiVersion:1,projectsDirectory:directory,yarnsDirectory:yarnDirectory});
       if(req.method==='GET'&&url.pathname==='/api/fabric-bake/environment')return sendJson(res,200,await findBlender());
       if(req.method==='POST'&&url.pathname==='/api/fabric-bake/jobs')return sendJson(res,202,await start(req,url));
       const match=/^\/api\/fabric-bake\/jobs\/([a-f0-9]{32})(?:\/files\/([^/]+))?$/.exec(url.pathname);
@@ -229,6 +232,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
         if(!match[2]&&req.method==='DELETE')return sendJson(res,200,await cancel(job));
       }
       if(await projects.handle(req,res,url))return;
+      if(await yarns.handle(req,res,url))return;
       req.resume();throw new ApiError(404,'NOT_FOUND','API route was not found.');
     }catch(error){sendError(res,error);}
   }

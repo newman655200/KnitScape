@@ -16,3 +16,4 @@ release/
 # Audit/verification reports stay on disk only; validator fixtures live in scripts/fixtures
 reports/
 /Projects/
+/Yarns/

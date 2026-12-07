@@ -31,7 +31,7 @@ let GLOBAL_STATE = {
   singleJerseyCamProgram: null,
   // Runtime assignment identity generation; never accepted from project data.
   feedYarnStructureRevision: 0,
-  yarnLibrary: [createYarnAsset(0, "Yarn 1")],
+  yarnLibrary: [createYarnAsset("0", "Yarn 1")],
   fabricTextureBake: null,
   yarnLibraryQuery: { search: "", category: "ALL", sort: "name" },
   yarnLibraryError: null,

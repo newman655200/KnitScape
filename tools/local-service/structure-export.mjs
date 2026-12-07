@@ -5,16 +5,33 @@ import { buildStructureGeometry } from '../../src/fabricGeometry/index.js';
 import { buildStructureExport, writeStructureExport } from '../../scripts/export-structure-centerlines.mjs';
 import { readStructureTextureProject } from '../../scripts/lib/structure-texture-input.mjs';
 import { textureGeneratorVersion } from '../../scripts/lib/fabric-texture-provenance.mjs';
+import { normalizeYarnId } from '../../src/domain/yarnIdentity.js';
 
 const json = value => JSON.stringify(value, (_key, item) =>
   typeof item === 'number' && !Number.isFinite(item) ? String(item) : item, 2) + '\n';
+
+/** Normalize library identity at the service boundary without changing CLI loader semantics. */
+export function normalizeStructureYarnIds(loaded) {
+  const yarnLibrary = loaded.project.yarnLibrary.map(yarn => ({ ...yarn, id: normalizeYarnId(yarn.id) }));
+  const program = loaded.project.singleJerseyCamProgram;
+  const project = { ...loaded.project, yarnLibrary,
+    ...(program ? { singleJerseyCamProgram: { ...program,
+      ...(program.feeds ? { feeds: program.feeds.map(feed => ({ ...feed,
+        ...(feed.yarns ? { yarns: feed.yarns.map(yarn => ({ ...yarn, yarnId: normalizeYarnId(yarn.yarnId) })) } : {}),
+      })) } : {}),
+    } } : {}),
+  };
+  const materialsByYarnId = Object.fromEntries(Object.entries(loaded.materialsByYarnId).map(([key, material]) =>
+    [normalizeYarnId(key), { ...material, id: normalizeYarnId(material.id) }]));
+  return { ...loaded, project, yarnLibrary, materialsByYarnId };
+}
 
 /** The CLI's exporter remains the sole owner of structure/scan serialization. */
 export async function exportJob(jobFile) {
   const started = performance.now();
   const job = JSON.parse(await readFile(jobFile, 'utf8'));
   const { projectFile, size, yarnParameters, materialColors, kb, outputDirectory } = job;
-  const loaded = await readStructureTextureProject(projectFile);
+  const loaded = normalizeStructureYarnIds(await readStructureTextureProject(projectFile));
   for (const [id, color] of Object.entries(materialColors ?? {})) {
     const material = loaded.materialsByYarnId[id];
     if (material && !material.baseColor && color != null) material.color = color;

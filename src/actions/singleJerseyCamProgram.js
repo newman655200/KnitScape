@@ -1,5 +1,6 @@
 import { dispatch, GLOBAL_STATE } from "../state.js";
 import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
+import { normalizeYarnId } from "../domain/yarnIdentity.js";
 import { normalizeYarnLengthFields, resolveYarnLengthInput, validateYarnLengthInput } from "../domain/yarnLengthInput.js";
 import { planYarnLengthBatchByFeeds, preflightYarnLengthBatch } from "../domain/yarnLengthBatch.js";
 import { PREVIEW_VALIDITY } from "../simulation/previewValidity.js";
@@ -9,7 +10,7 @@ const DEFAULT_FEED_COUNT = 4;
 const DEFAULT_OPERATION = "K";
 const OPERATION_CYCLE = ["K", "T", "M"];
 const DEFAULT_FEED_YARN = {
-  yarnId: 0,
+  yarnId: "0",
   yarnLengthCmPer100Needles: 0,
   tensionCN: null,
   placement: "parallel",
@@ -52,7 +53,7 @@ function normalizeFeedYarn(yarn) {
   }
 
   return {
-    yarnId: yarn.yarnId,
+    yarnId: normalizeYarnId(yarn.yarnId),
     ...lengthFields,
     tensionCN: tension,
     placement: yarn.placement ?? "parallel",

@@ -1,4 +1,5 @@
 import { resolveYarnPhysicalProperties } from './yarnPhysicalProperties.js';
+import { canonicalJson } from './canonicalJson.js';
 
 // Increment when bake/preview script settings that affect pixels change.
 export const FABRIC_BAKE_RECIPE_VERSION = 1;
@@ -43,14 +44,6 @@ export function prepareFabricBakeParameters({ project, size }) {
   }
   return { size: { wpc: sizeRecord(size.wpc), cpc: sizeRecord(size.cpc) },
     yarnParameters, materialColors, problems };
-}
-
-// Build the JSON text directly: JSON.stringify(object) reorders integer-like keys.
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(item => canonicalJson(item) ?? 'null').join(',')}]`;
-  if (value && typeof value === 'object') return `{${Object.keys(value).sort()
-    .filter(key => value[key] !== undefined).map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  return JSON.stringify(value);
 }
 
 async function sha256(bytes) {

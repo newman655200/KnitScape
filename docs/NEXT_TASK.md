@@ -250,3 +250,5 @@ Y2-0：公共纱线库的清点，见 Y2_0_INVENTORY。
 Y2-0 审查通过，裁定见 Y2_0_INVENTORY_TASK §8.6；下一步 Y2-1。
 Y2-1：纱线 ID 统一为字符串、单纱文件格式、公共纱线库接口，见 Y2_1_YARN_IDENTITY_TASK。
 Y2-1 审查通过，见 Y2_1_YARN_IDENTITY_TASK §11.8；下一步 FT-3-2a。
+
+FT-3-2a：前置核验通过；删除 showDownload 涉及范围外事件文件，按 §13.4 停止，待架构师补充范围，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.1。

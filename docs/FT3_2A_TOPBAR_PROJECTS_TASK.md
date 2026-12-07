@@ -1,0 +1,330 @@
+
+# FT-3-2a 任务书：顶栏一级导航、保存对话框、项目管理
+
+- 起草：架构师（Claude），2026-12-07；依据 `main @ 3105206`。
+- 依据：FT-3 设计稿 §7（原文见附录 A；用户 2026-12-05 13:35 提出、13:43 确认效果图，只把菜单项“复制一份”改为“复制”）；`docs/FT3_1C_BAKE_SERVICE_TASK.md` §6 与 §12.1（项目存取接口与错误码）、§12.10 第 2 条（服务首次加载失败后的重试）；`docs/Y2_0_INVENTORY_TASK.md` §8.6 第 8 条（本步在 Y2-2 之前）。
+- 参考稿：效果图画板 `Main`、`SaveDialog`、`Projects` 的 HTML 与截图（附件 zip，存在外部归档）。参考稿是样式与布局的依据；文字、行为以本文件为准，两者不一致时按本文件。
+- 授权：一个 `feat` 提交，改动限于 §12；全量 `npm run validate`（55 → 56）与 `npm run build` 通过；完成 §11.2 的本机浏览器验证；推送 `main` 后用本提交构建并更新 ui-preview；停下等架构师审查。执行约定见 `AGENTS.md` §9。
+- 本步**不做**：纱线库页的任何改动、项目保存范围（仍保存整个纱线库）、打开项目时的纱线对比（都在 Y2-2）；面料纹理页内容（FT-3-2b）；CLO 贴图包导出。
+
+## 1. 要达到的结果
+
+1. 顶栏只有一层页面切换“三角座 / 排针 | 纱线库 | 面料纹理”，在任何页面都显示；去掉 “Classic 2D / 面料纹理” 这一层。
+2. 顶栏显示当前项目名；有没保存的改动时显示橙点和“未保存”。
+3. 右侧按钮为“项目、新建、保存 ｜ 设置、全屏”。原“导入”并入项目管理的“打开其他文件…”；原“导出”弹窗由“保存”取代。
+4. “保存”默认存进 `Projects`，可改名、可覆盖；“其他位置…”用浏览器的另存为。
+5. “项目”打开项目管理：列出 `Projects` 里的项目，可打开、重命名、复制、删除。
+6. 用 ui-preview 这类没有本机服务的网页打开时，保存只能用“其他位置…”，项目管理提示“需要用一键启动打开”，“新建项目”和“打开其他文件…”仍可用。
+
+## 2. 顶栏（参考稿 `Main`）
+
+1. **左侧**：现有 logo 与标题（`taskbar.title`，文字不变；参考稿里的 “K KnitScape” 只是占位）；其后是项目名胶囊：
+   - 文字为当前项目名（§3），没有名称时为“未命名项目”；
+   - 有未保存改动时，名称后加橙点（`#FF9500`）和“未保存”；
+   - 宽度不够时名称以省略号截断，`title` 属性给完整名称。
+2. **中间**：一个 `iosSegment`，`id="workspace-navigation"`，三个选项沿用现有文字键：`workspace.machine`、`workspace.yarns`、`workspace.fabricTexture`，图标沿用 `machine`、`yarns`、`fabric`。
+   - **状态字段不合并**：仍用现有 `workbenchMode` 与 `workspaceMode`。选项与状态的对应：三角座 / 排针 = `{ workbenchMode: "classic2d", workspaceMode: "machine" }`；纱线库 = `{ workbenchMode: "classic2d", workspaceMode: "yarns" }`；面料纹理 = `{ workbenchMode: "fabricTexture" }`（`workspaceMode` 保持原值）。
+   - 当前选中项按以下规则推出：`workbenchMode === "fabricTexture"` 时为面料纹理，否则按 `workspaceMode`。
+   - 切换只 `dispatch` 这两个字段，不调用其他动作。
+   - 删去原 `#workbench-mode-controls` 与 `#fabric-mode-controls` 两个控件，以及只为它们存在的文字键 `workspace.workbench`、`workspace.classic2d`、`workspace.navigation`（§10）。
+3. **右侧**：项目（图标：文件夹）、新建（`new`）、保存（图标：保存；绿色 `#248A3D` 的文字与图标）、分隔线、设置、全屏。宽度 < 1400 px 时只留图标（沿用现有 `compact`），每个按钮都有 `aria-label` 与 `title`。缺的图标在 `src/ui/iosIcons.js` 里新增（`folder`、`save`），线宽、尺寸与现有图标一致。
+4. **快捷键**：`Ctrl+S` / `⌘S` 打开保存对话框（阻止浏览器默认的“另存网页”）；输入框里也生效。
+
+## 3. 项目会话状态（新文件 `src/actions/projectSession.js`）
+
+1. **状态字段**（加进 `GLOBAL_STATE`）：
+   - `projectName`：字符串或 `null`；
+   - `projectLocation`：`"projects"`（在 `Projects` 里）、`"external"`（来自或存到其他位置）或 `null`（新建、还没保存过）；
+   - `projectFileModifiedAt`：在 `Projects` 里时为服务给出的修改时间，否则 `null`。
+   - 这三个字段不写进项目文件。
+2. **基准**：模块内保存一份“基准文本”，即 `getProjectData()` 的规范 JSON（`src/domain/canonicalJson.js`）。以下时刻更新基准：启动、新建完成、打开成功、保存成功（取打包前那一刻的文本，避免保存过程中的改动被误认为已保存）。
+3. **未保存** = 基准为 `null`，或当前 `getProjectData()` 的规范 JSON 与基准不同。
+   - 按 `getProjectData()` 用到的状态字段的对象引用做缓存，引用都不变时不重算。
+   - 只是重新赋了相同的值，不算改动。
+   - 打开项目后程序自己补算的字段如果写进了这些状态，会造成“刚打开就显示未保存”，这是缺陷，必须在验证里排除（§11.1 第 2 条）。
+4. **何时更新会话字段**：
+   - 新建：名称 `null`，位置 `null`。
+   - 从项目管理打开：名称为该项目名，位置 `projects`，修改时间取列表里的值。
+   - 打开其他文件：名称为文件名去掉 `.knitscape` / `.json`，位置 `external`。
+   - 存进 `Projects`：名称为输入的名称，位置 `projects`，修改时间取服务返回值。
+   - 存到其他位置：名称为另存窗口返回的文件名去掉扩展名（下载方式时为输入的名称），位置 `external`。
+   - 当前项目在项目管理里被改名：名称与修改时间随之更新。
+   - 当前项目在项目管理里被删除：位置与修改时间改为 `null`，基准改为 `null`（因此显示未保存）。
+5. **关闭网页前**：有未保存改动时注册 `beforeunload`，弹浏览器自带的离开确认；没有改动时不注册。
+
+## 4. 本机服务客户端（新文件 `src/actions/localServiceClient.js`）
+
+1. 所有请求同源，带请求头 `X-KnitScape-Api: 1`。
+2. 启动时请求一次 `GET /api/service`，结果存进 `GLOBAL_STATE.localService`：`{ available, projectsDirectory }`。打开保存对话框、打开项目管理时再请求一次，更新这个字段。
+3. 封装 `listProjects`、`readProject(name)`（返回 `Blob`）、`saveProject(name, blob, { overwrite })`、`renameProject`、`copyProject`、`deleteProject`、`projectThumbnail(name)`（返回 `Blob`；页面用对象 URL 显示，卡片移出或列表刷新时释放）。名称按 `encodeURIComponent` 放进路径。
+4. **错误**：服务返回的错误按 `code` 显示对应文字（§9）：
+   - `INVALID_NAME`、`PROJECT_EXISTS`、`PROJECT_NOT_FOUND`、`PAYLOAD_TOO_LARGE`；
+   - `INVALID_PROJECT`，其中 `details.code === "PROJECT_NEEDS_NEWER_VERSION"` 时沿用 `alerts.projectNeedsNewerVersion`；
+   - 网络失败或其他 `code` 显示“本机服务出错”，并附上 `code`。
+5. **名称规则共用**：把 `tools/local-service/projects.mjs` 里的名称检查移到新文件 `src/domain/projectName.js`（纯函数：`validateProjectName(name)` 返回 `{ ok, reason }`，`sameProjectName(a, b)` 不区分大小写），服务与页面都用它；服务的行为与错误码不变（`validate:fabric-bake-service` 不改期望值即通过）。
+
+## 5. 保存对话框（参考稿 `SaveDialog`）
+
+1. 用现有 `iosDialog`，`id="save-project-dialog"`，标题“保存项目”，左上“取消”。
+2. **名称**：
+   - 输入框后缀固定显示 `.knitscape`；
+   - 默认值为当前项目名，没有名称时为空并放占位文字“项目名称”；
+   - 打开时聚焦并全选；
+   - 输入时按 `validateProjectName` 即时检查，不合法时在框下显示原因、主按钮不可用。
+3. **位置**：
+   - 一行“KnitScape › Projects”，右侧链接“其他位置…”；
+   - 下方说明文字照参考稿；
+   - 没有本机服务时，这一行只显示“其他位置…”，并显示说明“没有用一键启动打开时（例如网页预览版），只能用‘其他位置…’。”。
+4. **同名**：
+   - 打开对话框时取一次项目列表，按 `sameProjectName` 查同名。
+   - 同名且**不是**“当前打开的这个文件”时：显示黄色提示“Projects 里已有同名项目，保存会覆盖它（修改于 {时间}）。”，主按钮变为“覆盖保存”。
+   - “当前打开的这个文件”指：`projectLocation === "projects"`、名称与 `projectName` 相同（不区分大小写）、且列表中的修改时间等于 `projectFileModifiedAt`。这时是普通保存，不提示，按钮为“保存”。
+   - 这一条是架构师补的规则：效果图画的是覆盖提示的样子，但每次保存自己正在编辑的项目都弹覆盖提示会很烦。用户可以推翻。
+5. **主按钮**（绿色，“保存” / “覆盖保存”）：
+   - 打包 `createProjectPackage(getProjectData())`，然后 `saveProject`；显示了覆盖提示，或目标正是 §5.4 所说的“当前打开的这个文件”（名称、位置 `projects`、修改时间三项都与列表一致）时，请求带 `overwrite=1`；后一种情况界面仍是普通“保存”，不显示提示。其余情况不带 `overwrite=1`，服务回 409 时照本条显示覆盖提示、不自动覆盖。
+   - 保存中按钮显示“正在保存…”且不可用。
+   - 服务回 409（列表取完后才出现的同名）时，显示覆盖提示，不自动覆盖。
+   - 成功后关闭对话框，按 §3 更新会话字段与基准。
+   - 失败时在对话框内显示错误，不关闭。
+6. **其他位置…**：
+   - 有 `window.showSaveFilePicker` 时调用它：建议文件名为“名称.knitscape”，类型 `.knitscape`；写入后按 §3 更新。用户取消（`AbortError`）不算错误、不提示。
+   - 没有时用现有 `download()` 下载“名称.knitscape”，然后按 §3 更新。
+   - 名称为空时，建议文件名用“未命名项目”。
+7. 删除原导出弹窗：`src/views/downloadModal.js`、状态 `showDownload`；`exporters.js` 里的 `downloadProject` 改为供“其他位置…”调用或删除，`getProjectData` 保留不变。
+
+## 6. 项目管理（参考稿 `Projects`）
+
+1. **外框**：大号 `iosDialog`，`id="projects-dialog"`，标题“项目”，右上“完成”。
+2. **工具行**：“＋ 新建项目”“打开其他文件…”；右侧摘要“共 N 个项目 · KnitScape › Projects · 按修改时间排序”（读不了的也计入 N）。
+3. **列表**：
+   - 来自 `listProjects`，按服务返回的顺序（修改时间从新到旧）。
+   - 加载中显示转圈；列表为空时显示空状态“还没有保存过项目。点‘保存’把当前项目存到这里。”；没有本机服务时整块换成“项目管理需要用一键启动打开。”，工具行的两个按钮仍可用。
+4. **卡片**（网格，宽 ≥ 1100 px 三列，否则两列）：
+   - **缩略图区**：
+     - `thumbnail === "preview"` 时显示 `projectThumbnail`，左上角标“面料预览”；
+     - `"cam"` 时用 `camPreview`（路 × 针，`K` / `T` / `M`）画格子：成圈白 `#FFFFFF`、集圈橙 `#FF9500`、不织灰 `#C7C7CC`，格线 `#E5E5EA`；
+     - 为 `null` 时显示浅灰底加文件图标。
+   - **角标**：`bakeStale === true` 时右上角标“已过期”（橙底）；当前项目（§5 第 4 条“当前打开的这个文件”的判定，不要求修改时间相同）卡片描蓝边，右上角标“当前”（与“已过期”同时出现时，“当前”在左）。
+   - **文字**：
+     - 名称；
+     - 第二行：“修改时间 · 大小”，没有出图结果时再加“ · 未出图”；
+     - 修改时间：今天写“今天 HH:mm”，昨天写“昨天 HH:mm”，同年写“MM-DD HH:mm”，否则“YYYY-MM-DD”，本地时区；
+     - 大小：≥ 1 MB 写一位小数的 MB，否则写整数 KB。
+   - **读不了的项目**（`readable === false`）：缩略图区显示“无法读取”和错误 `code`，点卡片不打开，菜单里只有“删除…”。
+5. **打开**：点卡片 → 当前有未保存改动时先走 §7 → `readProject` → 现有 `loadProjectFile`（传入 `File`，文件名为“名称.knitscape”）。成功后：
+   - 关闭项目管理；
+   - `dispatch({ workbenchMode: "classic2d", workspaceMode: "machine" })`；
+   - 按 §3 更新会话字段与基准。
+
+   失败时沿用现有提示（`alerts.projectNeedsNewerVersion` / `alerts.projectImportFailed`），当前项目不变。
+6. **⋯ 菜单**（`iosMenu`）：
+   - **重命名**：小对话框，名称框默认原名、按 `validateProjectName` 检查，“取消 / 重命名”；只改大小写也允许。
+   - **复制**：直接复制，新名称为“原名 副本”，已存在时依次试“原名 副本 2”“原名 副本 3”……（不区分大小写判断；“副本”按语言取词）。
+   - **删除…**：确认框“删除‘名称’？它会移到 Projects 里的‘已删除’文件夹，不再出现在列表里。”，按钮“取消 / 删除”（红色）。
+   - 三项完成后都刷新列表；失败时在项目管理顶部显示错误条。
+7. **新建项目**：关闭项目管理，打开现有的新建确认框（§8）。
+8. **打开其他文件…**：当前有未保存改动时先走 §7，再调用现有 `uploadFile()`。成功后关闭项目管理，切到三角座 / 排针，按 §3 更新。现有导入的失败提示不变。
+9. 底部脚注照参考稿第一句与缩略图说明；“删除前再确认一次……”那句保留。
+
+## 7. 未保存提示
+
+1. `iosDialog`，`id="unsaved-changes-dialog"`，标题“当前项目有未保存的改动”，正文“要先保存吗？不保存的话，这些改动会丢失。”，按钮“取消 / 不保存 / 保存”。
+2. 用在：从项目管理打开项目、打开其他文件。
+   - “保存”打开保存对话框，保存成功后继续原操作；保存对话框被取消或保存失败时，原操作也取消。
+   - “不保存”直接继续。
+   - “取消”什么也不做。
+3. “新建”不用这个提示，仍用现有新建确认框（§8）。
+
+## 8. 新建
+
+- 现有新建确认框（`new-project-dialog`、`confirm-new-project`）结构不变。`newProject.confirmation` 四种语言把“未导出的设置将丢失”改为“未保存的改动将丢失”（同义改写），其余不变。
+- 新建完成后按 §3 更新会话字段与基准。
+
+## 9. 文字（i18n）
+
+- 新增的界面文字全部走 `t()`，四种语言（`zh-CN`、`zh-TW`、`en`、`vi`）都要有，沿用各语言现有用词（如繁体用“專案”“儲存”）。
+- 中文原文以本文件 §2～§8 为准；英文、越南文由执行方翻译，在 §15 列出全部新增键与四种语言的文字。
+- 时间、大小的格式化不另引入库。
+
+## 10. 删除
+
+- **文件**：`src/views/downloadModal.js`。
+- **状态**：`showDownload`；`projectExporting` 改名或复用为保存中的标志（在 §15 写明）。
+- **文字键**：`taskbar.import`、`taskbar.export`、`download.title`、`download.projectPackage`、`download.saving`、`workspace.workbench`、`workspace.classic2d`、`workspace.navigation`，四种语言一起删。
+- **样式**：只为被删控件存在的 CSS 规则一起删。
+- 删除前全仓检索引用，在 §15 列出。
+
+## 11. 检查与验证
+
+### 11.1 新检查 `validate:project-session-ui`（55 → 56；不需要 Blender，Windows 与 Linux 都能跑）
+
+1. **顶栏**：
+   - 渲染后有 `#workspace-navigation` 三个选项，没有 `#workbench-mode-controls` 与 `#fabric-mode-controls`；
+   - 三个选项各自写入 §2 第 2 条的状态，当前选中项的推出规则逐例正确；
+   - 切换不调用其他动作（替身计数）；
+   - 宽屏与窄屏下五个按钮的 `aria-label` / `title` 正确，窄屏不出现文字；
+   - 项目名胶囊在未命名、有名称、未保存三种情况下的文字与橙点。
+2. **未保存**：
+   - 启动、新建后不是未保存；改预览针数后是，改回原值后不是；只重新赋相同的值不是；
+   - 用 `public/current-SOP.knitscape` 经 `loadProjectFile` 打开后不是，并在打开流程排下的异步工作与定时器都完成后仍不是（浏览器里的同类检查见 §11.2 第 4 步）；
+   - 基准为 `null` 时是；
+   - `beforeunload` 只在未保存时注册。
+3. **名称规则**：`src/domain/projectName.js` 按 FT-3-1c §7 第 3 条的例子逐例（含中文名、`..`、`a/b`、`CON`、`con.txt`、尾随点、130 字符）；静态检查 `projects.mjs` 引用它而不是另写一份。
+4. **保存**（真实开发服务器，`KNITSCAPE_PROJECTS_DIR` 指向临时目录）：
+   - 新名称保存成功、文件出现、会话字段与基准更新；
+   - 与另一个项目同名 → 覆盖提示带对方修改时间、按钮为“覆盖保存”、确认后覆盖；
+   - 保存当前打开的文件 → 不提示，直接保存，断言请求带了 `overwrite=1`、文件确实被更新；该文件被外部改过（修改时间不同）→ 提示；
+   - 列表取完后另一处写入同名文件 → 服务回 409，界面显示覆盖提示、不自动覆盖；
+   - 不合法名称 → 按钮不可用；
+   - 保存中再次点击 → 不重复请求；
+   - `showSaveFilePicker` 的替身成功、`AbortError`、不存在三种情况（不存在时走下载）；
+   - 没有本机服务时只有“其他位置…”。
+5. **项目管理**（同上服务）：
+   - 三个项目：一个带出图结果且签名一致、一个带出图结果但纱线改过（过期）、一个没有出图结果；外加一个读不了的文件。
+   - 卡片的缩略图种类、角标、文字（用注入的“现在”时间检查今天 / 昨天 / 同年 / 往年四种写法与 MB / KB）、读不了的卡片只有删除。
+   - 打开：有未保存改动时三种选择各自的结果；打开后在三角座 / 排针页、会话字段正确。
+   - 重命名（含只改大小写、改当前项目）、复制（连续复制两次得到“副本”“副本 2”）、删除（含删除当前项目后显示未保存）。
+   - 没有本机服务时的提示与两个按钮。
+6. **服务首次加载失败后可重试**（§12 第 1 条）：注入一次加载失败后，下一次 `/api/` 请求能成功。
+7. **现有检查**：除 §11.3 允许的改动外，期望值一律不改；全量 `npm run validate`（56 项）与 `npm run build` 通过。
+
+### 11.2 本机浏览器验证（无界面脚本，`npm run verify:project-management`，不进 validate）
+
+- **环境**：开发服务器用与一键启动相同的命令，端口换成 5180，`KNITSCAPE_PROJECTS_DIR` 指向仓库外临时目录（预先放入 §11.1 第 5 条的四个文件）。全新浏览器上下文，`zh-CN`，窗口 1600 × 1000 与 1280 × 800 各一次。等界面静止后读数与截图；等待条件先在空项目下确认节点确实挂载。
+- **步骤**：
+  1. 启动后顶栏截图（两种宽度）；
+  2. 在面料纹理页点“三角座 / 排针”能回去；
+  3. 打开项目管理截图；
+  4. 打开 SOP 项目，确认不显示未保存；
+  5. 改一个三角格后显示未保存，再点打开另一个项目，出现未保存提示后点“取消”；
+  6. 保存对话框：普通保存截图、同名覆盖截图；
+  7. 重命名、复制、删除各一次；
+  8. 用 `npm run build` 的产物起一个静态服务（没有本机服务），截图保存对话框与项目管理。
+- **判据**：每步的读数符合 §2～§8；整个过程控制台只允许 `favicon.ico` 404。
+- **归档**：截图提交进 `docs/archive/ft3-2a-topbar-projects-2026-12-07/`，最多 10 张、每张 ≤ 1,500,000 字节、目录合计 ≤ 12,000,000 字节，连同 `summary.json`（每步读数与判定）；所有检查在截图都生成后统一做。
+
+### 11.3 现有检查允许的改动（只限三类，逐处列进 §15，写明文件:行号、改前 / 改后与保留的含义）
+
+1. **顶栏结构变化引起的**：读取原两个切换控件或原五个按钮（含按源码正则匹配 `taskbar.js` 的断言）的地方，改为读取 §2 的新控件与新按钮，断言的含义不变。已知：
+   - `validate-workspace-mode.mjs:52–60`：切换只派发模式字段、不调用其他动作；
+   - `validate-yarn-library.mjs:277–281`：纱线库可从顶栏进入；
+   - `validate-classic2d-ios-ui.mjs:102–112`：按钮标签与单选项；
+   - `validate-language-switching.mjs` 中涉及顶栏的部分。
+2. **删除 §10 所列文件与文字键引起的**：去掉只检查这些键或文件存在的断言（已知 `validate-language-switching.mjs:53、61、93` 附近），逐条写明删了什么、为什么。
+3. **`newProject.confirmation` 的文字按 §8 改动引起的**期望文字更新。
+
+除这三类之外，任何现有检查要改期望值才能通过 → 停下（§13）。`workbenchMode` / `workspaceMode` 状态字段保留，读这两个字段的检查（`validate-preview-mode-isolation.mjs`、`validate-yarn-simulation-worker.mjs` 等）应当不改即通过。
+
+## 12. 改动范围
+
+1. `vite.config.js`：服务模块 `import()` 失败时把缓存清掉，下一次 `/api/` 请求重新加载（FT-3-1c §12.10 第 2 条）；不改其他。
+2. **允许改**：
+   - `src/views/taskbar.js`、`src/views/view.js`、`src/state.js`；
+   - `src/actions/exporters.js`、`src/actions/importers.js`（只为 §3、§6 的打开流程加回调或返回值，现有行为不变）；
+   - `src/ui/iosIcons.js`（加图标）、`src/ui/iosControls.js`（只加对话框尺寸等新选项，现有调用的输出不变）、`src/i18n/translations.js`、`styles.css`；
+   - `tools/local-service/projects.mjs`（只改为引用 `projectName.js`）；
+   - `package.json`（加两行：`validate:project-session-ui`、`verify:project-management`）；
+   - §11.3 允许的现有检查改动；
+   - `docs/FT3_2A_TOPBAR_PROJECTS_TASK.md`、`docs/NEXT_TASK.md`（末尾一行）。
+3. **允许新增**：
+   - `src/actions/projectSession.js`、`src/actions/localServiceClient.js`、`src/domain/projectName.js`；
+   - `src/views/saveProjectDialog.js`、`src/views/projectsDialog.js`、`src/views/unsavedChangesDialog.js`；
+   - `scripts/validate-project-session-ui.mjs`、`scripts/verify-project-management.mjs`、`scripts/fixtures/project-session-ui/**`；
+   - `docs/archive/ft3-2a-topbar-projects-2026-12-07/**`。
+4. **允许删除**：§10 所列。
+5. **不改**：
+   - `src/views/yarnLibrary.js`、`src/views/fabricTextureWorkbench.js`；
+   - `src/actions/projectPackage.js`、`src/actions/yarnPackage.js`、`src/actions/packageCommon.js`；
+   - `src/domain/**`（除新增的 `projectName.js`）、`src/fabricGeometry/**`、`src/fabricForm/**`；
+   - `tools/local-service/` 中除 `projects.mjs` 以外的文件、`tools/blender/**`、`scripts/lib/**`、`public/`、启动脚本。
+6. 新模块不要反向静态引用调用它的模块（Y2-1 出现过 Vite 并发加载因循环依赖停住）。
+
+## 13. 停止条件与中断
+
+1. HEAD 或附件哈希不符。
+2. 某条现有检查要做 §11.3 以外的改动才能通过。
+3. §11.2 某一步的读数不符合本文件：停下回报截图与读数，不放宽、不重跑（确定性失败不重试）。
+4. 需要改 §12 范围以外的文件。
+5. **中断**：工具断开、用户中止等外部中断不算失败；保留不完整记录并注明不计结果，换新目录从该步开头完整重跑；同一步累计第 3 次中断时停下。长时运行用不依赖工具连接的后台进程并写退出码。浏览器验证一律用无界面脚本，不用交互式浏览器工具。
+6. 以上之外的问题按最接近本文件意图的方式处理，在 §15 逐条列出“偏离任务书”。
+
+## 14. 停下点
+
+1. 一个 `feat` 提交推送 `main`。提交包含：本文件 §15、归档、`NEXT_TASK.md` 末尾一行：“FT-3-2a：顶栏一级导航、保存对话框、项目管理，见 FT3_2A_TOPBAR_PROJECTS_TASK。”。只用逐个文件显式暂存；`PBR/` 与附件不进入提交。
+2. 推送后用本提交构建，发布到 `ui-preview`，并记录发布后的提交号。
+3. 停下等架构师审查（架构师会在 ui-preview 上复核没有本机服务时的行为），不开始 Y2-2。
+4. 提交信息写：validate 项数与结果、build、§11.3 改动的现有检查清单（文件与处数）、§11.2 各步结论、删除的文件与文字键、偏离之处。
+
+## 15. 执行记录（Codex 填写；架构师审查意见原文追加在此）
+
+先列出新增的 i18n 键与四种语言的文字，再写执行记录。
+
+### 15.1 2026-12-07 前置核验与停止回报
+
+**新增 i18n 键：无。功能尚未实现，本次仅提交任务书与停止记录。**
+
+#### 前置核验
+
+- 分支为 `main`；接手 HEAD 为 `310520686e3006768f5ff11db92b9358c4563584`，符合用户指定的 `3105206`。
+- 已跟踪文件没有改动。接手时未跟踪的 `PBR/` 保留，未进入提交；两份任务附件按接收次序出现于 `docs/`，已移入指定外部归档，未作为原附件提交。
+- 附件 1 原件为 288 行，SHA-256 为 `f0d60cb09ddbb501e582137d24f0cf26b08a903da06ce77b8b5cd4c8109d2bba`；附件 2 SHA-256 为 `b971c5eada40625531eee4eeeffd55850caec0027874a6b5c4e21d39eba32efb`。与用户提供值全部一致，归档后再次核对一致。
+- 原件及参考稿归档：`C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2a/`；参考稿解压在其 `reference/` 下，包含三个 HTML 和三个 PNG。
+- 本文件先逐字提取附件“原文”一节，移除“## 原文”标记行并核对文本一致；之后仅按下述答复修正两处条款并追加本执行记录。附件原件保持不变。
+
+#### 已收到的规则修正
+
+**按架构师答复修正 §5.4 / §5.5 的冲突。** 用户本轮转达答复原文：
+
+> 按最小修正执行。§5.5 改为：显示了覆盖提示，或目标正是 §5.4 所说的“当前打开的这个文件”（名称、位置 projects、修改时间三项都与列表一致）时，请求带 overwrite=1；后一种情况界面仍是普通“保存”，不显示提示。其余情况不带 overwrite=1，服务回 409 时照 §5.5 显示覆盖提示、不自动覆盖。在 §15 记为“按架构师答复修正 §5.4 / §5.5 的冲突”，并在 §11.1 第 4 条“保存当前打开的文件 → 不提示，直接保存”的检查里断言请求带了 overwrite=1、文件确实被更新。
+
+本文件 §5.5 与 §11.1 第 4 条已据此修正；功能与对应检查尚未实现。
+
+#### 停止原因：§13 第 4 条，需要修改 §12 范围外的文件
+
+§10 要求删除 `showDownload` 状态。删除前检索发现两个实际注册的事件模块仍会写入该状态：
+
+| 文件与行号（接手 HEAD） | 当前行为 | 为完成任务需要的调整 |
+|---|---|---|
+| `src/events/keypressEvents.js:4` | `Ctrl+S` 派发 `{ showDownload: true }`，打开旧导出入口 | 将旧快捷键迁移至保存入口，按 §2 支持 Ctrl/⌘S 及输入框焦点 |
+| `src/events/keypressEvents.js:12` | Esc 派发 `showDownload: false` | 删除旧状态写入，保留设置面板关闭行为 |
+| `src/events/closeModals.js:8` | 工作区 `pointerdown` 派发 `showDownload: false` | 删除旧状态写入，保留设置面板关闭行为 |
+
+`src/index.js:10、17` 导入上述模块，启动流程实际注册其监听。仅在 `src/state.js` 删除初始字段不能完成删除：事件随后会经 `dispatch()` 将字段重新加入状态。两文件均不在 §12 允许改动列表；通过额外捕获监听屏蔽旧监听或在状态层过滤旧字段，会保留已经要求删除的路径。本轮没有采用这些变通。
+
+**需要架构师裁定的最小范围补充**：将 `src/events/keypressEvents.js` 与 `src/events/closeModals.js` 纳入 §12，只允许迁移保存快捷键及移除 `showDownload` 引用，保持其他事件行为。收到裁定前停止功能开发，不自行扩大范围。
+
+另已确认：`scripts/validate-yarn-library.mjs:304–305` 直接调用 `downloadProject()` 并检查 `projectExporting`。后续可按 §5.7 保留并改造下载 helper、复用保存中标志，不需要因此扩大既有检查的修改范围；本轮没有改动这些代码或期望值。
+
+#### 本轮实际运行与保留产物
+
+- 先行失败检查运行 **1 次**：新导航静态断言要求 `workspace-navigation`，当前实现仍为旧导航，Node 退出码 `1`，错误为 `FT-3-2a requires one persistent three-option workspace navigation`。这是功能实现前的检查，不是完整的 `validate:project-session-ui`，不计作 §11.1 或 §11.2 验收。
+- 原始日志与退出码：外部归档 `validation-red-01/run.log`、`validation-red-01/exit-code.txt`。比较结果为预期缺少新导航；未启动第二次运行，没有中断或续跑。
+- 该 7 行检查草稿从工作区移入外部归档 `validation-red-01/validate-project-session-ui.draft.mjs`，保留原内容，不进入提交。
+- 会话检查草稿在外部归档 `session-core-tdd/session-core.mjs`，仅写入，**未执行**，没有结果。
+- 未修改生产代码、旧验证、`package.json`；没有新增或删除功能文件、状态、文字键、样式；§11.3 既有检查改动为 **0 处**。
+- **未运行**全量 `npm run validate`、`npm run build` 或 §11.2 本机浏览器验收，不引用历史通过结果。本轮没有验收截图，未发布 `ui-preview`。
+- 按 `AGENTS.md` §8，以文档提交回报并推送 `origin main`，停下等待裁定；本次不是 §14 的完成 `feat` 提交，不开始 Y2-2。
+
+#### 偏离任务书
+
+- 上述保存规则为用户转达的架构师明确修正，已写入相应条款。
+- 命中明确停止条件后按 `AGENTS.md` §8 提交文档回报，未执行 §14 的功能交付和预览发布。除此之外未作实现层面的变通。
+
+## 附录 A：FT-3 设计稿 §7 原文（架构师设计稿，未入库；2026-12-05）
+
+> ## 7. 顶栏、保存与项目管理（用户 2026-12-05 13:35 提出，13:43 确认效果图）
+>
+> **问题来源**：现在顶栏是两级（“Classic 2D / 面料纹理” + Classic 2D 下的“三角座 / 排针、纱线库”），进入面料纹理页后第二级隐藏（`src/views/taskbar.js` 的 `workbenchMode === "classic2d"` 条件），用户找不到回三角座的路。
+>
+> 效果图：Design 画布“KnitScape 顶栏与项目管理效果图”（https://claude.ai/artifact/XKj9UCTPfinZ68eoCjNxyg），画板 `Main`、`SaveDialog`、`Projects`；FT-3-2a 任务书随附其 HTML 与截图作参考稿。
+>
+> 1. **顶栏**（`Main`）：
+>    - 左：logo、KnitScape、当前项目名胶囊（未保存时橙点 + “未保存”；新建为“未命名项目”）。
+>    - 中：一级分段“三角座 / 排针 | 纱线库 | 面料纹理”，始终显示；去掉“Classic 2D”这一层（状态 `workbenchMode` / `workspaceMode` 合并由 FT-3-2a 任务书定，保证旧检查迁移有据）。
+>    - 右：项目、新建、保存（绿色，生成文件类）｜设置、全屏。原“导入”并入项目管理的“打开其他文件…”；原“导出”弹窗（只有“KnitScape 项目”一项）由“保存”取代。宽 < 1400 px 只留图标。
+> 2. **保存**（`SaveDialog`）：名称（默认当前项目名，后缀 `.knitscape` 固定）+ 位置（默认 `KnitScape › Projects`；“其他位置…”调用浏览器的系统另存为窗口，存到那里不进列表）；同名时提示覆盖并显示对方修改时间，按钮变“覆盖保存”。保存成功后当前项目名与“未保存”标记更新。没有本机服务时只能“其他位置…”。
+> 3. **项目管理**（`Projects`）：只列 `Projects` 文件夹，按修改时间排序；卡片 = 缩略图（有出图结果用正面面料预览，否则画三角格子；过期标“已过期”）+ 名称 + 修改时间 · 大小（· 未出图）；点卡片直接打开并回到三角座 / 排针页；当前项目有未保存改动时先问“保存 / 不保存 / 取消”；⋯ 菜单：重命名、复制、删除…（确认后移到 `Projects/已删除/`，不在列表显示）。顶部：“新建项目”、“打开其他文件…”。
+> 4. **默认预览 40 × 40**：新建与启动时的预览针数 / 行数由 48 × 60 改为 40 × 40，范围 5～300 不变，旧包原值导入不变（FT-3-1b）；涉及的检查期望值随之改，任务书逐条列出。
+> 5. `Projects` 文件夹在仓库目录下，加进 `.gitignore`，不提交。
+
+（第 1 条“合并由 FT-3-2a 任务书定”：本任务定为**不合并**，见原文 §2 第 2 条；第 4、5 条已在 FT-3-1b、FT-3-1c 完成。）

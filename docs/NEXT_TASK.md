@@ -247,3 +247,4 @@ FT-3-1c：本机服务（出图接口、项目存取接口）、等价对照、�
 
 FT-3-1c 审查通过，见 FT3_1C_BAKE_SERVICE_TASK §12.10。
 Y2-0：公共纱线库的清点，见 Y2_0_INVENTORY。
+Y2-0 审查通过，裁定见 Y2_0_INVENTORY_TASK §8.6；下一步 Y2-1。

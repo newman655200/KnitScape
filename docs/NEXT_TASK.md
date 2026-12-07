@@ -246,3 +246,4 @@ FT-3-1b 审查通过；剩余两项浏览器验收由架构师在 ui-preview 上
 FT-3-1c：本机服务（出图接口、项目存取接口）、等价对照、面料预览调亮，见 FT3_1C_BAKE_SERVICE_TASK。
 
 FT-3-1c 审查通过，见 FT3_1C_BAKE_SERVICE_TASK §12.10。
+Y2-0：公共纱线库的清点，见 Y2_0_INVENTORY。

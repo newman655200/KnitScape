@@ -1,0 +1,98 @@
+{
+  "reviewedAt": "2026-12-07T11:52:40.823Z",
+  "method": "Re-evaluated the immutable browser-01 observations after explicit user clarification; no browser rerun.",
+  "userReply": "允许这两类开发提示，完整记录",
+  "originalSummarySha256": "d0bf31564397203a1d528e61134af52eec33b62279b9b473dc7f25c0ca6dbb83",
+  "originalExitCode": 1,
+  "originalPass": false,
+  "stepsPassed": 15,
+  "stepsTotal": 15,
+  "allowedDevelopmentConsole": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    }
+  ],
+  "unexpectedConsole": [],
+  "images": [
+    {
+      "name": "1600-topbar.png",
+      "bytes": 86963,
+      "sha256": "039904d9bb61d75c837067e1c01be54d014d00dab01ebe695f5990703a4e854f"
+    },
+    {
+      "name": "1600-projects.png",
+      "bytes": 127171,
+      "sha256": "0a28588054b0f3c1e98a31c7acdddd6c62ca75c90b87a3ec8684cd8b344ac382"
+    },
+    {
+      "name": "1600-save.png",
+      "bytes": 389476,
+      "sha256": "ac89331f58d448fc825a6d56f1f6908b3c99ed1428a13345c05103430aad677c"
+    },
+    {
+      "name": "1600-overwrite.png",
+      "bytes": 391782,
+      "sha256": "7a246aec658f2d6013c0d734f769e4a758d9b5a3b3947b40debe80df9116a86a"
+    },
+    {
+      "name": "1280-topbar.png",
+      "bytes": 78669,
+      "sha256": "6e220d80a49e3a11a690f022271304e506f72f3587dc544a32e3462769f3dcba"
+    },
+    {
+      "name": "1280-projects.png",
+      "bytes": 91855,
+      "sha256": "3a658d8d9bc660a0d0e725261fbfd6ff4d00aae90181bc84d1481acb1290f2d7"
+    },
+    {
+      "name": "1280-save.png",
+      "bytes": 260774,
+      "sha256": "3e13379710f6bfe105b399fbebbef441c90907543990beb6d42a3f7387626f28"
+    },
+    {
+      "name": "1280-overwrite.png",
+      "bytes": 260700,
+      "sha256": "ebc417d36678483c41f4a63046e2564514eaf64626765a5397d25134fd288afe"
+    },
+    {
+      "name": "static-save.png",
+      "bytes": 104913,
+      "sha256": "94ca841f30ed3788f149269bb1be0d3f21e462463c677cdc78bf4f110a8e7790"
+    },
+    {
+      "name": "static-projects.png",
+      "bytes": 110874,
+      "sha256": "28cb6d82aa69c1adc01588c36abc118dfabdb4ccaf056ea49b69e030c56b97ad"
+    }
+  ],
+  "totalImageBytes": 1903177,
+  "visualInspection": "All ten screenshots inspected; layouts readable at both sizes. Preview fixture is an 8x8 synthetic image, not a physical fabric render.",
+  "passed": true
+}

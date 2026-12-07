@@ -611,7 +611,7 @@ button.btn:hover {
 
 /* Classic 2D iOS views. Existing fabric-texture component rules above stay unchanged. */
 [data-ui="ios"].ios-taskbar { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--ios-sep); background: var(--ios-bar); backdrop-filter: blur(20px); z-index: 5; cursor: default; }
-[data-ui="ios"] .ios-site-brand { display: flex; align-items: center; gap: 9px; flex: none; }
+[data-ui="ios"] .ios-site-brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; }
 [data-ui="ios"] .ios-site-logo { display: block; width: 28px; height: 28px; object-fit: contain; border-radius: 7px; }
 [data-ui="ios"] .ios-site-title { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; white-space: nowrap; }
 [data-ui="ios"] .ios-taskbar-navigation { display: flex; align-items: center; gap: 14px; flex: none; }
@@ -621,7 +621,7 @@ button.btn:hover {
 [data-ui="ios"] .ios-taskbar-action { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ios-label); font-size: 13px; white-space: nowrap; }
 [data-ui="ios"] .ios-taskbar-action:hover,
 [data-ui="ios"] .ios-taskbar-action[aria-pressed="true"] { background: var(--ios-fill); }
-[data-ui="ios"] .ios-taskbar-export { color: var(--ios-c-file-text); }
+[data-ui="ios"] .ios-taskbar-save { color: #248A3D; }
 [data-ui="ios"].ios-classic-site { min-height: 0; background: var(--ios-bg); }
 [data-ui="ios"]#chart-pane { min-width: 0; min-height: 0; }
 [data-ui="ios"] #chart-layout,
@@ -953,4 +953,72 @@ button.btn:hover {
   [data-ui="ios"] .ios-library-list { flex: none; overflow: visible; }
   [data-ui="ios"] .ios-library-detail { flex: none; width: 100%; overflow: visible; padding: 20px 16px 28px; }
   [data-ui="ios"] .ios-library-detail-content { max-width: none; }
+}
+/* FT-3-2a: project identity, saving and the Projects browser. */
+[data-ui="ios"] .ios-project-name { display: flex; align-items: center; gap: 6px; min-width: 56px; max-width: 240px; padding: 5px 10px; border-radius: 15px; background: var(--ios-fill); color: var(--ios-sec); font-size: 12px; white-space: nowrap; }
+[data-ui="ios"] .ios-project-name-text { overflow: hidden; text-overflow: ellipsis; color: var(--ios-label); }
+[data-ui="ios"] .ios-project-dirty-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #FF9500; }
+[data-ui="ios"] .ios-taskbar-divider { height: 20px; width: 1px; margin: 0 6px; background: var(--ios-sep); }
+[data-ui="ios"].ios-save-project-sheet { width: 460px; }
+[data-ui="ios"].ios-projects-sheet { width: 980px; }
+[data-ui="ios"] .ios-sheet-header .ios-sheet-close-left { left: 16px; right: auto; font-weight: 400; }
+[data-ui="ios"] #save-project-content { display: flex; flex-direction: column; gap: 10px; }
+[data-ui="ios"] .project-file-tag { align-self: flex-start; padding: 2px 9px; border-radius: 9px; color: #1B6B2F; background: #E3F6E8; font-size: 12px; font-weight: 600; }
+[data-ui="ios"] .project-form { border-radius: 12px; overflow: hidden; background: var(--ios-card); }
+[data-ui="ios"] .project-form-row { display: flex; align-items: center; min-height: 48px; gap: 12px; padding: 0 14px; font-size: 15px; }
+[data-ui="ios"] .project-form-row + .project-form-row { border-top: 1px solid var(--ios-sep); }
+[data-ui="ios"] .project-form-row > span:first-child { flex: none; }
+[data-ui="ios"] .project-name-input { display: flex; align-items: center; flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--ios-sep); border-radius: 8px; background: var(--ios-card); color: var(--ios-sec); }
+[data-ui="ios"] .project-name-input:focus-within { border-color: var(--ios-tint-text); }
+[data-ui="ios"] .project-name-input input { flex: 1; min-width: 0; width: 100%; border: 0; outline: 0; background: transparent; color: var(--ios-label); font: inherit; }
+[data-ui="ios"] .project-location { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; }
+[data-ui="ios"] .project-link { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--ios-tint-text); font: inherit; font-size: 15px; white-space: nowrap; }
+[data-ui="ios"] .project-form-row .project-link { margin-left: auto; }
+[data-ui="ios"] .project-help { margin: 4px 12px 0; color: var(--ios-sec); font-size: 12px; line-height: 1.5; }
+[data-ui="ios"] .project-warning { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #FFF1DC; color: #8A4B00; font-size: 12px; line-height: 1.5; }
+[data-ui="ios"] .project-warning .ios-glyph { flex: none; margin-top: 2px; }
+[data-ui="ios"] .project-error { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--ios-card); color: var(--ios-error); font-size: 13px; line-height: 1.5; white-space: pre-line; }
+[data-ui="ios"] .project-save-primary { min-height: 50px; margin-top: 4px; border: 0; border-radius: 12px; background: #248A3D; color: white; font: inherit; font-size: 19px; font-weight: 600; }
+[data-ui="ios"] .project-save-primary:disabled, [data-ui="ios"] .project-link:disabled { opacity: .45; cursor: default; }
+[data-ui="ios"] .project-save-button { background: #248A3D; color: white; }
+[data-ui="ios"] .projects-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+[data-ui="ios"] .projects-summary { margin-left: auto; color: var(--ios-sec); font-size: 13px; }
+[data-ui="ios"] .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+[data-ui="ios"] .project-card { position: relative; min-width: 0; border-radius: 12px; background: var(--ios-card); }
+[data-ui="ios"] .project-card-current { outline: 2px solid var(--ios-tint-text); }
+[data-ui="ios"] .project-card-open { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--ios-label); font: inherit; text-align: left; overflow: hidden; }
+[data-ui="ios"] .project-card-open:disabled { opacity: 1; cursor: default; }
+[data-ui="ios"] .project-thumbnail { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 150px; background: var(--ios-well); color: var(--ios-sec); overflow: hidden; }
+[data-ui="ios"] .project-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+[data-ui="ios"] .project-cam { display: grid; gap: 1px; padding: 1px; width: min(86%, 240px); max-height: 112px; aspect-ratio: 2; background: #E5E5EA; }
+[data-ui="ios"] .project-cam > span { min-width: 0; min-height: 0; }
+[data-ui="ios"] .project-badge { padding: 2px 8px; border-radius: 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+[data-ui="ios"] .project-badge-preview { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,.55); color: white; }
+[data-ui="ios"] .project-badges { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+[data-ui="ios"] .project-badge-current { background: var(--ios-tint-text); color: white; }
+[data-ui="ios"] .project-badge-stale { background: #FF9500; color: #000; }
+[data-ui="ios"] .project-card-text { display: flex; flex-direction: column; min-width: 0; width: 100%; box-sizing: border-box; gap: 3px; padding: 10px 46px 12px 14px; }
+[data-ui="ios"] .project-card-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+[data-ui="ios"] .project-card-text small { color: var(--ios-sec); font-size: 12px; line-height: 1.5; }
+[data-ui="ios"] .project-card-menu { position: absolute; right: 8px; bottom: 15px; }
+[data-ui="ios"] .project-card-menu > button { width: 32px; height: 32px; padding: 0; background: transparent; color: var(--ios-label); }
+[data-ui="ios"] .project-unreadable { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; }
+[data-ui="ios"] .project-unreadable small { max-width: 100%; overflow-wrap: anywhere; font-size: 11px; }
+[data-ui="ios"] .project-loading { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 24px; color: var(--ios-sec); }
+[data-ui="ios"] .project-loading svg { animation: project-spin 1s linear infinite; }
+[data-ui="ios"] .projects-empty { padding: 40px 20px; text-align: center; color: var(--ios-sec); line-height: 1.5; }
+[data-ui="ios"] .projects-footnote { margin: 0 12px; }
+[data-ui="ios"] .project-rename-field { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+[data-ui="ios"] .project-rename-field input { min-width: 0; padding: 10px; border: 1px solid var(--ios-sep); border-radius: 8px; background: var(--ios-card); color: var(--ios-label); font: inherit; }
+[data-ui="ios"]#project-edit-dialog h2 { min-width: 0; overflow-wrap: anywhere; }
+@keyframes project-spin { to { transform: rotate(360deg); } }
+@media (max-width: 1399px) {
+  [data-ui="ios"] .ios-project-name { max-width: 185px; }
+}
+@media (max-width: 1099px) {
+  [data-ui="ios"] .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-ui="ios"] .ios-project-name { max-width: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="ios"] .project-loading svg { animation: none; }
 }

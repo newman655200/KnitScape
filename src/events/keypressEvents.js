@@ -1,24 +1,20 @@
 import { dispatch } from "../state";
-
-const ctrlShortcuts = {
-  s: () => dispatch({ showDownload: true }),
-};
+import { openSaveProjectDialog } from "../views/saveProjectDialog.js";
 
 const hotkeys = {
   // UI
   Escape: () =>
     dispatch({
       showSettings: false,
-      showDownload: false,
     }),
 };
 
 export function addKeypressListeners() {
   window.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key.toLowerCase() in ctrlShortcuts) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
       e.preventDefault();
-      ctrlShortcuts[e.key.toLowerCase()]();
+      openSaveProjectDialog({ trigger: e.target });
     } else if (e.key in hotkeys) hotkeys[e.key]();
-  });
+  }, { capture: true });
 
 }

@@ -9,6 +9,7 @@ import { YarnAssetRegistry, yarnAssetRegistry, getYarnPbrAssetRefs } from "../ya
 import { assertProjectCompatibility, migrateYarnLibraryAssets, readProjectPackage } from "./projectPackage.js";
 import { cancelYarnPbrImports } from "./yarnLibrary.js";
 import { t } from "../i18n/index.js";
+import { completeProjectSession, resetProjectSession } from "./projectSession.js";
 
 // Runtime-only generation shared by project loads and New; never persisted or undone.
 let projectLoadRequest = 0;
@@ -93,10 +94,11 @@ export function loadJSON(patternJSON, assetRegistry = null, { allowBake = false 
   else yarnAssetRegistry.retain((action.yarnLibrary ?? GLOBAL_STATE.yarnLibrary)
     .flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
   dispatch(action, { replaceFeedYarnStructure: Object.hasOwn(action, "singleJerseyCamProgram"), replaceProject: true });
+  resetProjectSession();
   return true;
 }
 
-export async function loadProjectFile(file) {
+export async function loadProjectFile(file, { session } = {}) {
   const request = ++projectLoadRequest;
   let staged = null;
   let project;
@@ -116,7 +118,11 @@ export async function loadProjectFile(file) {
   }
   if (request !== projectLoadRequest) { staged?.clear(); return false; }
   // loadJSON owns staging and commit errors; its generation increment is not stale source work.
-  return loadJSON(project, staged, { allowBake: isPackage });
+  const loaded = loadJSON(project, staged, { allowBake: isPackage });
+  if (loaded) completeProjectSession(session ?? {
+    name: file.name.replace(/\.(knitscape|json)$/i, ""), location: "external", modifiedAt: null,
+  });
+  return loaded;
 }
 
 export function newPattern() {
@@ -132,25 +138,35 @@ export function newPattern() {
     previewCourseCount: 40,
     fabricTextureBake: null,
     workspaceMode: "machine",
+    projectName: null,
+    projectLocation: null,
+    projectFileModifiedAt: null,
   }, { replaceProject: true });
+  resetProjectSession();
 }
 
-export function uploadFile() {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".knitscape,.json,application/zip,application/json";
-  input.style.display = "none";
-  input.onchange = async event => {
-    const file = event.target.files?.[0];
-    try {
-      if (file) await loadProjectFile(file);
-    } catch (error) {
-      window.alert(error.code === "PROJECT_NEEDS_NEWER_VERSION"
-        ? t("alerts.projectNeedsNewerVersion", GLOBAL_STATE.language)
-        : t("alerts.projectImportFailed", GLOBAL_STATE.language) + "\n" + error.message);
-    } finally { input.remove(); }
-  };
-  input.oncancel = () => input.remove();
-  document.body.appendChild(input);
-  input.click();
+export function uploadFile({ onSuccess } = {}) {
+  return new Promise(resolve => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".knitscape,.json,application/zip,application/json";
+    input.style.display = "none";
+    input.onchange = async event => {
+      const file = event.target.files?.[0];
+      try {
+        if (file && await loadProjectFile(file)) {
+          await onSuccess?.(file);
+          resolve(file);
+        } else resolve(false);
+      } catch (error) {
+        window.alert(error.code === "PROJECT_NEEDS_NEWER_VERSION"
+          ? t("alerts.projectNeedsNewerVersion", GLOBAL_STATE.language)
+          : t("alerts.projectImportFailed", GLOBAL_STATE.language) + "\n" + error.message);
+        resolve(false);
+      } finally { input.remove(); }
+    };
+    input.oncancel = () => { input.remove(); resolve(false); };
+    document.body.appendChild(input);
+    input.click();
+  });
 }

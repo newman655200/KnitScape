@@ -100,7 +100,7 @@ try {
   group("(a) toolbar labels, compact content and selected workbench/subpage radios", () => {
     for (const compact of [false, true]) {
       const bar = rendered(taskbarModule.taskbar({ compact }));
-      const labels = ['new', 'import', 'export', 'settings', 'fullscreen'].map(key => translations.translations['zh-CN'][`taskbar.${key}`]);
+      const labels = ['projects', 'new', 'save', 'settings', 'fullscreen'].map(key => translations.translations['zh-CN'][`taskbar.${key}`]);
       const actions = bar.controls.filter(item => item.tag === 'button' && labels.includes(item.attrs['aria-label']));
       assert.equal(actions.length, 5);
       for (const [index, action] of actions.entries()) {
@@ -110,11 +110,11 @@ try {
       }
     }
     const radios = () => rendered(taskbarModule.taskbar()).controls.filter(item => item.attrs.role === 'radio');
-    assert.deepEqual(radios().filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text), ['Classic 2D', '三角座 / 排针']);
+    assert.deepEqual(radios().filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text), ['三角座 / 排针']);
     const machine = current().singleJerseyCamProgram;
     radios().find(item => item.text === '纱线库').fire('click');
     assert.equal(current().workspaceMode, 'yarns'); assert.equal(current().singleJerseyCamProgram, machine);
-    assert.deepEqual(radios().filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text), ['Classic 2D', '纱线库']);
+    assert.deepEqual(radios().filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text), ['纱线库']);
     radios().find(item => item.text === translations.translations['zh-CN']['workspace.fabricTexture']).fire('click');
     assert.equal(current().workbenchMode, 'fabricTexture'); workbenchRadioCount = radios().length;
     state.dispatch({ workbenchMode: 'classic2d', workspaceMode: 'machine' });
@@ -388,6 +388,6 @@ try {
       "stacked overflow-y:auto has the specified ID-level specificity inside the media query");
   });
   // Check the approved deletion-only count after all retained behavior groups.
-  assert.equal(workbenchRadioCount, 2);
+  assert.equal(workbenchRadioCount, 3);
   console.log(`classic2d-ios-ui: ${groups}/${groups} groups passed; (a)-(j), real SOP, issue positioning and actual UI handlers.`);
 } finally { runtime?.stopSimulation(); registry?.clear(); await server.close(); delete globalThis.window; delete globalThis.document; }

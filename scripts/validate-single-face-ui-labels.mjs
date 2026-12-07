@@ -26,7 +26,7 @@ function expectSourceKey(source, key, description) {
 const sourceFiles = [
   "src/views/taskbar.js", "src/views/settingsModal.js", "src/views/needleArrangementBar.js",
   "src/views/singleJerseyCamProgramEditor.js",
-  "src/views/downloadModal.js", "src/views/view.js",
+  "src/views/saveProjectDialog.js", "src/views/view.js",
   "src/components/runSimulation.js",
 ];
 
@@ -50,8 +50,8 @@ if (/github|源码|branchwelder/i.test(taskbar)) {
 }
 for (const [key, label] of [
   ["taskbar.new", "新建"],
-  ["taskbar.import", "导入"],
-  ["taskbar.export", "导出"],
+  ["taskbar.projects", "项目"],
+  ["taskbar.save", "保存"],
   ["taskbar.settings", "设置"],
   ["taskbar.fullscreen", "全屏"],
 ]) {

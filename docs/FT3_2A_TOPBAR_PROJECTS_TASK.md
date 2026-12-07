@@ -200,7 +200,7 @@
   6. 保存对话框：普通保存截图、同名覆盖截图；
   7. 重命名、复制、删除各一次；
   8. 用 `npm run build` 的产物起一个静态服务（没有本机服务），截图保存对话框与项目管理。
-- **判据**：每步的读数符合 §2～§8；整个过程控制台只允许 `favicon.ico` 404。
+- **判据**：每步的读数符合 §2～§8；控制台允许 `favicon.ico` 404，以及用户 2026-12-07 明确允许的 Vite 连接提示和 `Lit is in dev mode` 开发模式提示，以上均完整记录；应用错误及其他警告仍判失败（答复原文与既有记录复核见 §15.3）。
 - **归档**：截图提交进 `docs/archive/ft3-2a-topbar-projects-2026-12-07/`，最多 10 张、每张 ≤ 1,500,000 字节、目录合计 ≤ 12,000,000 字节，连同 `summary.json`（每步读数与判定）；所有检查在截图都生成后统一做。
 
 ### 11.3 现有检查允许的改动（只限三类，逐处列进 §15，写明文件:行号、改前 / 改后与保留的含义）
@@ -220,6 +220,7 @@
 1. `vite.config.js`：服务模块 `import()` 失败时把缓存清掉，下一次 `/api/` 请求重新加载（FT-3-1c §12.10 第 2 条）；不改其他。
 2. **允许改**：
    - `src/views/taskbar.js`、`src/views/view.js`、`src/state.js`；
+   - `src/events/keypressEvents.js`、`src/events/closeModals.js`（按 §15.2，仅迁移保存快捷键、保留设置关闭并删除旧状态引用；`src/index.js` 不改）；
    - `src/actions/exporters.js`、`src/actions/importers.js`（只为 §3、§6 的打开流程加回调或返回值，现有行为不变）；
    - `src/ui/iosIcons.js`（加图标）、`src/ui/iosControls.js`（只加对话框尺寸等新选项，现有调用的输出不变）、`src/i18n/translations.js`、`styles.css`；
    - `tools/local-service/projects.mjs`（只改为引用 `projectName.js`）；
@@ -328,3 +329,180 @@
 > 5. `Projects` 文件夹在仓库目录下，加进 `.gitignore`，不提交。
 
 （第 1 条“合并由 FT-3-2a 任务书定”：本任务定为**不合并**，见原文 §2 第 2 条；第 4、5 条已在 FT-3-1b、FT-3-1c 完成。）
+
+### 15.2 架构师裁定（2026-12-07）：补充改动范围，继续执行
+
+- 依据 `main @ 3769f23`（停止回报）。**架构师自己核对的**：
+  - `src/events/keypressEvents.js:4` 的 `Ctrl+S` 与 `:12` 的 Esc、`src/events/closeModals.js:8` 的点击工作区，都写 `showDownload`；两者经 `src/index.js` 注册。`src/`、`styles.css`、`index.html` 中，除这两个文件和 §12 已允许的文件外，没有其他地方引用 `showDownload`、`downloadModal`、两个旧切换控件的 ID 或 §10 要删的文字键（检查脚本里的引用按 §11.3 处理）。
+  - `scripts/validate-central-stitch-toolbar.mjs:37、72` 只断言已删除的快捷键不再出现在 `keypressEvents.js` 里。
+  - `scripts/validate-yarn-library.mjs:304–306` 无参数调用 `downloadProject()`，断言返回 `true`、`projectExporting` 回到 `false`、下载文件名为 `pattern.knitscape`。
+  - 本文件 §5.5 与 §11.1 第 4 条已按用户转达的答复改写，与答复原文一致。
+- 停止正确：任务书 §12 漏列了这两个事件文件，执行方没有用额外监听或状态过滤绕开，符合要求。
+
+**1. 补充允许改动的文件**（加进 §12 第 2 条）：
+- `src/events/keypressEvents.js`：
+  - `Ctrl+S` 与 `⌘S`（`metaKey`）改为打开保存对话框，按 §2 第 4 条在输入框里也生效、阻止浏览器默认动作；
+  - Esc 去掉 `showDownload`，保留关闭设置面板，另外关闭当前打开的 §5～§7 对话框（`iosDialog` 已自带 Esc 关闭的，不重复处理）；
+  - 不加其他快捷键。
+- `src/events/closeModals.js`：只去掉 `showDownload`，其余行为不变。
+- `src/index.js` 不改。
+
+**2. 预先说明，避免再次停止**：
+- **`downloadProject()` 保持兼容**：无参数调用时，行为与现在相同——下载文件名 `pattern.knitscape`，用 `projectExporting` 防重入并在结束后复位。“其他位置…”在没有 `showSaveFilePicker` 时可以给它传名称参数，或另写函数共用打包代码。`validate-yarn-library.mjs:304–306` 不改即应通过；`projectExporting` 不改名，可以兼作保存中的标志（§10 第 2 项按此执行）。
+- **图标**：`src/ui/iosIcons.js` 里的 `import`、`export` 图标可以保留不删。
+- **再发现漏列的文件**时，判断标准如下：
+  - 只因删除 §10 所列状态、文件或文字键而必须同步去掉的引用（除去引用之外不改行为），按本裁定同样处理：在 §15 逐个列出文件:行号与改动，不停下。
+  - 其他需要改 §12 以外文件的情况，仍按 §13 第 4 条停下。
+
+**3. 结论**：按补充后的范围继续执行 FT-3-2a。提交信息“偏离之处”里写明按 §15.2 补充了两个事件文件。
+
+### 15.3 继续执行记录（2026-12-07）
+
+#### 新增 i18n 键与四种语言文字（55 个）
+
+| 新增键 | zh-CN | zh-TW | en | vi |
+|---|---|---|---|---|
+| taskbar.projects | 项目 | 專案 | Projects | Dự án |
+| taskbar.save | 保存 | 儲存 | Save | Lưu |
+| project.untitled | 未命名项目 | 未命名專案 | Untitled project | Dự án chưa đặt tên |
+| project.unsaved | 未保存 | 未儲存 | Unsaved | Chưa lưu |
+| project.workspace | 工作区 | 工作區 | Workspace | Vùng làm việc |
+| project.name | 名称 | 名稱 | Name | Tên |
+| project.unknownTime | 时间未知 | 時間未知 | Unknown time | Không rõ thời gian |
+| projectName.required | 请输入项目名称。 | 請輸入專案名稱。 | Enter a project name. | Nhập tên dự án. |
+| projectName.tooLong | 项目名称不能超过 120 个字符。 | 專案名稱不能超過 120 個字元。 | Project names must be 120 characters or fewer. | Tên dự án không được dài quá 120 ký tự. |
+| projectName.invalid | 名称不能包含文件路径或非法字符，不能以点开头，或以点、空格结尾。 | 名稱不能包含檔案路徑或無效字元，不能以點開頭，或以點、空格結尾。 | Names cannot contain paths or invalid characters, start with a dot, or end with a dot or space. | Tên không được chứa đường dẫn hoặc ký tự không hợp lệ, bắt đầu bằng dấu chấm, hoặc kết thúc bằng dấu chấm hay khoảng trắng. |
+| projectName.reserved | 此名称为系统保留名称，请换一个名称。 | 此名稱為系統保留名稱，請換一個名稱。 | This name is reserved. Choose another name. | Tên này được hệ thống dành riêng. Hãy chọn tên khác. |
+| projectService.invalidName | 项目名称不合法。 | 專案名稱無效。 | Invalid project name. | Tên dự án không hợp lệ. |
+| projectService.exists | Projects 里已有同名项目。 | Projects 裡已有同名專案。 | A project with this name already exists in Projects. | Đã có dự án cùng tên trong Projects. |
+| projectService.notFound | 找不到这个项目。 | 找不到這個專案。 | Project not found. | Không tìm thấy dự án. |
+| projectService.tooLarge | 项目文件太大，无法保存。 | 專案檔案太大，無法儲存。 | The project file is too large to save. | Tệp dự án quá lớn để lưu. |
+| projectService.invalidProject | 项目文件无效或已损坏。 | 專案檔案無效或已損壞。 | The project file is invalid or damaged. | Tệp dự án không hợp lệ hoặc bị hỏng. |
+| projectService.error | 本机服务出错 | 本機服務出錯 | Local service error | Lỗi dịch vụ cục bộ |
+| saveProject.title | 保存项目 | 儲存專案 | Save project | Lưu dự án |
+| saveProject.generatesFile | 生成文件 | 產生檔案 | Create file | Tạo tệp |
+| saveProject.fileType | KnitScape 项目 | KnitScape 專案 | KnitScape project | Dự án KnitScape |
+| saveProject.namePlaceholder | 项目名称 | 專案名稱 | Project name | Tên dự án |
+| saveProject.location | 位置 | 位置 | Location | Vị trí |
+| saveProject.otherLocation | 其他位置… | 其他位置… | Other location… | Vị trí khác… |
+| saveProject.locationHelp | 默认存到 KnitScape 文件夹下的 Projects，会出现在“项目”列表里。“其他位置…”打开系统的另存为窗口，存到那里的文件不进列表，可在“项目 › 打开其他文件…”里打开。 | 預設儲存到 KnitScape 資料夾下的 Projects，會出現在「專案」清單裡。「其他位置…」開啟系統的另存新檔視窗，存到那裡的檔案不進清單，可在「專案 › 開啟其他檔案…」裡開啟。 | Saves to Projects in the KnitScape folder and appears in the project list. “Other location…” opens the system Save As window. Files saved elsewhere are not listed; open them through “Projects › Open other file…”. | Mặc định lưu vào Projects trong thư mục KnitScape và hiển thị trong danh sách dự án. “Vị trí khác…” mở cửa sổ Lưu thành của hệ thống. Tệp lưu ở nơi khác không nằm trong danh sách; mở qua “Dự án › Mở tệp khác…”. |
+| saveProject.noService | 没有用一键启动打开时（例如网页预览版），只能用“其他位置…”。 | 沒有用一鍵啟動開啟時（例如網頁預覽版），只能用「其他位置…」。 | When opened without the one-click launcher (for example, a web preview), use “Other location…”. | Khi mở mà không dùng trình khởi chạy một lần nhấp (ví dụ bản xem trước trên web), chỉ có thể dùng “Vị trí khác…”. |
+| saveProject.overwriteWarning | Projects 里已有同名项目，保存会覆盖它（修改于 {time}）。 | Projects 裡已有同名專案，儲存會覆寫它（修改於 {time}）。 | Projects already contains this name. Saving will overwrite it (modified {time}). | Projects đã có dự án cùng tên. Lưu sẽ ghi đè dự án đó (sửa đổi lúc {time}). |
+| saveProject.overwrite | 覆盖保存 | 覆寫儲存 | Overwrite and save | Ghi đè và lưu |
+| saveProject.saving | 正在保存… | 正在儲存… | Saving… | Đang lưu… |
+| projects.done | 完成 | 完成 | Done | Xong |
+| projects.new | 新建项目 | 新增專案 | New project | Dự án mới |
+| projects.openFile | 打开其他文件… | 開啟其他檔案… | Open other file… | Mở tệp khác… |
+| projects.summary | 共 {count} 个项目 · KnitScape › Projects · 按修改时间排序 | 共 {count} 個專案 · KnitScape › Projects · 按修改時間排序 | {count} projects · KnitScape › Projects · Sorted by modification time | {count} dự án · KnitScape › Projects · Sắp theo thời gian sửa đổi |
+| projects.loading | 正在加载… | 正在載入… | Loading… | Đang tải… |
+| projects.empty | 还没有保存过项目。点“保存”把当前项目存到这里。 | 還沒有儲存過專案。點「儲存」把目前專案存到這裡。 | No saved projects yet. Click “Save” to save the current project here. | Chưa có dự án đã lưu. Nhấn “Lưu” để lưu dự án hiện tại vào đây. |
+| projects.noService | 项目管理需要用一键启动打开。 | 專案管理需要用一鍵啟動開啟。 | Project management requires the one-click launcher. | Quản lý dự án cần được mở bằng trình khởi chạy một lần nhấp. |
+| projects.today | 今天 | 今天 | Today | Hôm nay |
+| projects.yesterday | 昨天 | 昨天 | Yesterday | Hôm qua |
+| projects.open | 打开 {name} | 開啟 {name} | Open {name} | Mở {name} |
+| projects.more | {name} 的更多操作 | {name} 的更多操作 | More actions for {name} | Thao tác khác cho {name} |
+| projects.unreadable | 无法读取 | 無法讀取 | Cannot read | Không thể đọc |
+| projects.preview | 面料预览 | 布料預覽 | Fabric preview | Xem trước vải |
+| projects.current | 当前 | 目前 | Current | Hiện tại |
+| projects.stale | 已过期 | 已過期 | Out of date | Đã lỗi thời |
+| projects.noBake | 未出图 | 未出圖 | No rendered image | Chưa kết xuất |
+| projects.rename | 重命名 | 重新命名 | Rename | Đổi tên |
+| projects.copy | 复制 | 複製 | Copy | Sao chép |
+| projects.copySuffix | 副本 | 副本 | copy | bản sao |
+| projects.deleteMenu | 删除… | 刪除… | Delete… | Xóa… |
+| projects.delete | 删除 | 刪除 | Delete | Xóa |
+| projects.deleteTitle | 删除“{name}”？ | 刪除「{name}」？ | Delete “{name}”? | Xóa “{name}”? |
+| projects.deleteBody | 它会移到 Projects 里的“已删除”文件夹，不再出现在列表里。 | 它會移到 Projects 裡的「已删除」資料夾，不再出現在清單裡。 | It will move to the “已删除” folder in Projects and disappear from the list. | Dự án sẽ được chuyển vào thư mục “已删除” trong Projects và không còn trong danh sách. |
+| projects.help | 点卡片直接打开项目并回到三角座 / 排针页。当前项目有未保存的改动时，先问“保存 / 不保存 / 取消”。缩略图：出过图的用正面面料预览，没出过的显示三角格子（白 = 成圈，橙 = 集圈，灰 = 不织）；出图结果过期时标“已过期”。删除前再确认一次；删除的项目移到 Projects 里的“已删除”文件夹，不再出现在列表里，需要时可以手动找回。 | 點卡片直接開啟專案並回到三角座 / 排針頁。目前專案有未儲存的改動時，先問「儲存 / 不儲存 / 取消」。縮圖：出過圖的用正面布料預覽，沒出過的顯示三角格子（白 = 成圈，橙 = 集圈，灰 = 不織）；出圖結果過期時標「已過期」。刪除前再確認一次；刪除的專案移到 Projects 裡的「已删除」資料夾，不再出現在清單裡，需要時可以手動找回。 | Click a card to open it and return to Cams / Needles. Unsaved changes prompt “Save / Don’t save / Cancel”. Thumbnails show the front fabric preview after rendering, otherwise the cam grid (white = knit, orange = tuck, gray = miss); outdated results are marked “Out of date”. Deletion requires confirmation and moves projects to the “已删除” folder in Projects, where they can be recovered manually. | Nhấn thẻ để mở dự án và trở về trang Cam / Bố trí kim. Nếu có thay đổi chưa lưu, sẽ hỏi “Lưu / Không lưu / Hủy”. Hình thu nhỏ hiển thị mặt trước vải đã kết xuất, nếu chưa có thì hiển thị ô cam (trắng = dệt, cam = chập, xám = bỏ); kết quả cũ được đánh dấu “Đã lỗi thời”. Xóa cần xác nhận; dự án được chuyển vào thư mục “已删除” trong Projects, có thể khôi phục thủ công khi cần. |
+| unsavedChanges.title | 当前项目有未保存的改动 | 目前專案有未儲存的改動 | The current project has unsaved changes | Dự án hiện tại có thay đổi chưa lưu |
+| unsavedChanges.body | 要先保存吗？不保存的话，这些改动会丢失。 | 要先儲存嗎？不儲存的話，這些改動會遺失。 | Save first? If you don’t save, these changes will be lost. | Bạn muốn lưu trước không? Nếu không lưu, các thay đổi này sẽ bị mất. |
+| unsavedChanges.discard | 不保存 | 不儲存 | Don’t save | Không lưu |
+
+#### 接手与范围
+
+- 继续执行前核对 `main @ 3769f2312328fe99a8d6d33a4359e831c140f161`，已跟踪文件无改动，原有 `PBR/` 未触碰。
+- 范围裁定附件 35 行，SHA-256 `5e3a225f8278aaf27e5db6ea0f8b6495fba1ad75dff04d1e1a319a624fad3e40` 与用户值一致；原件存入外部 FT-3-2a 归档。§15.2 原文逐字追加，§12 同步列入两个事件文件。
+- 顶栏、会话、保存、项目管理、未保存确认与服务客户端已实现；名称校验共享到纯函数。机器执行、求解器、项目包保存白名单、纱线库页、面料纹理页与 `src/index.js` 均未改。
+- `projectExporting` 保留并复用于保存中防重入；无参数 `downloadProject()`、文件名 `pattern.knitscape` 及旧检查 304–306 保持不变。“其他位置…”使用已有 `createProjectPackage()` 与 `download()`，保存快照取自打包开始前。
+- 初始加载、导入、新建、保存基准及引用缓存有行为验证。真实 SOP 经 `loadProjectFile()` 导入，真实模拟计时器执行完成后仍 clean；仅计算结果字段更新不触发未保存。
+
+#### 删除前检索与实际删除
+
+删除前引用清单保留于外部归档 `deletion-reference-inventory.txt`。运行时代码原引用点为 `taskbar.js`、`view.js`、`downloadModal.js`、`state.js`、`keypressEvents.js`、`closeModals.js`、`translations.js` 及旧导出按钮样式；`exporters.js` 的 `downloadProject/projectExporting` 按 §15.2 保留。检查中的相关引用按下表迁移；历史证据 fixture 中的路径说明保留。
+
+实际删除：`src/views/downloadModal.js`、状态 `showDownload`、旧两个分段控件、`.ios-taskbar-export` 样式，四语均删除以下 8 键：`taskbar.import`、`taskbar.export`、`download.title`、`download.projectPackage`、`download.saving`、`workspace.workbench`、`workspace.classic2d`、`workspace.navigation`。四语 `newProject.confirmation` 改为未保存改动将丢失。`import/export` 图标按裁定保留。
+
+#### §11.3 既有检查迁移：5 个文件、16 处
+
+下列旧行号以 `3769f23` 为准；未删除行同时给出修改位置。除这些结构/删除迁移外，既有检查期望值未改。
+
+| 文件与位置 | 改前 → 改后 | 保留的含义 |
+|---|---|---|
+| `scripts/validate-workspace-mode.mjs:54` | `fabric-mode-controls`、直接 workspaceMode → `workspace-navigation`、两字段推导选项 | 实际导航反映工作区状态 |
+| 同文件 `:56` | 仅派发 workspaceMode → 三个选项仅派发相应模式字段 | 切换不触发额外业务动作 |
+| 同文件 `:72` | 删除的 workspace.navigation → project.workspace | 导航标签四语齐全 |
+| `scripts/validate-yarn-library.mjs:281` | 旧顶栏 onChange 正则 → 新三项 onChange 正则 | 纱线库由顶栏进入 |
+| 同文件旧 `:366` | 删除 downloadModal 文件存在及其调用 downloadProject 的断言 | 被检查文件已按任务书删除；下载行为仍由 304–306 检查 |
+| 同文件旧 `:368` / 新 `:367` | 去掉 download.projectPackage，仅保留两项 alerts | 删除旧键，保留导入导出错误提示检查 |
+| `scripts/validate-classic2d-ios-ui.mjs:103` | new/import/export/settings/fullscreen → projects/new/save/settings/fullscreen | 五按钮标签与窄屏图标 |
+| 同文件 `:113` | Classic 2D + machine 双层选中 → machine 单选中 | 机器页选中态 |
+| 同文件 `:117` | Classic 2D + yarns 双层选中 → yarns 单选中 | 纱线库选中态 |
+| 同文件 `:391` | 面料纹理页 2 个 radio → 3 个 | 纹理页可返回其他页面 |
+| `scripts/validate-language-switching.mjs:53` | taskbar.import → taskbar.projects/taskbar.save | 当前顶栏文字可翻译 |
+| 同文件旧 `:61` | 删除 download.title 存在断言 | 对应旧键已删除 |
+| 同文件 `:93` | downloadModal 的三旧键 → saveProjectDialog 的 title/saving | 当前保存界面使用 i18n |
+| `scripts/validate-single-face-ui-labels.mjs:29` | 扫描 downloadModal → saveProjectDialog | 单面页面图标约束仍扫描当前对话框 |
+| 同文件 `:53` | taskbar.import/导入 → taskbar.projects/项目 | 当前按钮中文标签 |
+| 同文件 `:54` | taskbar.export/导出 → taskbar.save/保存 | 当前按钮中文标签 |
+
+补充范围实际改动：`src/events/keypressEvents.js` 移除原第 4、12 行的旧状态写入，捕获 Ctrl/Meta+S，保留 Esc 关闭设置，原生 dialog 继续负责 Esc 关闭；`src/events/closeModals.js` 仅移除原第 8 行 `showDownload` 写入。没有使用额外旧路径或状态过滤来绕过删除。
+
+#### 正式浏览器验收与用户补充口径
+
+用户在本轮答复：
+
+> 允许这两类开发提示，完整记录
+
+该答复针对 Vite 连接提示与 `Lit is in dev mode` 开发提示。应用错误及其他警告仍判失败，§11.2 和脚本已据此同步。
+
+正式浏览器 **只运行 1 次**，目录 `browser-01/`，无中断或重跑。1600×1000 和 1280×800 各使用全新 zh-CN 上下文；开发服务器与一键启动同一 Vite 命令，仅端口改 5180，Projects 指向本次外部目录；静态页面使用 `build-02/site`，没有本机服务。等待覆盖已挂载的 pending 节点、计算结束、对话框列表加载结束、DOM 静止、图片解码及渲染帧。
+
+| §11.2 步骤 | 实际读数 / 判定 |
+|---|---|
+| 1，两种宽度 | 3 个一级选项，启动项目未保存标记 false；宽屏文字、窄屏图标，截图通过 |
+| 2，两种宽度 | 从面料纹理切回三角座 / 排针，选中态正确 |
+| 3，两种宽度 | 四项目卡片及管理工具行可见；预览、过期、Cam、坏文件种类正确 |
+| 4，两种宽度 | 打开 SOP 后管理框关闭、回机器页、计算与 DOM 静止后 dirty=false |
+| 5，两种宽度 | 改三角格后 dirty=true；打开另一项目出现未保存框，取消保留当前 SOP |
+| 6，两种宽度 | 当前文件普通保存无覆盖提示；输入另一文件名出现修改时间提示与“覆盖保存”按钮，截图通过 |
+| 7，两种宽度 | 重命名、复制、删除成功；另外恢复测试原名，供独立上下文使用原四文件 |
+| 8，静态构建 | 保存仅“其他位置…”；管理提示一键启动，两个工具按钮可用 |
+
+15 项步骤读数全部通过。原脚本在末尾因 **2 条 Lit 警告**判失败、退出 `1`；原始 `summary.json`、退出码及 `failure.png` 全部保留，未改写为一次成功运行。收到上述答复后，只复核这份既有记录：4 条 Vite 连接 debug + 2 条 Lit warning 均获明确允许，其他应用错误/警告 **0**，得到新的通过判定；详见 `reevaluation.json`，其中包含原始 summary 的 SHA-256。这是基于明确变更的验收口径复核，不是浏览器重跑。
+
+10 张计划截图由实现者逐张查看，总大小 **1,903,177 bytes**，每张不超过 1,500,000 bytes，满足数量及 12,000,000 bytes 总量限制。提交位置为 `docs/archive/ft3-2a-topbar-projects-2026-12-07/`，同时提交原始 summary、口径复核与图片审计。额外诊断 `failure.png` 保留外部归档，不计入提交的 10 张。
+
+卡片中的 preview 是 8×8 合成测试图片，经服务按原缩略图规则居中，截图呈小灰点；用于检查资源读取、签名一致/过期和 UI 显示路径，**不是实际面料渲染结果或物性测量**。测试签名的 wpc=22.6、cpc=44.5（均为每 cm）、pxPerMm=200 是显式测试输入，来源为既有参考 fixture，推导为签名对照，置信度仅限软件测试、适用状态仅此 fixture；没有引入新的生产默认或实测声明。
+
+#### 运行记录与偏离说明
+
+本任务日志、启动器、项目样本、构建及新增验证器的 `vite-cache` 均在 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2a/`，测试源码和允许的截图归档除外。正式浏览器按一键启动命令使用安装目录的 Vite 依赖缓存（`node_modules/.vite`）；该依赖缓存不进入提交。
+
+- `session-core-tdd/red-01` 预期失败 exit 1；`green-01`、`upload-01` exit 0；既有 `lifecycle-01` 54/54，exit 0。
+- `service-contract-01` 原服务检查 19/19，exit 0，旧名称与服务期望值未改。
+- `fixture-check-01` 仅验证四文件生成；随后 `validator-command-01` 8/12，发现合成 PNG 漏 await、AbortError 断言误匹配事件名、所谓修改恰与原值相同及其级联；全部保留后修正测试装置。
+- `validator-command-02` 12/12，exit 0；`adapted-checks-01` 五项原检查全部 exit 0。
+- `full-validate-01` 完整运行结果为 **55/56，exit 1**；唯一失败为新检查子项 12/13：新加 Esc 断言错误地要求设置保持打开。对照 §15.2 修正为设置关闭、无重复 dialog.close、无 preventDefault；另按独立审查补卡片真实渲染、离线工具实际动作和双击门闩释放。其余 55 项全部通过；原日志与退出码保留，先在该目录 `assessment.json` 写下完整比较与判定，再单独启动 `full-validate-02`。
+- `validator-command-03` 最终 13/13，exit 0，含上述补强与真实保存覆盖参数/磁盘内容断言。
+- `full-validate-02` 从头完整运行 **56/56，通过，exit 0**；其中新增检查 **13/13**，无失败列表。开始于 `2026-12-07T12:19:42.341Z`，结束于 `2026-12-07T13:21:37.671Z`。结束后独立读取退出码、完整汇总并核对 28 个非文档文件的冻结 SHA-256 均未改变；记录在该目录 `assessment.json`。本轮全量日志 SHA-256 为 `7468edc0ea8952fd74278a11fdbf0bb4d0eb12a74cfa2a2d9d4998ec3fcf6336`。
+- `build-01`、`build-02` 均 exit 0；第二次构建包含之后修正的另存取消续操作、409 修改时间保留及列表失败提示。正式浏览器使用第二次产物。
+- `browser-01` 原 exit 1 与用户新口径后的复核通过同时保留，如上；没有把原失败隐藏或伪称为新的成功运行。
+- 按 §15.2 补充两个事件文件；按用户答复修正当前文件 overwrite 规则及开发控制台提示判据。
+- 按 §13.6 处理名称边界：复制时若原名加“副本”后缀超过共用 120 字符限制，截短原名以保留后缀和有效名称。其余业务规则未扩展。
+
+#### 提交与发布交接
+
+- 独立复核覆盖会话生命周期、共享名称规则、客户端与事件范围，以及本节与原始浏览器记录的一致性，未发现剩余实质问题。暂存后首次 `git diff --cached --check` 发现新增 fixture `render.mjs` 末尾多一空行；仅删除该空行后检查通过，没有改执行代码，也没有重复全量运行，前后哈希记录在外部 `precommit-format-assessment.json`。
+- 按 §14 逐个显式暂存 44 个文件（含删除旧弹窗及 10 张截图）；接手时已有 `PBR/`、原始附件和外部运行材料均不纳入提交。一个 `feat` 提交推送 `main` 后，以该提交构建，构建记录写入外部 `postcommit-build/`；构建通过后更新现有 `ui-preview` 构建分支，逐文件暂存发布产物，远端 SHA 和文件清单写入 `publish-01/publication.json` 并在最终回报给出。
+- 远端连接预检经 Windows 已启用的本机代理完成，仅使用命令级 Git 参数，没有改变全局或系统配置。仓库未启用 GitHub Pages，交付为任务书指定的 `ui-preview` 构建分支，不改变托管设置。
+- 发布完成后按 §14 停下等待架构师审查，不开始 Y2-2。

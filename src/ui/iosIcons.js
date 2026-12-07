@@ -58,6 +58,9 @@ export function iconTile(name) {
 }
 
 const glyphPaths = {
+  folder: svg`<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,
+  save: svg`<path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>`,
+  file: svg`<path d="M6 3h8l5 5v13H6zM14 3v6h5"/>`,
   new: svg`<path d="M6 3h8l4 4v14H6z"/><path d="M12 10.5v7M8.5 14h7"/>`,
   import: svg`<path d="M4 15v5h16v-5"/><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/>`,
   export: svg`<path d="M4 15v5h16v-5"/><path d="M12 4v12M7.5 11.5L12 16l4.5-4.5"/>`,

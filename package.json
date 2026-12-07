@@ -7,6 +7,8 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "validate:project-session-ui": "node scripts/validate-project-session-ui.mjs",
+    "verify:project-management": "node scripts/verify-project-management.mjs",
     "validate:yarn-library-service": "node scripts/validate-yarn-library-service.mjs",
     "validate:fabric-bake-service": "node scripts/validate-fabric-bake-service.mjs",
     "verify:fabric-bake-service": "node scripts/verify-fabric-bake-service.mjs",

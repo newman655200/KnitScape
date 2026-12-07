@@ -5,7 +5,6 @@ export function closeModals() {
     // close modals if click/touch outside taskbar
     dispatch({
       showSettings: false,
-      showDownload: false,
     });
   });
 }

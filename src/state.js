@@ -15,6 +15,10 @@ let GLOBAL_STATE = {
   previewCourseCount: 40,
   workbenchMode: "classic2d",
   projectGeneration: 0,
+  projectName: null,
+  projectLocation: null,
+  projectFileModifiedAt: null,
+  localService: { available: false, projectsDirectory: null },
   fabricTextureView: { face: "technicalFace", tileCount: 8, exportRepeat: [1, 1] },
 
   simScale: 1,
@@ -41,7 +45,6 @@ let GLOBAL_STATE = {
 
   // Various UI pane states
   showSettings: false,
-  showDownload: false,
   projectExporting: false,
 
 };

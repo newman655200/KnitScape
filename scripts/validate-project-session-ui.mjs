@@ -1,0 +1,459 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { mkdir, writeFile, readFile, utimes } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+import { rendered } from './fixtures/project-session-ui/render.mjs';
+import { prepareProjects } from './fixtures/project-session-ui/projects.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const archive = process.env.KNITSCAPE_TEST_CACHE_DIR ?? (process.platform === 'win32'
+  ? join(homedir(), 'Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2a') : join(tmpdir(), 'knitscape-ft3-2a'));
+const out = join(archive, `validator-${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}`);
+await mkdir(out, { recursive: true });
+const results = [], timers = new Map(), listeners = new Map(), downloads = [], alerts = [], requests = [], fileInputs = [];
+const listenerOptions = new Map();
+let timerId = 0, unavailable = false, holdPut = null;
+const realFetch = globalThis.fetch;
+globalThis.Path2D = class {};
+globalThis.devicePixelRatio = 1;
+const node = () => ({ style: {}, getBoundingClientRect: () => ({ width: 640, height: 480 }),
+  getContext: () => ({ clearRect() {}, save() {}, restore() {}, stroke() {} }),
+  focus() {}, select() {}, scrollIntoView() {}, querySelector: () => null, close() {}, hidePopover() {}, matches: () => false });
+const nodes = new Map();
+globalThis.window = { innerWidth: 1600, location: { search: '' }, alert: text => alerts.push(text),
+  btoa: value => Buffer.from(value, 'binary').toString('base64'),
+  setTimeout(fn) { timers.set(++timerId, fn); return timerId; }, clearTimeout(id) { timers.delete(id); },
+  addEventListener(type, fn, options) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(fn); listenerOptions.set(fn, options); },
+  removeEventListener(type, fn) { listeners.get(type)?.delete(fn); } };
+globalThis.document = { createTreeWalker: () => ({}), documentElement: { lang: '', style: { setProperty() {} } },
+  addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
+  getElementById(id) { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); },
+  body: { appendChild() {} }, createElement(tag) { const attrs = {}; const element = { style: {}, setAttribute(k,v) { attrs[k] = v; },
+    click() { if (tag === 'a') downloads.push(attrs); }, remove() {} };
+    if (tag === 'input') fileInputs.push(element); return element; } };
+const read = file => readFileSync(join(root, file), 'utf8');
+const sleep = ms => new Promise(done => setTimeout(done, ms));
+async function waitFor(predicate, label) {
+  const started = Date.now();
+  while (!await predicate()) { assert.ok(Date.now() - started < 15000, `Timed out: ${label}`); await sleep(10); }
+}
+async function flush() {
+  for (let round = 0; round < 30; round++) {
+    const jobs = [...timers.values()]; timers.clear(); jobs.forEach(fn => fn());
+    await Promise.resolve(); await sleep(0);
+    if (!timers.size) return;
+  }
+  assert.fail('Application timers did not settle');
+}
+async function check(name, run) {
+  const item = { name, startedAt: new Date().toISOString() }; results.push(item);
+  try { await run(); item.pass = true; console.log('PASS: ' + name); }
+  catch (error) { item.pass = false; item.error = error.stack; console.error('FAIL: ' + name + '\n' + error.stack); }
+  await writeFile(join(out, 'results.json'), JSON.stringify(results, null, 2));
+}
+const projectsDirectory = join(out, 'Projects');
+const previousDirectory = process.env.KNITSCAPE_PROJECTS_DIR;
+process.env.KNITSCAPE_PROJECTS_DIR = projectsDirectory;
+let server, runtime;
+try {
+  await prepareProjects(projectsDirectory, root);
+  server = await createServer({ root, cacheDir: join(out, 'vite-cache'), logLevel: 'silent',
+    server: { host: '127.0.0.1', port: 0, strictPort: true } });
+  await server.listen();
+  const base = `http://127.0.0.1:${server.httpServer.address().port}`;
+  globalThis.fetch = async (url, options = {}) => {
+    if (unavailable && String(url).startsWith('/api/')) throw new TypeError('Injected offline service');
+    if (String(url).startsWith('/api/')) {
+      assert.equal(new Headers(options.headers).get('X-KnitScape-Api'), '1');
+      requests.push({ url: String(url), method: options.method ?? 'GET' });
+      if (options.method === 'PUT' && holdPut) await holdPut;
+    }
+    return realFetch(new URL(url, base), options);
+  };
+  const [state, session, importers, exporters, codec, taskbar, save, projects, unsaved, client, names, translations] = await Promise.all([
+    '/src/state.js', '/src/actions/projectSession.js', '/src/actions/importers.js', '/src/actions/exporters.js',
+    '/src/actions/projectPackage.js', '/src/views/taskbar.js', '/src/views/saveProjectDialog.js',
+    '/src/views/projectsDialog.js', '/src/views/unsavedChangesDialog.js', '/src/actions/localServiceClient.js',
+    '/src/domain/projectName.js', '/src/i18n/translations.js',
+  ].map(file => server.ssrLoadModule(file)));
+  const current = () => state.GLOBAL_STATE;
+  let serializations = 0;
+  session.initializeProjectSession({ getProjectData: () => { serializations++; return exporters.getProjectData(); }, getState: current, dispatch: state.dispatch,
+    subscribe: syncState => state.StateMonitor.register([() => ({ syncState })]) });
+  const bar = () => rendered(taskbar.taskbar());
+  const saving = () => rendered(save.saveProjectDialog());
+  const listing = () => rendered(projects.projectsDialog());
+  const unsavedView = () => rendered(unsaved.unsavedChangesDialog());
+  const inputName = value => saving().find('save-project-name').fire('input', { value });
+  const saveNow = () => saving().find('save-project-submit').fire('click');
+  const saveReady = () => waitFor(() => saving().controls.some(item => item.attrs.id === 'save-project-submit' &&
+    !Object.hasOwn(item.attrs, 'disabled')), 'save listing and validation completed');
+  const putCount = () => requests.filter(row => row.method === 'PUT').length;
+  const openSave = async () => { await save.openSaveProjectDialog(); };
+  const closeSave = () => saving().find('save-project-dialog').fire('close');
+  const closeProjects = () => listing().find('projects-dialog').fire('close');
+  const menu = (name, action) => {
+    const cards = [...listing().markup.matchAll(/data-project-name="([^"]+)"/g)].map(match => match[1]);
+    const index = cards.indexOf(name); assert.ok(index >= 0, `card ${name}`);
+    return listing().find(`projects-${action}-${index}`).fire('click');
+  };
+  const openCard = name => {
+    const control = listing().controls.find(item => item.attrs['data-project-open'] === name);
+    assert.ok(control, `open card ${name}`); return control.fire('click');
+  };
+
+  await check('topbar: one three-option navigation, five labeled actions, compact labels, project capsule', () => {
+    const source = read('src/views/taskbar.js');
+    assert.match(source, /id:\s*"workspace-navigation"/);
+    assert.doesNotMatch(source, /(?:workbench-mode-controls|fabric-mode-controls)/);
+    assert.match(bar().markup, /未命名项目/);
+    for (const compact of [false, true]) {
+      const view = rendered(taskbar.taskbar({ compact }));
+      const labels = ['projects','new','save','settings','fullscreen'].map(key => translations.translations['zh-CN'][`taskbar.${key}`]);
+      const actions = view.controls.filter(item => item.tag === 'button' && labels.includes(item.attrs['aria-label']));
+      assert.equal(actions.length, 5);
+      for (const [index, action] of actions.entries()) {
+        assert.equal(action.attrs['aria-label'], labels[index]); assert.equal(action.attrs.title, labels[index]);
+        assert.equal(action.text, compact ? '' : labels[index]);
+      }
+    }
+    let writes = [];
+    state.StateMonitor.register([() => ({ syncState: (_, keys) => writes.push(keys) })]);
+    for (const workbenchMode of ['classic2d','fabricTexture']) for (const workspaceMode of ['machine','yarns']) {
+      state.dispatch({ workbenchMode, workspaceMode });
+      const radios = bar().controls.filter(item => item.attrs.role === 'radio');
+      assert.equal(radios.length, 3);
+      assert.deepEqual(radios.filter(item => item.attrs['aria-checked'] === 'true').map(item => item.text),
+        [translations.translations['zh-CN'][`workspace.${workbenchMode === 'fabricTexture' ? 'fabricTexture' : workspaceMode}`]]);
+      for (const [index, target] of ['machine','yarns','fabricTexture'].entries()) {
+        const before = current(); writes = []; const calls = requests.length;
+        radios[index].fire('click');
+        assert.equal(requests.length, calls, 'switching performs no service action');
+        assert.equal(writes.length, 1, 'switching dispatches exactly once');
+        assert.deepEqual(writes[0].sort(), target === 'fabricTexture' ? ['workbenchMode'] : ['workbenchMode','workspaceMode']);
+        assert.equal(current().workbenchMode, target === 'fabricTexture' ? target : 'classic2d');
+        assert.equal(current().workspaceMode, target === 'fabricTexture' ? before.workspaceMode : target);
+        for (const key of Object.keys(before).filter(key => !['workbenchMode','workspaceMode'].includes(key)))
+          assert.equal(current()[key], before[key], `navigation preserves ${key}`);
+      }
+    }
+    state.dispatch({ workbenchMode: 'classic2d', workspaceMode: 'machine' });
+    session.completeProjectSession({ name: 'Named project', location: 'external' });
+    assert.match(bar().markup, /Named project/);
+    state.dispatch({ previewNeedleCount: 41 });
+    assert.match(bar().markup, /未保存/); assert.match(bar().markup, /class="ios-project-dirty-dot"/);
+    assert.match(read('styles.css'), /#FF9500/i);
+    importers.newPattern();
+  });
+
+  await check('session: startup/new/value equality, snapshot during save, null baseline and beforeunload', () => {
+    session.resetProjectSession(); assert.equal(session.isProjectDirty(), false);
+    const count = serializations;
+    session.isProjectDirty(); session.captureProjectSnapshot(); state.dispatch({ simScale: 2 }); session.isProjectDirty();
+    assert.equal(serializations, count, 'unchanged saved references reuse canonical comparison even across UI changes');
+    assert.equal(listeners.get('beforeunload')?.size ?? 0, 0);
+    const original = current().previewNeedleCount;
+    state.dispatch({ previewNeedleCount: original + 1 }); session.isProjectDirty();
+    assert.equal(session.isProjectDirty(), true); assert.equal(listeners.get('beforeunload')?.size, 1);
+    const event = { prevented: false, preventDefault() { this.prevented = true; } };
+    [...listeners.get('beforeunload')][0](event); assert.equal(event.prevented, true);
+    state.dispatch({ previewNeedleCount: original }); assert.equal(session.isProjectDirty(), false);
+    state.dispatch({ previewNeedleCount: original }); assert.equal(session.isProjectDirty(), false);
+    state.dispatch({ needleArrangementInputs: [...current().needleArrangementInputs] }); assert.equal(session.isProjectDirty(), false);
+    assert.equal(listeners.get('beforeunload')?.size ?? 0, 0);
+    const snapshot = session.captureProjectSnapshot(); state.dispatch({ previewNeedleCount: original + 1 });
+    session.completeProjectSession({ name: 'snapshot', location: 'external' }, snapshot.text);
+    assert.equal(session.isProjectDirty(), true, 'edits while writing remain unsaved');
+    session.invalidateProjectSession(); assert.equal(session.isProjectDirty(), true);
+    importers.newPattern(); assert.equal(session.isProjectDirty(), false); assert.equal(current().projectName, null);
+  });
+
+  await check('real SOP load remains clean after queued simulation and import timers finish', async () => {
+    runtime = await server.ssrLoadModule('/src/components/runSimulation.js');
+    state.StateMonitor.register([runtime.runSimulation()]);
+    const bytes = await readFile(join(root, 'public/current-SOP.knitscape'));
+    assert.equal(await importers.loadProjectFile(new File([bytes], 'SOP.knitscape')), true);
+    assert.equal(session.isProjectDirty(), false);
+    await flush();
+    assert.equal(timers.size, 0); assert.equal(session.isProjectDirty(), false);
+    assert.equal(current().projectName, 'SOP'); assert.equal(current().projectLocation, 'external');
+    assert.ok(current().yarnLengthSolverResults.length > 0, 'actual deferred computation completed');
+  });
+
+  await check('shared pure project-name rules, encoding, service errors', () => {
+    for (const value of ['中文项目','valid name','a.b','A'.repeat(120)]) assert.equal(names.validateProjectName(value).ok, true, value);
+    for (const value of ['', '..','a/b','CON','con.txt','end.','x'.repeat(130),'已删除']) {
+      const result = names.validateProjectName(value); assert.equal(result.ok, false, value); assert.ok(result.reason);
+    }
+    assert.equal(names.sameProjectName('AbC','aBc'), true);
+    assert.match(read('tools/local-service/projects.mjs'), /from ['"]\.\.\/\.\.\/src\/domain\/projectName.js['"]/);
+    for (const code of ['INVALID_NAME','PROJECT_EXISTS','PROJECT_NOT_FOUND','PAYLOAD_TOO_LARGE','INVALID_PROJECT'])
+      assert.doesNotMatch(client.serviceErrorText({ code }), /projectService\./);
+    assert.match(client.serviceErrorText({ code: 'NETWORK_ERROR' }), /NETWORK_ERROR/);
+    assert.equal(client.serviceErrorText({ code: 'INVALID_PROJECT', details: { code: 'PROJECT_NEEDS_NEWER_VERSION' } }),
+      translations.translations['zh-CN']['alerts.projectNeedsNewerVersion']);
+  });
+
+  await check('save: new file, ordinary current-file overwrite=1, changed file, explicit overwrite, invalid name', async () => {
+    await openSave(); inputName('新 项目'); await saveNow();
+    await waitFor(() => current().projectName === '新 项目', 'saved session');
+    assert.equal(current().projectLocation, 'projects'); assert.ok(current().projectFileModifiedAt);
+    assert.equal(session.isProjectDirty(), false);
+    const file = join(projectsDirectory, '新 项目.knitscape'), first = await readFile(file);
+    state.dispatch({ previewNeedleCount: 43 });
+    await openSave(); assert.doesNotMatch(saving().markup, /id="save-project-overwrite-warning"/);
+    assert.equal(saving().find('save-project-submit').text, '保存');
+    await saveNow(); await waitFor(() => !current().projectExporting, 'ordinary save finish');
+    assert.ok(requests.filter(row => row.method === 'PUT').at(-1).url.endsWith('?overwrite=1'));
+    assert.notDeepEqual(await readFile(file), first, 'ordinary save must update actual file');
+    const opened = await codec.readProjectPackage(new Blob([await readFile(file)]));
+    try { assert.equal(opened.project.width, 43); } finally { opened.registry.clear(); }
+    const externalDate = new Date(Date.now() + 60000); await utimes(file, externalDate, externalDate);
+    await openSave(); assert.match(saving().markup, /id="save-project-overwrite-warning"/); closeSave();
+    await openSave(); inputName('SOP');
+    assert.match(saving().markup, /id="save-project-overwrite-warning"/);
+    assert.equal(saving().find('save-project-submit').text, '覆盖保存');
+    const sopItem = (await client.listProjects()).find(item => item.name === 'SOP');
+    assert.ok(saving().markup.includes(new Date(sopItem.modifiedAt).toLocaleString('zh-CN')),
+      'overwrite warning includes existing modification time');
+    await saveNow(); await waitFor(() => current().projectName === 'SOP', 'explicit overwrite');
+    assert.ok(requests.filter(row => row.method === 'PUT').at(-1).url.endsWith('?overwrite=1'));
+    await openSave(); inputName('CON'); assert.ok(Object.hasOwn(saving().find('save-project-submit').attrs, 'disabled')); closeSave();
+  });
+
+  await check('save: post-list race returns 409 without overwriting and double click sends one PUT', async () => {
+    await openSave(); inputName('Race');
+    const blob = await codec.createProjectPackage(exporters.getProjectData());
+    await client.saveProject('Race', blob); const file = join(projectsDirectory,'Race.knitscape'), before = await readFile(file);
+    const count = putCount(); await saveNow();
+    assert.equal(putCount(), count + 1); assert.deepEqual(await readFile(file), before);
+    assert.match(saving().markup, /id="save-project-overwrite-warning"/); closeSave();
+    await openSave(); inputName('Single request');
+    let release; holdPut = new Promise(resolve => { release = resolve; });
+    const count2 = putCount(), first = saveNow(); let second;
+    try {
+      await waitFor(() => putCount() === count2 + 1, 'held request');
+      assert.ok(Object.hasOwn(saving().find('save-project-submit').attrs, 'disabled'));
+      assert.match(saving().find('save-project-submit').text, /正在保存/);
+      second = saveNow(); await Promise.resolve();
+      assert.equal(putCount(), count2 + 1);
+      state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 });
+    } finally { holdPut = null; release(); await Promise.allSettled([first, second]); }
+    assert.equal(putCount(), count2 + 1, 'the second click cannot send a delayed duplicate request either');
+    assert.equal(session.isProjectDirty(), true, 'an edit made during a real pending write remains unsaved');
+  });
+
+  await check('other location: picker result filename, AbortError, download fallback and offline-only UI', async () => {
+    let written = null, closed = false;
+    window.showSaveFilePicker = async () => ({ name: 'Picker result.knitscape', createWritable: async () => ({
+      write: async blob => { written = blob; }, close: async () => { closed = true; } }) });
+    await openSave(); inputName('Suggested'); await saving().find('save-project-other-location').fire('click');
+    assert.ok(written instanceof Blob); assert.equal(closed, true); assert.equal(current().projectName, 'Picker result');
+    assert.equal(current().projectLocation, 'external'); assert.equal(session.isProjectDirty(), false);
+    const before = current().projectName;
+    window.showSaveFilePicker = async () => { throw Object.assign(new Error('cancel'), { name: 'AbortError' }); };
+    await openSave(); await saving().find('save-project-other-location').fire('click');
+    assert.equal(current().projectName, before); assert.doesNotMatch(saving().markup, /role="alert"|AbortError/); closeSave();
+    delete window.showSaveFilePicker;
+    await openSave(); inputName('Download'); await saving().find('save-project-other-location').fire('click');
+    assert.equal(downloads.at(-1).download, 'Download.knitscape'); assert.equal(current().projectName, 'Download');
+    unavailable = true; await openSave();
+    assert.match(saving().markup, /只能用|只能使用/); assert.ok(saving().find('save-project-other-location'));
+    assert.equal(saving().controls.some(control => control.attrs.id === 'save-project-submit'), false); closeSave();
+    let offlineNew = 0;
+    await projects.openProjectsDialog({ onNew: () => { offlineNew++; } });
+    assert.match(listing().markup, /项目管理需要用一键启动打开/);
+    for (const id of ['projects-new','projects-open-file']) assert.equal(Object.hasOwn(listing().find(id).attrs, 'disabled'), false);
+    const generation = current().projectGeneration;
+    listing().find('projects-new').fire('click');
+    assert.equal(offlineNew, 1); assert.equal(current().projectGeneration, generation);
+    await projects.openProjectsDialog(); listing().find('projects-open-file').fire('click');
+    const offlinePicker = fileInputs.at(-1); assert.ok(offlinePicker);
+    offlinePicker.files = [new File([await readFile(join(root,'public/current-SOP.knitscape'))], 'Offline SOP.knitscape')];
+    await offlinePicker.onchange({ target: offlinePicker });
+    await waitFor(() => current().projectName === 'Offline SOP', 'offline upload'); await flush();
+    assert.equal(current().projectLocation, 'external'); assert.equal(session.isProjectDirty(), false);
+    unavailable = false;
+  });
+
+  await check('project cards: preview/cam/unreadable/stale/current; dates and sizes', async () => {
+    // Inject observable dates and a large corrupt file: these are UI fixtures, not real project facts.
+    const now = new Date(2026,11,7,15,30);
+    const dates = [['Current preview',new Date(2026,11,7,8,9),'今天 08:09'],
+      ['Stale preview',new Date(2026,11,6,8,9),'昨天 08:09'],
+      ['SOP',new Date(2026,5,3,8,9),'06-03 08:09'],['Unreadable',new Date(2025,5,3,8,9),'2025-06-03']];
+    await writeFile(join(projectsDirectory,'Unreadable.knitscape'), Buffer.alloc(1.5 * 1024 ** 2));
+    const camFixture = await codec.readProjectPackage(await client.readProject('SOP'));
+    try {
+      camFixture.project.singleJerseyCamProgram.tracks[0][0] = 'M';
+      await client.saveProject('SOP', await codec.createProjectPackage(camFixture.project, camFixture.registry), { overwrite: true });
+    } finally { camFixture.registry.clear(); }
+    for (const [name,date] of dates) await utimes(join(projectsDirectory,name+'.knitscape'),date,date);
+    await projects.openProjectsDialog();
+    const list = await client.listProjects();
+    assert.equal(list.find(item => item.name === 'Current preview').thumbnail, 'preview');
+    assert.equal(list.find(item => item.name === 'Current preview').bakeStale, false);
+    assert.equal(list.find(item => item.name === 'Stale preview').bakeStale, true);
+    assert.equal(list.find(item => item.name === 'SOP').thumbnail, 'cam');
+    assert.equal(list.find(item => item.name === 'Unreadable').readable, false);
+    const cardMarkup = (name, view = listing()) => {
+      const marker = view.markup.indexOf(`data-project-name="${name}"`);
+      assert.ok(marker >= 0, `rendered article ${name}`);
+      return view.markup.slice(view.markup.lastIndexOf('<article',marker),view.markup.indexOf('</article>',marker)+10);
+    };
+    await waitFor(() => ['Current preview','Stale preview'].every(name => /<img\b[^>]*src="blob:/.test(cardMarkup(name))), 'actual preview image elements');
+    const camCard = cardMarkup('SOP'), operations = list.find(item => item.name === 'SOP').camPreview.flat();
+    assert.equal((camCard.match(/data-operation=/g) ?? []).length, operations.length);
+    for (const [operation,color] of [['K','#FFFFFF'],['T','#FF9500'],['M','#C7C7CC']]) {
+      assert.ok(operations.includes(operation), `fixture must render ${operation}`);
+      assert.match(camCard,new RegExp(`style="background:${color}"\\s+data-operation="${operation}"`));
+    }
+    assert.match(camCard, /未出图/);
+    assert.ok(cardMarkup('Unreadable').includes(list.find(item => item.name === 'Unreadable').error.code));
+    const dated = rendered(projects.projectsDialog({ now }));
+    for (const [name,,expectedDate] of dates) {
+      const item = list.find(item => item.name === name), content = cardMarkup(name,dated);
+      const expectedSize = item.size >= 1024 ** 2 ? `${(item.size / 1024 ** 2).toFixed(1)} MB` : `${Math.round(item.size / 1024)} KB`;
+      assert.ok(content.includes(`${expectedDate} · ${expectedSize}`), `${name} rendered date and size`);
+    }
+    assert.match(cardMarkup('Unreadable',dated), /1\.5 MB/);
+    assert.match(listing().markup, /面料预览/); assert.match(listing().markup, /已过期/); assert.match(listing().markup, /无法读取/);
+    const cards = [...listing().markup.matchAll(/data-project-name="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(cards, list.map(item => item.name), 'cards preserve service modification sort');
+    const bad = cards.indexOf('Unreadable');
+    assert.equal(listing().controls.some(item => item.attrs.id === `projects-rename-${bad}`), false);
+    assert.equal(listing().controls.some(item => item.attrs.id === `projects-copy-${bad}`), false);
+    assert.ok(listing().find(`projects-delete-${bad}`));
+    assert.ok(Object.hasOwn(listing().controls.find(item => item.attrs['data-project-open'] === 'Unreadable').attrs, 'disabled'));
+    const currentCard = list.find(item => item.name === 'Current preview');
+    session.completeProjectSession({ name: currentCard.name, location: 'projects', modifiedAt: 'stale-time' });
+    assert.match(listing().markup, /project-card-current/); assert.match(listing().markup, /project-badge-current/);
+    assert.equal(session.isCurrentProject(currentCard), false);
+    assert.equal(session.isCurrentProject(currentCard, { checkModifiedAt: false }), true);
+    for (const [date, expected] of [[new Date(2026,11,7,8,9),'今天 08:09'],[new Date(2026,11,6,8,9),'昨天 08:09'],
+      [new Date(2026,5,3,8,9),'06-03 08:09'],[new Date(2025,5,3,8,9),'2025-06-03']])
+      assert.equal(projects.formatProjectModifiedAt(date.toISOString(),'zh-CN',now), expected);
+    assert.equal(projects.formatProjectSize(2 * 1024), '2 KB'); assert.equal(projects.formatProjectSize(1.5 * 1024 ** 2), '1.5 MB');
+    closeProjects();
+  });
+
+  await check('open other file uses actual upload callback and new retains its confirmation flow', async () => {
+    session.resetProjectSession(); await projects.openProjectsDialog();
+    listing().find('projects-open-file').fire('click');
+    const picker = fileInputs.at(-1); assert.ok(picker, 'actual upload input created');
+    picker.files = [new File([await readFile(join(root,'public/current-SOP.knitscape'))], 'External SOP.knitscape')];
+    await picker.onchange({ target: picker });
+    await waitFor(() => current().projectName === 'External SOP', 'external file session');
+    await flush(); assert.equal(session.isProjectDirty(), false); assert.equal(current().projectLocation, 'external');
+    let newConfirmations = 0;
+    await projects.openProjectsDialog({ onNew: () => { newConfirmations++; } });
+    const previous = current().projectGeneration;
+    listing().find('projects-new').fire('click');
+    assert.equal(newConfirmations, 1); assert.equal(current().projectGeneration, previous, 'manager invokes confirmation without directly clearing project');
+    const keyboard = await server.ssrLoadModule('/src/events/keypressEvents.js');
+    keyboard.addKeypressListeners();
+    assert.ok([...listeners.get('keydown')].every(listener => listenerOptions.get(listener)?.capture === true),
+      'save shortcut must capture input/dialog events before their stopPropagation handlers');
+    for (const modifier of ['ctrlKey','metaKey']) {
+      let prevented = 0;
+      for (const listener of listeners.get('keydown')) listener({ key: 's', [modifier]: true, target: { tagName: 'INPUT' }, preventDefault() { prevented++; } });
+      assert.equal(prevented,1);
+      await waitFor(() => saving().controls.some(item => item.attrs.id === 'save-project-submit' && !Object.hasOwn(item.attrs,'disabled')), 'keyboard save dialog ready');
+      closeSave();
+    }
+    state.dispatch({ showSettings: true });
+    let nativeDialogCloses = 0, escapePrevented = 0;
+    const nativeDialog = { open: true, close() { nativeDialogCloses++; } };
+    for (const listener of listeners.get('keydown')) listener({ key: 'Escape', target: { closest: () => nativeDialog },
+      preventDefault() { escapePrevented++; } });
+    assert.equal(current().showSettings, false, 'Escape retains settings close behavior even with a native dialog');
+    assert.equal(nativeDialogCloses, 0, 'global Escape does not duplicate native dialog closing');
+    assert.equal(escapePrevented, 0, 'global Escape leaves the native dialog default action available');
+    for (const listener of listeners.get('keydown')) listener({ key: 'Escape', target: { closest: () => null } });
+    assert.equal(current().showSettings, false, 'Escape outside a dialog still closes settings');
+  });
+
+  await check('unsaved open: cancel/discard/save/save-cancel, landing state and session identity', async () => {
+    const edited = current().previewNeedleCount + 1;
+    state.dispatch({ previewNeedleCount: edited }); await projects.openProjectsDialog(); openCard('Current preview');
+    unsavedView().find('unsaved-changes-dialog').fire('close');
+    assert.equal(current().previewNeedleCount, edited);
+    const beforeOpen = current().projectGeneration;
+    openCard('Current preview'); unsavedView().find('unsaved-discard').fire('click');
+    await waitFor(() => current().projectGeneration > beforeOpen && current().projectName === 'Current preview', 'discard then open');
+    assert.deepEqual([current().workbenchMode,current().workspaceMode,current().projectLocation], ['classic2d','machine','projects']);
+    await flush(); assert.equal(session.isProjectDirty(), false);
+    state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 }); await projects.openProjectsDialog(); openCard('SOP');
+    unsavedView().find('unsaved-save').fire('click'); await waitFor(() => saving().markup.includes('save-project-name'), 'save dialog');
+    closeSave(); assert.equal(current().projectName, 'Current preview');
+    openCard('SOP'); await unsavedView().find('unsaved-save').fire('click'); await saveReady(); await saveNow();
+    await waitFor(() => current().projectName === 'SOP', 'saved then open');
+    await flush(); assert.equal(session.isProjectDirty(), false);
+  });
+
+  await check('management: case-only/current rename, repeated copies, delete-current invalidates baseline', async () => {
+    await projects.openProjectsDialog(); menu('SOP','rename');
+    listing().find('project-rename-name').fire('input', { value: 'sop' }); await listing().find('project-rename-submit').fire('click');
+    await waitFor(() => current().projectName === 'sop', 'case rename');
+    assert.ok(current().projectFileModifiedAt); assert.equal(session.isProjectDirty(), false);
+    menu('sop','copy'); await waitFor(async () => (await client.listProjects()).some(item => item.name === 'sop 副本'), 'first copy');
+    await waitFor(() => listing().markup.includes('sop 副本'), 'first copy refresh');
+    menu('sop','copy'); await waitFor(async () => (await client.listProjects()).some(item => item.name === 'sop 副本 2'), 'second copy');
+    await waitFor(() => listing().markup.includes('sop 副本 2'), 'second copy refresh');
+    menu('sop','delete'); await listing().find('project-delete-submit').fire('click');
+    await waitFor(() => current().projectLocation === null, 'delete current');
+    assert.equal(current().projectFileModifiedAt, null); assert.equal(session.isProjectDirty(), true);
+    assert.match(bar().markup, /未保存/);
+    assert.equal((await client.listProjects()).some(item => item.name === 'sop'), false);
+    closeProjects();
+  });
+
+  await check('unsaved continuation: picker abort preserves continuation, actual save failure cancels it', async () => {
+    let continued = 0;
+    unsaved.requestUnsavedChanges(() => { continued++; });
+    unsavedView().find('unsaved-save').fire('click'); await saveReady();
+    window.showSaveFilePicker = async () => { throw Object.assign(new Error('picker cancelled'), { name: 'AbortError' }); };
+    await saving().find('save-project-other-location').fire('click');
+    assert.equal(continued, 0); assert.doesNotMatch(saving().markup, /role="alert"/);
+    await saveNow(); assert.equal(continued, 1, 'system picker cancellation keeps the still-open save dialog continuation');
+    delete window.showSaveFilePicker;
+    state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 });
+    unsaved.requestUnsavedChanges(() => { continued++; });
+    unsavedView().find('unsaved-save').fire('click'); await saveReady();
+    unavailable = true; await saveNow(); unavailable = false;
+    assert.equal(continued, 1); assert.match(saving().markup, /role="alert"/);
+    inputName('Recovered save'); await saveNow();
+    assert.equal(current().projectName, 'Recovered save');
+    assert.equal(continued, 1, 'saving after a prior real failure does not revive the cancelled open operation');
+  });
+
+  await check('Vite service initialization retries after one injected import failure', async () => {
+    let attempts = 0, handler;
+    const configSource = read('vite.config.js').replace(/import \{ defineConfig \} from "vite";/, '')
+      .replace('export default defineConfig', 'return defineConfig').replace('import("./tools/local-service/service.mjs")', 'loadService()');
+    const config = new Function('defineConfig','loadService',configSource)(value => value, async () => {
+      if (++attempts === 1) throw new Error('Injected first-load failure');
+      return { createLocalService: () => ({ handle(req,res) { res.writeHead(200); res.end('ready'); } }) };
+    });
+    config.plugins[0].configureServer({ config: { root }, httpServer: null,
+      middlewares: { use(fn) { handler = fn; } } });
+    const request = () => new Promise(resolve => {
+      let status; handler({ url: '/api/service' }, { writeHead(value) { status = value; }, end(body) { resolve({ status, body }); } }, () => assert.fail('unexpected next'));
+    });
+    const originalError = console.error; console.error = () => {};
+    try { assert.equal((await request()).status, 500); assert.equal((await request()).status, 200); assert.equal(attempts,2); }
+    finally { console.error = originalError; }
+  });
+} catch (error) {
+  results.push({ name: 'validator setup', pass: false, error: error.stack }); console.error(error.stack);
+} finally {
+  runtime?.stopSimulation(); await server?.close(); globalThis.fetch = realFetch;
+  if (previousDirectory === undefined) delete process.env.KNITSCAPE_PROJECTS_DIR; else process.env.KNITSCAPE_PROJECTS_DIR = previousDirectory;
+  await writeFile(join(out,'results.json'), JSON.stringify(results,null,2));
+  await writeFile(join(out,'requests.json'), JSON.stringify(requests,null,2));
+}
+console.log(`Project session UI: ${results.filter(item => item.pass).length}/${results.length}; evidence ${out}`);
+if (results.some(item => !item.pass)) process.exitCode = 1;

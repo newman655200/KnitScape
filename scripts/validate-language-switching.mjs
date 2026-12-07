@@ -50,7 +50,8 @@ if (translationsSource) {
   for (const key of [
     "taskbar.title",
     "settings.language",
-    "taskbar.import",
+    "taskbar.projects",
+    "taskbar.save",
     "machine.gauge",
     "machine.needlePitch",
     "machine.previewNeedles",
@@ -58,7 +59,6 @@ if (translationsSource) {
     "newProject.confirmation",
     "alerts.patternOnlyProject",
     "settings.title",
-    "download.title",
     "simulation.flip",
   ]) {
     if (!translationsSource.includes(key)) {
@@ -90,7 +90,7 @@ if (!/const label = key => t\(key, language\)/.test(taskbarSource) || !taskbarSo
 const sourceExpectations = [
   ["src/views/needleArrangementBar.js", ["machine.gauge", "machine.previewHelp", "machine.previewNeedles", "machine.previewCourses"]],
   ["src/views/settingsModal.js", ["settings.title", "settings.language"]],
-  ["src/views/downloadModal.js", ["download.title", "download.projectPackage", "download.saving"]],
+  ["src/views/saveProjectDialog.js", ["saveProject.title", "saveProject.saving"]],
   ["src/views/taskbar.js", ["newProject.confirmation", "newProject.cancel"]],
   ["src/components/runSimulation.js", ["simulation.flip", "simulation.fit"]],
 ];

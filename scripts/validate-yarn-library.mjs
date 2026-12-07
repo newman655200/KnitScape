@@ -278,7 +278,7 @@ try {
   const yarnView = fs.readFileSync("src/views/yarnLibrary.js", "utf8");
   assert.match(viewSource, /id="yarn-library-workspace"/);
   assert.match(taskbar, /value:\s*"yarns",\s*label:\s*label\("workspace.yarns"\)/);
-  assert.match(taskbar, /onChange:\s*workspaceMode\s*=>\s*dispatch\(\{\s*workspaceMode\s*\}\)/);
+  assert.match(taskbar, /onChange: value => value === "fabricTexture" \? dispatch\(\{ workbenchMode: "fabricTexture" \}\)\s*: dispatch\(\{ workbenchMode: "classic2d", workspaceMode: value \}\)/);
   assert.match(yarnView, /queryYarnLibrary/);
   for (const language of Object.values(translations)) {
     assert.ok(language["workspace.yarns"]);
@@ -363,9 +363,8 @@ try {
   for (const key of ["yarnLibrary", "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs", "machineGauge"]) delete patternOnly[key];
   loadJSON(patternOnly); assert.equal(state().yarnLibrary, libraryBeforePattern);
   assert.match(fs.readFileSync("src/actions/importers.js", "utf8"), /\.knitscape.*\.json/);
-  assert.match(fs.readFileSync("src/views/downloadModal.js", "utf8"), /downloadProject/);
   for (const language of Object.values(translations)) {
-    for (const key of ["download.projectPackage", "alerts.projectImportFailed", "alerts.projectExportFailed"]) assert.ok(language[key]);
+    for (const key of ["alerts.projectImportFailed", "alerts.projectExportFailed"]) assert.ok(language[key]);
   }
   // FT-3-1b: optional bake properties must never change machine solving or display geometry.
   assert.equal(typeof actions.updateYarnPhysicalProperty, "function");

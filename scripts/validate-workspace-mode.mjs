@@ -51,9 +51,9 @@ try {
   const stateSource = read("src/state.js"), viewSource = read("src/views/view.js");
   const taskbarSource = read("src/views/taskbar.js"), stylesSource = read("styles.css");
   assert.match(stateSource, /workspaceMode:\s*"machine"/);
-  assert.match(taskbarSource, /id: "fabric-mode-controls",[\s\S]*?value: GLOBAL_STATE\.workspaceMode/);
+  assert.match(taskbarSource, /id: "workspace-navigation",[\s\S]*?value: GLOBAL_STATE\.workbenchMode === "fabricTexture" \? "fabricTexture" : GLOBAL_STATE\.workspaceMode/);
   for (const mode of ["machine", "yarns"]) assert.match(taskbarSource, new RegExp(`value: "${mode}", label: label\\("workspace\\.${mode}"\\)`));
-  assert.match(taskbarSource, /onChange: workspaceMode => dispatch\(\{ workspaceMode \}\)/);
+  assert.match(taskbarSource, /onChange: value => value === "fabricTexture" \? dispatch\(\{ workbenchMode: "fabricTexture" \}\)\s*: dispatch\(\{ workbenchMode: "classic2d", workspaceMode: value \}\)/);
   assert.doesNotMatch(taskbarSource + viewSource, /workspaceMode:\s*"pattern"|showLibrary|repeatCanvas|id="pattern-workspace"/);
   for (const forbidden of ["generateChart", "resolveSingleJerseyOperations", "createSingleJerseySimulationInput",
     "createSingleJerseyCamProgram", "deleteSingleJerseyCamProgram", "needleArrangement: []"])
@@ -69,7 +69,7 @@ try {
   assert.match(stylesSource, /\.workspace-panel\.workspace-hidden\s*\{[^}]*display:\s*flex\s*!important;[^}]*position:\s*absolute\s*!important;[^}]*visibility:\s*hidden;[^}]*pointer-events:\s*none;/s);
   assert.match(stylesSource, /#machine-workspace\s*\{/);
   const translationsSource = read("src/i18n/translations.js");
-  for (const key of ["workspace.navigation", "workspace.machine", "workspace.yarns"])
+  for (const key of ["project.workspace", "workspace.machine", "workspace.yarns"])
     assert.equal((translationsSource.match(new RegExp(`"${key}"`, "g")) || []).length, 4, `${key} is translated in every supported language`);
   assert.equal(JSON.parse(read("package.json")).scripts["validate:workspace-mode"], "node scripts/validate-workspace-mode.mjs");
   console.log("PASS: Machine and Yarn Library workspaces preserve facts, results, DOM identity and project landing behavior.");

@@ -1,0 +1,580 @@
+{
+  "startedAt": "2026-12-07T11:49:02.450Z",
+  "steps": [
+    {
+      "label": "1600/1 topbar",
+      "startedAt": "2026-12-07T11:49:05.637Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:06.477Z"
+    },
+    {
+      "label": "1600/2 return to machine",
+      "startedAt": "2026-12-07T11:49:06.478Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:07.304Z"
+    },
+    {
+      "label": "1600/3 projects",
+      "startedAt": "2026-12-07T11:49:07.305Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [
+          "projects-dialog"
+        ],
+        "cards": [
+          {
+            "name": "Unreadable",
+            "text": "无法读取INVALID_PROJECT\n        \n        \n          \n      \n      Unreadable\n        今天 19:49 · 0 KB\n    \n    \n    \n      \n        删除…"
+          },
+          {
+            "name": "Stale preview",
+            "text": "面料预览\n        \n          已过期\n      \n      Stale preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "Current preview",
+            "text": "面料预览\n        \n          \n      \n      Current preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "SOP",
+            "text": "SOP\n        今天 19:49 · 1.3 MB · 未出图\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          }
+        ],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:08.762Z"
+    },
+    {
+      "label": "1600/4 open SOP clean",
+      "startedAt": "2026-12-07T11:49:08.762Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:10.838Z"
+    },
+    {
+      "label": "1600/5 dirty and cancel open",
+      "startedAt": "2026-12-07T11:49:10.838Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:13.824Z"
+    },
+    {
+      "label": "1600/6 ordinary and overwrite save",
+      "startedAt": "2026-12-07T11:49:13.825Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:15.970Z"
+    },
+    {
+      "label": "1600/7 rename copy delete",
+      "startedAt": "2026-12-07T11:49:15.971Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [
+          "projects-dialog"
+        ],
+        "cards": [
+          {
+            "name": "Unreadable",
+            "text": "无法读取INVALID_PROJECT\n        \n        \n          \n      \n      Unreadable\n        今天 19:49 · 0 KB\n    \n    \n    \n      \n        删除…"
+          },
+          {
+            "name": "Stale preview",
+            "text": "面料预览\n        \n          已过期\n      \n      Stale preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "Current preview",
+            "text": "面料预览\n        \n          \n      \n      Current preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "SOP",
+            "text": "当前\n          \n      \n      SOP\n        今天 19:49 · 1.3 MB · 未出图\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          }
+        ],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:17.928Z"
+    },
+    {
+      "label": "1280/1 topbar",
+      "startedAt": "2026-12-07T11:49:19.267Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:20.053Z"
+    },
+    {
+      "label": "1280/2 return to machine",
+      "startedAt": "2026-12-07T11:49:20.054Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:20.873Z"
+    },
+    {
+      "label": "1280/3 projects",
+      "startedAt": "2026-12-07T11:49:20.873Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [
+          "projects-dialog"
+        ],
+        "cards": [
+          {
+            "name": "Unreadable",
+            "text": "无法读取INVALID_PROJECT\n        \n        \n          \n      \n      Unreadable\n        今天 19:49 · 0 KB\n    \n    \n    \n      \n        删除…"
+          },
+          {
+            "name": "Stale preview",
+            "text": "面料预览\n        \n          已过期\n      \n      Stale preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "Current preview",
+            "text": "面料预览\n        \n          \n      \n      Current preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "SOP",
+            "text": "SOP\n        今天 19:49 · 1.3 MB · 未出图\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          }
+        ],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:22.205Z"
+    },
+    {
+      "label": "1280/4 open SOP clean",
+      "startedAt": "2026-12-07T11:49:22.206Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:24.206Z"
+    },
+    {
+      "label": "1280/5 dirty and cancel open",
+      "startedAt": "2026-12-07T11:49:24.206Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:27.136Z"
+    },
+    {
+      "label": "1280/6 ordinary and overwrite save",
+      "startedAt": "2026-12-07T11:49:27.137Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:29.199Z"
+    },
+    {
+      "label": "1280/7 rename copy delete",
+      "startedAt": "2026-12-07T11:49:29.199Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "SOP\n        未保存",
+        "dirty": "true",
+        "pending": "false",
+        "dialogs": [
+          "projects-dialog"
+        ],
+        "cards": [
+          {
+            "name": "Unreadable",
+            "text": "无法读取INVALID_PROJECT\n        \n        \n          \n      \n      Unreadable\n        今天 19:49 · 0 KB\n    \n    \n    \n      \n        删除…"
+          },
+          {
+            "name": "Stale preview",
+            "text": "面料预览\n        \n          已过期\n      \n      Stale preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "Current preview",
+            "text": "面料预览\n        \n          \n      \n      Current preview\n        今天 19:49 · 1.3 MB\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          },
+          {
+            "name": "SOP",
+            "text": "当前\n          \n      \n      SOP\n        今天 19:49 · 1.3 MB · 未出图\n    \n    \n    \n      \n        重命名\n        \n      \n        复制\n        \n      \n        删除…"
+          }
+        ],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:31.275Z"
+    },
+    {
+      "label": "8 static service unavailable",
+      "startedAt": "2026-12-07T11:49:32.414Z",
+      "passed": true,
+      "reading": {
+        "navigation": [
+          {
+            "text": "三角座 / 排针",
+            "selected": "true"
+          },
+          {
+            "text": "纱线库",
+            "selected": "false"
+          },
+          {
+            "text": "面料纹理（实验）",
+            "selected": "false"
+          }
+        ],
+        "project": "未命名项目",
+        "dirty": "false",
+        "pending": "false",
+        "dialogs": [
+          "projects-dialog"
+        ],
+        "cards": [],
+        "warning": null
+      },
+      "finishedAt": "2026-12-07T11:49:34.490Z"
+    }
+  ],
+  "screenshots": [
+    "1600-topbar.png",
+    "1600-projects.png",
+    "1600-save.png",
+    "1600-overwrite.png",
+    "1280-topbar.png",
+    "1280-projects.png",
+    "1280-save.png",
+    "1280-overwrite.png",
+    "static-save.png",
+    "static-projects.png"
+  ],
+  "console": [
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    },
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    }
+  ],
+  "allConsole": [
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:5180/favicon.ico"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connecting...",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "debug",
+      "text": "[vite] connected.",
+      "url": "http://127.0.0.1:5180/@vite/client"
+    },
+    {
+      "type": "warning",
+      "text": "Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.",
+      "url": "http://127.0.0.1:5180/node_modules/.vite/deps/chunk-KFX7GYYA.js?v=6b039b3d"
+    }
+  ],
+  "passed": false,
+  "command": {
+    "executable": "C:\\Program Files\\nodejs\\node.exe",
+    "args": [
+      "C:\\Users\\liuchen\\Desktop\\KnitScape\\node_modules\\vite\\bin\\vite.js",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "5180",
+      "--strictPort"
+    ],
+    "projectsDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-2a\\browser-01\\Projects",
+    "equivalentTo": "npm run dev -- --host 127.0.0.1 --port 5180 --strictPort"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: Only favicon.ico 404 is allowed\n    at file:///C:/Users/liuchen/Desktop/KnitScape/scripts/verify-project-management.mjs:202:10",
+  "finishedAt": "2026-12-07T11:49:34.876Z"
+}

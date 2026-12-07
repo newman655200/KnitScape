@@ -9,15 +9,14 @@ import { computeFabricBakeSignature } from '../../src/domain/fabricBakeInput.js'
 import { resolveSingleJerseyOperations } from '../../src/domain/singleJerseyMachine.js';
 import { decodePng } from '../../scripts/lib/fabric-texture-png.mjs';
 import { encodePng } from '../../src/fabricTexture/png.js';
+import { validateProjectName as checkProjectName, sameProjectName } from '../../src/domain/projectName.js';
 
 const EXTENSION = '.knitscape';
 const folded = value => value.toLowerCase();
 const notFound = () => new ApiError(404, 'PROJECT_NOT_FOUND', 'Project was not found.');
 
 export function validateProjectName(value) {
-  if (typeof value !== 'string' || !value.trim() || [...value].length > 120 ||
-      /[<>:"/\\|?*\u0000-\u001f]/u.test(value) || /^[.]|[. ]$/u.test(value) ||
-      /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(value) || value === '已删除') {
+  if (!checkProjectName(value).ok) {
     throw new ApiError(400, 'INVALID_NAME', 'Invalid project name.');
   }
   return value;
@@ -102,7 +101,7 @@ export function createProjectStore({ directory }) {
   async function find(name) {
     fileFor(name);
     const target = folded(`${name}${EXTENSION}`);
-    const entry = (await entries()).find(item => folded(item.name) === target);
+    const entry = (await entries()).find(item => sameProjectName(item.name, target));
     if (!entry) return null;
     const file = path.join(directory, entry.name), stat = await statOrNull(file);
     if (!stat) return null;

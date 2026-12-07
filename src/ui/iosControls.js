@@ -14,7 +14,8 @@ export function needleTypeColor(type) {
 // Dialogs stay mounted. Only connected DOM lifecycle callbacks use browser APIs,
 // so the same view templates can also be rendered by the SSR validation scripts.
 export function iosDialog({ id, title, open, content, onClose, closeLabel,
-  trigger, leading = nothing, footer = nothing, className = "" }) {
+  trigger, leading = nothing, footer = nothing, className = "", onOpen,
+  closePosition = "right", preventClose = false }) {
   const config = { open, trigger };
   return html`<dialog id=${id} data-ui="ios" class="ios-sheet ios-classic-sheet ${className}"
     aria-labelledby=${`${id}-title`}
@@ -28,17 +29,19 @@ export function iosDialog({ id, title, open, content, onClose, closeLabel,
         if (open && !dialog.open) {
           state.trigger = trigger ?? dialog.ownerDocument.activeElement;
           dialog.showModal();
+          onOpen?.(dialog);
         } else if (!open && dialog.open) dialog.close();
       });
     })}
     @keydown=${stopKeys} @keyup=${stopKeys}
+    @cancel=${event => { if (preventClose) event.preventDefault(); }}
     @close=${event => {
       const state = dialogs.get(event.currentTarget);
       onClose?.();
       if (state?.trigger?.isConnected) state.trigger.focus();
     }}
     @click=${event => {
-      if (event.target !== event.currentTarget) return;
+      if (preventClose || event.target !== event.currentTarget) return;
       const bounds = event.currentTarget.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) event.currentTarget.close();
@@ -46,7 +49,7 @@ export function iosDialog({ id, title, open, content, onClose, closeLabel,
     <header class="ios-sheet-header">
       <div class="ios-sheet-leading">${leading}</div>
       <h2 id=${`${id}-title`}>${title}</h2>
-      <button type="button" class="ios-sheet-close" aria-label=${closeLabel}
+      <button type="button" class=${closePosition === "left" ? "ios-sheet-close ios-sheet-close-left" : "ios-sheet-close"} aria-label=${closeLabel} ?disabled=${preventClose}
         @click=${event => event.currentTarget.closest("dialog").close()}>${closeLabel}</button>
     </header>
     <div class="ios-sheet-body">${content}</div>

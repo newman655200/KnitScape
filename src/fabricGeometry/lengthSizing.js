@@ -7,6 +7,9 @@ export const LENGTH_TOLERANCE = 0.01;
 export const MAX_RUNS = 4;
 export const FIRST_STEP_EXPONENT = 0.57;
 export const ALLOWANCE_RANGE = Object.freeze([0.88, 1.32]);
+// 暂定，依据 FT-3-1d 实机。按触发时的尺度向两个方向各微调一次。
+export const NUDGE_STEP = 0.003;
+export const MAX_NUDGES = 2;
 
 function scaledSize(ratio, scale) {
   const description = `Derived from process yarn length: ${ratio.source} density ratio scaled so assigned main yarn geometric length matches the process target`;
@@ -65,16 +68,17 @@ function measuredYarns(result, allowances) {
 }
 
 /** Fit cell scale to mean main-yarn length, then distribute the correction across symmetric feeds. */
-export function buildLengthSizedGeometry({ project, ratio, yarnParameters, options, build = buildStructureGeometry, onRun }) {
+export function buildLengthSizedGeometry({ project, ratio, yarnParameters, options, build = buildStructureGeometry, onRun, tolerance = LENGTH_TOLERANCE }) {
   const input = prepareStructureInput({ project, yarnParameters, size: scaledSize(ratio, 1) });
   const groups = symmetryClasses(input);
   const runs = [];
-  let scale = 1;
+  let baseScale = 1, nudge = 0, trigger;
   let allowances = Object.fromEntries(input.feeds.flatMap(({ yarns }) => yarns.map(({ id }) => [id, BASE_ALLOWANCE])));
 
-  for (let index = 1; index <= MAX_RUNS; index++) {
+  for (let index = 1; index <= MAX_RUNS + MAX_NUDGES; index++) {
+    const scale = nudge ? baseScale * (1 + nudge) : baseScale;
     const size = scaledSize(ratio, scale);
-    onRun?.({ index, max: MAX_RUNS });
+    onRun?.({ index, max: MAX_RUNS + MAX_NUDGES });
     const result = build({ project, size, yarnParameters, options: { ...options, yarnLengthAllowance: allowances } });
     const { report } = result;
     const stopCondition = report.stopCondition ?? null;
@@ -84,30 +88,45 @@ export function buildLengthSizedGeometry({ project, ratio, yarnParameters, optio
     const record = { index, scale, wpc, cpc, stopCondition, rhoSeg, rhoOwn, maxSegmentStrain,
       mainMeanMmPerNeedle: null, residualMin: null, residualMax: null,
       allowanceMin: Math.min(...Object.values(allowances)), allowanceMax: Math.max(...Object.values(allowances)) };
+    if (nudge) record.nudge = nudge;
     runs.push(record);
     function fail(code, details) {
       throw Object.assign(new Error(`${code} at geometry run ${index}`), { code, details: { run: index, ...details }, runs });
     }
     const geometryFailure = () => fail('GEOMETRY_FAILED', { stopCondition, rhoSeg, S: result.cell.S });
-    if (stopCondition === 'TEMPLATE_INTENT_FAILED') geometryFailure();
+    const templateFailed = stopCondition === 'TEMPLATE_INTENT_FAILED';
+    if (templateFailed && !trigger) geometryFailure();
 
-    const yarns = measuredYarns(result, allowances);
+    const yarns = templateFailed ? [] : measuredYarns(result, allowances);
     const main = yarns.filter(yarn => yarn.role === 'main');
-    const target = mean(main, yarn => yarn.processMmPerNeedle);
     const residuals = main.map(yarn => yarn.residual);
-    const residualMin = Math.min(...residuals), residualMax = Math.max(...residuals);
-    Object.assign(record, { mainMeanMmPerNeedle: mean(main, yarn => yarn.geometricMmPerNeedle), residualMin, residualMax });
-    const details = { targetMainMeanMmPerNeedle: target, wpc, cpc, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax };
+    if (!templateFailed) Object.assign(record, { mainMeanMmPerNeedle: mean(main, yarn => yarn.geometricMmPerNeedle),
+      residualMin: Math.min(...residuals), residualMax: Math.max(...residuals) });
+    const { residualMin, residualMax } = record;
+    const converged = !templateFailed && residualMin >= -tolerance && residualMax <= tolerance;
     const quality = rhoSeg >= 0.90 && rhoOwn >= 0.90 && maxSegmentStrain <= 0.08;
+    if (trigger && (stopCondition || !quality || !converged)) {
+      trigger.nudges.push({ run: index, factor: 1 + nudge, stopCondition, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax });
+      if (trigger.nudges.length === MAX_NUDGES) fail('GEOMETRY_FAILED', trigger);
+      nudge = -nudge;
+      continue;
+    }
+    const target = mean(main, yarn => yarn.processMmPerNeedle);
+    const details = { targetMainMeanMmPerNeedle: target, wpc, cpc, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax };
     const next = nextScale(runs, target);
     if (!quality && next < scale) fail('YARN_LENGTH_TOO_SHORT', details);
-    if (residualMin >= -LENGTH_TOLERANCE && residualMax <= LENGTH_TOLERANCE) {
+    if (converged) {
+      if (stopCondition === 'UNEXPLAINED_CROSSING_EVENT' && quality) {
+        trigger = { run: index, stopCondition, rhoSeg, S: result.cell.S, nudges: [] };
+        nudge = mean(main, yarn => yarn.residual) > 0 ? -NUDGE_STEP : NUDGE_STEP;
+        continue;
+      }
       if (stopCondition) geometryFailure();
       if (!quality) fail('YARN_LENGTH_TOO_SHORT', details);
       const sizing = {
         mode: 'yarnLength', ratio: { wpc: ratio.wpc, cpc: ratio.cpc, source: ratio.source },
         derived: { wpc, cpc, scale }, target: { mainMeanMmPerNeedle: target },
-        tolerance: LENGTH_TOLERANCE, maxRuns: MAX_RUNS, firstStepExponent: FIRST_STEP_EXPONENT,
+        tolerance, maxRuns: MAX_RUNS, nudgeStep: NUDGE_STEP, maxNudges: MAX_NUDGES, firstStepExponent: FIRST_STEP_EXPONENT,
         baseAllowance: BASE_ALLOWANCE, runs, yarns,
         excludes: 'Spandex retraction after knitting is not modelled; derived densities may be looser than finished fabric.',
       };
@@ -119,7 +138,7 @@ export function buildLengthSizedGeometry({ project, ratio, yarnParameters, optio
       if (!quality) fail('YARN_LENGTH_TOO_SHORT', details);
       fail('YARN_LENGTH_NOT_CONVERGED', { ...details, reason: 'maxRuns' });
     }
-    scale = next;
+    baseScale = next;
     allowances = nextAllowances(groups, main);
     if (Object.values(allowances).some(a => a < ALLOWANCE_RANGE[0] || a > ALLOWANCE_RANGE[1])) {
       fail('YARN_LENGTH_NOT_CONVERGED', { ...details, reason: 'allowanceOutOfRange' });

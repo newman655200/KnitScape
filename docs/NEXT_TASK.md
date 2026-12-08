@@ -264,3 +264,5 @@ FT-3-1d 在 §10 第 2 条停止。仅加入项目包校验即引起 3 个生产
 FT-3-1d：出图尺寸由纱长推出、逐纱长度约束，见 FT3_1D_YARN_LENGTH_SIZE_TASK。
 
 FT-3-1d 结案（§12.4）；FT-3-1e 在 §6 第 3 条停止，待裁定几何替身的进度上限改动范围，见 FT3_1E_CROSSING_NUDGE_TASK §8.1。
+
+FT-3-1d 结案（§12.4）；FT-3-1e：交叉事件的尺寸微调重试，见 FT3_1E_CROSSING_NUDGE_TASK。

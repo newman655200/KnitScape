@@ -67,3 +67,27 @@
 **待裁定**：建议将 `scripts/fixtures/fabric-bake-service/process.mjs` 纳入 §5，仅允许把第 26 行进度输出末尾的 `4` 改为 `6`。生产服务可继续原样转发。
 
 本轮为静态核对，按 §6 和 AGENTS.md §8 提交文档回报。代码改动、两项 npm 检查、构建、§4 实机几何运行均为 0 次。偏离任务书仅为交接行按实际停止状态记录，待裁定后继续。
+
+### 8.2 架构师裁定（2026-12-08）
+
+- 依据 `main @ a021b90`。架构师核对：该提交只改 3 个文档文件；`scripts/fixtures/fabric-bake-service/process.mjs` 第 26 行确实固定打印 `FT3_GEOMETRY_RUN ${index} 4`。停止正确，是任务书漏查了这个替身。
+- **裁定（取更少改动的做法）**：§3 中“`service.mjs` 里 `geometryRun` 的 `max: 4` 改为 6”这一项**取消**。服务检查只验证服务原样转发替身打印的数字，保持 4 不变；`process.mjs` 与 `service.mjs` 都不改。`max` 为 6 只在 `sizing.mjs` 里（`onRun` 的进度）检查。
+- §5 的允许范围相应去掉 `scripts/fixtures/fabric-yarn-length-size/service.mjs`；其余不变。
+
+### 8.3 2026-12-08 按 §8.2 裁定恢复执行
+
+- 接手时 `main` 与 `origin/main` 均为 `a021b90477ffb433f86c0da8ee9ca4f63aa0e423`。裁定 15 行，SHA-256 为 `db1053260237f7385e8c910e89ae3ee55f027eca0538533af6cc66aac829330c`。§8.2 保留裁定原文。
+- 仅对残差收敛、质量达标且发生 `UNEXPLAINED_CROSSING_EVENT` 的轮次微调。第一次按主纱平均残差确定方向，第二次反向，两次都沿用触发轮的尺度基准和逐纱系数。普通计算最多 4 轮，微调最多 2 轮，实际进度上限为 6。`runs[].nudge` 记带符号的相对变化 d，失败详情中的 `factor` 记实际倍率 1 + d。
+- `npm run validate:fabric-yarn-length-size` 通过。新增三例覆盖首次接受、反向接受、普通第 4 轮触发后两次均被拒绝。另核对 `CROSSING_FLIPPED` 直接失败、进度上限 6 和既有服务替身上限 4 的转发。`npm run validate:yarn-library-service` 通过 6/6。`npm run build` 成功。三项各执行一次，退出码均为 0。
+- §4 只调用一次 `buildLengthSizedGeometry`。复用 FT-3-1d 第 5 步留存的 SOP 包和 `job.json` 物性，按结构导出入口读取并规范化纱线 ID。八路主纱 2.6 mm/针为验证场景，工艺卡推导的起始横密和路密为 22.6 纵行/cm、44.5 路/cm，`kb=0.002`。只在本次调用传入 `tolerance=0.0103` 以复现触发条件，服务默认容差为 0.01。
+
+| 轮次 | scale | nudge | stopCondition | rhoSeg | rhoOwn | 最大段应变 | 主纱残差范围 | 耗时（秒） |
+| ---: | ---: | ---: | --- | ---: | ---: | ---: | --- | ---: |
+| 1 | 1 | — | null | 0.95466544 | 0.96224144 | 0.06417739 | -20.369080% 至 -13.044909% | 131.509 |
+| 2 | 1.3781080751818267 | — | UNEXPLAINED_CROSSING_EVENT | 0.96761821 | 0.99147897 | 0.07180638 | -1.018091% 至 +0.699922% | 99.985 |
+| 3 | 1.382242399407372 | +0.003 | UNEXPLAINED_CROSSING_EVENT | 0.96768100 | 0.99148257 | 0.07180940 | -0.869404% 至 +0.908585% | 99.849 |
+| 4 | 1.3739737509562813 | -0.003 | UNEXPLAINED_CROSSING_EVENT | 0.96754398 | 0.99147433 | 0.07180367 | -1.166831% 至 +0.491307% | 100.494 |
+
+第 1、2 轮的全部记录与 FT-3-1d 归档 `steps.yarn-length-long.runs[0]`、`runs[1]` 逐位相同。第 2 轮触发微调，主纱平均残差为负，先试 +0.3%。+0.3% 后主纱残差达标，交叉事件仍在。−0.3% 后该事件仍在，且最小残差低于 −1.03%。两次微调均未被接受，返回 GEOMETRY_FAILED，详情指向第 2 轮并附两次微调记录。各轮合计 431.838 秒，按相邻 `onRun` 及函数结束时间计。
+
+§4 的逐位复现与触发判据通过，微调结果按规定如实记录。§8.1 的范围冲突已按 §8.2 处理，本轮无其他偏离。原件、日志、构建产物、一次性脚本及完整读数均在 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1e/`，逐轮明细见 `geometry/result.json`。按 §7 停下等架构师审查。

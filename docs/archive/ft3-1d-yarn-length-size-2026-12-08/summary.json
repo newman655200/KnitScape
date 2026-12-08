@@ -1,0 +1,164 @@
+{
+  "task": "FT-3-1d",
+  "status": "stopped",
+  "stop": "§10.2 (§7.9)",
+  "scope": "§5.2 only, no production code delivered",
+  "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d/",
+  "patchSHA256": "07f3adefe01d337aa9724d197bd1eec539270118912eef4be32afad5439d326e",
+  "runs": [
+    {
+      "step": "baseline build",
+      "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\baseline\\dist",
+      "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+      "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+      "startedAt": "2026-12-08T11:24:14.1081958+08:00",
+      "exitCode": 0,
+      "endedAt": "2026-12-08T11:24:18.7082840+08:00",
+      "files": 18
+    },
+    {
+      "step": "baseline cell validation against new requirements",
+      "startedAt": "2026-12-08T03:24:53.332Z",
+      "endedAt": "2026-12-08T03:24:53.344Z",
+      "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
+        "before"
+      ],
+      "exitCode": 1,
+      "passed": 4,
+      "total": 20,
+      "failed": [
+        "wrongMode/load",
+        "wrongMode/save",
+        "nullMode/load",
+        "nullMode/save",
+        "missing/load",
+        "missing/save",
+        "array/load",
+        "array/save",
+        "zero/load",
+        "zero/save",
+        "negative/load",
+        "negative/save",
+        "nonFinite/load",
+        "nonFinite/save",
+        "string/load",
+        "string/save"
+      ]
+    },
+    {
+      "step": "draft cell validation",
+      "startedAt": "2026-12-08T03:25:25.338Z",
+      "endedAt": "2026-12-08T03:25:25.351Z",
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
+        "after"
+      ],
+      "exitCode": 0,
+      "passed": 20,
+      "total": 20,
+      "failed": []
+    },
+    {
+      "step": "draft build",
+      "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\candidate\\dist",
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+      "startedAt": "2026-12-08T11:25:42.0365999+08:00",
+      "exitCode": 0,
+      "endedAt": "2026-12-08T11:25:46.5597636+08:00",
+      "files": 18
+    },
+    {
+      "step": "compare production files",
+      "startedAt": "2026-12-08T03:26:10.178Z",
+      "endedAt": "2026-12-08T03:26:10.219Z",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\compare.mjs"
+      ],
+      "exitCode": 1,
+      "verdict": "STOP §10.2: production artifacts differ (§7.9)",
+      "equal": [
+        "assets/company-logo-4418d8c1.jpg",
+        "assets/fa-brands-400-70c632ba.woff2",
+        "assets/fa-regular-400-81aaa834.woff2",
+        "assets/fa-solid-900-ff58a6b0.woff2",
+        "assets/fabricTextureWorker-93135af9.js",
+        "assets/index-18b537e0.css",
+        "assets/knit-9d4a8040.svg",
+        "assets/NP-VariableVF-2ff38410.woff2",
+        "assets/slip-a4eaf850.svg",
+        "assets/tuck-d60a8e83.svg",
+        "assets/yarnSimulationWorker-0fe4bb3a.js",
+        "assets/yarnTextureVRange-d3d687ec.js",
+        "current-SOP.knitscape",
+        "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+        "materials/white-gray-yarn/yarn_roughness.png"
+      ],
+      "different": [
+        {
+          "baseline": {
+            "path": "assets/editor-eb749f2f.js",
+            "bytes": 376076,
+            "sha256": "8bb1ae9bdeb5763f66d7bd1901812f83dde00ad05a822da6201881f98b6de755"
+          },
+          "candidate": {
+            "path": "assets/editor-8cdb2064.js",
+            "bytes": 376237,
+            "sha256": "d43e67674deb900903dd702f7ef9bf08f847762c6e4615505affc4f27a62d4d2"
+          },
+          "identicalBytes": false,
+          "firstDifferentByteZeroBased": 1591,
+          "commonSuffixBytes": 4303,
+          "onlyReferencesChanged": false,
+          "byteDelta": 161
+        },
+        {
+          "baseline": {
+            "path": "assets/index-135bbd40.js",
+            "bytes": 219672,
+            "sha256": "8be1b2293bd3a8962172959e0853d2237bda1f4d0b1c55847f16f4fe9e92147d"
+          },
+          "candidate": {
+            "path": "assets/index-8bf9eed9.js",
+            "bytes": 219672,
+            "sha256": "83c1523a1f41a6b196279451d782998774b7737fa4a2cbc6532045c8fc4b1de4"
+          },
+          "identicalBytes": false,
+          "firstDifferentByteZeroBased": 29,
+          "commonSuffixBytes": 219635,
+          "onlyReferencesChanged": true,
+          "byteDelta": 0
+        },
+        {
+          "baseline": {
+            "path": "index.html",
+            "bytes": 375,
+            "sha256": "dde8acbcb9c95e46537defde6abe3db5111abc847e6afb709c6e593513a00725"
+          },
+          "candidate": {
+            "path": "index.html",
+            "bytes": 375,
+            "sha256": "2a2fa334f4ae6eb2bef7ca68142d83cb4c006e4abf0c69bd0e648dc210ff748a"
+          },
+          "identicalBytes": false,
+          "firstDifferentByteZeroBased": 247,
+          "commonSuffixBytes": 120,
+          "onlyReferencesChanged": true,
+          "byteDelta": 0
+        }
+      ]
+    }
+  ],
+  "notRun": [
+    "full validate",
+    "§8.2 steps 1–7"
+  ],
+  "interruptions": 0,
+  "retries": 0
+}

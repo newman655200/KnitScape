@@ -258,3 +258,5 @@ FT-3-2a：顶栏一级导航、保存对话框、项目管理，见 FT3_2A_TOPBA
 FT-3-2a-1：修正保存后继续打开其他文件时项目管理卡住，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.4。
 
 FT-3-2a 结案，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.6；下一步 FT-3-1d（任务书另发）。
+
+FT-3-1d 在 §10 第 2 条停止。仅加入项目包校验即引起 3 个生产构建文件变化，待架构师裁定构建比较基线，见 FT3_1D_YARN_LENGTH_SIZE_TASK §12.1。

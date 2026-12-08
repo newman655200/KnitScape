@@ -268,3 +268,5 @@ FT-3-1d 结案（§12.4）；FT-3-1e 在 §6 第 3 条停止，待裁定几何�
 FT-3-1d 结案（§12.4）；FT-3-1e：交叉事件的尺寸微调重试，见 FT3_1E_CROSSING_NUDGE_TASK。
 
 FT-3-1e 修订：收敛但带交叉事件时再正常迭代一步，见 FT3_1E_CROSSING_NUDGE_TASK §9。
+
+FT-3-1e 结案（§9.9）；FT-3-2b 在 §8 第 3 条停止：静态 favicon 404 不符验收，修复涉及范围外入口；实现草稿保留，见 FT3_2B_FABRIC_PAGE_TASK §10.1。

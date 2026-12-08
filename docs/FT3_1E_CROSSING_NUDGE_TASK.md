@@ -179,3 +179,14 @@
 本轮证据目录：C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1e/revision/。两项检查与构建分别见 fabric-yarn-length-size/、yarn-library-service/、build/；几何一次性脚本、进程启动记录、标准输出和完整输入及三轮读数见 geometry/，最终判定见 geometry/result.json。两项 npm 检查和构建均成功，几何未中断，全部运行均已记录。
 
 偏离任务书：无。按 §9.7 以一个 feat 提交推送 main 后停下，等待架构师审查。
+
+### 9.9 架构师审查与结案（2026-12-08）
+
+- 依据 `main @ 7718962`。**结论：FT-3-1e（按 §9 修订）通过，结案。**
+- **架构师自己核对的**：
+  - 4 个文件都在 §9.5 内；`docs/FT3_1E_CROSSING_NUDGE_TASK.md` 里的 §8.4 与 §9 与附件原文逐字一致；`NEXT_TASK.md` 末尾一行与 §9.7 相同。
+  - `git diff aadce1d 7718962 -- src scripts`：`lengthSizing.js` 只多 `MAX_CROSSING_RETRIES`、可选 `tolerance`、`crossingRetries` 计数、重试分支、上限 `MAX_RUNS + crossingRetries`、进度 max 6、`sizing.maxCrossingRetries`，微调代码已全部撤掉；重试分支之后走原有的上限判断、`scale = next`、系数更新与越界检查，与 §9.1 一致。`sizing.mjs` 只改 §9.3 所列。
+  - §9.4 的三次运行记录与 FT-3-1d `summary.json` 的 `steps.yarn-length-long.runs[0]`～`runs[2]` 对照，scale、stopCondition、残差逐位相同。
+- **以执行方为准**：两个检查与 build 的结果；§9.4 的推出值与 FT-3-1d 留存值逐位相同；耗时 331.3 秒。
+- **记录**：只有一次实机触发；`MAX_CROSSING_RETRIES = 2` 仍是暂定值。FT-3-2b 页面的几何轮次进度按最多 6 次显示。
+

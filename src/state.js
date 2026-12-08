@@ -19,7 +19,7 @@ let GLOBAL_STATE = {
   projectLocation: null,
   projectFileModifiedAt: null,
   localService: { available: false, projectsDirectory: null },
-  fabricTextureView: { face: "technicalFace", tileCount: 8, exportRepeat: [1, 1] },
+  fabricTextureView: { display: "preview", face: "technicalFace", map: "baseColor", zoom: "fit" },
 
   simScale: 1,
   simPan: { x: 0, y: 0 },

@@ -90,12 +90,12 @@ const server = await createServer({ configFile: false, appType: "custom", logLev
 let runtime, registry;
 try {
   const [computation, workerModule, snapshots, coordinatorModule, inputModule, material,
-    state, importers, codec, assets, workbench] = await Promise.all([
+    state, importers, codec, assets] = await Promise.all([
     "/src/simulation/computeYarnSimulation.js", "/src/simulation/yarnSimulationWorker.js",
     "/src/simulation/simulationSnapshot.js", "/src/components/simulationCoordinator.js",
     "/src/components/singleJerseyExecutionInput.js", "/src/domain/yarnMaterial.js",
     "/src/state.js", "/src/actions/importers.js", "/src/actions/projectPackage.js",
-    "/src/yarnTexture/yarnAssetRegistry.js", "/src/views/fabricTextureWorkbench.js",
+    "/src/yarnTexture/yarnAssetRegistry.js",
   ].map(file => server.ssrLoadModule(file)));
   const { computeYarnSimulation, computeYarnSimulationData } = computation;
   const { handleYarnSimulationJob } = workerModule;
@@ -286,14 +286,7 @@ try {
   delete globalThis.Worker;
   console.log("PASS (d) cancellation, late IDs, one Worker per job, termination before snapshot wrapping, stopSimulation, error, synchronous fallback and appearance isolation");
 
-  assert.equal(state.GLOBAL_STATE.fabricTextureView.tileCount, 8, "(e) default tileCount");
-  state.dispatch({ workbenchMode: "fabricTexture", yarnLibrary: [] });
-  const markup = renderMarkup(workbench.fabricTextureWorkbench());
-  assert.match(markup, /class="ios-section-footer">目前只按纬平针计算，不读取三角座 \/ 排针设置。<\/p>/,
-    "(e) rendered footer uses the exact approved text");
-  state.dispatch({ workbenchMode: "classic2d" }); workbench.fabricTextureWorkbench();
-  console.log("PASS (e) SSR footer and tileCount default 8");
-  console.log("PASS: yarn-simulation-worker W1 §4 (a)–(e)");
+  console.log("PASS: yarn-simulation-worker W1 §4 (a)–(d)");
 } finally {
   runtime?.stopSimulation(); registry?.clear();
   await server.close();

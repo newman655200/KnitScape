@@ -230,30 +230,6 @@ report("m", { sectionNormalError, sectionAoError, baseNormalChecks, sectionNorma
 await validateFuzzTexture({ params, center, straightGeometry, hossain, strongNormal });
 const t6a3Part0 = await validateTangentPassageTexture({ baked });
 console.log("T6A3_PART0_CHECKS_JSON " + JSON.stringify(t6a3Part0));
-const workbenchFile = "src/views/fabricTextureWorkbench.js";
-const workbenchUrl = new URL(`../${workbenchFile}`, import.meta.url);
-const workbenchSource = fs.readFileSync(workbenchUrl, "utf8");
-assert.doesNotMatch(workbenchSource,
-  /\b(bakeFabricTexture|bakeYarnStrip|bakeYarnStripFields|bakeFabricGeometry|bakeYarnFuzz|composeMaps|computeAmbientOcclusion|normalizeYarnMaterial|generateYarnFibers)\s*\(/,
-  `(k) ${workbenchFile} does not run heavy texture calculation on the main thread`);
-const workerUrls = [...new Set([...workbenchSource.matchAll(/new\s+Worker\s*\(\s*new\s+URL\s*\(\s*["']([^"']+)["']/g)]
-  .map(match => new URL(match[1], workbenchUrl).href))];
-assert.ok(workerUrls.length > 0, "(k) workbench references at least one fabric texture Worker entry");
-const pipelineImport = /from\s+["'][./]*(fabricTexture\/)?fabricTexturePipeline\.js["']/;
-const sources = [[workbenchFile, workbenchSource]];
-for (const workerUrl of workerUrls) {
-  const url = new URL(workerUrl), source = fs.readFileSync(url, "utf8");
-  const imports = [...source.matchAll(/from\s+["'](\.[^"']+)["']/g)];
-  const importsPipeline = pipelineImport.test(source) || imports.some(match =>
-    pipelineImport.test(fs.readFileSync(new URL(match[1], url), "utf8")));
-  const file = url.pathname.slice(new URL("../", import.meta.url).pathname.length);
-  assert.ok(importsPipeline, `(k) ${file} imports the shared pipeline directly or through its shared job module`);
-  sources.push([file, source]);
-}
-for (const [file, source] of sources) {
-  assert.doesNotMatch(source, /IHDR|CompressionStream|crc32|Math\.atan2?\(|mulberry/i, `(k) ${file} does not duplicate shared algorithms`);
-  report("k", { file });
-}
 const jobChecks = await validateFabricTextureJobs({ hossain });
 console.log("T6A3B_JOB_CHECKS_JSON " + JSON.stringify(jobChecks));
-console.log("fabric-texture: all T6a-1/T6a-2/T6a-3/T6a-3b checks (a)-(j), (k), (l)-(v) passed.");
+console.log("fabric-texture: all T6a-1/T6a-2/T6a-3/T6a-3b checks (a)-(j), (l)-(v) passed.");

@@ -52,6 +52,16 @@ export function copyProject(name, newName) {
 }
 export function deleteProject(name) { return request(projectPath(name), { method: 'DELETE' }); }
 
+export function fabricBakeEnvironment() { return request('/api/fabric-bake/environment'); }
+export function startFabricBake(blob, query) {
+  return request(`/api/fabric-bake/jobs?${new URLSearchParams(query)}`, { method: 'POST', body: blob });
+}
+export function fabricBakeJob(id) { return request(`/api/fabric-bake/jobs/${encodeURIComponent(id)}`); }
+export function cancelFabricBake(id) {
+  return request(`/api/fabric-bake/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+export function fabricBakeAsset(url) { return request(url, { blob: true }); }
+
 export function serviceErrorText(error, language = GLOBAL_STATE.language) {
   const code = error?.code ?? 'UNKNOWN_ERROR';
   if (code === 'INVALID_PROJECT' && error?.details?.code === 'PROJECT_NEEDS_NEWER_VERSION') {

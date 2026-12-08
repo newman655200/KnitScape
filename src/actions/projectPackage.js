@@ -49,6 +49,9 @@ function validateFabricTextureBake(bake) {
     bake.signature.length > 256 || !isPlainObject(bake.cell) ||
     ![bake.cell.wpc, bake.cell.cpc, bake.pxPerMm].every(value => Number.isFinite(value) && value > 0) ||
     !["measured", "processCard", "estimate"].includes(bake.cell.source) ||
+    (Object.hasOwn(bake.cell, "sizing") && (bake.cell.sizing !== "yarnLength" ||
+      !isPlainObject(bake.cell.derived) ||
+      ![bake.cell.derived.wpc, bake.cell.derived.cpc].every(value => Number.isFinite(value) && value > 0))) ||
     typeof bake.generatedAt !== "string" || !Number.isFinite(Date.parse(bake.generatedAt)) ||
     !isPlainObject(bake.faces) || Object.entries(bake.faces).some(([face, data]) =>
       !FABRIC_FACES.includes(face) || !isPlainObject(data))) {

@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readProjectPackage, createProjectPackage } from '../src/actions/projectPackage.js';
+import { buildStructureGeometry } from '../src/fabricGeometry/index.js';
+import { buildStructureCenterlines } from '../src/fabricTexture/structureCenterlines.js';
 import { decodePng } from './lib/fabric-texture-png.mjs';
 import { encodePng } from '../src/fabricTexture/png.js';
 import { killTree } from '../tools/local-service/process.mjs';
@@ -15,7 +17,13 @@ const root=fileURLToPath(new URL('..',import.meta.url));
 const argv=process.argv.slice(2),options={};
 for(let i=0;i<argv.length;i+=2){assert.ok(['--step','--out','--url','--keep-dir','--calibration-project'].includes(argv[i])&&argv[i+1],'Expected --step, --out and optional --url, --keep-dir, --calibration-project');options[argv[i]]=argv[i+1];}
 const step=options['--step'],out=path.resolve(options['--out']??'');
-assert.ok(['cli','service','compare','cancel','loose','not-found','calibrate','numeric-id'].includes(step),'Unknown verification step');
+const lengthCases = new Map([
+  ['yarn-length', { cm: 23, prototype: [20.44, 40.25] }],
+  ['yarn-length-long', { cm: 26, prototype: [16.34, 32.17] }],
+  ['yarn-length-short', { cm: 20 }], ['yarn-length-2.1', { cm: 21 }],
+]);
+assert.ok(lengthCases.has(step) || ['cli','service','compare','cancel','loose','not-found','calibrate','numeric-id',
+  'density-regression','yarn-length-replay'].includes(step),'Unknown verification step');
 const relativeOut=path.relative(root,out);
 assert.ok(options['--out']&&path.isAbsolute(options['--out'])&&(relativeOut==='..'||relativeOut.startsWith('..'+path.sep)||path.isAbsolute(relativeOut)), '--out must be an absolute directory outside the checkout');
 const url=options['--url']??'http://127.0.0.1:5180',keep=options['--keep-dir']??path.join(out,'kept-jobs');
@@ -68,24 +76,26 @@ async function inputProject(){
     const blob=await createProjectPackage(loaded.project,loaded.registry);await writeFile(input,new Uint8Array(await blob.arrayBuffer()));await json(path.join(out,'input-preparation.json'),{values});return input;
   }finally{loaded.registry.clear();}
 }
-async function createJob(size={wpc:22.6,cpc:44.5,source:'processCard'}){
+async function createJob(size={wpc:22.6,cpc:44.5,source:'processCard'},input){
   const query=new URLSearchParams({...size,pxPerMm:400});
-  return api('/api/fabric-bake/jobs?'+query,{method:'POST',body:await openAsBlob(await inputProject())});
+  return api('/api/fabric-bake/jobs?'+query,{method:'POST',body:await openAsBlob(input ?? await inputProject())});
 }
 async function poll(id,onProgress){
   const history=[],started=Date.now();let previous='';
   while(Date.now()-started<10200000){
     const response=await api('/api/fabric-bake/jobs/'+id);assert.equal(response.status,200);const value=response.body;
-    const key=[value.state,value.stage,value.facesDone].join(':');if(key!==previous){history.push({at:new Date().toISOString(),...value,result:undefined});previous=key;await json(path.join(directory,'progress.json'),history);}
+    const key=[value.state,value.stage,value.facesDone,value.geometryRun?.index].join(':');if(key!==previous){history.push({at:new Date().toISOString(),...value,result:undefined});previous=key;await json(path.join(directory,'progress.json'),history);}
     if(onProgress)await onProgress(value);
     if(value.state!=='running')return value;
     await sleep(1000);
   }
   throw new Error('Job polling timed out');
 }
-async function serviceRun(loose=false){
+async function serviceRun(loose=false, lengthInput){
   const environment=await api('/api/fabric-bake/environment');assert.equal(environment.status,200);record.environment=environment.body;
-  const created=await createJob(loose?{wpc:10/.794,cpc:10/.45,source:'estimate'}:undefined);assert.equal(created.status,202,JSON.stringify(created.body));
+  const size = lengthInput ? { wpc: 22.6, cpc: 44.5, source: 'processCard', sizing: 'yarnLength' }
+    : loose ? {wpc:10/.794,cpc:10/.45,source:'estimate'} : undefined;
+  const created=await createJob(size,lengthInput);assert.equal(created.status,202,JSON.stringify(created.body));
   record.jobId=created.body.id;await json(path.join(directory,'created.json'),created.body);
   const job=await poll(created.body.id);record.job=job;
   await json(path.join(directory,'job.json'),job);
@@ -96,19 +106,24 @@ async function serviceRun(loose=false){
     bake:await load(path.join(retained,'bake/metadata.json')).catch(()=>null),
     previews:await Promise.all(['technicalFace','technicalBack'].map(face=>load(path.join(retained,`preview/preview_oblique_20mm_${face}.json`)).catch(()=>null)))
   };
-  if(!loose)assert.equal(job.state,'done',JSON.stringify(job.error));
+  if(!loose && !lengthInput)assert.equal(job.state,'done',JSON.stringify(job.error));
   if(job.state==='done'){
     assert.equal(job.result.fabricTextureBake.generator.deviceFallback,false,'STOP: GPU fallback occurred');
     const assets=job.result.fabricTextureBake.assets;assert.equal(Object.keys(assets).length,16);
     await mkdir(path.join(directory,'assets'));
     for(const [key,asset]of Object.entries(assets)){
       const response=await fetch(url+asset.url,{headers:{'X-KnitScape-Api':'1'}});assert.equal(response.status,200);
-      await writeFile(path.join(directory,'assets',key+'.png'),new Uint8Array(await response.arrayBuffer()));
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (lengthInput) {
+        assert.equal(bytes.length, asset.byteLength);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), asset.sha256);
+      }
+      await writeFile(path.join(directory,'assets',key+'.png'),bytes);
     }
     record.metadata={structure:await load(path.join(retained,'structure/summary.json')),bake:await load(path.join(retained,'bake/metadata.json')),
       previews:await Promise.all(['technicalFace','technicalBack'].map(face=>load(path.join(retained,`preview/preview_oblique_20mm_${face}.json`))))};
   }
-  record.verdict=loose?'Recorded once; loose outcome is not an acceptance gate':'Service completed without device fallback and returned all 16 assets';
+  if (!lengthInput) record.verdict=loose?'Recorded once; loose outcome is not an acceptance gate':'Service completed without device fallback and returned all 16 assets';
 }
 function differences(a,b,prefix='',rows=[]){
   if(JSON.stringify(a)===JSON.stringify(b))return rows;
@@ -340,8 +355,171 @@ async function numericIdRun(){
   record.channelComparison.complete=record.channelComparison.channels.length===14&&record.channelComparison.channels.every(row=>row.comparable);
   record.verdict='Numeric-ID project completed and all 16 assets retrieved; device fallback and 14-map comparison are recorded only';
 }
+// Each export is a separate npm run export:structure-centerlines invocation.
+async function densityRegression() {
+  record.cases = [];
+  for (const name of ['reference', 'all-k']) {
+    const row = { name };
+    const buffers = [];
+    for (const version of ['baseline', 'current']) {
+      const dir = path.resolve(out, '..', version + '-' + name);
+      const run = await load(path.join(dir, 'exit.json'));
+      assert.equal(run.exitCode, 0);
+      if (version === 'baseline') assert.equal(run.head, '98d1d52b675378d49b6fdaafa9ca6045576ce783');
+      const raw = await readFile(path.join(dir, 'structure', 'structure.json'), 'utf8');
+      const { source } = JSON.parse(raw);
+      assert.equal(source.case, name);
+      assert.equal(source.kb, .002);
+      // Remove exactly this property, keeping the original bytes of every other field.
+      const sourceText = JSON.stringify({ source }, null, 2).slice(2, -2) + ',\n';
+      const index = raw.indexOf(sourceText);
+      assert.ok(index >= 0);
+      const bytes = Buffer.from(raw.slice(0, index) + raw.slice(index + sourceText.length));
+      buffers.push(bytes);
+      row[version] = { ...run, source, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+    }
+    row.identical = buffers[0].equals(buffers[1]);
+    record.cases.push(row);
+    await json(path.join(directory, name + '-comparison.json'), row);
+    assert.ok(row.identical, 'STOP: density regression in ' + name);
+  }
+  record.verdict = 'Both structure exports are byte-identical outside the top-level source field';
+}
+
+async function lengthProject(cm) {
+  const loaded = await readProjectPackage(await openAsBlob(await inputProject()));
+  try {
+    const feeds = loaded.project.singleJerseyCamProgram.feeds;
+    assert.equal(feeds.length, 8);
+    for (const { yarns } of feeds) {
+      const main = yarns[0];
+      assert.equal(main.lengthInputMode ?? 'directTarget', 'directTarget');
+      assert.equal(main.yarnLengthCmPer100Needles, 23);
+      main.yarnLengthCmPer100Needles = cm;
+    }
+    const file = path.join(directory, 'SOP-' + cm + '.knitscape');
+    const data = new Uint8Array(await (await createProjectPackage(loaded.project, loaded.registry)).arrayBuffer());
+    await writeFile(file, data);
+    record.input = { file, sha256: createHash('sha256').update(data).digest('hex'),
+      value: cm, unit: 'cm/100 needles', source: 'FT-3-1d §8.2',
+      principle: 'Set the direct main yarn target on all eight feeds; mm/needle = cm/100 needles divided by ten',
+      confidence: cm === 23 ? 'SOP reference target' : 'verification scenario, not measured',
+      applicableState: 'geometry before post-knit spandex retraction' };
+    await json(path.join(directory, 'input.json'), record.input);
+    return file;
+  } finally { loaded.registry.clear(); }
+}
+
+async function verifyLength({ cm, prototype }) {
+  await serviceRun(false, await lengthProject(cm));
+  const { job, retainedDirectory: retained } = record;
+  const files = await readdir(retained);
+  assert.ok(!files.some(file => /^(bake|previewFace|previewBack)-2\./.test(file)), 'STOP: GPU fallback occurred');
+  if (job.state === 'failed') {
+    const failure = await load(path.join(retained, 'error.json')).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    record.runs = failure?.runs;
+    record.timings = failure?.timings;
+    record.memory = failure?.memory;
+    if (cm === 20) {
+      assert.equal(job.error.code, 'YARN_LENGTH_TOO_SHORT');
+      const details = job.error.details;
+      for (const key of ['run', 'targetMainMeanMmPerNeedle', 'wpc', 'cpc', 'rhoSeg', 'rhoOwn',
+        'maxSegmentStrain', 'residualMin', 'residualMax']) assert.ok(Number.isFinite(details[key]), key);
+      assert.equal(details.targetMainMeanMmPerNeedle, 2);
+      assert.equal(details.run, record.runs.length);
+      record.blenderStarted = job.stages.some(stage => /^(bake|preview)/.test(stage.name) && stage.startedAt) ||
+        files.some(file => /^(bake|preview)/.test(file));
+      const jobPath = path.dirname((await load(path.join(retained, 'job.json'))).projectFile);
+      record.jobDirectoryRemoved = await access(jobPath).then(() => false, error => {
+        if (error.code !== 'ENOENT') throw error;
+        return true;
+      });
+      assert.equal(record.blenderStarted, false);
+      assert.equal(record.jobDirectoryRemoved, true);
+    } else if (prototype) assert.fail('STOP: ' + JSON.stringify(job.error));
+    record.verdict = cm === 20 ? 'YARN_LENGTH_TOO_SHORT, no Blender stages started, job directory deleted'
+      : 'Observation only: ' + job.error.code;
+    return;
+  }
+  assert.equal(job.state, 'done');
+  assert.notEqual(cm, 20, 'STOP: expected YARN_LENGTH_TOO_SHORT');
+  const { structure, bake, previews } = record.metadata;
+  const geometry = await load(path.join(retained, 'structure', 'structure.json'));
+  const { sizing } = geometry.geometryMetadata;
+  record.runs = sizing.runs;
+  record.timings = structure.timings;
+  record.derived = sizing.derived;
+  record.devices = [bake, ...previews].map(meta => meta.device);
+  assert.ok(record.devices.every(device => device.type === 'GPU'), 'STOP: expected GPU');
+  if (!prototype) {
+    record.verdict = 'Observation only: job completed';
+    return;
+  }
+  const main = sizing.yarns.filter(yarn => yarn.role === 'main');
+  assert.equal(main.length, 8);
+  assert.ok(main.every(yarn => yarn.processMmPerNeedle === cm / 10 &&
+    Number.isFinite(yarn.residual) && Math.abs(yarn.residual) <= .01));
+  assert.ok(record.runs.length >= 1 && record.runs.length <= 4);
+  assert.equal(record.timings.runMs.length, record.runs.length);
+  const final = record.runs.at(-1);
+  assert.equal(final.stopCondition, null);
+  assert.ok(final.rhoSeg >= .90 && final.rhoOwn >= .90 && final.maxSegmentStrain <= .08);
+  record.prototype = { wpc: prototype[0], cpc: prototype[1] };
+  record.relativeDifference = { wpc: sizing.derived.wpc / prototype[0] - 1,
+    cpc: sizing.derived.cpc / prototype[1] - 1 };
+  record.reviewImages = [];
+  for (const face of ['technicalFace', 'technicalBack']) {
+    await imageEvidence(path.join(directory, 'assets', 'preview_' + face + '.png'), face);
+  }
+  assert.ok(record.reviewImages.filter(item => item.kind === 'full').every(item => item.byteLength <= 1500000));
+  record.stopForReview = Object.values(record.relativeDifference).some(value => Math.abs(value) > .03);
+  record.verdict = record.stopForReview ? 'STOP: successful bake outside 3% prototype range'
+    : 'All eight main yarns meet the length tolerance, final quality and prototype comparisons passed';
+}
+
+async function replayLength() {
+  const previous = await load(path.join(out, 'yarn-length', 'result.json'));
+  assert.ok(previous.pass && !previous.stopForReview);
+  const dir = previous.retainedDirectory;
+  const structure = await load(path.join(dir, 'structure', 'structure.json'));
+  const { yarnParameters, kb } = await load(path.join(dir, 'job.json'));
+  const { sizing, yarnLengthAllowance, size } = structure.geometryMetadata;
+  const loaded = await readProjectPackage(await openAsBlob(path.join(dir, 'input.knitscape')));
+  try {
+    for (const key of ['wpc', 'cpc']) {
+      assert.equal(size[key].source, 'yarnLengthDerived');
+      assert.equal(size[key].value, sizing.derived[key]);
+    }
+    assert.deepEqual(yarnLengthAllowance, Object.fromEntries(sizing.yarns.map(yarn => [yarn.id, yarn.allowance])));
+    const result = buildStructureGeometry({ project: loaded.project, size, yarnParameters, options: { kb, yarnLengthAllowance } });
+    const lines = buildStructureCenterlines(result);
+    assert.equal(lines.length, structure.yarns.length);
+    record.replay = { derived: sizing.derived, kb, yarns: lines.length, points: 0, stopCondition: result.report.stopCondition };
+    for (const [i, line] of lines.entries()) {
+      const original = structure.yarns[i];
+      assert.equal(line.id, original.id);
+      assert.equal(line.points.length, original.samples.points.length);
+      for (const [j, point] of line.points.entries()) {
+        for (let axis = 0; axis < 3; axis++) {
+          if (!Object.is(point[axis], original.samples.points[j][axis])) {
+            assert.fail('STOP: replay differs at ' + line.id + ', sample ' + j + ', axis ' + axis);
+          }
+        }
+      }
+      record.replay.points += line.points.length;
+    }
+    record.verdict = 'All sampled centerline coordinates match bitwise';
+  } finally { loaded.registry.clear(); }
+}
+
 try{
-  if(step==='numeric-id')await numericIdRun();
+  if (step === 'density-regression') await densityRegression();
+  else if (lengthCases.has(step)) await verifyLength(lengthCases.get(step));
+  else if (step === 'yarn-length-replay') await replayLength();
+  else if(step==='numeric-id')await numericIdRun();
   else if(step==='cli'){
     assert.ok(blender,'Set KNITSCAPE_BLENDER');await command(process.execPath,[path.join(root,'scripts/export-structure-centerlines.mjs'),'--case','reference','--kb','0.002','--out',path.join(directory,'structure')],'structure');
     await command(blender,bakeArgs(path.join(directory,'structure'),path.join(directory,'bake')),'bake');record.metadata=await load(path.join(directory,'bake/metadata.json'));record.verdict='CLI structure and GPU bake completed once';

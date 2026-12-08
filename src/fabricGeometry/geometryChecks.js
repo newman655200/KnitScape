@@ -1,5 +1,5 @@
 /** Geometry-only diagnostics. Topological references come from compileKnitGraph. */
-import { evaluateGeometryEnergy } from "./relaxGeometry.js";
+import { evaluateGeometryEnergyDetails } from "./relaxGeometry.js";
 
 import { intersectXYSegments } from "./crossingTracking.js";
 export { intersectXYSegments };
@@ -250,13 +250,13 @@ export function thicknessReport(geometry) {
   } };
 }
 
-function maximumStrainLocation(template, yarns, lengthAllowance) {
-  let maximum = -Infinity, location = null;
+function maximumStrainLocation(template, yarns, allowance) {
+  let maximum = -Infinity, location = null, index = 0;
   for (let yi = 0; yi < yarns.length; yi++) {
     const yarn = yarns[yi], original = yarnSegments(template.yarns[yi], template.cell);
     for (const segment of yarnSegments(yarn, template.cell)) {
       const templateLengthMm = distance(original[segment.index].a, original[segment.index].b);
-      const restLengthMm = lengthAllowance * templateLengthMm, lengthMm = distance(segment.a, segment.b);
+      const restLengthMm = allowance[index++] * templateLengthMm, lengthMm = distance(segment.a, segment.b);
       const signedStrain = (lengthMm - restLengthMm) / restLengthMm;
       if (Math.abs(signedStrain) <= maximum) continue;
       maximum = Math.abs(signedStrain);
@@ -284,8 +284,8 @@ export function checkGeometry(template, relaxed = null) {
   const crossingTracking = relaxed ? current.report.crossingTracking : null;
   const mainBending = relaxed ? current.report.parameters.kb === 2e-3 : null;
   const controlBending = relaxed ? current.report.parameters.kb === 2e-4 : null;
-  const metrics = relaxed ? evaluateGeometryEnergy(template, current.yarns,
-    current.report?.parameters ?? {}) : null;
+  const { metrics, allowance } = relaxed ? evaluateGeometryEnergyDetails(template, current.yarns,
+    current.report.parameters) : {};
   const segmentContacts = relaxed ? current.report.segmentContacts : null;
   const legacyPointContact = Boolean(current.report?.parameters?.legacyPointContact);
   const separation = metrics ? { ...segmentContacts?.relaxed,
@@ -295,7 +295,7 @@ export function checkGeometry(template, relaxed = null) {
       segmentContacts?.relaxed.rhoSeg >= 0.90 && segmentContacts?.relaxed.rhoOwn >= 0.90 } : null;
   const strain = metrics ? { maxSegmentStrain: metrics.maxSegmentStrain, maximumStrain: 0.08,
     pass: metrics.maxSegmentStrain <= 0.08,
-    location: maximumStrainLocation(template, current.yarns, current.report.parameters.lengthAllowance) } : null;
+    location: maximumStrainLocation(template, current.yarns, allowance) } : null;
   const lastStepDisplacement = relaxed ? {
     maxComponentMm: current.report.final.maxPointDisplacementMm, maximumMm: 1e-4,
     location: current.report.final.lastDisplacementLocation,

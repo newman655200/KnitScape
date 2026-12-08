@@ -1,164 +1,3671 @@
 {
   "task": "FT-3-1d",
-  "status": "stopped",
-  "stop": "§10.2 (§7.9)",
-  "scope": "§5.2 only, no production code delivered",
-  "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d/",
+  "status": "Passed through §11 under the §12.2 ruling. Awaiting architecture and preview review.",
+  "base": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+  "recoveryBase": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+  "taskSHA256": "20621ca9067712386bacdbf8d639da28193a6783a5147273c92b2e96660785f7",
+  "rulingSHA256": "2e43ba8c24ad299bccdc0c9abcf56b458ce31d2ab189cd761dfd5f9f91b9562d",
   "patchSHA256": "07f3adefe01d337aa9724d197bd1eec539270118912eef4be32afad5439d326e",
-  "runs": [
-    {
-      "step": "baseline build",
-      "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\baseline\\dist",
-      "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
-      "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
-      "startedAt": "2026-12-08T11:24:14.1081958+08:00",
-      "exitCode": 0,
-      "endedAt": "2026-12-08T11:24:18.7082840+08:00",
-      "files": 18
-    },
-    {
-      "step": "baseline cell validation against new requirements",
-      "startedAt": "2026-12-08T03:24:53.332Z",
-      "endedAt": "2026-12-08T03:24:53.344Z",
-      "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
-      "command": [
-        "C:\\Program Files\\nodejs\\node.exe",
-        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
-        "before"
-      ],
-      "exitCode": 1,
-      "passed": 4,
-      "total": 20,
-      "failed": [
-        "wrongMode/load",
-        "wrongMode/save",
-        "nullMode/load",
-        "nullMode/save",
-        "missing/load",
-        "missing/save",
-        "array/load",
-        "array/save",
-        "zero/load",
-        "zero/save",
-        "negative/load",
-        "negative/save",
-        "nonFinite/load",
-        "nonFinite/save",
-        "string/load",
-        "string/save"
-      ]
-    },
-    {
-      "step": "draft cell validation",
-      "startedAt": "2026-12-08T03:25:25.338Z",
-      "endedAt": "2026-12-08T03:25:25.351Z",
-      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
-      "command": [
-        "C:\\Program Files\\nodejs\\node.exe",
-        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
-        "after"
-      ],
-      "exitCode": 0,
-      "passed": 20,
-      "total": 20,
-      "failed": []
-    },
-    {
-      "step": "draft build",
+  "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d/",
+  "initialStop": {
+    "task": "FT-3-1d",
+    "status": "stopped",
+    "stop": "§10.2 (§7.9)",
+    "scope": "§5.2 only, no production code delivered",
+    "archive": "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d/",
+    "patchSHA256": "07f3adefe01d337aa9724d197bd1eec539270118912eef4be32afad5439d326e",
+    "runs": [
+      {
+        "step": "baseline build",
+        "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\baseline\\dist",
+        "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+        "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+        "startedAt": "2026-12-08T11:24:14.1081958+08:00",
+        "exitCode": 0,
+        "endedAt": "2026-12-08T11:24:18.7082840+08:00",
+        "files": 18
+      },
+      {
+        "step": "baseline cell validation against new requirements",
+        "startedAt": "2026-12-08T03:24:53.332Z",
+        "endedAt": "2026-12-08T03:24:53.344Z",
+        "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
+          "before"
+        ],
+        "exitCode": 1,
+        "passed": 4,
+        "total": 20,
+        "failed": [
+          "wrongMode/load",
+          "wrongMode/save",
+          "nullMode/load",
+          "nullMode/save",
+          "missing/load",
+          "missing/save",
+          "array/load",
+          "array/save",
+          "zero/load",
+          "zero/save",
+          "negative/load",
+          "negative/save",
+          "nonFinite/load",
+          "nonFinite/save",
+          "string/load",
+          "string/save"
+        ]
+      },
+      {
+        "step": "draft cell validation",
+        "startedAt": "2026-12-08T03:25:25.338Z",
+        "endedAt": "2026-12-08T03:25:25.351Z",
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\check-cell.mjs",
+          "after"
+        ],
+        "exitCode": 0,
+        "passed": 20,
+        "total": 20,
+        "failed": []
+      },
+      {
+        "step": "draft build",
+        "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\candidate\\dist",
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+        "startedAt": "2026-12-08T11:25:42.0365999+08:00",
+        "exitCode": 0,
+        "endedAt": "2026-12-08T11:25:46.5597636+08:00",
+        "files": 18
+      },
+      {
+        "step": "compare production files",
+        "startedAt": "2026-12-08T03:26:10.178Z",
+        "endedAt": "2026-12-08T03:26:10.219Z",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\compare.mjs"
+        ],
+        "exitCode": 1,
+        "verdict": "STOP §10.2: production artifacts differ (§7.9)",
+        "equal": [
+          "assets/company-logo-4418d8c1.jpg",
+          "assets/fa-brands-400-70c632ba.woff2",
+          "assets/fa-regular-400-81aaa834.woff2",
+          "assets/fa-solid-900-ff58a6b0.woff2",
+          "assets/fabricTextureWorker-93135af9.js",
+          "assets/index-18b537e0.css",
+          "assets/knit-9d4a8040.svg",
+          "assets/NP-VariableVF-2ff38410.woff2",
+          "assets/slip-a4eaf850.svg",
+          "assets/tuck-d60a8e83.svg",
+          "assets/yarnSimulationWorker-0fe4bb3a.js",
+          "assets/yarnTextureVRange-d3d687ec.js",
+          "current-SOP.knitscape",
+          "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+          "materials/white-gray-yarn/yarn_roughness.png"
+        ],
+        "different": [
+          {
+            "baseline": {
+              "path": "assets/editor-eb749f2f.js",
+              "bytes": 376076,
+              "sha256": "8bb1ae9bdeb5763f66d7bd1901812f83dde00ad05a822da6201881f98b6de755"
+            },
+            "candidate": {
+              "path": "assets/editor-8cdb2064.js",
+              "bytes": 376237,
+              "sha256": "d43e67674deb900903dd702f7ef9bf08f847762c6e4615505affc4f27a62d4d2"
+            },
+            "identicalBytes": false,
+            "firstDifferentByteZeroBased": 1591,
+            "commonSuffixBytes": 4303,
+            "onlyReferencesChanged": false,
+            "byteDelta": 161
+          },
+          {
+            "baseline": {
+              "path": "assets/index-135bbd40.js",
+              "bytes": 219672,
+              "sha256": "8be1b2293bd3a8962172959e0853d2237bda1f4d0b1c55847f16f4fe9e92147d"
+            },
+            "candidate": {
+              "path": "assets/index-8bf9eed9.js",
+              "bytes": 219672,
+              "sha256": "83c1523a1f41a6b196279451d782998774b7737fa4a2cbc6532045c8fc4b1de4"
+            },
+            "identicalBytes": false,
+            "firstDifferentByteZeroBased": 29,
+            "commonSuffixBytes": 219635,
+            "onlyReferencesChanged": true,
+            "byteDelta": 0
+          },
+          {
+            "baseline": {
+              "path": "index.html",
+              "bytes": 375,
+              "sha256": "dde8acbcb9c95e46537defde6abe3db5111abc847e6afb709c6e593513a00725"
+            },
+            "candidate": {
+              "path": "index.html",
+              "bytes": 375,
+              "sha256": "2a2fa334f4ae6eb2bef7ca68142d83cb4c006e4abf0c69bd0e648dc210ff748a"
+            },
+            "identicalBytes": false,
+            "firstDifferentByteZeroBased": 247,
+            "commonSuffixBytes": 120,
+            "onlyReferencesChanged": true,
+            "byteDelta": 0
+          }
+        ]
+      }
+    ],
+    "notRun": [
+      "full validate",
+      "§8.2 steps 1–7"
+    ],
+    "interruptions": 0,
+    "retries": 0
+  },
+  "beforeErrorFallbackBuild": {
+    "startedAt": "2026-12-08T03:47:00.460Z",
+    "patchSHA256": "07f3adefe01d337aa9724d197bd1eec539270118912eef4be32afad5439d326e",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\compare-build.cjs",
+      "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d"
+    ],
+    "reference": {
       "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\candidate\\dist",
       "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
       "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
       "startedAt": "2026-12-08T11:25:42.0365999+08:00",
       "exitCode": 0,
       "endedAt": "2026-12-08T11:25:46.5597636+08:00",
-      "files": 18
-    },
-    {
-      "step": "compare production files",
-      "startedAt": "2026-12-08T03:26:10.178Z",
-      "endedAt": "2026-12-08T03:26:10.219Z",
-      "command": [
-        "C:\\Program Files\\nodejs\\node.exe",
-        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\compare.mjs"
-      ],
-      "exitCode": 1,
-      "verdict": "STOP §10.2: production artifacts differ (§7.9)",
-      "equal": [
-        "assets/company-logo-4418d8c1.jpg",
-        "assets/fa-brands-400-70c632ba.woff2",
-        "assets/fa-regular-400-81aaa834.woff2",
-        "assets/fa-solid-900-ff58a6b0.woff2",
-        "assets/fabricTextureWorker-93135af9.js",
-        "assets/index-18b537e0.css",
-        "assets/knit-9d4a8040.svg",
-        "assets/NP-VariableVF-2ff38410.woff2",
-        "assets/slip-a4eaf850.svg",
-        "assets/tuck-d60a8e83.svg",
-        "assets/yarnSimulationWorker-0fe4bb3a.js",
-        "assets/yarnTextureVRange-d3d687ec.js",
-        "current-SOP.knitscape",
-        "materials/white-gray-yarn/yarn_basecolor_alpha.png",
-        "materials/white-gray-yarn/yarn_roughness.png"
-      ],
-      "different": [
+      "files": [
         {
-          "baseline": {
-            "path": "assets/editor-eb749f2f.js",
-            "bytes": 376076,
-            "sha256": "8bb1ae9bdeb5763f66d7bd1901812f83dde00ad05a822da6201881f98b6de755"
-          },
-          "candidate": {
-            "path": "assets/editor-8cdb2064.js",
-            "bytes": 376237,
-            "sha256": "d43e67674deb900903dd702f7ef9bf08f847762c6e4615505affc4f27a62d4d2"
-          },
-          "identicalBytes": false,
-          "firstDifferentByteZeroBased": 1591,
-          "commonSuffixBytes": 4303,
-          "onlyReferencesChanged": false,
-          "byteDelta": 161
+          "path": "assets/company-logo-4418d8c1.jpg",
+          "bytes": 61694,
+          "sha256": "4418d8c11db8cf3167a4bb67f6e6e99454b6c060049d3b9ce438e93c8d201ab9"
         },
         {
-          "baseline": {
-            "path": "assets/index-135bbd40.js",
-            "bytes": 219672,
-            "sha256": "8be1b2293bd3a8962172959e0853d2237bda1f4d0b1c55847f16f4fe9e92147d"
-          },
-          "candidate": {
-            "path": "assets/index-8bf9eed9.js",
-            "bytes": 219672,
-            "sha256": "83c1523a1f41a6b196279451d782998774b7737fa4a2cbc6532045c8fc4b1de4"
-          },
-          "identicalBytes": false,
-          "firstDifferentByteZeroBased": 29,
-          "commonSuffixBytes": 219635,
-          "onlyReferencesChanged": true,
-          "byteDelta": 0
+          "path": "assets/editor-8cdb2064.js",
+          "bytes": 376237,
+          "sha256": "d43e67674deb900903dd702f7ef9bf08f847762c6e4615505affc4f27a62d4d2"
         },
         {
-          "baseline": {
-            "path": "index.html",
-            "bytes": 375,
-            "sha256": "dde8acbcb9c95e46537defde6abe3db5111abc847e6afb709c6e593513a00725"
-          },
-          "candidate": {
-            "path": "index.html",
-            "bytes": 375,
-            "sha256": "2a2fa334f4ae6eb2bef7ca68142d83cb4c006e4abf0c69bd0e648dc210ff748a"
-          },
-          "identicalBytes": false,
-          "firstDifferentByteZeroBased": 247,
-          "commonSuffixBytes": 120,
-          "onlyReferencesChanged": true,
-          "byteDelta": 0
+          "path": "assets/fa-brands-400-70c632ba.woff2",
+          "bytes": 110088,
+          "sha256": "70c632ba73c7ad942141bb2f56994b8eddf0a284c01aab9f21e0cd10021530c4"
+        },
+        {
+          "path": "assets/fa-regular-400-81aaa834.woff2",
+          "bytes": 18924,
+          "sha256": "81aaa8342d90df0a3c0b87655e2c31a71941f0dd351fb9fb1ca5d692e744f6d0"
+        },
+        {
+          "path": "assets/fa-solid-900-ff58a6b0.woff2",
+          "bytes": 114740,
+          "sha256": "ff58a6b0a01dbce082458f6e5a58719df4e80e0c2b50f744bb5871e21eca6878"
+        },
+        {
+          "path": "assets/fabricTextureWorker-93135af9.js",
+          "bytes": 175348,
+          "sha256": "68755b83639b70e218787868cdd2918fb90b85c03f5589552c99e14ea57b50c5"
+        },
+        {
+          "path": "assets/index-18b537e0.css",
+          "bytes": 142878,
+          "sha256": "18b537e0cc2ee9f84fcd5c6af5f1f3aa423e895c77ba6503b24f42369e62f0fe"
+        },
+        {
+          "path": "assets/index-8bf9eed9.js",
+          "bytes": 219672,
+          "sha256": "83c1523a1f41a6b196279451d782998774b7737fa4a2cbc6532045c8fc4b1de4"
+        },
+        {
+          "path": "assets/knit-9d4a8040.svg",
+          "bytes": 291,
+          "sha256": "9d4a80404ac5dc4c664cef37484116afdba383707c63fa5b0f5e57a771c147df"
+        },
+        {
+          "path": "assets/NP-VariableVF-2ff38410.woff2",
+          "bytes": 82784,
+          "sha256": "2ff38410e61c3c560d68cfb3b493b5b9cf58e0ac826a344004b0ec0109af89a0"
+        },
+        {
+          "path": "assets/slip-a4eaf850.svg",
+          "bytes": 253,
+          "sha256": "a4eaf85021f58ec6c666f8f523c3df786b78611fe2708379b3372f501adde769"
+        },
+        {
+          "path": "assets/tuck-d60a8e83.svg",
+          "bytes": 283,
+          "sha256": "d60a8e834c7a42f8534b25c55fc859269f36e4777a48963878357cdc418618ca"
+        },
+        {
+          "path": "assets/yarnSimulationWorker-0fe4bb3a.js",
+          "bytes": 44909,
+          "sha256": "f6169cdcff29ad0db162ee0472d60589914b61afdb841cba7b00fbd955193a3e"
+        },
+        {
+          "path": "assets/yarnTextureVRange-d3d687ec.js",
+          "bytes": 660,
+          "sha256": "202a3b4b2bac262b4c75f93ff91fe5f74a302b1ba8b324bbbb3b8ff1cbe52ff4"
+        },
+        {
+          "path": "current-SOP.knitscape",
+          "bytes": 1328982,
+          "sha256": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4"
+        },
+        {
+          "path": "index.html",
+          "bytes": 375,
+          "sha256": "2a2fa334f4ae6eb2bef7ca68142d83cb4c006e4abf0c69bd0e648dc210ff748a"
+        },
+        {
+          "path": "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+          "bytes": 875988,
+          "sha256": "879d93dc5c24c5a36c4bffcc1e09072b40831bb292ec40e34a1e6987a51a5214"
+        },
+        {
+          "path": "materials/white-gray-yarn/yarn_roughness.png",
+          "bytes": 97465,
+          "sha256": "10bb2c74a0231c2a0d3c42aa31c42018fd980d456818cc5888d5d9a8aca4a314"
         }
       ]
+    },
+    "build": {
+      "step": "build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--",
+        "--outDir",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\build\\dist"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+      "startedAt": "2026-12-08T11:46:17.8651983+08:00",
+      "pid": 23688,
+      "exitCode": 0,
+      "endedAt": "2026-12-08T11:46:22.3365152+08:00"
+    },
+    "patchLinesIdentical": true,
+    "baseToReference": [
+      "assets/editor-eb749f2f.js",
+      "assets/index-135bbd40.js",
+      "index.html"
+    ],
+    "identicalFiles": [
+      "assets/NP-VariableVF-2ff38410.woff2",
+      "assets/company-logo-4418d8c1.jpg",
+      "assets/editor-8cdb2064.js",
+      "assets/fa-brands-400-70c632ba.woff2",
+      "assets/fa-regular-400-81aaa834.woff2",
+      "assets/fa-solid-900-ff58a6b0.woff2",
+      "assets/fabricTextureWorker-93135af9.js",
+      "assets/index-18b537e0.css",
+      "assets/index-8bf9eed9.js",
+      "assets/knit-9d4a8040.svg",
+      "assets/slip-a4eaf850.svg",
+      "assets/tuck-d60a8e83.svg",
+      "assets/yarnSimulationWorker-0fe4bb3a.js",
+      "assets/yarnTextureVRange-d3d687ec.js",
+      "current-SOP.knitscape",
+      "index.html",
+      "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+      "materials/white-gray-yarn/yarn_roughness.png"
+    ],
+    "exitCode": 0,
+    "verdict": "PASS §12.2: archived control build unchanged, only three approved initial differences, final 18/18 paths and bytes identical, patch lines identical",
+    "endedAt": "2026-12-08T03:47:00.497Z"
+  },
+  "controlBuild": {
+    "startedAt": "2026-12-08T08:28:09.736Z",
+    "patchSHA256": "07f3adefe01d337aa9724d197bd1eec539270118912eef4be32afad5439d326e",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\compare-final-build.cjs",
+      "C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1d"
+    ],
+    "reference": {
+      "command": "npm run build -- --outDir C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\candidate\\dist",
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+      "startedAt": "2026-12-08T11:25:42.0365999+08:00",
+      "exitCode": 0,
+      "endedAt": "2026-12-08T11:25:46.5597636+08:00",
+      "files": [
+        {
+          "path": "assets/company-logo-4418d8c1.jpg",
+          "bytes": 61694,
+          "sha256": "4418d8c11db8cf3167a4bb67f6e6e99454b6c060049d3b9ce438e93c8d201ab9"
+        },
+        {
+          "path": "assets/editor-8cdb2064.js",
+          "bytes": 376237,
+          "sha256": "d43e67674deb900903dd702f7ef9bf08f847762c6e4615505affc4f27a62d4d2"
+        },
+        {
+          "path": "assets/fa-brands-400-70c632ba.woff2",
+          "bytes": 110088,
+          "sha256": "70c632ba73c7ad942141bb2f56994b8eddf0a284c01aab9f21e0cd10021530c4"
+        },
+        {
+          "path": "assets/fa-regular-400-81aaa834.woff2",
+          "bytes": 18924,
+          "sha256": "81aaa8342d90df0a3c0b87655e2c31a71941f0dd351fb9fb1ca5d692e744f6d0"
+        },
+        {
+          "path": "assets/fa-solid-900-ff58a6b0.woff2",
+          "bytes": 114740,
+          "sha256": "ff58a6b0a01dbce082458f6e5a58719df4e80e0c2b50f744bb5871e21eca6878"
+        },
+        {
+          "path": "assets/fabricTextureWorker-93135af9.js",
+          "bytes": 175348,
+          "sha256": "68755b83639b70e218787868cdd2918fb90b85c03f5589552c99e14ea57b50c5"
+        },
+        {
+          "path": "assets/index-18b537e0.css",
+          "bytes": 142878,
+          "sha256": "18b537e0cc2ee9f84fcd5c6af5f1f3aa423e895c77ba6503b24f42369e62f0fe"
+        },
+        {
+          "path": "assets/index-8bf9eed9.js",
+          "bytes": 219672,
+          "sha256": "83c1523a1f41a6b196279451d782998774b7737fa4a2cbc6532045c8fc4b1de4"
+        },
+        {
+          "path": "assets/knit-9d4a8040.svg",
+          "bytes": 291,
+          "sha256": "9d4a80404ac5dc4c664cef37484116afdba383707c63fa5b0f5e57a771c147df"
+        },
+        {
+          "path": "assets/NP-VariableVF-2ff38410.woff2",
+          "bytes": 82784,
+          "sha256": "2ff38410e61c3c560d68cfb3b493b5b9cf58e0ac826a344004b0ec0109af89a0"
+        },
+        {
+          "path": "assets/slip-a4eaf850.svg",
+          "bytes": 253,
+          "sha256": "a4eaf85021f58ec6c666f8f523c3df786b78611fe2708379b3372f501adde769"
+        },
+        {
+          "path": "assets/tuck-d60a8e83.svg",
+          "bytes": 283,
+          "sha256": "d60a8e834c7a42f8534b25c55fc859269f36e4777a48963878357cdc418618ca"
+        },
+        {
+          "path": "assets/yarnSimulationWorker-0fe4bb3a.js",
+          "bytes": 44909,
+          "sha256": "f6169cdcff29ad0db162ee0472d60589914b61afdb841cba7b00fbd955193a3e"
+        },
+        {
+          "path": "assets/yarnTextureVRange-d3d687ec.js",
+          "bytes": 660,
+          "sha256": "202a3b4b2bac262b4c75f93ff91fe5f74a302b1ba8b324bbbb3b8ff1cbe52ff4"
+        },
+        {
+          "path": "current-SOP.knitscape",
+          "bytes": 1328982,
+          "sha256": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4"
+        },
+        {
+          "path": "index.html",
+          "bytes": 375,
+          "sha256": "2a2fa334f4ae6eb2bef7ca68142d83cb4c006e4abf0c69bd0e648dc210ff748a"
+        },
+        {
+          "path": "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+          "bytes": 875988,
+          "sha256": "879d93dc5c24c5a36c4bffcc1e09072b40831bb292ec40e34a1e6987a51a5214"
+        },
+        {
+          "path": "materials/white-gray-yarn/yarn_roughness.png",
+          "bytes": 97465,
+          "sha256": "10bb2c74a0231c2a0d3c42aa31c42018fd980d456818cc5888d5d9a8aca4a314"
+        }
+      ]
+    },
+    "build": {
+      "step": "build",
+      "command": [
+        "npm",
+        "run",
+        "build",
+        "--",
+        "--outDir",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\build-final\\dist"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+      "startedAt": "2026-12-08T16:27:34.2839015+08:00",
+      "pid": 27168,
+      "exitCode": 0,
+      "endedAt": "2026-12-08T16:27:39.1077429+08:00"
+    },
+    "patchLinesIdentical": true,
+    "baseToReference": [
+      "assets/editor-eb749f2f.js",
+      "assets/index-135bbd40.js",
+      "index.html"
+    ],
+    "identicalFiles": [
+      "assets/NP-VariableVF-2ff38410.woff2",
+      "assets/company-logo-4418d8c1.jpg",
+      "assets/editor-8cdb2064.js",
+      "assets/fa-brands-400-70c632ba.woff2",
+      "assets/fa-regular-400-81aaa834.woff2",
+      "assets/fa-solid-900-ff58a6b0.woff2",
+      "assets/fabricTextureWorker-93135af9.js",
+      "assets/index-18b537e0.css",
+      "assets/index-8bf9eed9.js",
+      "assets/knit-9d4a8040.svg",
+      "assets/slip-a4eaf850.svg",
+      "assets/tuck-d60a8e83.svg",
+      "assets/yarnSimulationWorker-0fe4bb3a.js",
+      "assets/yarnTextureVRange-d3d687ec.js",
+      "current-SOP.knitscape",
+      "index.html",
+      "materials/white-gray-yarn/yarn_basecolor_alpha.png",
+      "materials/white-gray-yarn/yarn_roughness.png"
+    ],
+    "exitCode": 0,
+    "verdict": "PASS §12.2: archived control build unchanged, only three approved initial differences, final 18/18 paths and bytes identical, patch lines identical",
+    "endedAt": "2026-12-08T08:28:09.882Z"
+  },
+  "densitySignature": {
+    "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+    "date": "2026-12-08T03:39:40.683Z",
+    "node": "v20.17.0",
+    "fixture": "scripts/validate-fabric-bake-service.mjs",
+    "size": {
+      "wpc": 22.6,
+      "cpc": 44.5,
+      "source": "processCard"
+    },
+    "pxPerMm": 200,
+    "sig": "fb1-2cc25bb29d1114000a1aa91dc917065357d62c61abe680a4a81132325c222c0b"
+  },
+  "focusedChecks": {
+    "command": "node scripts/fixtures/fabric-yarn-length-size/<module>.mjs",
+    "geometry": [
+      "Initial exit 1: §7.1 equal, §7.2 missing map effect",
+      "Implemented exit 0: §7.1–4 passed"
+    ],
+    "sizing": [
+      "Initial exit 1: yarnLengthDerived source rejected",
+      "Implemented exit 0: §7.5 passed"
+    ],
+    "service": [
+      "Initial exit 1: yarnLength signature same as density",
+      "Second exit 1: invalid sizing accepted",
+      "Implemented exit 0: seven groups passed"
+    ],
+    "errorFallback": [
+      {
+        "step": "validate:fabric-yarn-length-size",
+        "command": [
+          "npm",
+          "run",
+          "validate:fabric-yarn-length-size"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T16:25:37.3700332+08:00",
+        "pid": 1904,
+        "exitCode": 1,
+        "endedAt": "2026-12-08T16:25:41.2012653+08:00",
+        "verdict": {
+          "assessedAt": "2026-12-08T16:26:27.1964060+08:00",
+          "exitCode": 1,
+          "logSHA256": "BA77378B1A7E44FF084371334E05DDBC994F0388E1F8CD4D3B7D685FF5B5E731",
+          "verdict": "Expected failing regression test. GEOMETRY_FAILED details lack run after two progress records with no error.json. Other checks passed."
+        }
+      },
+      {
+        "step": "validate:fabric-yarn-length-size",
+        "command": [
+          "npm",
+          "run",
+          "validate:fabric-yarn-length-size"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T16:26:41.8706425+08:00",
+        "pid": 25848,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T16:26:45.6266810+08:00",
+        "verdict": {
+          "assessedAt": "2026-12-08T16:27:14.3556824+08:00",
+          "exitCode": 0,
+          "logSHA256": "DA1808CA3D25F1F35C28647B94AF73E0E8E729D296D762B1319A5D4787722A66",
+          "verdict": "PASS. §7.1 to §7.7 including the error-file absence case. GEOMETRY_FAILED details report run 2 and cleanup completes."
+        }
+      }
+    ]
+  },
+  "validation": {
+    "interrupted": {
+      "run": {
+        "step": "validate",
+        "command": [
+          "npm",
+          "run",
+          "validate"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T11:47:15.8007479+08:00",
+        "pid": 18084
+      },
+      "exitCode": null,
+      "endedAt": null,
+      "checkedAt": "2026-12-08T14:45:20.8725208+08:00",
+      "lastLogWrite": "2026-12-08T12:16:52.3417203+08:00",
+      "logSHA256": "FD6E18CBCF4D154CDEE612833646A7432EA8CE194B73A133B0855AC65D5029AB",
+      "lastValidator": "validate:fabric-structure-texture",
+      "validatorsStarted": 13,
+      "lastBoot": "2026-12-08T13:04:13.5000000+08:00",
+      "attempt": 1,
+      "counted": false,
+      "verdict": "External interruption. System reboot after last log write. Exact termination time and exit status unknown. Repeat entire validation in a fresh directory under §10.5."
+    },
+    "invalidLaunch": {
+      "step": null,
+      "command": [
+        "npm",
+        "run",
+        "verify:fabric-bake-service",
+        "--",
+        "--step",
+        null,
+        "--out",
+        "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+      "startedAt": "2026-12-08T14:45:43.4225485+08:00",
+      "pid": 3444,
+      "exitCode": 1,
+      "endedAt": "2026-12-08T14:45:44.3957292+08:00",
+      "counted": false,
+      "verdict": "Encoding assignment before PowerShell param left a null step. Launcher rejected before any validators. Corrected parameter order."
+    },
+    "full": {
+      "step": "validate",
+      "command": [
+        "npm",
+        "run",
+        "validate"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+      "startedAt": "2026-12-08T14:46:21.3078446+08:00",
+      "pid": 4704,
+      "exitCode": 0,
+      "endedAt": "2026-12-08T15:34:58.6700638+08:00",
+      "verdict": {
+        "assessedAt": "2026-12-08T15:35:26.4766195+08:00",
+        "passed": 57,
+        "total": 57,
+        "exitCode": 0,
+        "validators": [
+          "validate:fabric-yarn-length-size",
+          "validate:project-session-ui",
+          "validate:yarn-library-service",
+          "validate:fabric-bake-service",
+          "validate:fabric-bake-format",
+          "validate:fabric-geometry",
+          "validate:yarn-simulation-worker",
+          "validate:classic2d-ios-ui",
+          "validate:u1u2-domain",
+          "validate:sop-machine-preview-input",
+          "validate:single-jersey-knittability",
+          "validate:fabric-texture",
+          "validate:fabric-structure-texture",
+          "validate:fabric-form-locked-lattice",
+          "validate:fabric-form-golden-eval",
+          "validate:fabric-form-topology-equivalence",
+          "validate:fabric-form-solver-math",
+          "validate:spandex-process-contract",
+          "validate:gauge-authority",
+          "validate:project-load-lifecycle",
+          "validate:yarn-material-authority",
+          "validate:renderer-material-boundary",
+          "validate:single-only",
+          "validate:intranet",
+          "validate:single-ui",
+          "validate:i18n",
+          "validate:two-ply-yarn",
+          "validate:sim-wheel-performance",
+          "validate:no-yarn-length-simulation",
+          "validate:row-length-loop-model",
+          "validate:yarn-length-gauge",
+          "validate:yarn-length-solver",
+          "validate:yarn-length-result-integration",
+          "validate:yarn-length-failure-integration",
+          "validate:yarn-length-input-integration",
+          "validate:yarn-length-batch-integration",
+          "validate:yarn-length-structure-integration",
+          "validate:yarn-length-parameters",
+          "validate:central-stitch-toolbar",
+          "validate:needle-arrangement",
+          "validate:single-jersey-machine",
+          "validate:single-jersey-simulation-input",
+          "validate:single-jersey-cam-editor",
+          "validate:single-jersey-execution-integration",
+          "validate:workspace-mode",
+          "validate:yarn-library",
+          "validate:pbr-persistence",
+          "validate:yarn-scan-texture",
+          "validate:feed-yarn-material-assets",
+          "validate:multi-yarn-renderer",
+          "validate:event-driven-render",
+          "validate:yarn-texture-v-range",
+          "validate:yarn-simulation-characterization",
+          "validate:yarn-simulation-modules",
+          "validate:shared-yarn-computation",
+          "validate:classic-preview",
+          "validate:preview-mode-isolation"
+        ],
+        "logSHA256": "ADEFA5FCE7E1B1F19500F4DD912129F63F3627A3B76A643CE5C4740531884057",
+        "verdict": "PASS: complete retry after interruption, 57/57 including 7/7 evaluation goldens and the 20 package boundary cases."
+      }
+    },
+    "finalInterrupted": {
+      "run": {
+        "step": "validate",
+        "command": [
+          "npm",
+          "run",
+          "validate"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T16:28:47.0681769+08:00",
+        "pid": 11600
+      },
+      "exitCode": null,
+      "endedAt": null,
+      "checkedAt": "2026-12-08T20:45:16.0825511+08:00",
+      "lastLogWrite": "2026-12-08T17:13:54.1287462+08:00",
+      "logSHA256": "9025241ACF217BBC5AE66E54C09F2B3A97CE3107490579442DEE4D84357FC782",
+      "lastValidator": "validate:fabric-form-locked-lattice",
+      "validatorsStarted": 14,
+      "lastBoot": "2026-12-08T20:42:50.5000000+08:00",
+      "interruptionNumber": 2,
+      "counted": false,
+      "verdict": "External interruption. Last completed group was fabric-structure-texture. No exit record. Machine restarted since the final log write. Repeat the whole verification step in a fresh directory per §10.5."
+    },
+    "final": {
+      "step": "validate",
+      "command": [
+        "npm",
+        "run",
+        "validate"
+      ],
+      "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+      "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+      "startedAt": "2026-12-08T20:45:36.3114308+08:00",
+      "pid": 4600,
+      "exitCode": 0,
+      "endedAt": "2026-12-08T21:57:29.5923996+08:00",
+      "verdict": {
+        "assessedAt": "2026-12-08T21:57:58.2335537+08:00",
+        "passed": 57,
+        "total": 57,
+        "exitCode": 0,
+        "validators": [
+          "validate:fabric-yarn-length-size",
+          "validate:project-session-ui",
+          "validate:yarn-library-service",
+          "validate:fabric-bake-service",
+          "validate:fabric-bake-format",
+          "validate:fabric-geometry",
+          "validate:yarn-simulation-worker",
+          "validate:classic2d-ios-ui",
+          "validate:u1u2-domain",
+          "validate:sop-machine-preview-input",
+          "validate:single-jersey-knittability",
+          "validate:fabric-texture",
+          "validate:fabric-structure-texture",
+          "validate:fabric-form-locked-lattice",
+          "validate:fabric-form-golden-eval",
+          "validate:fabric-form-topology-equivalence",
+          "validate:fabric-form-solver-math",
+          "validate:spandex-process-contract",
+          "validate:gauge-authority",
+          "validate:project-load-lifecycle",
+          "validate:yarn-material-authority",
+          "validate:renderer-material-boundary",
+          "validate:single-only",
+          "validate:intranet",
+          "validate:single-ui",
+          "validate:i18n",
+          "validate:two-ply-yarn",
+          "validate:sim-wheel-performance",
+          "validate:no-yarn-length-simulation",
+          "validate:row-length-loop-model",
+          "validate:yarn-length-gauge",
+          "validate:yarn-length-solver",
+          "validate:yarn-length-result-integration",
+          "validate:yarn-length-failure-integration",
+          "validate:yarn-length-input-integration",
+          "validate:yarn-length-batch-integration",
+          "validate:yarn-length-structure-integration",
+          "validate:yarn-length-parameters",
+          "validate:central-stitch-toolbar",
+          "validate:needle-arrangement",
+          "validate:single-jersey-machine",
+          "validate:single-jersey-simulation-input",
+          "validate:single-jersey-cam-editor",
+          "validate:single-jersey-execution-integration",
+          "validate:workspace-mode",
+          "validate:yarn-library",
+          "validate:pbr-persistence",
+          "validate:yarn-scan-texture",
+          "validate:feed-yarn-material-assets",
+          "validate:multi-yarn-renderer",
+          "validate:event-driven-render",
+          "validate:yarn-texture-v-range",
+          "validate:yarn-simulation-characterization",
+          "validate:yarn-simulation-modules",
+          "validate:shared-yarn-computation",
+          "validate:classic-preview",
+          "validate:preview-mode-isolation"
+        ],
+        "logSHA256": "007DC8F69AB5BB7F5FBF6BB831A097E61D32E879AB72E299C1100352D94D1C34",
+        "verdict": "PASS: final 57/57 incl. geometry progress fallback with missing error.json, all previous cases and original expectations."
+      }
+    }
+  },
+  "inputPreparation": {
+    "values": [
+      {
+        "yarnId": "yarn-1793283489150",
+        "name": "N6/W(6040)",
+        "linearDensity": {
+          "value": 8,
+          "unit": "tex"
+        },
+        "fiberDensity": 1.202415459,
+        "packingFraction": 0.5,
+        "source": "FT-3-1c §8.1 SOP reference parameters",
+        "principle": "Explicit reference values copied for software equivalence comparison",
+        "confidence": "reference fixture, not new measurement",
+        "applicableState": "SOP reference bake equivalence"
+      },
+      {
+        "yarnId": "yarn-1793283489292",
+        "name": "20D裸氨纶",
+        "linearDensity": {
+          "value": 2.22,
+          "unit": "tex"
+        },
+        "fiberDensity": 1.21,
+        "packingFraction": 1,
+        "source": "FT-3-1c §8.1 SOP reference parameters",
+        "principle": "Explicit reference values copied for software equivalence comparison",
+        "confidence": "reference fixture, not new measurement",
+        "applicableState": "SOP reference bake equivalence"
+      }
+    ],
+    "units": {
+      "fiberDensity": "g/cm³",
+      "packingFraction": "dimensionless"
+    },
+    "ratio": {
+      "wpc": 22.6,
+      "cpc": 44.5,
+      "units": {
+        "wpc": "wales/cm",
+        "cpc": "feeds/cm"
+      },
+      "source": "processCard",
+      "principle": "Scale both densities by the fitted inverse length scale",
+      "confidence": "process card derivation",
+      "applicableState": "geometry before post-knit spandex retraction"
+    }
+  },
+  "server": {
+    "step": "server",
+    "command": [
+      "npm",
+      "run",
+      "dev",
+      "--",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "5180",
+      "--strictPort"
+    ],
+    "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+    "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+    "startedAt": "2026-12-08T15:40:08.5268463+08:00",
+    "pid": 5420,
+    "exitCode": -1,
+    "endedAt": "2026-12-08T16:24:47.2531422+08:00",
+    "verdict": "Intentional shutdown of the idle Vite process after step 7. Confirmed port 5180 released."
+  },
+  "steps": {
+    "density-regression": {
+      "execution": {
+        "step": "density-regression",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "density-regression",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T11:45:59.7348697+08:00",
+        "pid": 28676,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T11:46:00.4397971+08:00"
+      },
+      "step": "density-regression",
+      "startedAt": "2026-12-08T03:46:00.225Z",
+      "commands": [],
+      "pass": true,
+      "cases": [
+        {
+          "name": "reference",
+          "baseline": {
+            "step": "baseline-reference",
+            "command": [
+              "npm",
+              "run",
+              "export:structure-centerlines",
+              "--",
+              "--case",
+              "reference",
+              "--kb",
+              "0.002",
+              "--out",
+              "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\baseline-reference\\structure"
+            ],
+            "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+            "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+            "startedAt": "2026-12-08T11:37:11.8624821+08:00",
+            "pid": 11616,
+            "exitCode": 0,
+            "endedAt": "2026-12-08T11:39:36.6635155+08:00",
+            "source": {
+              "repositoryCommit": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-08T03:39:24.346Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+              "formatVersion": 1
+            },
+            "bytes": 16596440,
+            "sha256": "efb8ffe3d4651391e6ac3033e5cfe0fa35fb5e929588a3288d5a0030994875a2"
+          },
+          "current": {
+            "step": "current-reference",
+            "command": [
+              "npm",
+              "run",
+              "export:structure-centerlines",
+              "--",
+              "--case",
+              "reference",
+              "--kb",
+              "0.002",
+              "--out",
+              "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\current-reference\\structure"
+            ],
+            "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+            "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+            "startedAt": "2026-12-08T11:42:01.1476381+08:00",
+            "pid": 6188,
+            "exitCode": 0,
+            "endedAt": "2026-12-08T11:44:25.1399766+08:00",
+            "source": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-08T03:44:12.956Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "formatVersion": 1
+            },
+            "bytes": 16596440,
+            "sha256": "efb8ffe3d4651391e6ac3033e5cfe0fa35fb5e929588a3288d5a0030994875a2"
+          },
+          "identical": true
+        },
+        {
+          "name": "all-k",
+          "baseline": {
+            "step": "baseline-all-k",
+            "command": [
+              "npm",
+              "run",
+              "export:structure-centerlines",
+              "--",
+              "--case",
+              "all-k",
+              "--kb",
+              "0.002",
+              "--out",
+              "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\baseline-all-k\\structure"
+            ],
+            "cwd": "C:\\Users\\liuchen\\.codex\\worktrees\\ft3-1d-baseline\\KnitScape",
+            "head": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+            "startedAt": "2026-12-08T11:40:33.8949442+08:00",
+            "pid": 9356,
+            "exitCode": 0,
+            "endedAt": "2026-12-08T11:40:35.2667016+08:00",
+            "source": {
+              "repositoryCommit": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+              "case": "all-k",
+              "kb": 0.002,
+              "projectFile": null,
+              "generatedAt": "2026-12-08T03:40:35.196Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "98d1d52b675378d49b6fdaafa9ca6045576ce783",
+              "formatVersion": 1
+            },
+            "bytes": 155973,
+            "sha256": "e84c5d611afccb61f98246b9b9cd24cda7b8cf3f7566963f229eba855d278052"
+          },
+          "current": {
+            "step": "current-all-k",
+            "command": [
+              "npm",
+              "run",
+              "export:structure-centerlines",
+              "--",
+              "--case",
+              "all-k",
+              "--kb",
+              "0.002",
+              "--out",
+              "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\current-all-k\\structure"
+            ],
+            "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+            "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+            "startedAt": "2026-12-08T11:45:27.4075562+08:00",
+            "pid": 14992,
+            "exitCode": 0,
+            "endedAt": "2026-12-08T11:45:28.7144767+08:00",
+            "source": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "case": "all-k",
+              "kb": 0.002,
+              "projectFile": null,
+              "generatedAt": "2026-12-08T03:45:28.643Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "formatVersion": 1
+            },
+            "bytes": 155973,
+            "sha256": "e84c5d611afccb61f98246b9b9cd24cda7b8cf3f7566963f229eba855d278052"
+          },
+          "identical": true
+        }
+      ],
+      "verdict": "Both structure exports are byte-identical outside the top-level source field",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T03:46:00.402Z"
+    },
+    "cli": {
+      "execution": {
+        "step": "cli",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "cli",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:35:41.2588239+08:00",
+        "pid": 15120,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T15:38:58.8652963+08:00"
+      },
+      "step": "cli",
+      "startedAt": "2026-12-08T07:35:41.773Z",
+      "commands": [
+        {
+          "executable": "C:\\Program Files\\nodejs\\node.exe",
+          "args": [
+            "C:\\Users\\liuchen\\Desktop\\KnitScape\\scripts\\export-structure-centerlines.mjs",
+            "--case",
+            "reference",
+            "--kb",
+            "0.002",
+            "--out",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\cli\\structure"
+          ],
+          "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape\\",
+          "startedAt": "2026-12-08T07:35:41.773Z",
+          "pid": 6856,
+          "exitCode": 0,
+          "finishedAt": "2026-12-08T07:38:04.711Z"
+        },
+        {
+          "executable": "D:\\blender\\blender-5.0.0-windows-x64\\blender.exe",
+          "args": [
+            "-b",
+            "--factory-startup",
+            "--python-exit-code",
+            "1",
+            "-P",
+            "C:\\Users\\liuchen\\Desktop\\KnitScape\\tools\\blender\\bake_knit_texture.py",
+            "--",
+            "--in",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\cli\\structure",
+            "--out",
+            "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\cli\\bake",
+            "--px-per-mm",
+            "400",
+            "--samples",
+            "256",
+            "--device",
+            "GPU"
+          ],
+          "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape\\",
+          "startedAt": "2026-12-08T07:38:04.712Z",
+          "pid": 10732,
+          "exitCode": 0,
+          "finishedAt": "2026-12-08T07:38:58.831Z"
+        }
+      ],
+      "pass": true,
+      "verdict": "CLI structure and GPU bake completed once",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T07:38:58.833Z",
+      "blender": {
+        "device": {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        "blenderVersion": "5.0.0",
+        "timing": {
+          "sceneBuildSeconds": 19.1183261999995,
+          "totalSeconds": 49.173811799999385
+        },
+        "peakProcessMemoryBytes": 6896586752
+      }
+    },
+    "service": {
+      "execution": {
+        "step": "service",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "service",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:40:43.4818695+08:00",
+        "pid": 15928,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T15:45:44.0765272+08:00"
+      },
+      "step": "service",
+      "startedAt": "2026-12-08T07:40:43.947Z",
+      "commands": [],
+      "pass": true,
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-08T07:40:43.947Z",
+          "finishedAt": "2026-12-08T07:40:44.124Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&pxPerMm=400",
+          "startedAt": "2026-12-08T07:40:44.218Z",
+          "finishedAt": "2026-12-08T07:40:44.484Z",
+          "status": 202
+        }
+      ],
+      "jobId": "8dc4e0f92add8b919b77239104dc2fdb",
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\kept-jobs\\8dc4e0f92add8b919b77239104dc2fdb",
+      "verdict": "Service completed without device fallback and returned all 16 assets",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T07:45:44.049Z",
+      "job": {
+        "id": "8dc4e0f92add8b919b77239104dc2fdb",
+        "state": "done",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "done",
+            "startedAt": "2026-12-08T07:40:44.484Z",
+            "seconds": 143.386
+          },
+          {
+            "name": "bake",
+            "state": "done",
+            "startedAt": "2026-12-08T07:43:07.870Z",
+            "seconds": 49.364
+          },
+          {
+            "name": "previewFace",
+            "state": "done",
+            "startedAt": "2026-12-08T07:43:57.234Z",
+            "seconds": 51.008
+          },
+          {
+            "name": "previewBack",
+            "state": "done",
+            "startedAt": "2026-12-08T07:44:48.242Z",
+            "seconds": 55.201
+          },
+          {
+            "name": "packaging",
+            "state": "done",
+            "startedAt": "2026-12-08T07:45:43.443Z",
+            "seconds": 0.105
+          }
+        ],
+        "elapsedSeconds": 299.179,
+        "signature": "fb1-84596f1c839cb0bda9478eb731e0ee13c817dea411cdee451130be6fdf62bd19",
+        "cell": {
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "source": "processCard"
+        },
+        "generator": {
+          "name": "KnitScape FT-3 Blender bake",
+          "recipeVersion": 1,
+          "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+          "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+          "blenderVersion": "5.0.0",
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX"
+          },
+          "deviceFallback": false,
+          "bake": {
+            "samples": 256,
+            "kb": 0.002
+          },
+          "preview": {
+            "view": "oblique",
+            "sizeMm": 20,
+            "width": 1600,
+            "height": 1200,
+            "samples": 128
+          }
+        },
+        "assetCount": 16,
+        "geometrySummary": {
+          "W": 1.7699115044247786,
+          "H": 1.797752808988764,
+          "m": 4,
+          "n": 8,
+          "S": 0,
+          "kb": 0.002,
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365,
+          "yarnCount": 16,
+          "sampleCount": 49856,
+          "yarns": [
+            {
+              "yarnId": "yarn-1793283489150",
+              "name": "N6/W(6040)",
+              "roles": [
+                "main"
+              ],
+              "tex": 8,
+              "fiberDensity": 1.202415459,
+              "packingFraction": 0.5,
+              "diameterMm": 0.13016306755008594,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            },
+            {
+              "yarnId": "yarn-1793283489292",
+              "name": "20D裸氨纶",
+              "roles": [
+                "plating"
+              ],
+              "tex": 2.22,
+              "fiberDensity": 1.21,
+              "packingFraction": 1,
+              "diameterMm": 0.04833245568103,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            }
+          ]
+        }
+      },
+      "structure": {
+        "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\temp\\knitscape-bake-8dc4e0f92add8b919b77239104dc2fdb\\structure",
+        "structureSha256": "86ee08d01101a6dee461b0cfd46b1708a6cdea6d1ed3e2495944713667ab1464",
+        "files": [
+          "structure.json",
+          "yarn-1793283489150_baseColor.png",
+          "yarn-1793283489150_normal.png",
+          "yarn-1793283489150_roughness.png",
+          "yarn-1793283489150_ambientOcclusion.png",
+          "yarn-1793283489292_baseColor.png",
+          "yarn-1793283489292_normal.png",
+          "yarn-1793283489292_roughness.png",
+          "yarn-1793283489292_ambientOcclusion.png"
+        ],
+        "yarnCount": 16,
+        "sampleCount": 49856,
+        "geometry": {
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365
+        },
+        "timings": {
+          "inputMs": 91.26250000000002,
+          "structureGeometryMs": 130664.5377,
+          "exportMs": 12322.297600000005,
+          "totalMs": 143078.1014
+        },
+        "memory": {
+          "processPeakRssKiB": 211836
+        }
+      },
+      "bake": {
+        "device": {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        "blenderVersion": "5.0.0",
+        "timing": {
+          "sceneBuildSeconds": 18.82444520000172,
+          "totalSeconds": 48.0896014000009
+        },
+        "peakProcessMemoryBytes": 6956191744
+      },
+      "previews": [
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.2833549999995739,
+            "sceneBuildSeconds": 3.1825496000001294,
+            "renderSeconds": 14.834562500000175,
+            "outputCheckSeconds": 0.040068099999189144,
+            "holeMeasurementSeconds": 31.95485909999843,
+            "totalScriptSeconds": 50.3015333000003
+          },
+          "peakProcessMemoryBytes": 3119931392,
+          "memoryWithinLimit": true
+        },
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.27885280000009516,
+            "sceneBuildSeconds": 2.9297959999985324,
+            "renderSeconds": 16.482228900000337,
+            "outputCheckSeconds": 0.036784300000363146,
+            "holeMeasurementSeconds": 34.81059239999922,
+            "totalScriptSeconds": 54.54335420000098
+          },
+          "peakProcessMemoryBytes": 3100680192,
+          "memoryWithinLimit": true
+        }
+      ]
+    },
+    "compare": {
+      "execution": {
+        "step": "compare",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "compare",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:46:19.4270364+08:00",
+        "pid": 6504,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T15:46:20.8139276+08:00"
+      },
+      "step": "compare",
+      "startedAt": "2026-12-08T07:46:19.908Z",
+      "commands": [],
+      "pass": true,
+      "structure": {
+        "relaxed": [
+          {
+            "path": "source",
+            "cli": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-08T07:37:52.028Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "formatVersion": 1
+            },
+            "service": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "generatedAt": "2026-12-08T07:42:55.514Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            }
+          },
+          {
+            "path": "geometryMetadata.size.wpc.source",
+            "cli": "processCardDerived",
+            "service": "processCardDerived"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.description",
+            "cli": "SOP process-card-derived 22.6 wales/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.principle",
+            "cli": "SOP process-card-derived 22.6 wales/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.wpc.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.size.wpc.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.size.cpc.source",
+            "cli": "processCardDerived",
+            "service": "processCardDerived"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.description",
+            "cli": "SOP process-card-derived 44.5 feeds/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.principle",
+            "cli": "SOP process-card-derived 44.5 feeds/cm; not measured",
+            "service": "Process-card-derived density entered by user; not measured"
+          },
+          {
+            "path": "geometryMetadata.size.cpc.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.size.cpc.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.source",
+            "cli": "INFERRED",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.description",
+            "cli": "SOP N6/W(6040), inferred from mass ratio; not measured",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.principle",
+            "cli": "SOP N6/W(6040), inferred from mass ratio; not measured",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.tex.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.description",
+            "cli": "ALGORITHM_DESIGN §10.4 SOP reference density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.principle",
+            "cli": "ALGORITHM_DESIGN §10.4 SOP reference density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.densityGPerCm3.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.description",
+            "cli": "FT-1 reference packing fraction",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.principle",
+            "cli": "FT-1 reference packing fraction",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489150.phi0.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.source",
+            "cli": "FACT",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.description",
+            "cli": "SOP spandex 20D converted to tex, FT-1 rounded value",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.principle",
+            "cli": "SOP spandex 20D converted to tex, FT-1 rounded value",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.tex.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.description",
+            "cli": "FT-1 reference spandex density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.principle",
+            "cli": "FT-1 reference spandex density",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.densityGPerCm3.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.source",
+            "cli": "ASSUMPTION",
+            "service": "yarnLibrary.user"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.description",
+            "cli": "FT-1 solid spandex reference",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.principle",
+            "cli": "FT-1 solid spandex reference",
+            "service": "Entered in yarn library; measurement method not recorded"
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.confidence",
+            "cli": "Caller source label retained; not independently verified by this geometry module.",
+            "service": "Caller source label retained; not independently verified by this geometry module."
+          },
+          {
+            "path": "geometryMetadata.yarnParameters.yarn-1793283489292.phi0.applicableState",
+            "cli": "FT-1 reference geometry input; no additional physical state inferred.",
+            "service": "FT-1 reference geometry input; no additional physical state inferred."
+          }
+        ],
+        "differences": []
+      },
+      "channels": [
+        {
+          "face": "technicalFace",
+          "map": "yarnId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "classId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "opacity",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "ao",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "baseColor",
+          "pixelCount": 509052,
+          "differentPixels": 5,
+          "differentPixelRatio": 0.000009822179266558229,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 1,
+              "differentPixelRatio": 0.000001964435853311646
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "normal",
+          "pixelCount": 509052,
+          "differentPixels": 32,
+          "differentPixelRatio": 0.00006286194730597267,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 13,
+              "differentPixelRatio": 0.0000255376660930514
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "normalDirectX",
+          "pixelCount": 509052,
+          "differentPixels": 32,
+          "differentPixelRatio": 0.00006286194730597267,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 9,
+              "differentPixelRatio": 0.000017679922679804815
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 13,
+              "differentPixelRatio": 0.0000255376660930514
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "roughness",
+          "pixelCount": 509052,
+          "differentPixels": 2,
+          "differentPixelRatio": 0.000003928871706623292,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalFace",
+          "map": "height",
+          "pixelCount": 509052,
+          "differentPixels": 3873,
+          "differentPixelRatio": 0.007608260059876005,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 3873,
+              "differentPixelRatio": 0.007608260059876005
+            }
+          ],
+          "limit": {
+            "max": 2,
+            "ratio": 0.02
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "yarnId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "classId",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 0,
+            "ratio": 0
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "opacity",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "ao",
+          "pixelCount": 509052,
+          "differentPixels": 0,
+          "differentPixelRatio": 0,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 0,
+              "differentPixels": 0,
+              "differentPixelRatio": 0
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "baseColor",
+          "pixelCount": 509052,
+          "differentPixels": 15,
+          "differentPixelRatio": 0.00002946653779967469,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 4,
+              "differentPixelRatio": 0.000007857743413246584
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 5,
+              "differentPixelRatio": 0.000009822179266558229
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 6,
+              "differentPixelRatio": 0.000011786615119869876
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "normal",
+          "pixelCount": 509052,
+          "differentPixels": 41,
+          "differentPixelRatio": 0.00008054186998577748,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 11,
+              "differentPixelRatio": 0.000021608794386428105
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 20,
+              "differentPixelRatio": 0.000039288717066232917
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "normalDirectX",
+          "pixelCount": 509052,
+          "differentPixels": 41,
+          "differentPixelRatio": 0.00008054186998577748,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 10,
+              "differentPixelRatio": 0.000019644358533116458
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 11,
+              "differentPixelRatio": 0.000021608794386428105
+            },
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 20,
+              "differentPixelRatio": 0.000039288717066232917
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "roughness",
+          "pixelCount": 509052,
+          "differentPixels": 2,
+          "differentPixelRatio": 0.000003928871706623292,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2,
+              "differentPixelRatio": 0.000003928871706623292
+            }
+          ],
+          "limit": {
+            "max": 1,
+            "ratio": 0.001
+          },
+          "pass": true
+        },
+        {
+          "face": "technicalBack",
+          "map": "height",
+          "pixelCount": 509052,
+          "differentPixels": 2314,
+          "differentPixelRatio": 0.004545704564563149,
+          "channels": [
+            {
+              "maxAbsoluteDifference": 1,
+              "differentPixels": 2314,
+              "differentPixelRatio": 0.004545704564563149
+            }
+          ],
+          "limit": {
+            "max": 2,
+            "ratio": 0.02
+          },
+          "pass": true
+        }
+      ],
+      "verdict": "All comparisons meet the fixed FT-3-1c tolerances",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T07:46:20.775Z",
+      "metadata": {
+        "removed": [
+          {
+            "path": "structureSha256",
+            "cli": "b8b3779d0b5dafc9d9dadacb68fe472ede3ad11798f7aea5ce4d73028cce8b3f",
+            "service": "86ee08d01101a6dee461b0cfd46b1708a6cdea6d1ed3e2495944713667ab1464"
+          },
+          {
+            "path": "source",
+            "cli": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "case": "reference",
+              "kb": 0.002,
+              "projectFile": "public/current-SOP.knitscape",
+              "generatedAt": "2026-12-08T07:37:52.028Z",
+              "generator": "KnitScape BL-0 structure centerlines exporter",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "formatVersion": 1
+            },
+            "service": {
+              "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+              "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+              "generatedAt": "2026-12-08T07:42:55.514Z",
+              "generator": "KnitScape FT-3-1c bake service structure export",
+              "formatVersion": 1,
+              "case": "project",
+              "kb": 0.002,
+              "projectFile": "input.knitscape"
+            }
+          },
+          {
+            "path": "timing",
+            "cli": {
+              "sceneBuildSeconds": 19.1183261999995,
+              "totalSeconds": 49.173811799999385
+            },
+            "service": {
+              "sceneBuildSeconds": 18.82444520000172,
+              "totalSeconds": 48.0896014000009
+            }
+          },
+          {
+            "path": "faces.technicalFace.renderGroup.seconds",
+            "cli": 8.03242329999921,
+            "service": 7.5376985000002605
+          },
+          {
+            "path": "faces.technicalFace.renderGroup.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.idRayCastSeconds",
+            "cli": 6.223141100001158,
+            "service": 6.043437399999675
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.encodeSeconds",
+            "cli": 0.05869139999958861,
+            "service": 0.05309500000112166
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.ao.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.encodeSeconds",
+            "cli": 0.18464889999995648,
+            "service": 0.17600819999825035
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.baseColor.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.encodeSeconds",
+            "cli": 0.06287679999877582,
+            "service": 0.06447389999993902
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.height.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.encodeSeconds",
+            "cli": 0.0370837999998912,
+            "service": 0.03881150000052003
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normalDirectX.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.encodeSeconds",
+            "cli": 0.11133169999993697,
+            "service": 0.11617019999903277
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.normal.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.encodeSeconds",
+            "cli": 0.0044125000003987225,
+            "service": 0.004721600000266335
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.opacity.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.encodeSeconds",
+            "cli": 0.0496251000004122,
+            "service": 0.04886689999875671
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.roughness.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.encodeSeconds",
+            "cli": 0.0052864999997837,
+            "service": 0.005225400000199443
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.yarnId.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.encodeSeconds",
+            "cli": 0.005522900000869413,
+            "service": 0.006974299998546485
+          },
+          {
+            "path": "faces.technicalFace.channelTimings.classId.peakProcessMemoryBytes",
+            "cli": 5844135936,
+            "service": 5965959168
+          },
+          {
+            "path": "faces.technicalFace.totalSeconds",
+            "cli": 14.790828499999407,
+            "service": 14.109213400000954
+          },
+          {
+            "path": "faces.technicalBack.renderGroup.seconds",
+            "cli": 7.9460674000001745,
+            "service": 7.901716799999122
+          },
+          {
+            "path": "faces.technicalBack.renderGroup.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.idRayCastSeconds",
+            "cli": 5.487906100001055,
+            "service": 5.4675840999989305
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.encodeSeconds",
+            "cli": 0.0487262999995437,
+            "service": 0.05485620000035851
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.ao.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.encodeSeconds",
+            "cli": 0.16010040000037407,
+            "service": 0.16361409999990428
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.baseColor.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.encodeSeconds",
+            "cli": 0.06120560000090336,
+            "service": 0.06052039999849512
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.height.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.encodeSeconds",
+            "cli": 0.03723830000126327,
+            "service": 0.039320599998973194
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normalDirectX.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.encodeSeconds",
+            "cli": 0.11053489999903832,
+            "service": 0.10852750000049127
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.normal.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.encodeSeconds",
+            "cli": 0.005054500001278939,
+            "service": 0.004065900000568945
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.opacity.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.encodeSeconds",
+            "cli": 0.05458829999952286,
+            "service": 0.0554974000006041
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.roughness.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.encodeSeconds",
+            "cli": 0.0063694000000396045,
+            "service": 0.006693299999824376
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.yarnId.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.renderSeconds",
+            "cli": null,
+            "service": null
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.encodeSeconds",
+            "cli": 0.005943500000284985,
+            "service": 0.005331899999873713
+          },
+          {
+            "path": "faces.technicalBack.channelTimings.classId.peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          },
+          {
+            "path": "faces.technicalBack.totalSeconds",
+            "cli": 15.139159199999995,
+            "service": 15.03421309999976
+          },
+          {
+            "path": "peakProcessMemoryBytes",
+            "cli": 6896586752,
+            "service": 6956191744
+          }
+        ],
+        "newlyRemoved": [
+          {
+            "path": "faces.technicalFace.renderGroup.seconds",
+            "cli": 8.03242329999921,
+            "service": 7.5376985000002605
+          },
+          {
+            "path": "faces.technicalBack.renderGroup.seconds",
+            "cli": 7.9460674000001745,
+            "service": 7.901716799999122
+          }
+        ],
+        "differences": []
+      }
+    },
+    "yarn-length": {
+      "execution": {
+        "step": "yarn-length",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "yarn-length",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:46:43.3303394+08:00",
+        "pid": 8112,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T15:54:00.0901230+08:00"
+      },
+      "step": "yarn-length",
+      "startedAt": "2026-12-08T07:46:43.798Z",
+      "commands": [],
+      "pass": true,
+      "input": {
+        "file": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length\\SOP-23.knitscape",
+        "sha256": "1b6556ee5ca534eb8e14ad024e91b8f3368adbd6de1a0ed184caa2ea9b601d7d",
+        "value": 23,
+        "unit": "cm/100 needles",
+        "source": "FT-3-1d §8.2",
+        "principle": "Set the direct main yarn target on all eight feeds; mm/needle = cm/100 needles divided by ten",
+        "confidence": "SOP reference target",
+        "applicableState": "geometry before post-knit spandex retraction"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-08T07:46:43.900Z",
+          "finishedAt": "2026-12-08T07:46:44.046Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&sizing=yarnLength&pxPerMm=400",
+          "startedAt": "2026-12-08T07:46:44.047Z",
+          "finishedAt": "2026-12-08T07:46:44.268Z",
+          "status": 202
+        }
+      ],
+      "jobId": "d936c62537c89144d6cf343ec742b951",
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\kept-jobs\\d936c62537c89144d6cf343ec742b951",
+      "runs": [
+        {
+          "index": 1,
+          "scale": 1,
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365,
+          "mainMeanMmPerNeedle": 2.1656181359951825,
+          "residualMin": -0.09982438589462228,
+          "residualMax": -0.01702940889217519,
+          "allowanceMin": 1.1,
+          "allowanceMax": 1.1
+        },
+        {
+          "index": 2,
+          "scale": 1.1113992481629762,
+          "wpc": 20.334726730610424,
+          "cpc": 40.039616792573625,
+          "stopCondition": null,
+          "rhoSeg": 0.9655632038314783,
+          "rhoOwn": 0.9775894131963655,
+          "maxSegmentStrain": 0.06725388019218871,
+          "mainMeanMmPerNeedle": 2.302454085533497,
+          "residualMin": -0.00241796788239379,
+          "residualMax": 0.0045519553028265936,
+          "allowanceMin": 1.0516370664951213,
+          "allowanceMax": 1.1483629335048786
+        }
+      ],
+      "timings": {
+        "inputMs": 93.25289999999998,
+        "structureGeometryMs": 254547.9256,
+        "exportMs": 13854.204999999987,
+        "totalMs": 268495.38769999996,
+        "runMs": [
+          130242.79740000001,
+          124303.13239999999
+        ]
+      },
+      "derived": {
+        "wpc": 20.334726730610424,
+        "cpc": 40.039616792573625,
+        "scale": 1.1113992481629762
+      },
+      "devices": [
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        }
+      ],
+      "prototype": {
+        "wpc": 20.44,
+        "cpc": 40.25
+      },
+      "relativeDifference": {
+        "wpc": -0.005150355645282656,
+        "cpc": -0.005226911985748428
+      },
+      "reviewImages": [
+        {
+          "face": "technicalFace",
+          "kind": "full",
+          "fileName": "technicalFace_full.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 972903,
+          "sha256": "a48dbbbd0cc16e8233271e4f63024fd0ede1198309f91b2c6f24e4097c01908b",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length\\review\\technicalFace_full.png",
+          "archiveFile": "2.3-technicalFace.png"
+        },
+        {
+          "face": "technicalFace",
+          "kind": "center",
+          "fileName": "technicalFace_center.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 916855,
+          "sha256": "0f50d797b75e9041beb58c5dbd41c72a6f478942cf58c40ccef574423ebbbb7e",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length\\review\\technicalFace_center.png"
+        },
+        {
+          "face": "technicalBack",
+          "kind": "full",
+          "fileName": "technicalBack_full.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 1132495,
+          "sha256": "85590893ed2e5fa90f2668f310f5d4712f82eb76ddc894b747e600b9d3bd2994",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length\\review\\technicalBack_full.png",
+          "archiveFile": "2.3-technicalBack.png"
+        },
+        {
+          "face": "technicalBack",
+          "kind": "center",
+          "fileName": "technicalBack_center.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 1098002,
+          "sha256": "98e47db47a5e6b29f90b565e45e8a4869a8d9f07f6423066f5ebfbfaf9ac3779",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length\\review\\technicalBack_center.png"
+        }
+      ],
+      "stopForReview": false,
+      "verdict": "All eight main yarns meet the length tolerance, final quality and prototype comparisons passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T07:54:00.050Z",
+      "job": {
+        "id": "d936c62537c89144d6cf343ec742b951",
+        "state": "done",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "done",
+            "startedAt": "2026-12-08T07:46:44.268Z",
+            "seconds": 268.856
+          },
+          {
+            "name": "bake",
+            "state": "done",
+            "startedAt": "2026-12-08T07:51:13.124Z",
+            "seconds": 56.505
+          },
+          {
+            "name": "previewFace",
+            "state": "done",
+            "startedAt": "2026-12-08T07:52:09.629Z",
+            "seconds": 52.182
+          },
+          {
+            "name": "previewBack",
+            "state": "done",
+            "startedAt": "2026-12-08T07:53:01.811Z",
+            "seconds": 56.495
+          },
+          {
+            "name": "packaging",
+            "state": "done",
+            "startedAt": "2026-12-08T07:53:58.306Z",
+            "seconds": 0.115
+          }
+        ],
+        "elapsedSeconds": 434.262,
+        "signature": "fb1-cc30bfda4ef67c99d7a482efb0324c5f9688e11d6382f5a05063d1ea660b0be7",
+        "cell": {
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "source": "processCard",
+          "sizing": "yarnLength",
+          "derived": {
+            "wpc": 20.334726730610424,
+            "cpc": 40.039616792573625
+          }
+        },
+        "generator": {
+          "name": "KnitScape FT-3 Blender bake",
+          "recipeVersion": 1,
+          "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+          "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+          "blenderVersion": "5.0.0",
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX"
+          },
+          "deviceFallback": false,
+          "bake": {
+            "samples": 256,
+            "kb": 0.002
+          },
+          "preview": {
+            "view": "oblique",
+            "sizeMm": 20,
+            "width": 1600,
+            "height": 1200,
+            "samples": 128
+          }
+        },
+        "assetCount": 16,
+        "geometrySummary": {
+          "W": 1.9670783153327012,
+          "H": 1.9980211202929907,
+          "m": 4,
+          "n": 8,
+          "S": 0,
+          "kb": 0.002,
+          "stopCondition": null,
+          "rhoSeg": 0.9655632038314783,
+          "rhoOwn": 0.9775894131963655,
+          "maxSegmentStrain": 0.06725388019218871,
+          "yarnCount": 16,
+          "sampleCount": 52876,
+          "yarns": [
+            {
+              "yarnId": "yarn-1793283489150",
+              "name": "N6/W(6040)",
+              "roles": [
+                "main"
+              ],
+              "tex": 8,
+              "fiberDensity": 1.202415459,
+              "packingFraction": 0.5,
+              "diameterMm": 0.13016306755008594,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            },
+            {
+              "yarnId": "yarn-1793283489292",
+              "name": "20D裸氨纶",
+              "roles": [
+                "plating"
+              ],
+              "tex": 2.22,
+              "fiberDensity": 1.21,
+              "packingFraction": 1,
+              "diameterMm": 0.04833245568103,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            }
+          ],
+          "sizing": {
+            "derived": {
+              "wpc": 20.334726730610424,
+              "cpc": 40.039616792573625,
+              "scale": 1.1113992481629762
+            },
+            "runs": 2,
+            "residualMin": -0.00241796788239379,
+            "residualMax": 0.0045519553028265936,
+            "allowanceMin": 1.0516370664951213,
+            "allowanceMax": 1.1483629335048786,
+            "targetMainMeanMmPerNeedle": 2.3000000000000003,
+            "deviation": {
+              "wpc": 0.1113992481629762,
+              "cpc": 0.1113992481629762
+            },
+            "excludes": "Spandex retraction after knitting is not modelled; derived densities may be looser than finished fabric."
+          }
+        }
+      },
+      "structure": {
+        "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\temp\\knitscape-bake-d936c62537c89144d6cf343ec742b951\\structure",
+        "structureSha256": "e068525f127ceb6f0600e5639d6086d6bf7b9d1666714969f6c33e596767f959",
+        "files": [
+          "structure.json",
+          "yarn-1793283489150_baseColor.png",
+          "yarn-1793283489150_normal.png",
+          "yarn-1793283489150_roughness.png",
+          "yarn-1793283489150_ambientOcclusion.png",
+          "yarn-1793283489292_baseColor.png",
+          "yarn-1793283489292_normal.png",
+          "yarn-1793283489292_roughness.png",
+          "yarn-1793283489292_ambientOcclusion.png"
+        ],
+        "yarnCount": 16,
+        "sampleCount": 52876,
+        "geometry": {
+          "stopCondition": null,
+          "rhoSeg": 0.9655632038314783,
+          "rhoOwn": 0.9775894131963655,
+          "maxSegmentStrain": 0.06725388019218871
+        },
+        "timings": {
+          "inputMs": 93.25289999999998,
+          "structureGeometryMs": 254547.9256,
+          "exportMs": 13854.204999999987,
+          "totalMs": 268495.38769999996,
+          "runMs": [
+            130242.79740000001,
+            124303.13239999999
+          ]
+        },
+        "memory": {
+          "processPeakRssKiB": 237512
+        },
+        "sizing": {
+          "derived": {
+            "wpc": 20.334726730610424,
+            "cpc": 40.039616792573625,
+            "scale": 1.1113992481629762
+          },
+          "runs": 2,
+          "residualMin": -0.00241796788239379,
+          "residualMax": 0.0045519553028265936,
+          "allowanceMin": 1.0516370664951213,
+          "allowanceMax": 1.1483629335048786
+        }
+      },
+      "bake": {
+        "device": {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        "blenderVersion": "5.0.0",
+        "timing": {
+          "sceneBuildSeconds": 20.180705700000544,
+          "totalSeconds": 55.25201949999973
+        },
+        "peakProcessMemoryBytes": 7440097280
+      },
+      "previews": [
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.3096605000009731,
+            "sceneBuildSeconds": 3.1288141000004543,
+            "renderSeconds": 15.329299799999717,
+            "outputCheckSeconds": 0.04039010000087728,
+            "holeMeasurementSeconds": 32.626963000000615,
+            "totalScriptSeconds": 51.4451265000007
+          },
+          "peakProcessMemoryBytes": 3086835712,
+          "memoryWithinLimit": true
+        },
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.2977472000002308,
+            "sceneBuildSeconds": 2.9737136000003375,
+            "renderSeconds": 17.04487119999976,
+            "outputCheckSeconds": 0.040680299998712144,
+            "holeMeasurementSeconds": 35.47939420000148,
+            "totalScriptSeconds": 55.84141780000027
+          },
+          "peakProcessMemoryBytes": 3084136448,
+          "memoryWithinLimit": true
+        }
+      ]
+    },
+    "yarn-length-replay": {
+      "execution": {
+        "step": "yarn-length-replay",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "yarn-length-replay",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:54:32.4766134+08:00",
+        "pid": 8672,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T15:56:43.5058777+08:00"
+      },
+      "step": "yarn-length-replay",
+      "startedAt": "2026-12-08T07:54:32.969Z",
+      "commands": [],
+      "pass": true,
+      "replay": {
+        "derived": {
+          "wpc": 20.334726730610424,
+          "cpc": 40.039616792573625,
+          "scale": 1.1113992481629762
+        },
+        "kb": 0.002,
+        "yarns": 16,
+        "points": 52876,
+        "stopCondition": null
+      },
+      "verdict": "All sampled centerline coordinates match bitwise",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T07:56:43.457Z"
+    },
+    "yarn-length-long": {
+      "execution": {
+        "step": "yarn-length-long",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "yarn-length-long",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T15:57:39.3997221+08:00",
+        "pid": 9072,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T16:06:30.4542746+08:00"
+      },
+      "step": "yarn-length-long",
+      "startedAt": "2026-12-08T07:57:39.876Z",
+      "commands": [],
+      "pass": true,
+      "input": {
+        "file": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-long\\SOP-26.knitscape",
+        "sha256": "820f411aeaf75c1f263f3df120ccfb0dd8841f304c200d0ba3820e866a865187",
+        "value": 26,
+        "unit": "cm/100 needles",
+        "source": "FT-3-1d §8.2",
+        "principle": "Set the direct main yarn target on all eight feeds; mm/needle = cm/100 needles divided by ten",
+        "confidence": "verification scenario, not measured",
+        "applicableState": "geometry before post-knit spandex retraction"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-08T07:57:39.981Z",
+          "finishedAt": "2026-12-08T07:57:40.132Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&sizing=yarnLength&pxPerMm=400",
+          "startedAt": "2026-12-08T07:57:40.133Z",
+          "finishedAt": "2026-12-08T07:57:40.371Z",
+          "status": 202
+        }
+      ],
+      "jobId": "ec561902f0da62bffc1eb9ab994c7307",
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\kept-jobs\\ec561902f0da62bffc1eb9ab994c7307",
+      "runs": [
+        {
+          "index": 1,
+          "scale": 1,
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365,
+          "mainMeanMmPerNeedle": 2.1656181359951825,
+          "residualMin": -0.20369080290678132,
+          "residualMax": -0.13044909248153969,
+          "allowanceMin": 1.1,
+          "allowanceMax": 1.1
+        },
+        {
+          "index": 2,
+          "scale": 1.3781080751818267,
+          "wpc": 16.39929437102977,
+          "cpc": 32.290645996054195,
+          "stopCondition": "UNEXPLAINED_CROSSING_EVENT",
+          "rhoSeg": 0.9676182092910337,
+          "rhoOwn": 0.9914789673031124,
+          "maxSegmentStrain": 0.07180637599966887,
+          "mainMeanMmPerNeedle": 2.5958637937992712,
+          "residualMin": -0.010180913404279512,
+          "residualMax": 0.0069992163267962315,
+          "allowanceMin": 1.0516370664951213,
+          "allowanceMax": 1.1483629335048784
+        },
+        {
+          "index": 3,
+          "scale": 1.3819966809963387,
+          "wpc": 16.353150706343754,
+          "cpc": 32.19978789523439,
+          "stopCondition": null,
+          "rhoSeg": 0.9679122501188385,
+          "rhoOwn": 0.9919914479600018,
+          "maxSegmentStrain": 0.07113793093612102,
+          "mainMeanMmPerNeedle": 2.6008398987959938,
+          "residualMin": -0.00008579982982959145,
+          "residualMax": 0.0007318758267476078,
+          "allowanceMin": 1.0610864738194536,
+          "allowanceMax": 1.1389135261805468
+        }
+      ],
+      "timings": {
+        "inputMs": 89.14610000000002,
+        "structureGeometryMs": 335669.9905,
+        "exportMs": 12402.965099999972,
+        "totalMs": 348162.1056,
+        "runMs": [
+          131383.894,
+          100876.81719999999,
+          103407.30780000001
+        ]
+      },
+      "derived": {
+        "wpc": 16.353150706343754,
+        "cpc": 32.19978789523439,
+        "scale": 1.3819966809963387
+      },
+      "devices": [
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        }
+      ],
+      "prototype": {
+        "wpc": 16.34,
+        "cpc": 32.17
+      },
+      "relativeDifference": {
+        "wpc": 0.0008048167897034553,
+        "cpc": 0.0009259526028717602
+      },
+      "reviewImages": [
+        {
+          "face": "technicalFace",
+          "kind": "full",
+          "fileName": "technicalFace_full.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 987190,
+          "sha256": "2b405a4d98409a932c65b2cef194f019d6747a5258d74972c6e44c30396b9012",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-long\\review\\technicalFace_full.png",
+          "archiveFile": "2.6-technicalFace.png"
+        },
+        {
+          "face": "technicalFace",
+          "kind": "center",
+          "fileName": "technicalFace_center.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 921197,
+          "sha256": "2b5cc9187332582e7203adc45557e059ba6dbcad42e0fba59c7d95d8d06d0db6",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-long\\review\\technicalFace_center.png"
+        },
+        {
+          "face": "technicalBack",
+          "kind": "full",
+          "fileName": "technicalBack_full.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 1101826,
+          "sha256": "2caadaea9ca3e4bc2a7d1ebc693aba547441fb7ce83b6b9311e60b9137217321",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-long\\review\\technicalBack_full.png",
+          "archiveFile": "2.6-technicalBack.png"
+        },
+        {
+          "face": "technicalBack",
+          "kind": "center",
+          "fileName": "technicalBack_center.png",
+          "width": 800,
+          "height": 600,
+          "byteLength": 1062598,
+          "sha256": "93719d72262481df63b9eccc20c15b13f63dac35a4eb49f42ad4b9d62a54443f",
+          "localPath": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-long\\review\\technicalBack_center.png"
+        }
+      ],
+      "stopForReview": false,
+      "verdict": "All eight main yarns meet the length tolerance, final quality and prototype comparisons passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T08:06:30.419Z",
+      "job": {
+        "id": "ec561902f0da62bffc1eb9ab994c7307",
+        "state": "done",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "done",
+            "startedAt": "2026-12-08T07:57:40.370Z",
+            "seconds": 348.499
+          },
+          {
+            "name": "bake",
+            "state": "done",
+            "startedAt": "2026-12-08T08:03:28.869Z",
+            "seconds": 70.812
+          },
+          {
+            "name": "previewFace",
+            "state": "done",
+            "startedAt": "2026-12-08T08:04:39.681Z",
+            "seconds": 53.35
+          },
+          {
+            "name": "previewBack",
+            "state": "done",
+            "startedAt": "2026-12-08T08:05:33.031Z",
+            "seconds": 55.753
+          },
+          {
+            "name": "packaging",
+            "state": "done",
+            "startedAt": "2026-12-08T08:06:28.784Z",
+            "seconds": 0.128
+          }
+        ],
+        "elapsedSeconds": 528.662,
+        "signature": "fb1-3c28b808bfa50567da3ded1f48298fd2bb9c9f5ba90f2a3673db500d30004ee9",
+        "cell": {
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "source": "processCard",
+          "sizing": "yarnLength",
+          "derived": {
+            "wpc": 16.353150706343754,
+            "cpc": 32.19978789523439
+          }
+        },
+        "generator": {
+          "name": "KnitScape FT-3 Blender bake",
+          "recipeVersion": 1,
+          "repositoryCommit": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+          "generatorVersion": "245999027e255ae7d4eef0f461ec7e49aa768abf-dirty",
+          "blenderVersion": "5.0.0",
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX"
+          },
+          "deviceFallback": false,
+          "bake": {
+            "samples": 256,
+            "kb": 0.002
+          },
+          "preview": {
+            "view": "oblique",
+            "sizeMm": 20,
+            "width": 1600,
+            "height": 1200,
+            "samples": 128
+          }
+        },
+        "assetCount": 16,
+        "geometrySummary": {
+          "W": 2.4460118247722806,
+          "H": 2.4844884152743165,
+          "m": 4,
+          "n": 8,
+          "S": 0,
+          "kb": 0.002,
+          "stopCondition": null,
+          "rhoSeg": 0.9679122501188385,
+          "rhoOwn": 0.9919914479600018,
+          "maxSegmentStrain": 0.07113793093612102,
+          "yarnCount": 16,
+          "sampleCount": 59312,
+          "yarns": [
+            {
+              "yarnId": "yarn-1793283489150",
+              "name": "N6/W(6040)",
+              "roles": [
+                "main"
+              ],
+              "tex": 8,
+              "fiberDensity": 1.202415459,
+              "packingFraction": 0.5,
+              "diameterMm": 0.13016306755008594,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            },
+            {
+              "yarnId": "yarn-1793283489292",
+              "name": "20D裸氨纶",
+              "roles": [
+                "plating"
+              ],
+              "tex": 2.22,
+              "fiberDensity": 1.21,
+              "packingFraction": 1,
+              "diameterMm": 0.04833245568103,
+              "sources": {
+                "tex": "yarnLibrary.user",
+                "fiberDensity": "yarnLibrary.user",
+                "packingFraction": "yarnLibrary.user"
+              }
+            }
+          ],
+          "sizing": {
+            "derived": {
+              "wpc": 16.353150706343754,
+              "cpc": 32.19978789523439,
+              "scale": 1.3819966809963387
+            },
+            "runs": 3,
+            "residualMin": -0.00008579982982959145,
+            "residualMax": 0.0007318758267476078,
+            "allowanceMin": 1.0610864738194536,
+            "allowanceMax": 1.1389135261805468,
+            "targetMainMeanMmPerNeedle": 2.6,
+            "deviation": {
+              "wpc": 0.38199668099633866,
+              "cpc": 0.38199668099633843
+            },
+            "excludes": "Spandex retraction after knitting is not modelled; derived densities may be looser than finished fabric."
+          }
+        }
+      },
+      "structure": {
+        "output": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\temp\\knitscape-bake-ec561902f0da62bffc1eb9ab994c7307\\structure",
+        "structureSha256": "8a86f3144b28dc50350a45a88e46d21a721ec2bccbf74c223f86d04461c8761e",
+        "files": [
+          "structure.json",
+          "yarn-1793283489150_baseColor.png",
+          "yarn-1793283489150_normal.png",
+          "yarn-1793283489150_roughness.png",
+          "yarn-1793283489150_ambientOcclusion.png",
+          "yarn-1793283489292_baseColor.png",
+          "yarn-1793283489292_normal.png",
+          "yarn-1793283489292_roughness.png",
+          "yarn-1793283489292_ambientOcclusion.png"
+        ],
+        "yarnCount": 16,
+        "sampleCount": 59312,
+        "geometry": {
+          "stopCondition": null,
+          "rhoSeg": 0.9679122501188385,
+          "rhoOwn": 0.9919914479600018,
+          "maxSegmentStrain": 0.07113793093612102
+        },
+        "timings": {
+          "inputMs": 89.14610000000002,
+          "structureGeometryMs": 335669.9905,
+          "exportMs": 12402.965099999972,
+          "totalMs": 348162.1056,
+          "runMs": [
+            131383.894,
+            100876.81719999999,
+            103407.30780000001
+          ]
+        },
+        "memory": {
+          "processPeakRssKiB": 228492
+        },
+        "sizing": {
+          "derived": {
+            "wpc": 16.353150706343754,
+            "cpc": 32.19978789523439,
+            "scale": 1.3819966809963387
+          },
+          "runs": 3,
+          "residualMin": -0.00008579982982959145,
+          "residualMax": 0.0007318758267476078,
+          "allowanceMin": 1.0610864738194536,
+          "allowanceMax": 1.1389135261805468
+        }
+      },
+      "bake": {
+        "device": {
+          "type": "GPU",
+          "backend": "OPTIX",
+          "devices": [
+            "NVIDIA GeForce RTX 3060 Laptop GPU"
+          ]
+        },
+        "blenderVersion": "5.0.0",
+        "timing": {
+          "sceneBuildSeconds": 22.433116000000155,
+          "totalSeconds": 69.58783810000023
+        },
+        "peakProcessMemoryBytes": 7989776384
+      },
+      "previews": [
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.33469309999964025,
+            "sceneBuildSeconds": 3.158926699999938,
+            "renderSeconds": 15.586895899999945,
+            "outputCheckSeconds": 0.040561499999967054,
+            "holeMeasurementSeconds": 33.40185550000024,
+            "totalScriptSeconds": 52.5313014000003
+          },
+          "peakProcessMemoryBytes": 3132993536,
+          "memoryWithinLimit": true
+        },
+        {
+          "device": {
+            "type": "GPU",
+            "backend": "OPTIX",
+            "devices": [
+              "NVIDIA GeForce RTX 3060 Laptop GPU"
+            ]
+          },
+          "blenderVersion": "5.0.0",
+          "timing": {
+            "inputSeconds": 0.3268681000008655,
+            "sceneBuildSeconds": 3.1584300000013172,
+            "renderSeconds": 16.376849899999797,
+            "outputCheckSeconds": 0.03694720000021334,
+            "holeMeasurementSeconds": 35.18463210000118,
+            "totalScriptSeconds": 55.08878220000042
+          },
+          "peakProcessMemoryBytes": 3096801280,
+          "memoryWithinLimit": true
+        }
+      ]
+    },
+    "yarn-length-short": {
+      "execution": {
+        "step": "yarn-length-short",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "yarn-length-short",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T16:07:12.4859897+08:00",
+        "pid": 14952,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T16:14:13.3387317+08:00"
+      },
+      "step": "yarn-length-short",
+      "startedAt": "2026-12-08T08:07:12.983Z",
+      "commands": [],
+      "pass": true,
+      "input": {
+        "file": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-short\\SOP-20.knitscape",
+        "sha256": "af5398958589a659d47856bac70475816136bae409c03253c72f59897b0d6338",
+        "value": 20,
+        "unit": "cm/100 needles",
+        "source": "FT-3-1d §8.2",
+        "principle": "Set the direct main yarn target on all eight feeds; mm/needle = cm/100 needles divided by ten",
+        "confidence": "verification scenario, not measured",
+        "applicableState": "geometry before post-knit spandex retraction"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-08T08:07:13.087Z",
+          "finishedAt": "2026-12-08T08:07:13.230Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&sizing=yarnLength&pxPerMm=400",
+          "startedAt": "2026-12-08T08:07:13.230Z",
+          "finishedAt": "2026-12-08T08:07:13.453Z",
+          "status": 202
+        }
+      ],
+      "jobId": "755ed27bb6383124704e05464a3aead7",
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\kept-jobs\\755ed27bb6383124704e05464a3aead7",
+      "runs": [
+        {
+          "index": 1,
+          "scale": 1,
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365,
+          "mainMeanMmPerNeedle": 2.1656181359951825,
+          "residualMin": 0.03520195622118427,
+          "residualMax": 0.13041617977399844,
+          "allowanceMin": 1.1,
+          "allowanceMax": 1.1
+        },
+        {
+          "index": 2,
+          "scale": 0.8697264128774833,
+          "wpc": 25.98518300166149,
+          "cpc": 51.16551520238656,
+          "stopCondition": null,
+          "rhoSeg": 0.8485794082702526,
+          "rhoOwn": 0.8801462234464271,
+          "maxSegmentStrain": 0.10164060277597829,
+          "mainMeanMmPerNeedle": 2.0626649948693143,
+          "residualMin": 0.01209754812738395,
+          "residualMax": 0.050567446741930366,
+          "allowanceMin": 1.0516370664951216,
+          "allowanceMax": 1.1483629335048788
+        }
+      ],
+      "timings": {
+        "runMs": [
+          130192.34079999999,
+          288766.66880000004
+        ]
+      },
+      "memory": {
+        "processPeakRssKiB": 252924
+      },
+      "blenderStarted": false,
+      "jobDirectoryRemoved": true,
+      "verdict": "YARN_LENGTH_TOO_SHORT, no Blender stages started, job directory deleted",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T08:14:13.302Z",
+      "job": {
+        "id": "755ed27bb6383124704e05464a3aead7",
+        "state": "failed",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "failed",
+            "startedAt": "2026-12-08T08:07:13.453Z",
+            "seconds": 419.317
+          },
+          {
+            "name": "bake",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "previewFace",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "previewBack",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "packaging",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          }
+        ],
+        "elapsedSeconds": 419.335,
+        "signature": "fb1-2a85d0aa49bf213da8b2b0d4832c0e2758557d72bf563024952e790e5500503e",
+        "error": {
+          "code": "YARN_LENGTH_TOO_SHORT",
+          "message": "Structure geometry failed.",
+          "details": {
+            "run": 2,
+            "targetMainMeanMmPerNeedle": 2,
+            "wpc": 25.98518300166149,
+            "cpc": 51.16551520238656,
+            "rhoSeg": 0.8485794082702526,
+            "rhoOwn": 0.8801462234464271,
+            "maxSegmentStrain": 0.10164060277597829,
+            "residualMin": 0.01209754812738395,
+            "residualMax": 0.050567446741930366
+          }
+        }
+      }
+    },
+    "yarn-length-2.1": {
+      "execution": {
+        "step": "yarn-length-2.1",
+        "command": [
+          "npm",
+          "run",
+          "verify:fabric-bake-service",
+          "--",
+          "--step",
+          "yarn-length-2.1",
+          "--out",
+          "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification"
+        ],
+        "cwd": "C:\\Users\\liuchen\\Desktop\\KnitScape",
+        "head": "245999027e255ae7d4eef0f461ec7e49aa768abf",
+        "startedAt": "2026-12-08T16:16:52.9448795+08:00",
+        "pid": 2544,
+        "exitCode": 0,
+        "endedAt": "2026-12-08T16:22:54.0444650+08:00"
+      },
+      "step": "yarn-length-2.1",
+      "startedAt": "2026-12-08T08:16:53.430Z",
+      "commands": [],
+      "pass": true,
+      "input": {
+        "file": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\yarn-length-2.1\\SOP-21.knitscape",
+        "sha256": "55db2bdc6fd9471b2ae4ef975270d91b8f94028f86ea9d62284f157b497813c8",
+        "value": 21,
+        "unit": "cm/100 needles",
+        "source": "FT-3-1d §8.2",
+        "principle": "Set the direct main yarn target on all eight feeds; mm/needle = cm/100 needles divided by ten",
+        "confidence": "verification scenario, not measured",
+        "applicableState": "geometry before post-knit spandex retraction"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/environment",
+          "startedAt": "2026-12-08T08:16:53.529Z",
+          "finishedAt": "2026-12-08T08:16:53.673Z",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:5180/api/fabric-bake/jobs?wpc=22.6&cpc=44.5&source=processCard&sizing=yarnLength&pxPerMm=400",
+          "startedAt": "2026-12-08T08:16:53.674Z",
+          "finishedAt": "2026-12-08T08:16:53.863Z",
+          "status": 202
+        }
+      ],
+      "jobId": "502e5f1d3c7b512045da0257254b93db",
+      "retainedDirectory": "C:\\Users\\liuchen\\Documents\\KnitScape\\archives\\ft3-blender-page-2026-12-05\\FT-3-1d\\resumed\\verification\\kept-jobs\\502e5f1d3c7b512045da0257254b93db",
+      "runs": [
+        {
+          "index": 1,
+          "scale": 1,
+          "wpc": 22.6,
+          "cpc": 44.5,
+          "stopCondition": null,
+          "rhoSeg": 0.9546654386857909,
+          "rhoOwn": 0.9622414378054671,
+          "maxSegmentStrain": 0.0641773874428365,
+          "mainMeanMmPerNeedle": 2.1656181359951825,
+          "residualMin": -0.014093375027443567,
+          "residualMax": 0.07658683787999854,
+          "allowanceMin": 1.1,
+          "allowanceMax": 1.1
+        },
+        {
+          "index": 2,
+          "scale": 0.9474512396115062,
+          "wpc": 23.853470294964126,
+          "cpc": 46.96811628875679,
+          "stopCondition": "UNEXPLAINED_CROSSING_EVENT",
+          "rhoSeg": 0.9099864769612466,
+          "rhoOwn": 0.9268081577906507,
+          "maxSegmentStrain": 0.08603966044266927,
+          "mainMeanMmPerNeedle": 2.1206108994542614,
+          "residualMin": 0.00100583460250947,
+          "residualMax": 0.01862359344916742,
+          "allowanceMin": 1.0516370664951213,
+          "allowanceMax": 1.1483629335048784
+        }
+      ],
+      "timings": {
+        "runMs": [
+          146055.2331,
+          213654.53340000001
+        ]
+      },
+      "memory": {
+        "processPeakRssKiB": 231428
+      },
+      "verdict": "Observation only: YARN_LENGTH_TOO_SHORT",
+      "exitCode": 0,
+      "finishedAt": "2026-12-08T08:22:54.018Z",
+      "job": {
+        "id": "502e5f1d3c7b512045da0257254b93db",
+        "state": "failed",
+        "stages": [
+          {
+            "name": "geometry",
+            "state": "failed",
+            "startedAt": "2026-12-08T08:16:53.863Z",
+            "seconds": 360.039
+          },
+          {
+            "name": "bake",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "previewFace",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "previewBack",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          },
+          {
+            "name": "packaging",
+            "state": "pending",
+            "startedAt": null,
+            "seconds": 0
+          }
+        ],
+        "elapsedSeconds": 360.05,
+        "signature": "fb1-6e65f4274a5cddc3dfb152650e048ed624adbdd2768189014ad7bcfea770b0db",
+        "error": {
+          "code": "YARN_LENGTH_TOO_SHORT",
+          "message": "Structure geometry failed.",
+          "details": {
+            "run": 2,
+            "targetMainMeanMmPerNeedle": 2.1,
+            "wpc": 23.853470294964126,
+            "cpc": 46.96811628875679,
+            "rhoSeg": 0.9099864769612466,
+            "rhoOwn": 0.9268081577906507,
+            "maxSegmentStrain": 0.08603966044266927,
+            "residualMin": 0.00100583460250947,
+            "residualMax": 0.01862359344916742
+          }
+        }
+      }
+    }
+  },
+  "stopConditions": [
+    {
+      "step": 3,
+      "run": 1,
+      "scale": 1,
+      "stopCondition": null
+    },
+    {
+      "step": 3,
+      "run": 2,
+      "scale": 1.1113992481629762,
+      "stopCondition": null
+    },
+    {
+      "step": 5,
+      "run": 1,
+      "scale": 1,
+      "stopCondition": null
+    },
+    {
+      "step": 5,
+      "run": 2,
+      "scale": 1.3781080751818267,
+      "stopCondition": "UNEXPLAINED_CROSSING_EVENT"
+    },
+    {
+      "step": 5,
+      "run": 3,
+      "scale": 1.3819966809963387,
+      "stopCondition": null
+    },
+    {
+      "step": 6,
+      "run": 1,
+      "scale": 1,
+      "stopCondition": null
+    },
+    {
+      "step": 6,
+      "run": 2,
+      "scale": 0.8697264128774833,
+      "stopCondition": null
+    },
+    {
+      "step": 7,
+      "run": 1,
+      "scale": 1,
+      "stopCondition": null
+    },
+    {
+      "step": 7,
+      "run": 2,
+      "scale": 0.9474512396115062,
+      "stopCondition": "UNEXPLAINED_CROSSING_EVENT"
     }
   ],
-  "notRun": [
-    "full validate",
-    "§8.2 steps 1–7"
-  ],
-  "interruptions": 0,
-  "retries": 0
+  "totals": {
+    "yarnLengthGeometryStageSeconds": 1396.711,
+    "yarnLengthRunSeconds": 1368.8827249000003,
+    "densityServiceGeometryStageSeconds": 143.386,
+    "replayVerificationSeconds": 130.488
+  },
+  "deviations": [
+    "Initial §12.1 build stop. Resumed under §12.2 with the 98d1d52 control plus only the §5.2 patch.",
+    "Density equivalence was checked before full validation. The §8.2 operations ran serially, once each.",
+    "Local yarnLength error reports include runs, timings.runMs and peak RSS for inspection. HTTP responses carry the specified details.",
+    "After §8, the added abrupt-exit test reproduced missing details.run when no error.json was available. The service now uses the last reported geometry index in this case.",
+    "Two interrupted validation runs and one invalid launcher invocation are recorded separately."
+  ]
 }

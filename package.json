@@ -7,6 +7,7 @@
   "author": "branchwelder",
   "license": "MIT",
   "scripts": {
+    "validate:fabric-yarn-length-size": "node scripts/validate-fabric-yarn-length-size.mjs",
     "validate:project-session-ui": "node scripts/validate-project-session-ui.mjs",
     "verify:project-management": "node scripts/verify-project-management.mjs",
     "validate:yarn-library-service": "node scripts/validate-yarn-library-service.mjs",

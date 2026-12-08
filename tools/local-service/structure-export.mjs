@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildStructureGeometry } from '../../src/fabricGeometry/index.js';
+import { buildLengthSizedGeometry } from '../../src/fabricGeometry/lengthSizing.js';
 import { buildStructureExport, writeStructureExport } from '../../scripts/export-structure-centerlines.mjs';
 import { readStructureTextureProject } from '../../scripts/lib/structure-texture-input.mjs';
 import { textureGeneratorVersion } from '../../scripts/lib/fabric-texture-provenance.mjs';
@@ -30,30 +31,46 @@ export function normalizeStructureYarnIds(loaded) {
 export async function exportJob(jobFile) {
   const started = performance.now();
   const job = JSON.parse(await readFile(jobFile, 'utf8'));
-  const { projectFile, size, yarnParameters, materialColors, kb, outputDirectory } = job;
+  const { projectFile, size, sizing, ratio, yarnParameters, materialColors, kb, outputDirectory } = job;
   const loaded = normalizeStructureYarnIds(await readStructureTextureProject(projectFile));
   for (const [id, color] of Object.entries(materialColors ?? {})) {
     const material = loaded.materialsByYarnId[id];
     if (material && !material.baseColor && color != null) material.color = color;
   }
   const inputMs = performance.now() - started, geometryStarted = performance.now();
-  const result = buildStructureGeometry({ project: loaded.project, size, yarnParameters, options: { kb } });
-  const structureGeometryMs = performance.now() - geometryStarted, exportStarted = performance.now();
-  const generatorVersion = textureGeneratorVersion();
-  let structure;
+  const input = { project: loaded.project, yarnParameters, options: { kb } };
+  const runStarts = [];
+  function onRun({ index, max }) {
+    runStarts.push(performance.now());
+    console.log(`FT3_GEOMETRY_RUN ${index} ${max}`);
+  }
+  let result, structure, exportStarted;
+  const runMs = () => runStarts.map((start, i) => (runStarts[i + 1] ?? exportStarted) - start);
   try {
+    result = sizing === 'yarnLength' ? buildLengthSizedGeometry({ ...input, ratio, onRun })
+      : buildStructureGeometry({ ...input, size });
+    exportStarted = performance.now();
+    const generatorVersion = textureGeneratorVersion();
     structure = buildStructureExport(result, loaded, {
       repositoryCommit: generatorVersion.replace(/-dirty$/, ''), generatorVersion,
       generatedAt: new Date().toISOString(), generator: 'KnitScape FT-3-1c bake service structure export',
       formatVersion: 1, case: 'project', kb, projectFile: 'input.knitscape',
     });
   } catch (error) {
+    exportStarted ??= performance.now();
+    const details = error.details ?? {
+      message: error.message, stopCondition: result?.report?.stopCondition ?? null,
+      rhoSeg: result?.report?.segmentContacts?.relaxed?.rhoSeg ?? null, S: result?.cell?.S ?? null,
+      ...(sizing === 'yarnLength' ? { run: runStarts.length } : {}),
+    };
     await writeFile(path.join(path.dirname(jobFile), 'error.json'), json({
-      message: error.message, stopCondition: result.report?.stopCondition ?? null,
-      rhoSeg: result.report?.segmentContacts?.relaxed?.rhoSeg ?? null, S: result.cell?.S ?? null,
+      code: error.code ?? 'GEOMETRY_FAILED', ...details,
+      ...(sizing === 'yarnLength' ? { runs: error.runs ?? result?.metadata?.sizing?.runs ?? [],
+        timings: { runMs: runMs() }, memory: { processPeakRssKiB: process.resourceUsage().maxRSS } } : {}),
     }));
     throw error;
   }
+  const structureGeometryMs = exportStarted - geometryStarted;
   const summary = await writeStructureExport(outputDirectory, structure, projectFile);
   Object.assign(summary, {
     yarnCount: structure.yarns.length,
@@ -63,6 +80,12 @@ export async function exportJob(jobFile) {
     timings: { inputMs, structureGeometryMs, exportMs: performance.now() - exportStarted, totalMs: performance.now() - started },
     memory: { processPeakRssKiB: process.resourceUsage().maxRSS },
   });
+  if (sizing === 'yarnLength') {
+    const { derived, runs } = result.metadata.sizing;
+    const { residualMin, residualMax, allowanceMin, allowanceMax } = runs.at(-1);
+    summary.sizing = { derived, runs: runs.length, residualMin, residualMax, allowanceMin, allowanceMax };
+    summary.timings.runMs = runMs();
+  }
   await writeFile(path.join(outputDirectory, 'summary.json'), json(summary));
   console.log(json(summary));
   return summary;

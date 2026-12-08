@@ -86,5 +86,6 @@ export async function computeFabricBakeSignature({ project, registry, size, pxPe
   const input = { recipe: FABRIC_BAKE_RECIPE_VERSION, pxPerMm,
     size: { wpc: size.wpc, cpc: size.cpc }, needleArrangement: project.needleArrangement,
     singleJerseyCamProgram: project.singleJerseyCamProgram, yarns };
+  if (size.sizing === 'yarnLength') input.sizing = 'yarnLength';
   return `fb1-${await sha256(new TextEncoder().encode(canonicalJson(input)))}`;
 }

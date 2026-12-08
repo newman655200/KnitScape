@@ -20,6 +20,43 @@ else {
     await writeFile(join(jobDirectory, 'fixture-pids.json'), JSON.stringify([process.pid, child.pid]));
     console.log('BL0_SCENE_COMPLETE');
     setInterval(() => {}, 1000);
+  } else if (geometry && mode.startsWith('length-')) {
+    // Keep the mocked geometry process alive until the caller observes both progress records.
+    for (const index of [1, 2]) {
+      console.log(`FT3_GEOMETRY_RUN ${index} 4`);
+      if (mode === 'length-success') {
+        const deadline = Date.now() + 10000;
+        while (!(await readFile(join(jobDirectory, `seen-${index}`), 'utf8').catch(() => ''))) {
+          if (Date.now() > deadline) throw new Error('No acknowledgement of geometry progress.');
+          await new Promise(resolve => setTimeout(resolve, 20));
+        }
+      }
+    }
+    const derived = { wpc: 20, cpc: 40, scale: 1.13 };
+    const range = { residualMin: -0.003, residualMax: 0.002, allowanceMin: 1.05, allowanceMax: 1.15 };
+    if (mode === 'length-abort') {
+      process.exitCode = 1;
+    } else if (mode === 'length-short' || mode === 'length-unconverged') {
+      const short = mode === 'length-short';
+      await writeFile(join(jobDirectory, 'error.json'), JSON.stringify({
+        code: short ? 'YARN_LENGTH_TOO_SHORT' : 'YARN_LENGTH_NOT_CONVERGED',
+        run: 2, targetMainMeanMmPerNeedle: 2.3, wpc: 20, cpc: 40, rhoSeg: short ? 0.8 : 0.95,
+        rhoOwn: 0.98, maxSegmentStrain: 0.07, residualMin: -0.02, residualMax: 0.02,
+        ...(short ? {} : { reason: 'allowanceOutOfRange' }), runs: [{ index: 1 }, { index: 2 }], timings: { runMs: [1, 2] },
+        memory: { processPeakRssKiB: 1234 },
+      }));
+      process.exitCode = 1;
+    } else {
+      const geometry = { stopCondition: null, rhoSeg: 0.95, rhoOwn: 0.98, maxSegmentStrain: 0.07 };
+      const cell = { W: mode === 'length-large' ? 10.001 : 2, H: mode === 'length-large' ? 10 : 2, m: 4, n: 8, S: 0 };
+      const sizing = { derived, target: { mainMeanMmPerNeedle: 2.3 }, runs: [{ index: 1 }, { index: 2, ...range }],
+        yarns: [{ id: 'fixture-detail' }], excludes: 'Fixture excludes spandex retraction.' };
+      await writeFile(join(output, 'structure.json'), JSON.stringify({ source: { repositoryCommit: 'fixture', generatorVersion: 'fixture' },
+        cell, geometryMetadata: { sizing },
+        yarns: Object.keys(job.yarnParameters).map(yarnId => ({ yarnId, role: 'main', diameterMm: 0.12 })) }));
+      await writeFile(join(output, 'summary.json'), JSON.stringify({ geometry, yarnCount: 2, sampleCount: 8,
+        sizing: { derived, runs: 2, ...range }, timings: { runMs: [1, 2] } }));
+    }
   } else if (geometry) {
     if (mode === 'geometry-fail') {
       await writeFile(join(jobDirectory, 'error.json'), JSON.stringify({ stopCondition: 'fixture-rejected', rhoSeg: 0.4, S: 0 }));

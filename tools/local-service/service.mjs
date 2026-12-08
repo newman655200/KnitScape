@@ -20,12 +20,18 @@ const inside = (file, root) => { const relative=path.relative(root,file); return
 const readJsonFile = async file => JSON.parse(await readFile(file,'utf8'));
 function optionsFrom(url) {
   const wpc=Number(url.searchParams.get('wpc')),cpc=Number(url.searchParams.get('cpc')),
-    source=url.searchParams.get('source'),pxPerMm=Number(url.searchParams.get('pxPerMm'));
-  if (![wpc,cpc].every(value=>Number.isFinite(value)&&value>0&&value<=200) ||
+    source=url.searchParams.get('source'),pxPerMm=Number(url.searchParams.get('pxPerMm')),
+    sizing=url.searchParams.get('sizing')??'density';
+  if (!['density','yarnLength'].includes(sizing) || ![wpc,cpc].every(value=>Number.isFinite(value)&&value>0&&value<=200) ||
     !['measured','processCard','estimate'].includes(source) || ![400,200].includes(pxPerMm)) {
     throw new ApiError(400,'INVALID_BAKE_OPTIONS','Invalid fabric bake options.');
   }
-  return {size:{wpc,cpc,source},pxPerMm};
+  return {size:{wpc,cpc,source},pxPerMm,sizing};
+}
+function checkImageSize(cell,pxPerMm,derived) {
+  const width=Math.ceil(cell.W*pxPerMm),height=Math.ceil(cell.H*pxPerMm);
+  if (width*height>4000000) throw new ApiError(derived?500:400,'BAKE_IMAGE_TOO_LARGE','Estimated bake image exceeds four million pixels.',
+    {width,height,...(derived?{wpc:derived.wpc,cpc:derived.cpc}:{})});
 }
 async function validPng(file,width,height) {
   const bytes=await readFile(file), signature=[137,80,78,71,13,10,26,10];
@@ -49,6 +55,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
   const snapshot=job=>({id:job.id,state:job.state,stage:job.stage,stages:job.stages.map(stage=>({...stage,
     seconds:stage.state==='running' ? (Date.now()-Date.parse(stage.startedAt))/1000 : stage.seconds})),
     elapsedSeconds:((job.endedAt??Date.now())-job.startedAt)/1000,signature:job.signature,
+    ...(job.stage==='geometry'&&job.geometryRun?{geometryRun:job.geometryRun}:{}),
     ...(job.stage==='bake'?{facesDone:job.facesDone}:{}),...(job.error?{error:job.error}:{}),...(job.result?{result:job.result}:{})});
   async function archive(job) {
     if (!keep || job.archived || !existsSync(job.directory)) return;
@@ -73,8 +80,9 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
   async function validateStage(job,stage) {
     try {
       if (stage==='geometry') {
-        await readJsonFile(path.join(job.directory,'structure','structure.json'));
+        const structure=await readJsonFile(path.join(job.directory,'structure','structure.json'));
         await readJsonFile(path.join(job.directory,'structure','summary.json'));
+        if (job.options.sizing==='yarnLength') checkImageSize(structure.cell,job.options.pxPerMm,structure.geometryMetadata.sizing.derived);
       } else if (stage==='bake') {
         const metadata=await readJsonFile(path.join(job.directory,'bake','metadata.json'));
         for (const face of FACES) {
@@ -87,7 +95,10 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
         if (!['complete','memory-limit-exceeded'].includes(metadata.status)) throw new Error(`Incomplete ${face} preview.`);
         await validPng(path.join(job.directory,'preview',name+'.png'),metadata.width,metadata.height);
       }
-    } catch(error) {throw new ApiError(500,'OUTPUT_INVALID','Stage output is invalid.',{stage,check:error.message});}
+    } catch(error) {
+      if (error instanceof ApiError) throw error;
+      throw new ApiError(500,'OUTPUT_INVALID','Stage output is invalid.',{stage,check:error.message});
+    }
   }
   function blenderCommand(job,stage) {
     const bake=stage==='bake', script=path.join(root,'tools','blender',bake?'bake_knit_texture.py':'render_fabric_preview.py');
@@ -119,12 +130,21 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       tex:parameters.tex.value,fiberDensity:parameters.densityGPerCm3.value,packingFraction:parameters.phi0.value,
       diameterMm:structure.yarns.find(y=>y.yarnId===yarnId).diameterMm,
       sources:{tex:parameters.tex.source,fiberDensity:parameters.densityGPerCm3.source,packingFraction:parameters.phi0.source}}));
-    return {fabricTextureBake:{signature:job.signature,cell:job.options.size,pxPerMm:job.options.pxPerMm,generatedAt:new Date().toISOString(),
+    const cell={...job.options.size};
+    const geometrySummary={...structure.cell,kb:0.002,stopCondition:geometry.stopCondition,rhoSeg:geometry.rhoSeg,rhoOwn:geometry.rhoOwn,
+      maxSegmentStrain:geometry.maxSegmentStrain,yarnCount:summary.yarnCount,sampleCount:summary.sampleCount,yarns};
+    if (job.options.sizing==='yarnLength') {
+      const {derived:{wpc,cpc},target,excludes}=structure.geometryMetadata.sizing;
+      cell.sizing='yarnLength';
+      cell.derived={wpc,cpc};
+      geometrySummary.sizing={...summary.sizing,targetMainMeanMmPerNeedle:target.mainMeanMmPerNeedle,
+        deviation:{wpc:cell.wpc/wpc-1,cpc:cell.cpc/cpc-1},excludes};
+    }
+    return {fabricTextureBake:{signature:job.signature,cell,pxPerMm:job.options.pxPerMm,generatedAt:new Date().toISOString(),
       generator:{name:'KnitScape FT-3 Blender bake',recipeVersion:FABRIC_BAKE_RECIPE_VERSION,repositoryCommit:source.repositoryCommit,
         generatorVersion:source.generatorVersion,blenderVersion:bake.blenderVersion,device:{type:bake.device.type,backend:bake.device.backend},deviceFallback:job.deviceFallback,
         bake:{samples:256,kb:0.002},preview:{view:'oblique',sizeMm:20,width:1600,height:1200,samples:128}},faces,
-      geometrySummary:{...structure.cell,kb:0.002,stopCondition:geometry.stopCondition,rhoSeg:geometry.rhoSeg,rhoOwn:geometry.rhoOwn,
-        maxSegmentStrain:geometry.maxSegmentStrain,yarnCount:summary.yarnCount,sampleCount:summary.sampleCount,yarns},assets}};
+      geometrySummary,assets}};
   }
   async function execute(job) {
     try {
@@ -147,8 +167,10 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
           if (result.timedOut) throw new ApiError(500,'TIMEOUT','Bake stage timed out.',{stage:name});
           if (result.code!==0) {
             if (name==='geometry') {
-              const detail=await readJsonFile(path.join(job.directory,'error.json')).catch(()=>({stopCondition:null,rhoSeg:null,S:null}));
-              throw new ApiError(500,'GEOMETRY_FAILED','Structure geometry failed.',detail);
+              const {code,runs,timings,memory,...details}=await readJsonFile(path.join(job.directory,'error.json')).catch(()=>({stopCondition:null,rhoSeg:null,S:null}));
+              if (job.options.sizing==='yarnLength') details.run??=job.geometryRun?.index??null;
+              const failure=['YARN_LENGTH_TOO_SHORT','YARN_LENGTH_NOT_CONVERGED'].includes(code)?code:'GEOMETRY_FAILED';
+              throw new ApiError(500,failure,'Structure geometry failed.',details);
             }
             throw new ApiError(500,'BLENDER_FAILED','Blender stage failed.',{stage:name,exitCode:result.code,stderr:result.stderr.split(/\r?\n/).slice(-40).join('\n')});
           }
@@ -184,13 +206,21 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       let input;
       try {input=prepareStructureInput({project,size:parameters.size,yarnParameters:parameters.yarnParameters});}
       catch(error) {throw new ApiError(400,'UNSUPPORTED_STRUCTURE','The project structure is unsupported.',{code:error.code??'INVALID_STRUCTURE'});}
-      const width=Math.ceil(input.cell.W*options.pxPerMm),height=Math.ceil(input.cell.H*options.pxPerMm);
-      if (width*height>4000000) throw new ApiError(400,'BAKE_IMAGE_TOO_LARGE','Estimated bake image exceeds four million pixels.',{width,height});
+      const {sizing,size}=options;
+      let ratio;
+      if (sizing==='yarnLength') {
+        const feeds=input.feeds.map(feed=>feed.yarns[0])
+          .filter(yarn=>!Number.isFinite(yarn.targetLengthMmPerNeedle)||yarn.targetLengthMmPerNeedle<=0)
+          .map(({feed,yarnId})=>({feed,yarnId}));
+        if (feeds.length) throw new ApiError(400,'YARN_LENGTH_MISSING','Main yarns require process lengths.',{feeds});
+        ratio={wpc:size.wpc,cpc:size.cpc,source:parameters.size.wpc.source,description:parameters.size.wpc.description};
+      }
+      checkImageSize(input.cell,options.pxPerMm);
       const environment=await findBlender();
       if (!environment.available || !environment.blender) throw new ApiError(503,'BLENDER_NOT_FOUND','Blender 4.2 or newer was not found.');
-      job.signature=await computeFabricBakeSignature({project,registry,size:options.size,pxPerMm:options.pxPerMm});
+      job.signature=await computeFabricBakeSignature({project,registry,size:{...size,sizing},pxPerMm:options.pxPerMm});
       job.parameters=parameters;job.yarnNames=Object.fromEntries(project.yarnLibrary.map(y=>[y.id,y.name]));job.blender=environment.blender;
-      await writeFile(path.join(job.directory,'job.json'),JSON.stringify({projectFile,size:parameters.size,yarnParameters:parameters.yarnParameters,
+      await writeFile(path.join(job.directory,'job.json'),JSON.stringify({projectFile,size:parameters.size,sizing,ratio,yarnParameters:parameters.yarnParameters,
         materialColors:parameters.materialColors,kb:0.002,outputDirectory:path.join(job.directory,'structure')},null,2));
       if (closed) throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
       for (const previous of jobs.values()) if (previous.state==='done') await release(previous);

@@ -10,7 +10,7 @@ const DEFAULTS = Object.freeze({ ks: 1, kb: 2e-3, kc: 4, kx: 100, lengthAllowanc
   stepCap: 0.002, maxIterations: 8000, relativeEnergyTolerance: 1e-6,
   stableSteps: 100, targetRho: 0.95, traceEvery: 500 });
 
-function parameters(options) {
+function parameters(options, template) {
   const result = { ...DEFAULTS };
   for (const key of Object.keys(DEFAULTS)) if (options[key] !== undefined) result[key] = options[key];
   for (const [key, value] of Object.entries(result)) {
@@ -26,6 +26,15 @@ function parameters(options) {
     if (options[key] === undefined) continue;
     if (typeof options[key] !== "boolean") throw new RangeError(`Invalid relaxation option ${key}.`);
     result[key] = options[key];
+  }
+  const map = options.yarnLengthAllowance;
+  if (map !== undefined) {
+    if (map === null || typeof map !== "object" || ![Object.prototype, null].includes(Object.getPrototypeOf(map)) ||
+        Reflect.ownKeys(map).length !== template.yarns.length ||
+        template.yarns.some(({ id }) => !Object.hasOwn(map, id) || !Number.isFinite(map[id]) || map[id] <= 0)) {
+      throw new RangeError("yarnLengthAllowance requires one finite positive value per template yarn id.");
+    }
+    result.yarnLengthAllowance = map;
   }
   return result;
 }
@@ -50,13 +59,14 @@ function flatten(yarns, templateYarns = null) {
   return Float64Array.from(yarns.flatMap(yarn => yarn.points.flat()));
 }
 
-function context(template) {
+function context(template, params = DEFAULTS) {
   const { W, H } = template.cell;
   if (!(W > 0 && H > 0 && Number.isFinite(W + H))) throw new RangeError("Invalid geometry cell.");
   const initial = flatten(template.yarns), count = initial.length / 3;
   const previous = new Int32Array(count), next = new Int32Array(count);
   const previousX = new Float64Array(count), nextX = new Float64Array(count);
   const rest = new Float64Array(count), material = new Float64Array(count);
+  const allowance = new Float64Array(count);
   const yarnIndex = new Int32Array(count), radius = new Float64Array(count);
   const localExclusion = new Float64Array(template.yarns.length), totals = [], starts = [];
   let offset = 0, maxDiameter = 0;
@@ -67,6 +77,7 @@ function context(template) {
       throw new RangeError("Relaxation requires finite positive yarn radii.");
     }
     starts.push(offset);
+    allowance.fill(params.yarnLengthAllowance?.[yarn.id] ?? params.lengthAllowance, offset, offset + length);
     maxDiameter = Math.max(maxDiameter, yarn.diameterMm);
     localExclusion[yi] = 6 * yarn.mainRadiusMm;
     let total = 0;
@@ -87,7 +98,7 @@ function context(template) {
     totals.push(total);
     offset += length;
   });
-  return { W, H, count, initial, previous, next, previousX, nextX, rest, material,
+  return { W, H, count, initial, previous, next, previousX, nextX, rest, material, allowance,
     yarnIndex, radius, localExclusion, totals, starts, maxDiameter, yarns: template.yarns };
 }
 
@@ -173,7 +184,7 @@ function energy(ctx, positions, pairs, params, crossings, gradient = new Float64
     const ai = 3 * a, bi = 3 * ctx.next[a], pi = 3 * ctx.previous[a];
     const dx = positions[bi] + ctx.nextX[a] - positions[ai];
     const dy = positions[bi + 1] - positions[ai + 1], dz = positions[bi + 2] - positions[ai + 2];
-    const rest = params.lengthAllowance * ctx.rest[a];
+    const rest = ctx.allowance[a] * ctx.rest[a];
     const length = Math.hypot(dx, dy, dz), strain = (length - rest) / rest;
     maxSegmentStrain = Math.max(maxSegmentStrain, Math.abs(strain));
     stretchEnergy += params.ks * rest * strain * strain;
@@ -282,7 +293,12 @@ export function evaluateGeometrySegmentContacts(template, yarns = template.yarns
 
 /** Shared analytic energy evaluator; gradient follows yarn / point / xyz indexing. */
 export function evaluateGeometryEnergy(template, yarns = template.yarns, options = {}) {
-  const ctx = context(template), positions = flatten(yarns, template.yarns), params = parameters(options);
+  return evaluateGeometryEnergyDetails(template, yarns, options).metrics;
+}
+
+/** Keep the segment allowances available for the maximum strain location in checkGeometry. */
+export function evaluateGeometryEnergyDetails(template, yarns, options) {
+  const params = parameters(options, template), ctx = context(template, params), positions = flatten(yarns, template.yarns);
   const crossingCtx = createCrossingContext(template, params);
   // Standalone diagnostics initialize the order from their input state. During relaxation,
   // inherited orders are supplied to energy() instead and cannot reset at a crossing.
@@ -290,14 +306,15 @@ export function evaluateGeometryEnergy(template, yarns = template.yarns, options
   const pairs = params.legacyPointContact ? gridPairs(ctx, positions, ctx.maxDiameter) :
     segmentContactCandidates(ctx, positions, 0);
   const result = energy(ctx, positions, pairs, params, crossings);
-  return { ...snapshot(result, 0, exactContacts(ctx, positions, params.kc)),
+  const metrics = { ...snapshot(result, 0, exactContacts(ctx, positions, params.kc)),
     gradient: template.yarns.map((yarn, yi) => yarn.points.map((_, j) =>
       Array.from(result.gradient.slice(3 * (ctx.starts[yi] + j), 3 * (ctx.starts[yi] + j) + 3)))) };
+  return { metrics, allowance: ctx.allowance };
 }
 
 /** Pure template step diagnostics, including arrays for symmetry verification. */
 export function evaluateGeometryStepSizes(template, options = {}) {
-  const params = parameters(options), ctx = context(template);
+  const params = parameters(options, template), ctx = context(template, params);
   const reflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
   const steps = pointStepSizes(template, ctx, params, symmetryOrbits(template, ctx), reflection);
   return { ...steps.summary,
@@ -307,14 +324,14 @@ export function evaluateGeometryStepSizes(template, options = {}) {
 
 /** Same Hessian and power iteration for scaled steps and the negative control. */
 export function evaluateGeometryStability(template, options = {}) {
-  const params = parameters(options), ctx = context(template);
+  const params = parameters(options, template), ctx = context(template, params);
   const reflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";
   const steps = pointStepSizes(template, ctx, params, symmetryOrbits(template, ctx), reflection);
   return { pointStep: steps.summary, ...templateStability(template, ctx, params, steps) };
 }
 
 export function relaxGeometry(template, options = {}) {
-  const params = parameters(options), ctx = context(template), positions = ctx.initial.slice();
+  const params = parameters(options, template), ctx = context(template, params), positions = ctx.initial.slice();
   const crossingCtx = createCrossingContext(template, params), orbits = symmetryOrbits(template, ctx);
   const motionSkin = 2 * 10 * Math.sqrt(3) * params.stepCap;
   const allKReflection = template.cell.m === 1 && template.cell.n === 1 && template.operations?.[0]?.[0] === "K";

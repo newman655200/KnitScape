@@ -2,7 +2,7 @@
 export function pointStepSizes(template, ctx, params, orbits, allKReflection) {
   const stiffness = new Float64Array(ctx.count).fill(params.kx + params.kc);
   for (let a = 0; a < ctx.count; a++) {
-    const stretch = 4 * params.ks / (params.lengthAllowance * ctx.rest[a]);
+    const stretch = 4 * params.ks / (ctx.allowance[a] * ctx.rest[a]);
     stiffness[a] += stretch;
     stiffness[ctx.next[a]] += stretch;
     const sc = params.kb / (ctx.rest[a] * ctx.rest[a]);
@@ -39,7 +39,7 @@ function yarnHessian(ctx, start, count, params) {
   const edgeBlocks = new Float64Array(count * 9), bending = new Float64Array(count);
   for (let j = 0; j < count; j++) {
     const a = start + j, b = ctx.next[a], length = ctx.rest[a];
-    const r = params.lengthAllowance * length, epsilon = (length - r) / r;
+    const r = ctx.allowance[a] * length, epsilon = (length - r) / r;
     const direction = [
       (ctx.initial[3 * b] + ctx.nextX[a] - ctx.initial[3 * a]) / length,
       (ctx.initial[3 * b + 1] - ctx.initial[3 * a + 1]) / length,

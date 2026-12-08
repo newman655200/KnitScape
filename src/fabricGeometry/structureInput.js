@@ -2,7 +2,7 @@ import { resolveSingleJerseyOperations } from "../domain/singleJerseyMachine.js"
 import { compileKnitGraph } from "../fabricForm/topology/knitGraph.js";
 import { resolveYarnLengthInput } from "../domain/yarnLengthInput.js";
 
-const SIZE_SOURCES = new Set(["measured", "processCardDerived", "machineEstimate", "userEntered"]);
+const SIZE_SOURCES = new Set(["measured", "processCardDerived", "machineEstimate", "userEntered", "yarnLengthDerived"]);
 
 function inputError(code, message, details = {}) {
   return Object.assign(new RangeError(message), { code, ...details });

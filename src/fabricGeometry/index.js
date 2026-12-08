@@ -6,7 +6,7 @@ import { checkGeometry, checkTemplateIntent } from './geometryChecks.js';
 export { prepareStructureInput, buildTemplateCenterlines, relaxGeometry, checkGeometry };
 
 /** Pure crossing-order construction, with FT-1d segment separation and event checks. */
-export function buildStructureGeometry(args) {
+export function buildStructureGeometry(args, relax = relaxGeometry) {
   const options = args.options ?? {};
   const template = buildTemplateCenterlines(prepareStructureInput(args), options);
   const templateContact = evaluateGeometryContacts(template);
@@ -19,7 +19,7 @@ export function buildStructureGeometry(args) {
   }
   const attempts = [];
   function run(parameters) {
-    const result = relaxGeometry(template, { ...parameters, onStep: options.onStep, observerAttempt: attempts.length });
+    const result = relax(template, { ...parameters, onStep: options.onStep, observerAttempt: attempts.length });
     attempts.push({ parameters: result.report.parameters, iterations: result.report.iterations,
       final: result.report.final, crossingTracking: result.report.crossingTracking,
       pointStep: result.report.pointStep, stability: result.report.stability,
@@ -43,7 +43,8 @@ export function buildStructureGeometry(args) {
   if (!stopCondition && !legacyPointContact && !result.report.crossingTracking.eventExplanation?.pass) {
     stopCondition = 'UNEXPLAINED_CROSSING_EVENT';
   }
-  if (!stopCondition && mainBending && referenceSize && referenceMetricsFailed()) {
+  const { yarnLengthAllowance } = result.report.parameters;
+  if (!stopCondition && mainBending && referenceSize && !yarnLengthAllowance && referenceMetricsFailed()) {
     result = run({ ...result.report.parameters, lengthAllowance: 1.15 });
     if (result.report.crossingTracking.maxFlips > 0) stopCondition = 'CROSSING_FLIPPED';
     else if (!legacyPointContact && !result.report.crossingTracking.eventExplanation?.pass) {
@@ -58,6 +59,7 @@ export function buildStructureGeometry(args) {
   if (!stopCondition && !checks.lastStepDisplacement.pass) stopCondition = 'LAST_STEP_DISPLACEMENT_EXCEEDED';
   return { ...result, template, checks, metadata: { ...result.metadata,
     lengthAllowance: result.report.parameters.lengthAllowance,
+    ...(yarnLengthAllowance && { yarnLengthAllowance }),
     lengthAllowanceSource: 'FT-1b §3; dimensionless geometric rest-length multiplier applied to QP template segments',
   }, report: {
     ...result.report, attempts, templateContact, method: 'simultaneous', stopCondition,

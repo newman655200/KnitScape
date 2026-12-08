@@ -256,3 +256,5 @@ FT-3-2a：前置核验通过；删除 showDownload 涉及范围外事件文件�
 FT-3-2a：顶栏一级导航、保存对话框、项目管理，见 FT3_2A_TOPBAR_PROJECTS_TASK。
 
 FT-3-2a-1：修正保存后继续打开其他文件时项目管理卡住，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.4。
+
+FT-3-2a 结案，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.6；下一步 FT-3-1d（任务书另发）。

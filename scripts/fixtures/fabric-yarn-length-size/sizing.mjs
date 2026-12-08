@@ -83,7 +83,7 @@ assert.deepEqual(sizing, {
   mode: 'yarnLength', ratio: { wpc: 22.6, cpc: 44.5, source: 'processCardDerived' },
   derived: { wpc: last.wpc, cpc: last.cpc, scale: last.scale },
   target: { mainMeanMmPerNeedle: sizing.target.mainMeanMmPerNeedle },
-  tolerance: 0.01, maxRuns: 4, nudgeStep: 0.003, maxNudges: 2, firstStepExponent: 0.57, baseAllowance: 1.1, runs: sizing.runs,
+  tolerance: 0.01, maxRuns: 4, maxCrossingRetries: 2, firstStepExponent: 0.57, baseAllowance: 1.1, runs: sizing.runs,
   yarns: yarnLengthReport(result).map(({ id, yarnId, feed, role, processMmPerNeedle, geometricMmPerNeedle }) =>
     ({ id, yarnId, feed, role, processMmPerNeedle, geometricMmPerNeedle,
       residual: role === 'main' ? geometricMmPerNeedle / processMmPerNeedle - 1 : null,
@@ -119,27 +119,25 @@ failure('YARN_LENGTH_TOO_SHORT', 4, [{}, {}, {}, { rhoSeg: 0.89 }], () => 2);
 failure('YARN_LENGTH_NOT_CONVERGED', 4, [], () => 2, 'maxRuns');
 failure('YARN_LENGTH_NOT_CONVERGED', 1, [], feed => feed % 2 ? 1.2 : 3, 'allowanceOutOfRange');
 
-for (const [length, attempts, expected] of [[2.29, [], [0.003]], [2.31, [{ rhoOwn: 0.89 }], [-0.003, 0.003]]]) {
-  const trial = simulate([{}, { stopCondition: crossing }, ...attempts],
-    (feed, scale, a, index) => index === 1 ? defaultLength(feed, scale, a) : length);
-  const runs = trial.sizing.runs;
-  assert.deepEqual(runs.slice(2).map(run => run.nudge), expected);
-  for (const run of runs.slice(2)) {
-    assert.equal(run.scale, runs[1].scale * (1 + run.nudge));
-    assert.deepEqual(trial.calls[run.index - 1].allowances, trial.calls[1].allowances);
-  }
-  assert.equal(trial.sizing.derived.scale, runs.at(-1).scale);
-}
-
-assert.throws(() => simulate([{}, {}, {}, { stopCondition: crossing }, { stopCondition: 'TEMPLATE_INTENT_FAILED' }],
-  (_feed, _scale, _a, index) => [2.2, 2.2, 2.2, 2.29, 2.29, 2.35][index - 1]), error => {
-  assert.equal(error.code, 'GEOMETRY_FAILED');
-  assert.deepEqual(error.runs.slice(4).map(run => run.nudge), [0.003, -0.003]);
-  assert.deepEqual(error.details, { run: 4, stopCondition: crossing, rhoSeg: 0.95, S: 0,
-    nudges: error.runs.slice(4).map(({ index, nudge, stopCondition, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax }) =>
-      ({ run: index, factor: 1 + nudge, stopCondition, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax })) });
-  return true;
+const retry = simulate([{}, { stopCondition: crossing }]);
+const [initial, converged, clean] = retry.sizing.runs;
+assert.equal(retry.sizing.runs.length, 3);
+assert.equal(converged.stopCondition, crossing);
+assert.ok(converged.residualMin >= -0.01 && converged.residualMax <= 0.01);
+assert.equal(clean.stopCondition, null);
+const slope = Math.log(converged.mainMeanMmPerNeedle / initial.mainMeanMmPerNeedle) /
+  Math.log(converged.scale / initial.scale);
+close(clean.scale, converged.scale * (2.3 / converged.mainMeanMmPerNeedle) ** (1 / slope));
+const retryFeeds = prepareStructureInput({ project, yarnParameters, size: retry.calls[1].size }).feeds;
+const adjusted = retryFeeds.map(({ feed, yarns }) => {
+  const allowance = retry.calls[1].allowances[yarns[0].id];
+  return allowance * 2.3 / defaultLength(feed, ratio.wpc / retry.calls[1].size.wpc.value, allowance);
 });
+const average = adjusted.reduce((sum, value) => sum + value, 0) / adjusted.length;
+for (const { feed, yarns } of retryFeeds) for (const { id } of yarns) {
+  close(retry.calls[2].allowances[id], adjusted[feed] * 1.1 / average);
+}
+failure('GEOMETRY_FAILED', 4, [{}, { stopCondition: crossing }, { stopCondition: crossing }, { stopCondition: crossing }]);
 
 // Vary the measured response to force one valid secant and one fallback (slope near zero).
 for (const second of [2.2, 2]) {

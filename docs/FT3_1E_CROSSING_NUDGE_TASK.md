@@ -91,3 +91,91 @@
 第 1、2 轮的全部记录与 FT-3-1d 归档 `steps.yarn-length-long.runs[0]`、`runs[1]` 逐位相同。第 2 轮触发微调，主纱平均残差为负，先试 +0.3%。+0.3% 后主纱残差达标，交叉事件仍在。−0.3% 后该事件仍在，且最小残差低于 −1.03%。两次微调均未被接受，返回 GEOMETRY_FAILED，详情指向第 2 轮并附两次微调记录。各轮合计 431.838 秒，按相邻 `onRun` 及函数结束时间计。
 
 §4 的逐位复现与触发判据通过，微调结果按规定如实记录。§8.1 的范围冲突已按 §8.2 处理，本轮无其他偏离。原件、日志、构建产物、一次性脚本及完整读数均在 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1e/`，逐轮明细见 `geometry/result.json`。按 §7 停下等架构师审查。
+
+### 8.4 架构师审查（2026-12-08）
+
+- 依据 `main @ 58d3886`。**结论：实现符合 §1～§5，通过；但 §4 实机说明“只改尺寸”的微调无效，规则改为 §9。**
+- **架构师核对**：4 个文件都在 §5（按 §8.2 调整后）内，`service.mjs`、`process.mjs` 未改；触发条件、方向（平均残差 ≤ 0 取正）、两次都以触发那次的 scale 为基准且系数不变、不占 `MAX_RUNS`、进度 max 6、记录键与 `details.nudges` 字段都与 §1 一致；新用例与 `CROSSING_FLIPPED` 用例覆盖 §3。
+- **原因（任务书前提错误，不是执行问题）**：对照 FT-3-1d `summary.json`（2.6 mm/针）：
+
+| 运行 | scale | 系数范围 | 交叉事件 |
+| --- | ---: | --- | --- |
+| 1d 第 2 次 | 1.37811 | 1.0516～1.1484 | 有 |
+| 1d 第 3 次 | 1.38200 | 1.0611～1.1389 | 无 |
+| 1e 微调 +0.3% | 1.38224 | 1.0516～1.1484 | 有 |
+| 1e 微调 −0.3% | 1.37397 | 1.0516～1.1484 | 有 |
+
+- 1e 的 +0.3% 比 1d 第 3 次尺寸还大，只是系数没变，事件仍在。FT-3-1d §12.4 记录 2 把“第 3 次尺寸差 0.28%”当成事件消失的原因，忽略了第 3 次系数也变了。
+- 几何是确定的（1e 第 1、2 次逐位复现 1d），所以从第 2 次照正常迭代再走一步，得到的就是 1d 第 3 次（干净且收敛）。用户 2026-12-08 14:35 选择改为“再正常迭代一步”。
+
+## 9. 修订：收敛但带交叉事件时再正常迭代一步
+
+- 授权：一个 `feat` 提交，改动限于 §9.5；只运行 §9.3 的两个检查与 `npm run build`；本机只跑 §9.4 的一次几何（不需要 Blender，也不需要开发服务器）；停下等架构师审查。
+- 精简要求同本文件开头：只写本节要求的代码；不重构、不加多余代码；不加 verify 步骤、不在仓库新增归档；不跑全量 validate、不做构建对照；已通过的运行不重跑。
+- 本步不做：页面（FT-3-2b）；其他 `stopCondition` 的重试；`density` 模式。
+
+### 9.1 规则（只改 `src/fabricGeometry/lengthSizing.js`）
+
+以 `aadce1d` 的版本为底，撤掉 FT-3-1e 的微调（`NUDGE_STEP`、`MAX_NUDGES`、`baseScale` / `nudge` / `trigger`、`templateFailed` 分支、记录键 `nudge`、`details.nudges`、`sizing.nudgeStep` / `maxNudges`），只加以下几处：
+
+1. 导出常量 `MAX_CROSSING_RETRIES = 2`（注明“暂定，依据 FT-3-1d / 1e 实机”）。
+2. 保留 FT-3-1e 的可选参数 `tolerance`（默认 `LENGTH_TOLERANCE`；收敛判断与 `sizing.tolerance` 用它；服务与结构导出入口不传）。
+3. **重试**：某次运行判为收敛、质量达标、`stopCondition` 恰为 `UNEXPLAINED_CROSSING_EVENT`，且已用重试次数 < `MAX_CROSSING_RETRIES`：已用次数加 1，**不结束**，照常算下一步 scale 与系数（与未收敛时同一条代码路径，包括系数越界检查），继续下一次运行。
+4. 重试用完后再遇到同样情况：照 FT-3-1d 原样 `GEOMETRY_FAILED`（`details` 为该次的 `{ run, stopCondition, rhoSeg, S }`）。
+5. 运行上限：`YARN_LENGTH_NOT_CONVERGED`（`reason: "maxRuns"`）的判断从 `index === MAX_RUNS` 改为 `index === MAX_RUNS + 已用重试次数`。其余判断（`TEMPLATE_INTENT_FAILED` 立即结束、质量不达标且 `next < scale`、收敛时其他 `stopCondition`、收敛但质量不达标）与 FT-3-1d 完全相同，重试之后的运行同样适用。
+6. `onRun` 的 `max` 为 `MAX_RUNS + MAX_CROSSING_RETRIES`（6，与现在相同，服务不改）。
+7. 记录：`sizing` 加 `maxCrossingRetries`；运行记录不加新键。
+
+### 9.2 不变的地方
+
+未触发重试时，行为、尺寸、系数、运行记录与 FT-3-1d 逐位相同（`sizing` 只多 `maxCrossingRetries`）。签名、配方版本、项目包格式、服务接口、错误码、`density` 模式都不变。
+
+### 9.3 检查
+
+- `scripts/fixtures/fabric-yarn-length-size/sizing.mjs`：撤掉 FT-3-1e 新增的微调用例；记录字段集合把 `nudgeStep`、`maxNudges` 换成 `maxCrossingRetries`；保留 `max: 6` 与 `CROSSING_FLIPPED` 两处改动。新增尽量少的用例（可合并成两个）：
+  - 第 2 次收敛且带 `UNEXPLAINED_CROSSING_EVENT` → 第 3 次照常传入下一步的 scale 与系数，第 3 次干净则成功，共 3 次。
+  - 第 2、3、4 次都收敛且带该事件 → 第 4 次 `GEOMETRY_FAILED`，`details.run` 为 4。
+- 运行：`npm run validate:fabric-yarn-length-size`、`npm run validate:yarn-library-service`、`npm run build`（只确认成功）。
+
+### 9.4 本机验证（一次，几何）
+
+- 复用 §4 的一次性脚本与输入（2.6 mm/针、同一 `ratio`、`kb = 0.002`、`tolerance = 0.0103`），调用一次 `buildLengthSizedGeometry`。
+- 判据：成功；`sizing.runs` 共 3 次，与 FT-3-1d `summary.json` 的 `steps.yarn-length-long.runs[0]`～`runs[2]` 逐位相同（第 2 次带事件，第 3 次 `stopCondition` 为空）；推出的 wpc / cpc 与 FT-3-1d 第 5 步记录的推出值逐位相同。不满足就停下回报。
+- 记录写进 §9.8：每次运行的 scale、stopCondition、残差范围、耗时，以及最终推出值。
+
+### 9.5 改动范围
+
+- 允许改：`src/fabricGeometry/lengthSizing.js`、`scripts/fixtures/fabric-yarn-length-size/sizing.mjs`、`docs/FT3_1E_CROSSING_NUDGE_TASK.md`、`docs/NEXT_TASK.md`（末尾一行）。
+- 其他文件都不改。真需要改别处时停下回报。
+
+### 9.6 停止条件
+
+1. HEAD 或附件哈希不符。
+2. 现有检查要改 §9.3 所列以外的期望值；§9.4 判据不满足。
+3. 需要改 §9.5 以外的文件。
+4. 外部中断不算失败，从中断那一步重跑；其他问题按最接近本节意图的方式处理，在 §9.8 列出“偏离任务书”。
+
+### 9.7 停下点
+
+一个 `feat` 提交推送 `main`（含 §8.4、§9 与 §9.8、`NEXT_TASK.md` 末尾一行：“FT-3-1e 修订：收敛但带交叉事件时再正常迭代一步，见 FT3_1E_CROSSING_NUDGE_TASK §9。”）；逐个文件显式暂存；不更新 ui-preview；停下等架构师审查，不开始 FT-3-2b。提交信息写：两个检查与 build 的结果、§9.4 每次运行的数据与最终结果、偏离之处。
+
+### 9.8 执行记录（Codex 填写；架构师审查意见原文追加在此）
+
+- 接手时 main 与 origin/main 均为 58d388605145b2fd247ec18117f8b2a234507ee8，已跟踪文件无改动。附件 78 行、7044 字节，SHA-256 为 5c3b4a9db5cfde95dbf9c9f2cfc4aff6d544182d0b59498e7278dcd802249832。§8.4 与 §9 保留附件原文，原件归档在 FT-3-1e/FT-3-1e审查与修订任务书_给Codex.md。
+- 以 aadce1d 的定尺寸实现为底，保留默认 0.01 的可选 tolerance，改为收敛、质量达标且发生 UNEXPLAINED_CROSSING_EVENT 时，继续原有的尺度和逐纱系数迭代，包含系数越界判断。MAX_CROSSING_RETRIES=2 是无量纲算法上限，来源为 FT-3-1d / 1e 本机试验，按 §9.1 暂定，适用范围为纱长定尺寸，未经实物标定。重试用完时错误详情指向当前运行，其他原有失败判断保持原顺序。
+- sizing.mjs 用两例覆盖第 3 次正常迭代成功（检查传入尺度和逐纱系数），以及第 2、3、4 次连续收敛但带事件而在第 4 次失败。保留进度上限 6 与 CROSSING_FLIPPED 直接失败的检查。
+- 本轮 npm run validate:fabric-yarn-length-size、npm run validate:yarn-library-service（6/6）和 npm run build 各运行一次，全部通过，退出码均为 0。每项运行结束后先记录判定，再启动下一项。日志和构建输出位于本节下述 revision 归档目录。
+
+- §9.4 只调用一次 buildLengthSizedGeometry。沿用 §4 留存的 SOP 输入、job.json 物性及结构导出入口的读取和纱线 ID 规范化方式。输入为八路主纱 26 cm/100 针（2.6 mm/针）的验证场景，起始横密 22.6 纵行/cm、路密 44.5 路/cm，来源 processCardDerived，kb=0.002。物性沿用纱库用户输入，测量方法未记录，可信度为参考用例。tolerance=0.0103 仅用于本次调用，按任务书使第 2 轮触发重试；生产默认值仍为 0.01。
+
+| 轮次 | scale | stopCondition | residualMin | residualMax | 耗时（秒） |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | 1 | null | -0.20369080290678132 | -0.13044909248153969 | 130.738 |
+| 2 | 1.3781080751818267 | UNEXPLAINED_CROSSING_EVENT | -0.010180913404279512 | 0.0069992163267962315 | 100.659 |
+| 3 | 1.3819966809963387 | null | -0.00008579982982959145 | 0.0007318758267476078 | 99.926 |
+
+残差为无量纲相对值。返回成功，三轮全部运行记录均与 FT-3-1d summary.json 的 steps.yarn-length-long.runs[0]～runs[2] 逐位相同，第 2 轮带事件，第 3 轮为空。最终横密 wpc=16.353150706343754 纵行/cm，路密 cpc=32.19978789523439 路/cm，scale=1.3819966809963387；derived 全对象与 FT-3-1d 留存值逐位相同。上述密度是纱长约束下的几何推导值，不是成品实测，尚未计入织后氨纶回缩。三轮合计 331.323 秒，耗时按相邻 onRun 及函数结束时间计。
+
+本轮证据目录：C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1e/revision/。两项检查与构建分别见 fabric-yarn-length-size/、yarn-library-service/、build/；几何一次性脚本、进程启动记录、标准输出和完整输入及三轮读数见 geometry/，最终判定见 geometry/result.json。两项 npm 检查和构建均成功，几何未中断，全部运行均已记录。
+
+偏离任务书：无。按 §9.7 以一个 feat 提交推送 main 后停下，等待架构师审查。

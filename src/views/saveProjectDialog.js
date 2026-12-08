@@ -117,6 +117,7 @@ async function saveElsewhere() {
 export function saveProjectDialog() {
   const current = dialog;
   const validation = validateProjectName(current?.name || "");
+  const showNameError = !validation.ok && Boolean(current?.available || current?.name);
   const warning = current ? collision(current).warning : null;
   const time = warning?.modifiedAt ? new Date(warning.modifiedAt).toLocaleString(GLOBAL_STATE.language) : label("project.unknownTime");
   return iosDialog({ id: "save-project-dialog", title: label("saveProject.title"), open: Boolean(current),
@@ -130,8 +131,8 @@ export function saveProjectDialog() {
       <div class="project-form">
         <label class="project-form-row" for="save-project-name"><span>${label("project.name")}</span>
           <span class="project-name-input"><input id="save-project-name" .value=${current.name}
-            placeholder=${label("saveProject.namePlaceholder")} aria-invalid=${!validation.ok}
-            aria-describedby=${!validation.ok ? "save-project-name-error" : nothing} ?disabled=${current.busy}
+            placeholder=${label("saveProject.namePlaceholder")} aria-invalid=${showNameError}
+            aria-describedby=${showNameError ? "save-project-name-error" : nothing} ?disabled=${current.busy}
             @input=${event => { current.name = event.target.value; current.conflict = null; if (!current.listFailed) current.error = ""; dispatch({}); }} />
             <span>.knitscape</span></span></label>
         <div class="project-form-row">
@@ -139,7 +140,7 @@ export function saveProjectDialog() {
           <button id="save-project-other-location" type="button" class="project-link" ?disabled=${current.busy || Boolean(current.name && !validation.ok)}
             @click=${saveElsewhere}>${label("saveProject.otherLocation")}</button></div>
       </div>
-      ${!validation.ok ? html`<p id="save-project-name-error" class="project-error" role="status">${label(validation.reason)}</p>` : nothing}
+      ${showNameError ? html`<p id="save-project-name-error" class="project-error" role="status">${label(validation.reason)}</p>` : nothing}
       <p class="project-help">${label(current.available ? "saveProject.locationHelp" : "saveProject.noService")}</p>
       ${warning ? html`<div id="save-project-overwrite-warning" class="project-warning" role="status">${glyph("warn")}<span>${label("saveProject.overwriteWarning", { time })}</span></div>` : nothing}
       ${current.error ? html`<p class="project-error" role="alert">${current.error}</p>` : nothing}

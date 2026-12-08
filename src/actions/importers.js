@@ -145,7 +145,7 @@ export function newPattern() {
   resetProjectSession();
 }
 
-export function uploadFile({ onSuccess } = {}) {
+export function uploadFile({ onSuccess, onFileSelected } = {}) {
   return new Promise(resolve => {
     const input = document.createElement("input");
     input.type = "file";
@@ -154,6 +154,7 @@ export function uploadFile({ onSuccess } = {}) {
     input.onchange = async event => {
       const file = event.target.files?.[0];
       try {
+        if (file) onFileSelected?.(file);
         if (file && await loadProjectFile(file)) {
           await onSuccess?.(file);
           resolve(file);

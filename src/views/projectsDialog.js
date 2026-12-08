@@ -74,7 +74,7 @@ async function refreshProjects(current) {
 export async function openProjectsDialog({ trigger, onNew } = {}) {
   if (dialog) return;
   const current = { trigger, onNew, projects: [], thumbnails: new Map(), available: false,
-    loading: true, busy: false, error: "", revision: 0 };
+    loading: true, busy: false, error: "", openFileAgain: false, revision: 0 };
   dialog = current;
   dispatch({});
   try {
@@ -114,9 +114,13 @@ function openProject(current, project) {
 function openOtherFile(current) {
   return requestUnsavedChanges(async () => {
     if (dialog !== current || current.busy) return;
-    current.busy = true; dispatch({});
+    current.openFileAgain = globalThis.navigator?.userActivation?.isActive === false;
+    dispatch({});
+    if (current.openFileAgain) return;
     try {
-      const file = await uploadFile();
+      const file = await uploadFile({ onFileSelected: () => {
+        if (dialog === current) { current.busy = true; dispatch({}); }
+      } });
       if (file && dialog === current) { closeProjects(); dispatch({ workbenchMode: "classic2d", workspaceMode: "machine" }); }
     } finally { current.busy = false; if (dialog === current) dispatch({}); }
   });
@@ -222,6 +226,7 @@ export function projectsDialog({ now = new Date() } = {}) {
         <button type="button" id="projects-open-file" class="project-link" ?disabled=${current.busy} @click=${() => openOtherFile(current)}>${label("projects.openFile")}</button>
         ${current.available ? html`<span class="projects-summary">${label("projects.summary", { count: current.projects.length })}</span>` : nothing}
       </div>
+      ${current.openFileAgain ? html`<p id="projects-open-file-again" class="project-help" role="status">${label("projects.openFileAgain")}</p>` : nothing}
       ${current.error ? html`<p id="projects-error" class="project-error" role="alert">${current.error}</p>` : nothing}
       <div id="projects-list" data-loading=${current.loading} aria-busy=${current.loading || current.busy}>
         ${current.loading ? html`<div class="project-loading" role="status">${glyph("spinner")}${label("projects.loading")}</div>`

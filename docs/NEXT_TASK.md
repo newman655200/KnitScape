@@ -254,3 +254,5 @@ Y2-1 审查通过，见 Y2_1_YARN_IDENTITY_TASK §11.8；下一步 FT-3-2a。
 FT-3-2a：前置核验通过；删除 showDownload 涉及范围外事件文件，按 §13.4 停止，待架构师补充范围，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.1。
 
 FT-3-2a：顶栏一级导航、保存对话框、项目管理，见 FT3_2A_TOPBAR_PROJECTS_TASK。
+
+FT-3-2a-1：修正保存后继续打开其他文件时项目管理卡住，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.4。

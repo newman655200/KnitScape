@@ -506,3 +506,110 @@
 - 按 §14 逐个显式暂存 44 个文件（含删除旧弹窗及 10 张截图）；接手时已有 `PBR/`、原始附件和外部运行材料均不纳入提交。一个 `feat` 提交推送 `main` 后，以该提交构建，构建记录写入外部 `postcommit-build/`；构建通过后更新现有 `ui-preview` 构建分支，逐文件暂存发布产物，远端 SHA 和文件清单写入 `publish-01/publication.json` 并在最终回报给出。
 - 远端连接预检经 Windows 已启用的本机代理完成，仅使用命令级 Git 参数，没有改变全局或系统配置。仓库未启用 GitHub Pages，交付为任务书指定的 `ui-preview` 构建分支，不改变托管设置。
 - 发布完成后按 §14 停下等待架构师审查，不开始 Y2-2。
+
+### 15.4 架构师审查（2026-12-07）：实现接受，先修一处缺陷（FT-3-2a-1）
+
+- 依据 `main @ ae74426`（起点 `3769f23`）、`ui-preview @ ea8e992`。
+- **架构师自己核对的**：
+  - 范围：44 个文件，全部在 §12（含 §15.2 补充）内；`exporters.js`、`src/index.js`、`projectPackage.js`、`yarnLibrary.js`、`fabricTextureWorkbench.js`、`src/fabricForm/**`、`src/fabricGeometry/**`、`scripts/lib/**`、`tools/blender/**`、`public/` 未动。§15.2 与裁定附件原文逐字一致；本文件 §15 之前只改了 §11.2 判据一行（答复 2）和 §12 第 2 条（§15.2 的两个事件文件）。`src/`、`styles.css`、`index.html` 中已没有 `showDownload`、`downloadModal`、两个旧切换控件 ID 和 8 个已删文字键的引用。
+  - 读码：
+    - 会话：基准是 `getProjectData()` 的规范 JSON，按 9 个状态字段的引用缓存；`loadJSON`、`newPattern` 末尾重置基准，打开成功后按来源写名称与位置；保存用打包前的快照文本；删除当前项目后基准为 `null`；`beforeunload` 只在未保存时挂上。`projectSession.js` 不静态引用调用方（依赖由 `view.js` 注入）。
+    - 保存：列表里有同名（显示覆盖提示，或是“当前打开的这个文件”）时带 `overwrite=1`，其余不带，409 时显示覆盖提示，与答复 1 一致。服务的列表和保存返回的 `modifiedAt` 出自同一函数（`mtime.toISOString()`），比较口径一致。
+    - **答复 1 的遗留空当（记录在案）**：保存对话框打开后、点“保存”前，如果文件被外部改写，仍按“当前打开的这个文件”带 `overwrite=1` 覆盖。单人单机，可以接受。
+    - 项目管理：角标与顺序、时间与大小格式、读不了的卡片只留“删除…”、改名 / 删除当前项目时更新会话、缩略图对象 URL 在刷新与关闭时释放。
+    - `projectName.js` 与服务原来的判断逐条相同；服务 `find` 改用 `sameProjectName`，结果等价。`vite.config.js` 只加了加载失败时清缓存。`iosControls.js` 新选项取默认值时，现有调用的输出不变。
+  - 归档：`summary.json` 的 SHA-256 为 `d0bf3156…`，与 `reevaluation.json` 记录的一致；`allConsole` 共 7 条 = 4 条 Vite 连接提示 + 2 条 Lit 开发模式警告 + 1 条 `favicon.ico` 404，第 8 步没有控制台消息，答复 2 的口径执行正确。10 张截图合计 1,903,177 字节；看过 `1600-projects`、`1600-overwrite`、`1280-topbar`，布局与文字符合 §2、§5、§6。
+  - ui-preview 复核（云端 Chrome 1600 × 1000，`python3 -m http.server` 直接托管 `ea8e992`，没有 `/api`）：
+    - 启动“未命名项目”、不显示未保存；面料纹理 ↔ 三角座 / 排针来回切换，选中态正确；
+    - 保存对话框没有主按钮，只有“其他位置…”和无服务说明；Esc 能关闭；焦点在输入框里按 Ctrl+S 能打开保存对话框；
+    - 项目管理显示“项目管理需要用一键启动打开。”，“新建项目”“打开其他文件…”可用；
+    - 用“打开其他文件…”打开 `current-SOP.knitscape`：名称 `current-SOP`，回到三角座 / 排针页，12 秒后仍不显示未保存；
+    - 改预览针数后显示未保存；没有 `showSaveFilePicker` 时“其他位置…”下载 `current-SOP.knitscape`，之后不再显示未保存；
+    - 发现一处缺陷，见下面第 1 部分。
+- **以执行方归档为准、架构师没有复核的**：Windows 上全量 56/56 与 build；新检查 13/13 的实跑（含真实开发服务器上的保存、409、改名、复制、删除）；浏览器第 1～7 步的实跑。
+- **偏离与实施口径：接受。**
+  - 答复 2 的复核方式：不重跑浏览器，原 `summary.json` 保留 `passed: false`，`reevaluation.json` 绑定原文件哈希；提交里的验证脚本是按新口径改过之后的版本（已说明）。
+  - 浏览器第 6 步只截了两种对话框状态，没有按下保存；实际保存与覆盖由 §11.1 第 4 条在真实服务上检查。可以。
+  - 409 之后再点“覆盖保存”成功时，原来等待中的“继续打开”不再执行（保存出错即取消原操作）。偏保守，可以。
+  - 复制时名称超长截短原名、保留“副本”后缀（§13.6）。
+  - Ctrl+S / Esc 监听改在捕获阶段，在对话框里也生效；Esc 在对话框里多派发一次 `showSettings: false`，没有影响。
+  - 真正的静态托管下（例如直接打开 ui-preview），启动时和每次打开保存对话框、项目管理时，`/api/service` 的 404 会在控制台留一条资源加载错误。执行方的静态服务把未知路径回退到 `index.html`，所以归档里没有这一条。这是探测服务的正常结果，不算应用错误；以后的验收判据会写明。
+
+**1. 须修的缺陷（云端已复现）**
+
+- **路径**：有未保存改动 → 项目 → 打开其他文件… → 未保存提示点“保存” → 保存对话框 → 保存用时超过约 5 秒（例如在系统另存为窗口里停留超过 5 秒；有出图结果的大项目打包慢时，存进 Projects 也可能超过）→ 保存成功后继续“打开其他文件…”。
+- **现象**：控制台出现 `File chooser dialog can only be shown with a user activation.`，文件选择窗口不出现；项目管理一直处于忙状态：“新建项目”“打开其他文件…”“完成”都不可用，Esc 也关不掉，只能刷新页面。保存本身已经成功，数据不丢。
+- **对照**：另存为窗口 0.2 秒返回时，文件选择窗口正常出现，选中后正常打开。
+- **原因**：`input.click()` 打开文件窗口需要页面仍有用户激活（Chrome 里点击后约 5 秒内有效）。`openOtherFile` 在等待文件窗口期间锁住了对话框（`busy` + `preventClose`），而文件窗口没出现时 `change` 和 `cancel` 都不会触发，`uploadFile()` 的 Promise 永远不结束。不支持 `cancel` 事件的浏览器里，取消选择也会这样卡住。
+
+**2. FT-3-2a-1 修正（本次执行）**
+
+1. `src/views/projectsDialog.js` 的 `openOtherFile`：
+   - 页面支持 `navigator.userActivation` 且 `isActive === false` 时，不调用文件选择；项目管理保持打开、可用，并显示一行提示，用新键 `projects.openFileAgain`（中文“已保存。请再点一次“打开其他文件…”。”，四种语言）。没有 `navigator.userActivation` 的浏览器照常调用。这条处理是架构师补的，用户可以推翻。
+   - 等待文件窗口期间不置忙、不锁对话框；从选中文件到载入结束才置忙。为此可以给 `uploadFile()` 加一个“选中文件时”的回调（`importers.js` 只加回调，现有行为不变）。
+   - 点卡片打开项目的流程不变。
+2. `src/views/saveProjectDialog.js`：没有本机服务且名称为空时，不显示“请输入项目名称。”（这时“其他位置…”可用，文件名用“未命名项目”）；有服务时不变。
+3. 检查：在 `scripts/validate-project-session-ui.mjs` 里补充：
+   - `userActivation.isActive` 为 `false` 时不打开文件选择、项目管理不处于忙状态、显示提示；为 `true` 时照常打开；
+   - 等待文件窗口期间项目管理的按钮可用、对话框可以关闭；选中文件后到载入结束处于忙状态；
+   - 没有服务、名称为空时没有错误行；有服务时仍有。
+   - 不新增检查文件，全量仍为 56 项。
+4. **改动范围**：只限 `src/views/projectsDialog.js`、`src/views/saveProjectDialog.js`、`src/actions/importers.js`（只加回调）、`src/i18n/translations.js`（只加 `projects.openFileAgain`）、`scripts/validate-project-session-ui.mjs` 与 `scripts/fixtures/project-session-ui/**`、本文件 §15、`docs/NEXT_TASK.md`（末尾一行）。需要改其他文件时按 §13 第 4 条停下。现有检查的期望值不改。
+5. **验证**：全量 `npm run validate`（56 项）与 `npm run build` 通过。不重跑 §11.2；架构师在 ui-preview 上复核。
+6. **停下点**：
+   - 一个 `fix` 提交推送 `main`，包含：本文件 §15.4（本原文）与 §15.5（执行记录：新键四种语言的文字、改动的文件:行号、validate 与 build 结果、偏离之处）；`docs/NEXT_TASK.md` 末尾一行：“FT-3-2a-1：修正保存后继续打开其他文件时项目管理卡住，见 FT3_2A_TOPBAR_PROJECTS_TASK §15.4。”。只用逐个文件显式暂存，`PBR/` 与附件不进入提交。
+   - 推送后用本提交构建，更新 `ui-preview`，记录发布后的提交号。
+   - 停下等架构师复核，不开始 Y2-2。
+7. 停止条件与中断沿用 §13。
+
+**3. 留给后续步骤（不是缺陷）**
+
+- Y2-2：项目保存范围改为只存已分配的纱线后，`getProjectData()` 的内容会变；“未保存”的基准与引用缓存字段（`projectSession.js` 的 `PROJECT_FIELDS`）要跟着核对，保证打开旧项目后不误报未保存。
+
+**4. 结论**：FT-3-2a 的实现与验收接受。FT-3-2a-1 修正完成、架构师在 ui-preview 上复核后结案，下一步 Y2-2。
+
+### 15.5 FT-3-2a-1 执行记录（Codex，2026-12-07 至 2026-12-08）
+
+#### 新增 i18n 键
+
+| 键 | zh-CN | zh-TW | en | vi |
+|---|---|---|---|---|
+| `projects.openFileAgain` | 已保存。请再点一次“打开其他文件…”。 | 已儲存。請再按一次「開啟其他檔案…」。 | Saved. Click “Open other file…” again. | Đã lưu. Hãy nhấp lại “Mở tệp khác…”. |
+
+#### 接收与范围核验
+
+- 接手时分支为 `main`，HEAD 为 `ae74426c41c2886593d62d87feaa7dbaf6df1eee`。已跟踪文件无改动，保留已有未跟踪目录 `PBR/`。
+- 审查附件为 70 行，SHA-256 `63d1da6d7dab1748d09cf58b7d54eb3423e03ffe63ce8e8a34390d8a75ff29ff`，与用户转达值一致。原件移入 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2a/` 后再次核对一致，不进入提交。
+- 去掉“## 原文”标记行后，正文逐字追加为 §15.4，与原有最后一行之间留一个空行。追加前的 58,695 字节保持不变。前文 SHA-256 `87039e661fbcf3b0f279af6cefe84a4479c9f8a749989819f2181c3f18bff126`、原文段 SHA-256 `3c5ba8f7de30a248bf4e3f0de0efc8aae593c4bd76b318692e7f766c2bd30f8d` 已记录在外部 `FT-3-2a-1/preflight.json`。
+
+#### 实现与检查位置
+
+| 文件:行号 | 修改及保留的行为 |
+|---|---|
+| `src/views/projectsDialog.js:77`、`:114`、`:229` | 保存后继续打开文件时检查用户激活。若严格为 false，跳过文件选择，提示再次点击并保持项目管理可用。为 true 或缺少 API 时照常调用。等待选择期间不锁定，选中文件后同步置忙，载入结束复位。点卡片的 `openProject()` 流程没有改动。 |
+| `src/actions/importers.js:148`、`:157` | 仅增加可选同步回调 `onFileSelected(file)`，在文件存在且开始 `loadProjectFile()` 前调用。原成功回调、导入提示、返回值、取消处理不改。 |
+| `src/views/saveProjectDialog.js:120`、`:134`、`:143` | 无本机服务且名称为空时隐藏必填错误，同步取消无障碍错误标记和错误行引用，仍可用默认名称“未命名项目”下载。有服务时的空名校验与无服务时的非空非法名称校验保持不变。 |
+| `src/i18n/translations.js:34`、`:448`、`:862`、`:1276` | 只新增上述一个键的四语文字。 |
+| `scripts/validate-project-session-ui.mjs:34`、`:433` | 记录文件输入框的点击次数，模拟并恢复用户激活状态，检查忙状态、按钮与 Esc。 |
+| 同文件 `:456` | 从未保存提示进入保存，真实打包并发出 PUT，在请求等待期间模拟激活失效。断言保存成功且不创建选择器、提示可见、管理可用。 |
+| 同文件 `:488` | true 与缺少 API 两种情况都实际调用 `uploadFile()`。故意不发送 change/cancel，确认仍可关闭项目管理。 |
+| 同文件 `:512` | 用 Promise 控制 File.text() 的完成时机。检查选中文件起同步锁定，实际载入完成后释放并更新会话。 |
+| 同文件 `:548` | 无服务时空名称无错误且实际下载“未命名项目.knitscape”。有服务时空名与无服务时非法名称继续报错。 |
+| `docs/FT3_2A_TOPBAR_PROJECTS_TASK.md:510`、`:571` | 追加 §15.4 审查原文及 §15.5 执行记录。 |
+| `docs/NEXT_TASK.md:258` | 在文末追加 §15.4 指定的交接行。 |
+
+原有 13 组检查的期望没有修改，新增 4 组后为 17 组。没有新增检查文件，`package.json` 不变，全量仍为 56 项。独立只读复核未发现剩余实质问题。
+
+#### 本轮运行记录
+
+全部新增启动器、样本、缓存、日志和构建位于外部 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2a/FT-3-2a-1/`，不进入提交。
+
+- 修改生产代码前，`red-01` 通过 13/17，退出码 1。原有 13 组通过，新增 4 组分别命中激活失效仍创建选择器、选择前提前置忙（两组）、无服务时空名错误行。保留完整失败记录，先写 `assessment.json` 再修复和启动下一次运行。
+- 修正后，`green-01` 通过 17/17，退出码 0。原有 13 组和新增 4 组全部通过。独立复核后冻结 5 个非文档改动文件的 SHA-256。
+- `build-01` 执行 `npm run build` 成功，退出码 0，产物在该目录的 `site/`。先记录构建判定，再启动全量运行。
+- `full-01` 为全量验证第 1 次中断，不计结果。12 月 7 日 22:57:57（北京时间）日志最后写入于 `validate:fabric-form-locked-lattice`。12 月 8 日 08:36:16 系统已重新启动，原进程已结束，无退出码或汇总。保留原目录和日志，核对 5 个文件的 SHA-256 未变，先写入 `full-01/assessment.json`，再按 §13.5 换目录从头重跑。
+- `full-02` 于 12 月 8 日 08:42:40 至 09:49:18（北京时间）完整执行 `npm run validate`，**56/56 通过，退出码 0**。运行顺序与 `package.json` 一致，项目会话检查 17/17 通过。5 个实现及检查文件与冻结清单逐一匹配。`full-02/run.log` 的 SHA-256 为 `76279df3fcb4be6b37b99f153c0df349d76d7eaf35f3aefa55ce6929b3b45810`，判定见 `full-02/assessment.json`。
+- 按 §15.4 要求不重跑 §11.2，无新增浏览器运行或截图。由架构师在更新后的 ui-preview 上复核。
+- 推送本次修正后，使用该提交重新构建。构建结果和发布后的两个分支提交号分别记录在同一归档的 `postcommit-build/run.json` 与 `publish-01/publication.json`。
+
+**本次没有偏离任务书。** 无本机服务时，空名的无障碍属性与错误行同步调整。没有改机器领域、项目包、其他页面或既有检查的期望值。

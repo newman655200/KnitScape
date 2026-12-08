@@ -31,8 +31,8 @@ globalThis.window = { innerWidth: 1600, location: { search: '' }, alert: text =>
 globalThis.document = { createTreeWalker: () => ({}), documentElement: { lang: '', style: { setProperty() {} } },
   addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [],
   getElementById(id) { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); },
-  body: { appendChild() {} }, createElement(tag) { const attrs = {}; const element = { style: {}, setAttribute(k,v) { attrs[k] = v; },
-    click() { if (tag === 'a') downloads.push(attrs); }, remove() {} };
+  body: { appendChild() {} }, createElement(tag) { const attrs = {}; const element = { style: {}, clicks: 0, setAttribute(k,v) { attrs[k] = v; },
+    click() { this.clicks++; if (tag === 'a') downloads.push(attrs); }, remove() {} };
     if (tag === 'input') fileInputs.push(element); return element; } };
 const read = file => readFileSync(join(root, file), 'utf8');
 const sleep = ms => new Promise(done => setTimeout(done, ms));
@@ -428,6 +428,146 @@ try {
     inputName('Recovered save'); await saveNow();
     assert.equal(current().projectName, 'Recovered save');
     assert.equal(continued, 1, 'saving after a prior real failure does not revive the cancelled open operation');
+  });
+
+  // FT-3-2a-1: control the browser activation boundary and the actual file-read
+  // promise; no timeout approximates activation expiry and uploadFile is not mocked.
+  const replaceNavigator = value => {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value });
+    return () => {
+      if (previous) Object.defineProperty(globalThis, 'navigator', previous);
+      else delete globalThis.navigator;
+    };
+  };
+  const assertManagerBusy = busy => {
+    const view = listing();
+    assert.match(view.markup, new RegExp(`id="projects-list"[^>]*aria-busy="${busy}"`));
+    for (const id of ['projects-new', 'projects-open-file'])
+      assert.equal(Object.hasOwn(view.find(id).attrs, 'disabled'), busy, `${id}: busy=${busy}`);
+    const done = view.controls.find(control => control.attrs['aria-label'] === translations.translations['zh-CN']['projects.done']);
+    assert.ok(done, 'manager completion button is rendered');
+    assert.equal(Object.hasOwn(done.attrs, 'disabled'), busy, `completion button: busy=${busy}`);
+    let cancelled = 0;
+    view.find('projects-dialog').fire('cancel', { event: { preventDefault() { cancelled++; } } });
+    assert.equal(cancelled, busy ? 1 : 0, `native Escape prevention: busy=${busy}`);
+  };
+
+  await check('FT-3-2a-1: real delayed save continuation checks expired activation before creating a file chooser', async () => {
+    const activation = { isActive: true }, restoreNavigator = replaceNavigator({ userActivation: activation });
+    const inputCount = fileInputs.length;
+    let releaseSave, savingTask;
+    try {
+      session.resetProjectSession();
+      state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 });
+      await projects.openProjectsDialog();
+      listing().find('projects-open-file').fire('click');
+      assert.equal(fileInputs.length, inputCount, 'dirty project first asks whether to save');
+      unsavedView().find('unsaved-save').fire('click'); await saveReady();
+      inputName('Activation delayed save');
+      const beforePut = putCount();
+      holdPut = new Promise(resolve => { releaseSave = resolve; });
+      savingTask = saveNow();
+      await waitFor(() => putCount() === beforePut + 1, 'real save request is waiting');
+      assert.equal(fileInputs.length, inputCount, 'file chooser cannot start before save completion');
+      activation.isActive = false;
+      holdPut = null; releaseSave(); await savingTask;
+      await waitFor(() => fileInputs.length > inputCount || listing().markup.includes('已保存。请再点一次'), 'post-save open continuation ran');
+      assert.equal(current().projectName, 'Activation delayed save');
+      assert.equal(session.isProjectDirty(), false, 'save succeeded before activation is checked');
+      assert.equal(fileInputs.length, inputCount, 'expired activation must not even create a chooser input');
+      assert.match(listing().markup, /已保存。请再点一次/);
+      assertManagerBusy(false);
+    } finally {
+      holdPut = null; releaseSave?.(); await Promise.allSettled([savingTask]);
+      for (const input of fileInputs.slice(inputCount)) input.oncancel?.();
+      closeSave(); closeProjects(); restoreNavigator();
+    }
+  });
+
+  await check('FT-3-2a-1: active or unavailable activation API allows chooser without locking while no event arrives', async () => {
+    for (const supported of [true, false]) {
+      const restoreNavigator = replaceNavigator(supported ? { userActivation: { isActive: true } } : {});
+      const inputCount = fileInputs.length;
+      let opening;
+      try {
+        session.resetProjectSession(); await projects.openProjectsDialog();
+        opening = listing().find('projects-open-file').fire('click');
+        assert.equal(fileInputs.length, inputCount + 1, supported ? 'active gesture opens chooser' : 'missing activation API preserves chooser behavior');
+        assert.equal(fileInputs.at(-1).clicks, 1, 'actual uploadFile clicks the chooser exactly once');
+        assertManagerBusy(false);
+        // Deliberately do not dispatch change or cancel. Browsers without the
+        // cancel event must still let the user close the manager at this point.
+        await Promise.resolve(); assertManagerBusy(false);
+        closeProjects();
+        assert.equal(listing().controls.some(control => control.attrs.id === 'projects-open-file'), false,
+          'manager closes even though the picker promise has not settled');
+      } finally {
+        for (const input of fileInputs.slice(inputCount)) input.oncancel?.();
+        await Promise.allSettled([opening]); closeProjects(); restoreNavigator();
+      }
+    }
+  });
+
+  await check('FT-3-2a-1: selected file locks synchronously until its real asynchronous import finishes', async () => {
+    const restoreNavigator = replaceNavigator({ userActivation: { isActive: true } });
+    const inputCount = fileInputs.length, beforeAlerts = alerts.length;
+    let releaseRead, readingTask, opening;
+    const source = JSON.stringify({ width: 7, height: 9, yarnLibrary: [], singleJerseyCamProgram: null,
+      needleArrangement: [], needleArrangementInputs: ['', '', '', ''], machineGauge: 32 });
+    const deferredRead = new Promise(resolve => { releaseRead = resolve; });
+    try {
+      session.resetProjectSession(); await projects.openProjectsDialog();
+      opening = listing().find('projects-open-file').fire('click');
+      assert.equal(fileInputs.length, inputCount + 1); assertManagerBusy(false);
+      let reads = 0;
+      const file = new File([source], 'Selected deferred.json', { type: 'application/json' });
+      Object.defineProperty(file, 'text', { value() { reads++; return deferredRead; } });
+      const picker = fileInputs.at(-1); picker.files = [file];
+      const previousGeneration = current().projectGeneration;
+      readingTask = picker.onchange({ target: picker });
+      assert.equal(reads, 1, 'real loadProjectFile has started reading the selected file');
+      assertManagerBusy(true);
+      assert.equal(current().projectGeneration, previousGeneration, 'held read has not loaded a project yet');
+      await Promise.resolve(); assertManagerBusy(true);
+      releaseRead(source); await readingTask; await opening; await flush();
+      assert.equal(alerts.length, beforeAlerts, 'controlled valid JSON imported without an alert');
+      assert.equal(current().projectName, 'Selected deferred');
+      assert.equal(current().projectLocation, 'external');
+      assert.deepEqual([current().previewNeedleCount, current().previewCourseCount], [7,9]);
+      assert.equal(session.isProjectDirty(), false);
+      assert.equal(listing().controls.some(control => control.attrs.id === 'projects-open-file'), false, 'successful import closes the manager');
+      await projects.openProjectsDialog(); assertManagerBusy(false);
+    } finally {
+      releaseRead(source); await Promise.allSettled([readingTask]);
+      for (const input of fileInputs.slice(inputCount)) input.oncancel?.();
+      await Promise.allSettled([opening]); closeProjects(); restoreNavigator();
+    }
+  });
+
+  await check('FT-3-2a-1: empty offline save name has no error and downloads untitled; online validation remains', async () => {
+    try {
+      importers.newPattern(); unavailable = true; await openSave();
+      assert.equal(saving().find('save-project-name').attrs.value, '');
+      assert.doesNotMatch(saving().markup, /id="save-project-name-error"/);
+      assert.equal(saving().find('save-project-name').attrs['aria-invalid'], 'false');
+      assert.notEqual(saving().find('save-project-name').attrs['aria-describedby'], 'save-project-name-error');
+      assert.equal(Object.hasOwn(saving().find('save-project-other-location').attrs, 'disabled'), false);
+      inputName('CON');
+      assert.match(saving().markup, /id="save-project-name-error"/);
+      assert.equal(saving().find('save-project-name').attrs['aria-invalid'], 'true');
+      assert.equal(Object.hasOwn(saving().find('save-project-other-location').attrs, 'disabled'), true);
+      inputName(''); assert.doesNotMatch(saving().markup, /id="save-project-name-error"/);
+      await saving().find('save-project-other-location').fire('click');
+      assert.equal(downloads.at(-1).download, '未命名项目.knitscape');
+      assert.equal(current().projectName, '未命名项目'); assert.equal(current().projectLocation, 'external');
+      unavailable = false; await openSave(); inputName('');
+      assert.match(saving().markup, /id="save-project-name-error"/);
+      assert.match(saving().markup, /请输入项目名称/);
+      assert.equal(saving().find('save-project-name').attrs['aria-invalid'], 'true');
+      assert.equal(saving().find('save-project-name').attrs['aria-describedby'], 'save-project-name-error');
+      assert.equal(Object.hasOwn(saving().find('save-project-submit').attrs, 'disabled'), true);
+    } finally { unavailable = false; closeSave(); }
   });
 
   await check('Vite service initialization retries after one injected import failure', async () => {

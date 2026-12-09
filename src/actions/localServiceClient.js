@@ -41,8 +41,11 @@ const projectPath = name => `/api/projects/${encodeURIComponent(name)}`;
 export async function listProjects() { return (await request('/api/projects')).projects; }
 export function readProject(name) { return request(projectPath(name), { blob: true }); }
 export function projectThumbnail(name) { return request(`${projectPath(name)}/thumbnail`, { blob: true }); }
-export function saveProject(name, blob, { overwrite = false } = {}) {
-  return request(`${projectPath(name)}${overwrite ? '?overwrite=1' : ''}`, { method: 'PUT', body: blob });
+export function saveProject(name, blob, { overwrite = false, expectedModifiedAt } = {}) {
+  const query = new URLSearchParams();
+  if (overwrite) query.set('overwrite', '1');
+  if (expectedModifiedAt != null) query.set('expectedModifiedAt', expectedModifiedAt);
+  return request(`${projectPath(name)}${query.size ? `?${query}` : ''}`, { method: 'PUT', body: blob });
 }
 export function renameProject(name, newName) {
   return request(`${projectPath(name)}/rename`, { method: 'POST', body: { newName }, json: true });
@@ -53,6 +56,9 @@ export function copyProject(name, newName) {
 export function deleteProject(name) { return request(projectPath(name), { method: 'DELETE' }); }
 
 export function fabricBakeEnvironment() { return request('/api/fabric-bake/environment'); }
+export function setBlenderPath(path) {
+  return request('/api/fabric-bake/blender-path', { method: 'PUT', body: { path }, json: true });
+}
 export function startFabricBake(blob, query) {
   return request(`/api/fabric-bake/jobs?${new URLSearchParams(query)}`, { method: 'POST', body: blob });
 }
@@ -71,6 +77,7 @@ export function serviceErrorText(error, language = GLOBAL_STATE.language) {
     INVALID_NAME: 'projectService.invalidName', PROJECT_EXISTS: 'projectService.exists',
     PROJECT_NOT_FOUND: 'projectService.notFound', PAYLOAD_TOO_LARGE: 'projectService.tooLarge',
     INVALID_PROJECT: 'projectService.invalidProject',
+    PROJECT_CHANGED: 'projectService.changed', PROJECT_FILE_BUSY: 'projectService.fileBusy',
   };
   return keys[code] ? t(keys[code], language) : `${t('projectService.error', language)} (${code})`;
 }

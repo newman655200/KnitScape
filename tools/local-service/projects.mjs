@@ -1,17 +1,23 @@
 import { constants, createReadStream } from 'node:fs';
-import { copyFile, link, lstat, mkdir, readdir, realpath, rename, rm } from 'node:fs/promises';
+import { copyFile, link, lstat, mkdir, readdir, readFile, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { ApiError, readJson, readPackage, sendJson, streamBody } from './http.mjs';
 import { computeFabricBakeSignature } from '../../src/domain/fabricBakeInput.js';
+import { FACES, fabricBakeExportFiles } from '../../src/domain/fabricBakeExport.js';
 import { resolveSingleJerseyOperations } from '../../src/domain/singleJerseyMachine.js';
 import { decodePng } from '../../scripts/lib/fabric-texture-png.mjs';
 import { encodePng } from '../../src/fabricTexture/png.js';
 import { validateProjectName as checkProjectName, sameProjectName } from '../../src/domain/projectName.js';
 
 const EXTENSION = '.knitscape';
+const EXPORTS = [
+  { directory: '面料预览', preview: true, maps: ['preview'] },
+  { directory: 'CLO贴图', preview: false, maps: ['baseColor', 'normal', 'height', 'roughness', 'opacity'] },
+].map(group => ({ ...group, filenames: [...FACES.flatMap(face => group.maps.map(map => `${face}_${map}.png`)),
+  ...(!group.preview ? ['README.md'] : []), 'metadata.json'] }));
 const folded = value => value.toLowerCase();
 const notFound = () => new ApiError(404, 'PROJECT_NOT_FOUND', 'Project was not found.');
 
@@ -75,7 +81,12 @@ export function createProjectStore({ directory }) {
   let canonicalDirectory = null, writes = Promise.resolve();
   const cache = new Map();
   const serialize = operation => {
-    const pending = writes.then(operation);
+    const pending = writes.then(operation).catch(error => {
+      if (['EBUSY', 'EPERM', 'EACCES'].includes(error.code)) {
+        throw new ApiError(409, 'PROJECT_FILE_BUSY', 'A project file is in use by another application.');
+      }
+      throw error;
+    });
     writes = pending.catch(() => {});
     return pending;
   };
@@ -96,16 +107,36 @@ export function createProjectStore({ directory }) {
   }
   async function entries() {
     if (!await ensureDirectory()) return [];
-    return readdir(directory, { withFileTypes: true });
+    return (await readdir(directory, { withFileTypes: true }))
+      .sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()));
+  }
+  async function projectEntry(entry) {
+    if (entry.name.startsWith('.') || entry.isSymbolicLink()) return null;
+    const folder = entry.isDirectory() ? path.join(directory, entry.name) : null;
+    if (!folder && (!entry.isFile() || !folded(entry.name).endsWith(EXTENSION))) return null;
+    const name = folder ? entry.name : entry.name.slice(0, -EXTENSION.length);
+    if (!checkProjectName(name).ok) return null;
+    let file = path.join(directory, entry.name);
+    if (folder) {
+      const folderStat = await statOrNull(folder);
+      if (!folderStat?.isDirectory() || folderStat.isSymbolicLink()) return null;
+      const child = (await readdir(folder, { withFileTypes: true }))
+        .find(item => sameProjectName(item.name, `${name}${EXTENSION}`) && item.isFile() && !item.isSymbolicLink());
+      if (!child) return null;
+      file = path.join(folder, child.name);
+    }
+    const stat = await statOrNull(file);
+    return stat?.isFile() && !stat.isSymbolicLink() ? { name, file, folder, stat } : null;
   }
   async function find(name) {
     fileFor(name);
-    const target = folded(`${name}${EXTENSION}`);
-    const entry = (await entries()).find(item => sameProjectName(item.name, target));
-    if (!entry) return null;
-    const file = path.join(directory, entry.name), stat = await statOrNull(file);
-    if (!stat) return null;
-    return { name: entry.name.slice(0, -EXTENSION.length), file, stat };
+    for (const entry of await entries()) {
+      if (sameProjectName(entry.name, entry.isDirectory() ? name : `${name}${EXTENSION}`)) {
+        const found = await projectEntry(entry);
+        if (found) return found;
+      }
+    }
+    return null;
   }
   async function requireProject(name) {
     const entry = await find(name);
@@ -113,7 +144,7 @@ export function createProjectStore({ directory }) {
     return entry;
   }
   const metadata = entry => ({ name: entry.name, modifiedAt: entry.stat.mtime.toISOString(), size: entry.stat.size });
-  const existsError = entry => new ApiError(409, 'PROJECT_EXISTS', 'A project with this name already exists.', metadata(entry));
+  const existsError = entry => new ApiError(409, 'PROJECT_EXISTS', 'A project with this name already exists.', entry ? metadata(entry) : undefined);
   const invalidate = () => cache.clear();
   async function inspect(entry) {
     const key = `${entry.file}\0${entry.stat.mtimeMs}\0${entry.stat.size}`;
@@ -147,46 +178,130 @@ export function createProjectStore({ directory }) {
     const projects = [], seen = new Set();
     let ignoredCount = 0;
     for (const entry of await entries()) {
-      if (!entry.isFile() || entry.isSymbolicLink() || entry.name.startsWith('.') || !folded(entry.name).endsWith(EXTENSION)) { ignoredCount++; continue; }
-      const name = entry.name.slice(0, -EXTENSION.length);
-      try { validateProjectName(name); }
-      catch { ignoredCount++; continue; }
-      if (seen.has(folded(name))) { ignoredCount++; continue; }
-      seen.add(folded(name));
-      const file = path.join(directory, entry.name), stat = await statOrNull(file);
-      if (!stat?.isFile() || stat.isSymbolicLink()) { ignoredCount++; continue; }
-      projects.push((await inspect({ name, file, stat })).info);
+      const project = await projectEntry(entry);
+      if (!project || seen.has(folded(project.name))) { ignoredCount++; continue; }
+      seen.add(folded(project.name));
+      projects.push((await inspect(project)).info);
     }
     projects.sort((a, b) => Date.parse(b.modifiedAt) - Date.parse(a.modifiedAt) || a.name.localeCompare(b.name));
     sendJson(res, 200, { projects, ignoredCount });
   }
+  async function realDirectory(folder, create = false) {
+    if (create) {
+      try { await mkdir(folder); }
+      catch (error) { if (error.code !== 'EEXIST') throw error; }
+    }
+    const stat = await statOrNull(folder);
+    if (!stat) return false;
+    if (!stat.isDirectory() || stat.isSymbolicLink() || path.dirname(await realpath(folder)) !== await realpath(path.dirname(folder))) {
+      throw new ApiError(403, 'FORBIDDEN', 'Project folders must be real child directories.');
+    }
+    return true;
+  }
+  async function exportFiles({ project, registry }) {
+    const bake = project.fabricTextureBake;
+    const complete = EXPORTS.every(group => FACES.every(face => group.maps.every(map =>
+      bake?.assets?.[map === 'preview' ? `preview_${face}` : `${face}_${map}`]?.assetRef)));
+    if (!complete) return null;
+    const stale = await computeFabricBakeSignature({ project, registry, size: bake.cell, pxPerMm: bake.pxPerMm }) !== bake.signature;
+    const result = {};
+    for (const group of EXPORTS) {
+      const { files, metadata } = await fabricBakeExportFiles(bake,
+        async assetRef => new Uint8Array(await (await registry.getBlob(assetRef)).arrayBuffer()), { preview: group.preview, stale });
+      result[group.directory] = { ...files, 'metadata.json': Buffer.from(JSON.stringify(metadata, null, 2) + '\n') };
+    }
+    return result;
+  }
+  async function writeExports(folder, exports) {
+    const filesFailed = [];
+    for (const group of EXPORTS) {
+      const target = path.join(folder, group.directory);
+      try { if (!await realDirectory(target, !!exports)) continue; }
+      catch { filesFailed.push(...group.filenames.map(name => `${group.directory}/${name}`)); continue; }
+      for (const name of group.filenames) {
+        const file = path.join(target, name), temporary = path.join(target, `.${randomUUID()}.tmp`);
+        try {
+          const stat = await statOrNull(file);
+          if (stat && (!stat.isFile() || stat.isSymbolicLink())) throw new Error('Managed file is not a regular file.');
+          if (!exports) { if (stat) await rm(file); continue; }
+          const bytes = exports[group.directory][name];
+          if (stat && (await readFile(file)).equals(Buffer.from(bytes))) continue;
+          try { await writeFile(temporary, bytes, { flag: 'wx' }); await rename(temporary, file); }
+          finally { await rm(temporary, { force: true }); }
+        } catch { filesFailed.push(`${group.directory}/${name}`); }
+      }
+      if (!exports) {
+        try { await rmdir(target); }
+        catch (error) { if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(error.code)) filesFailed.push(group.directory); }
+      }
+    }
+    return filesFailed;
+  }
   async function put(req, res, name, url) {
     await ensureDirectory(true);
     const temporary = path.join(directory, `.${randomUUID()}.knitscape`);
+    let loaded;
     try {
       await streamBody(req, temporary);
-      const loaded = await readPackage(temporary);
-      loaded.registry.clear();
+      loaded = await readPackage(temporary);
       const existing = await find(name);
-      if (existing && (url.searchParams.get('overwrite') !== '1' || !existing.stat.isFile() || existing.stat.isSymbolicLink())) throw existsError(existing);
-      const destination = existing?.file ?? fileFor(name);
-      if (existing) await rename(temporary, destination);
+      if (existing && url.searchParams.get('overwrite') !== '1') throw existsError(existing);
+      const modifiedAt = existing?.stat.mtime.toISOString() ?? null;
+      if (url.searchParams.has('expectedModifiedAt') && url.searchParams.get('expectedModifiedAt') !== modifiedAt) {
+        throw new ApiError(409, 'PROJECT_CHANGED', 'The project has changed since it was opened.', { modifiedAt });
+      }
+      const exports = await exportFiles(loaded);
+      loaded.registry.clear();
+      const folder = existing?.folder ?? path.join(directory, existing?.name ?? name);
+      const destination = existing?.folder ? existing.file : path.join(folder, `${existing?.name ?? name}${EXTENSION}`);
+      if (existing?.folder) await rename(temporary, destination);
       else {
+        await realDirectory(folder, true);
         // Same-volume hard link installs the validated package without clobbering a racing file.
         try { await link(temporary, destination); }
         catch (error) { if (error.code === 'EEXIST') throw existsError(await find(name)); throw error; }
       }
+      if (existing && !existing.folder) {
+        try { await trashProject(existing); }
+        catch { /* The folder project is saved; a legacy file that is busy may remain hidden by it. */ }
+      }
+      const filesFailed = await writeExports(folder, exports);
       invalidate();
-      sendJson(res, 200, metadata(await requireProject(name)));
-    } finally { await rm(temporary, { force: true }); }
+      sendJson(res, 200, { ...metadata(await requireProject(name)), ...(filesFailed.length ? { filesFailed } : {}) });
+    } finally { loaded?.registry.clear(); await rm(temporary, { force: true }); }
   }
   async function renameOrCopy(req, res, name, action) {
     const body = await readJson(req, os.tmpdir());
     const newName = validateProjectName(body?.newName), source = await requireProject(name);
-    const existing = await find(newName), destination = fileFor(newName);
+    const existing = await find(newName), destination = source.folder ? path.join(directory, newName) : fileFor(newName);
     if (existing && (action === 'copy' || existing.file !== source.file)) throw existsError(existing);
     if (action === 'rename') {
-      if (source.file !== destination) await rename(source.file, destination);
+      if (source.folder) {
+        const filename = `${newName}${EXTENSION}`, original = path.basename(source.file);
+        if ((await readdir(source.folder)).some(item => item !== original && sameProjectName(item, filename))) throw existsError();
+        if (source.folder !== destination) await rename(source.folder, destination);
+        try {
+          const previous = path.join(destination, original), next = path.join(destination, filename);
+          if (previous !== next) await rename(previous, next);
+        } catch (error) {
+          if (source.folder !== destination) await rename(destination, source.folder);
+          throw error;
+        }
+      } else if (source.file !== destination) await rename(source.file, destination);
+    } else if (source.folder) {
+      try { await mkdir(destination); }
+      catch (error) { if (error.code === 'EEXIST') throw existsError(await find(newName)); throw error; }
+      await copyFile(source.file, path.join(destination, `${newName}${EXTENSION}`), constants.COPYFILE_EXCL);
+      for (const group of EXPORTS) {
+        const from = path.join(source.folder, group.directory), to = path.join(destination, group.directory);
+        if (!await realDirectory(from)) continue;
+        for (const name of group.filenames) {
+          const file = path.join(from, name), stat = await statOrNull(file);
+          if (!stat?.isFile() || stat.isSymbolicLink()) continue;
+          await realDirectory(to, true);
+          await copyFile(file, path.join(to, name), constants.COPYFILE_EXCL);
+        }
+      }
     } else {
       const temporary = path.join(directory, `.${randomUUID()}.knitscape`);
       try {
@@ -198,24 +313,32 @@ export function createProjectStore({ directory }) {
     invalidate();
     sendJson(res, 200, metadata(await requireProject(newName)));
   }
-  async function remove(res, name) {
-    const source = await requireProject(name), trash = path.join(directory, '已删除');
+  async function trashProject(source) {
+    const trash = path.join(directory, '已删除');
     await mkdir(trash, { recursive: true });
     const stat = await lstat(trash);
     if (!stat.isDirectory() || stat.isSymbolicLink() || path.dirname(await realpath(trash)) !== canonicalDirectory) {
       throw new ApiError(403, 'FORBIDDEN', 'Deleted projects directory must be a real child directory.');
     }
     const names = new Set((await readdir(trash)).map(folded));
-    let targetName = `${source.name}${EXTENSION}`;
+    const extension = source.folder ? '' : EXTENSION;
+    let targetName = `${source.name}${extension}`;
     if (names.has(folded(targetName))) {
       const base = `${source.name} ${localTimestamp()}`;
-      targetName = `${base}${EXTENSION}`;
-      for (let suffix = 2; names.has(folded(targetName)); suffix++) targetName = `${base}-${suffix}${EXTENSION}`;
+      targetName = `${base}${extension}`;
+      for (let suffix = 2; names.has(folded(targetName)); suffix++) targetName = `${base}-${suffix}${extension}`;
     }
     const destination = path.join(trash, targetName);
-    // Link-before-unlink keeps an externally created destination from being overwritten.
-    await link(source.file, destination);
-    await rm(source.file);
+    if (source.folder) await rename(source.folder, destination);
+    else {
+      // Link-before-unlink keeps an externally created destination from being overwritten.
+      await link(source.file, destination);
+      await rm(source.file);
+    }
+  }
+  async function remove(res, name) {
+    const source = await requireProject(name);
+    await trashProject(source);
     invalidate();
     sendJson(res, 200, { name: source.name, deleted: true });
   }

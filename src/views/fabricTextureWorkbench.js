@@ -1,27 +1,27 @@
 import { html, nothing } from "lit-html";
 import { live } from "lit-html/directives/live.js";
+import { ref } from "lit-html/directives/ref.js";
 import { GLOBAL_STATE, dispatch, StateMonitor } from "../state.js";
 import { t } from "../i18n/index.js";
 import { iosSegment } from "../ui/iosControls.js";
 import { glyph } from "../ui/iosIcons.js";
 import { getProjectData } from "../actions/exporters.js";
 import { createProjectPackage } from "../actions/projectPackage.js";
-import { fabricBakeEnvironment, startFabricBake, fabricBakeJob, cancelFabricBake, fabricBakeAsset } from "../actions/localServiceClient.js";
+import { fabricBakeEnvironment, startFabricBake, fabricBakeJob, cancelFabricBake, fabricBakeAsset, setBlenderPath } from "../actions/localServiceClient.js";
 import { computeFabricBakeSignature, prepareFabricBakeParameters } from "../domain/fabricBakeInput.js";
 import { yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 import { createFabricTextureZip } from "../fabricTexture/textureExport.js";
 import { download } from "../utils.js";
 
-const FACES = ["technicalFace", "technicalBack"];
+import { FACES, number, fabricBakeExportFiles } from "../domain/fabricBakeExport.js";
 const MAPS = ["baseColor", "normal", "height", "roughness", "ambientOcclusion", "opacity"];
 const STAGES = ["geometry", "bake", "previewFace", "previewBack", "packaging"];
 const ERRORS = ["BLENDER_NOT_FOUND", "YARN_PROPERTIES_MISSING", "YARN_LENGTH_MISSING", "UNSUPPORTED_STRUCTURE",
   "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_NOT_CONVERGED", "GEOMETRY_FAILED", "BAKE_IMAGE_TOO_LARGE", "BAKE_BUSY"];
 const text = (key, values) => t(`fabricBake.${key}`, GLOBAL_STATE.language, values);
-const number = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
 const percent = value => Number.isFinite(value) ? `${value >= 0 ? "+" : ""}${(value * 100).toFixed(1)}%` : "—";
 const active = () => GLOBAL_STATE.workbenchMode === "fabricTexture";
-let controller, monitorRegistered = false, environment, environmentRequested = false;
+let controller, monitorRegistered = false, environment, wasActive = false;
 const current = c => controller === c && c.generation === GLOBAL_STATE.projectGeneration;
 const refresh = c => { if (current(c) && active()) dispatch({}); };
 const validSize = c => [c.wpc, c.cpc].every(value => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 200);
@@ -29,13 +29,26 @@ const problems = () => prepareFabricBakeParameters({ project: GLOBAL_STATE, size
 
 function resetController() {
   if (controller?.job) stopJob(controller);
+  controller?.resizeObserver?.disconnect();
   const bake = GLOBAL_STATE.fabricTextureBake;
   controller = { generation: GLOBAL_STATE.projectGeneration,
     wpc: bake?.cell.wpc ?? 22.6, cpc: bake?.cell.cpc ?? 44.5, source: bake?.cell.source ?? "processCard",
     sizing: bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
-    job: null, status: null, error: null, showTechnical: false, exporting: false,
+    job: null, status: null, error: null, failure: null, showTechnical: false, showSizeHelp: false, exporting: false,
+    editingPath: false, path: "", pathError: null, pathBusy: false, viewport: null, viewWidth: 0, viewHeight: 0,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
     imageRef: null, imageUrl: null };
+  const c = controller;
+  c.mountViewport = element => {
+    c.resizeObserver?.disconnect();
+    c.viewport = element;
+    if (!element) return;
+    c.resizeObserver = new ResizeObserver(() => {
+      if (c.viewWidth === element.clientWidth && c.viewHeight === element.clientHeight) return;
+      c.viewWidth = element.clientWidth; c.viewHeight = element.clientHeight; refresh(c);
+    });
+    c.resizeObserver.observe(element);
+  };
 }
 
 function observeState() {
@@ -43,7 +56,74 @@ function observeState() {
   monitorRegistered = true;
   StateMonitor.register([() => ({ syncState() {
     if (controller && !current(controller)) resetController();
+    if (active() && !wasActive && environment?.state === "error") environment = null;
+    wasActive = active();
   } })]);
+}
+
+async function readEnvironment() {
+  const pending = { state: "loading" };
+  environment = pending;
+  if (active()) dispatch({});
+  try {
+    const result = await fabricBakeEnvironment();
+    if (environment === pending) environment = { ...result, state: "ok" };
+  } catch (error) {
+    if (environment === pending) environment = { state: "error", error };
+  } finally { if (active()) dispatch({}); }
+}
+
+async function saveBlenderPath(c) {
+  if (c.pathBusy) return;
+  c.pathBusy = true; c.pathError = null; refresh(c);
+  try {
+    const result = await setBlenderPath(c.path);
+    environment = { ...result, state: "ok" };
+    c.editingPath = false;
+  } catch (error) { c.pathError = error; }
+  finally { c.pathBusy = false; refresh(c); }
+}
+
+function imageGeometry(c, bake = GLOBAL_STATE.fabricTextureBake, view = GLOBAL_STATE.fabricTextureView) {
+  const preview = bake?.generator.preview;
+  const width = view.display === "preview" ? preview?.width ?? 1 : (bake?.faces[view.face].width ?? 1) * 3;
+  const height = view.display === "preview" ? preview?.height ?? 1 : (bake?.faces[view.face].height ?? 1) * 3;
+  const zoom = view.zoom === "fit" ? Math.min((c.viewWidth || 1) / width, (c.viewHeight || 1) / height) : view.zoom;
+  return { width, height, zoom };
+}
+
+function zoomImage(c, zoom, event) {
+  const element = c.viewport;
+  if (!element) return;
+  const before = imageGeometry(c), rect = element.getBoundingClientRect();
+  const rendered = element.querySelector("img, .fabric-bake-tiles").getBoundingClientRect();
+  if (!rendered.width || !rendered.height) return;
+  const x = event ? event.clientX - rect.left : element.clientWidth / 2;
+  const y = event ? event.clientY - rect.top : element.clientHeight / 2;
+  // Multiple wheel events may arrive before the queued render updates the image.
+  const imageX = (rect.left + x - rendered.left) * before.width / rendered.width;
+  const imageY = (rect.top + y - rendered.top) * before.height / rendered.height;
+  dispatch({ fabricTextureView: { ...GLOBAL_STATE.fabricTextureView, zoom: zoom === "fit" ? zoom : Math.max(0.1, Math.min(8, zoom)) } });
+  cancelAnimationFrame(c.zoomFrame);
+  c.zoomFrame = requestAnimationFrame(() => {
+    if (!current(c) || c.viewport !== element) return;
+    const after = imageGeometry(c);
+    element.scrollLeft = imageX * after.zoom + Math.max(0, element.clientWidth - after.width * after.zoom) / 2 - x;
+    element.scrollTop = imageY * after.zoom + Math.max(0, element.clientHeight - after.height * after.zoom) / 2 - y;
+  });
+}
+
+function beginPan(c, event) {
+  const element = c.viewport;
+  if (event.button !== 0 || (element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight)) return;
+  event.preventDefault(); element.setPointerCapture(event.pointerId);
+  c.pan = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop };
+}
+
+function panImage(c, event) {
+  if (!c.pan) return;
+  c.viewport.scrollLeft = c.pan.left + c.pan.x - event.clientX;
+  c.viewport.scrollTop = c.pan.top + c.pan.y - event.clientY;
 }
 
 function checkSignature(c) {
@@ -99,7 +179,7 @@ async function receiveResult(c, job, bake) {
     const previous = GLOBAL_STATE.fabricTextureBake;
     c.job = null; c.status = { key: "done", values: { seconds: number((performance.now() - job.startedAt) / 1000, 1) } };
     dispatch({ fabricTextureBake: { ...bake, assets },
-      fabricTextureView: { ...GLOBAL_STATE.fabricTextureView, display: "preview", face: "technicalFace" } });
+      fabricTextureView: { ...GLOBAL_STATE.fabricTextureView, display: "preview", face: "technicalFace", zoom: "fit" } });
     registered.length = 0;
     for (const asset of Object.values(previous?.assets ?? {})) yarnAssetRegistry.release(asset.assetRef);
   } finally {
@@ -114,7 +194,7 @@ async function pollJob(c, job) {
     if (!current(c) || c.job !== job) return;
     job.snapshot = snapshot;
     if (snapshot.state === "done") await receiveResult(c, job, snapshot.result.fabricTextureBake);
-    else if (snapshot.state === "failed") throw snapshot.error;
+    else if (snapshot.state === "failed") { c.failure = snapshot.error; throw snapshot.error; }
     else if (snapshot.state === "cancelled") { c.job = null; c.status = { key: "stopped" }; }
     else job.timer = setTimeout(() => pollJob(c, job), 1000);
   } catch (error) {
@@ -127,7 +207,7 @@ async function startJob(c) {
   if (c.job || !GLOBAL_STATE.localService.available || !validSize(c) || problems().length) return;
   const job = { id: null, startedAt: performance.now(), snapshot: null };
   const query = { wpc: Number(c.wpc), cpc: Number(c.cpc), source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing };
-  c.job = job; c.error = null; c.status = null; refresh(c);
+  c.job = job; c.error = null; c.failure = null; c.status = null; refresh(c);
   try {
     const blob = await createProjectPackage({ ...getProjectData(), fabricTextureBake: null });
     if (!current(c) || c.job !== job) return;
@@ -136,7 +216,7 @@ async function startJob(c) {
     if (!current(c) || c.job !== job) { await cancelFabricBake(job.id); return; }
     await pollJob(c, job);
   } catch (error) {
-    if (current(c) && c.job === job) { c.job = null; c.error = error; refresh(c); }
+    if (current(c) && c.job === job) { c.job = null; c.error = error; c.failure = error; refresh(c); }
   }
 }
 
@@ -144,36 +224,6 @@ function errorText(error) {
   const code = error?.code ?? "UNKNOWN_ERROR";
   const feeds = (error?.details?.feeds ?? []).map(({ feed }) => text("feed", { index: feed + 1 })).join(text("separator"));
   return text(ERRORS.includes(code) ? code : "error", { code, feeds });
-}
-
-function readme(bake, stale) {
-  const { cell, geometrySummary: { W, H }, pxPerMm, faces } = bake;
-  const density = cell.derived ?? cell;
-  const size = cell.sizing === "yarnLength"
-    ? `尺寸由主纱工艺纱长推出（横密 ${number(density.wpc)} 纵行/cm，纵密 ${number(density.cpc)} 横列/cm），不含氨纶回缩。`
-    : `尺寸由输入的横密 ${number(cell.wpc)}、纵密 ${number(cell.cpc)} 算出（来源：${{ measured: "实测", processCard: "工艺卡推导", estimate: "估计" }[cell.source]}）。`;
-  return `# CLO 两面贴图导入说明
-
-每张图代表一个 ${number(W)} × ${number(H)} mm 的重复单元（横向 W，纵向 H），${pxPerMm} px/mm，${faces.technicalFace.width} × ${faces.technicalFace.height} px。导入时把一次纹理重复的宽、高设为这两个毫米数；正反面所有通道使用相同的尺寸、位置与方向。
-${size}
-${stale ? "注意：出图后项目已修改，这组贴图是修改前的结果。" : ""}
-
-在 CLO 面料属性的材质设置里，Front 用 technicalFace；Back 先关闭 Use Same Material as Front，再用 technicalBack。
-
-| CLO 材质属性 | Front | Back |
-| --- | --- | --- |
-| Base Color Map | technicalFace_baseColor.png | technicalBack_baseColor.png |
-| Normal Map（OpenGL，+Y） | technicalFace_normal.png | technicalBack_normal.png |
-| Displacement Map | technicalFace_height.png | technicalBack_height.png |
-| Roughness Map（不反转） | technicalFace_roughness.png | technicalBack_roughness.png |
-| Opacity Map（RGB 模式，不选 Alpha） | technicalFace_opacity.png | technicalBack_opacity.png |
-
-Height 是 16 位灰度图，本面最低可见纱面为 0，最高为 65535，空隙为 0。Displacement 的 Amount 填下表的值，单位 mm；它是渲染起伏范围，不是实测厚度。
-
-| 面 | 最低高度 mm | 最高高度 mm | Amount mm |
-| --- | --- | --- | --- |
-${FACES.map((face, index) => `| ${index ? "Back" : "Front"} | ${number(faces[face].heightRangeMm[0])} | ${number(faces[face].heightRangeMm[1])} | ${number(faces[face].displacementAmountMm)} |`).join("\n")}
-`;
 }
 
 async function exportBake(c, preview) {
@@ -184,16 +234,8 @@ async function exportBake(c, preview) {
   try {
     checkSignature(c);
     const stale = await c.signaturePromise === true;
-    const metadata = { ...bake, assets: Object.fromEntries(Object.entries(bake.assets).map(([key, { assetRef, ...asset }]) => [key, asset])),
-      projectChangedSinceBake: stale };
-    const files = {};
-    for (const face of FACES) {
-      for (const map of preview ? ["preview"] : ["baseColor", "normal", "height", "roughness", "opacity"]) {
-        const asset = bake.assets[map === "preview" ? `preview_${face}` : `${face}_${map}`];
-        files[`${face}_${map}.png`] = new Uint8Array(await (await registry.getBlob(asset.assetRef)).arrayBuffer());
-      }
-    }
-    if (!preview) files["README.md"] = new TextEncoder().encode(readme(bake, stale));
+    const { files, metadata } = await fabricBakeExportFiles(bake,
+      async assetRef => new Uint8Array(await (await registry.getBlob(assetRef)).arrayBuffer()), { preview, stale });
     const bytes = await createFabricTextureZip(files, metadata, "metadata.json");
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
     download(url, `${name}-${preview ? "fabric-preview" : "clo-textures"}.zip`);
@@ -230,6 +272,8 @@ function technicalInformation(c, bake) {
   });
   return html`<div id="fabric-bake-details" class="ios-details" ?hidden=${!c.showTechnical}>
     ${bake ? html`<dl>
+      ${c.stale !== null && !c.signatureError ? html`<div><dt>${text("structure")}</dt><dd>${c.stale ? text("structureChanged") : text("structureValue", {
+        arrangement: GLOBAL_STATE.needleArrangement.join(""), tracks: GLOBAL_STATE.singleJerseyCamProgram.tracks.map((track, index) => `${index + 1} ${track.join("")}`).join(" / ") })}</dd></div>` : nothing}
       <div><dt>${text("generatedAt")}</dt><dd>${bake.generatedAt}</dd></div>
       <div><dt>${text("blender")}</dt><dd>${generator.blenderVersion} · ${generator.device.type} / ${generator.device.backend}
         · ${text("cpuFallback")}: ${text(generator.deviceFallback ? "yes" : "no")}</dd></div>
@@ -251,16 +295,13 @@ export function fabricTextureWorkbench() {
   if (!controller || !current(controller)) resetController();
   observeState();
   const c = controller, bake = GLOBAL_STATE.fabricTextureBake, view = GLOBAL_STATE.fabricTextureView;
-  if (GLOBAL_STATE.localService.available && !environmentRequested) {
-    environmentRequested = true;
-    fabricBakeEnvironment().then(result => { environment = result; }).catch(error => { c.error = error; })
-      .finally(() => { if (active()) dispatch({}); });
-  }
+  if (GLOBAL_STATE.localService.available && !environment) readEnvironment();
   checkSignature(c);
   const asset = bake?.assets[view.display === "preview" ? `preview_${view.face}` : `${view.face}_${view.map}`];
   loadPreview(c, asset?.assetRef);
-  const setInput = (key, value) => { c[key] = value; refresh(c); };
+  const setInput = (key, value) => { c[key] = value; c.failure = null; c.error = null; refresh(c); };
   const setView = change => dispatch({ fabricTextureView: { ...view, ...change } });
+  const image = imageGeometry(c, bake, view);
   const missing = problems(), busy = Boolean(c.job), density = bake?.cell.sizing === "yarnLength" ? bake.cell.derived : bake?.cell;
   const status = c.error ? errorText(c.error) : busy ? text("running") : c.status ? text(c.status.key, c.status.values)
     : bake ? text("bakedAt", { time: bake.generatedAt }) : text("emptyTitle");
@@ -268,7 +309,10 @@ export function fabricTextureWorkbench() {
     @keydown=${event => event.stopPropagation()} @keyup=${event => event.stopPropagation()}>
     <aside class="ios-sidebar">
       <header><h1 class="ios-title">${text("title")}<span class="ios-tag recompute">${text("experimental")}</span></h1><p class="ios-subtitle">${text("subtitle")}</p></header>
-      <section><div class="ios-section-header"><h2>${text("size")}</h2><span class="ios-tag recompute">${text("recompute")}</span></div>
+      <section><div class="ios-section-header"><h2>${text("size")}</h2>
+        <button id="fabric-bake-size-help" class="ios-link" type="button" aria-expanded=${String(c.showSizeHelp)}
+          @click=${() => { c.showSizeHelp = !c.showSizeHelp; refresh(c); }}>${glyph("info")}${text("sizeHelpButton")}</button>
+        <span class="ios-tag recompute">${text("recompute")}</span></div>
         <div class="ios-group recompute">
           <div class="ios-row ios-row-stack"><span>${text("sizing")}</span>${segment("sizing", c.sizing, ["yarnLength", "density"], value => setInput("sizing", value))}</div>
           ${["wpc", "cpc"].map(key => html`<label class="ios-row"><span>${text(c.sizing === "yarnLength" ? key === "wpc" ? "ratioWpc" : "ratioCpc" : key)}</span><span class="ios-row-value">
@@ -279,10 +323,23 @@ export function fabricTextureWorkbench() {
           <div class="ios-row ios-row-stack"><div class="ios-row-head"><span>${text("resolution")}</span><span class="ios-unit">${text("pxPerMm")}</span></div>
             ${segment("resolution", c.pxPerMm, [400, 200], value => setInput("pxPerMm", value))}</div>
         </div><p class="ios-section-footer">${text(c.sizing === "yarnLength" ? "yarnLengthHelp" : "densityHelp")}</p>
+        ${c.showSizeHelp ? html`<div id="fabric-bake-size-help-text" class="ios-section-footer">${[1, 2, 3, 4].map(index => html`<p>${text(`sizeHelp${index}`)}</p>`)}</div>` : nothing}
       </section>
       <section><div class="ios-section-header"><h2>${text("local")}</h2></div><div class="ios-group"><div class="ios-row ios-row-stack">
-        <span>${text("blender")}</span><small>${!GLOBAL_STATE.localService.available ? text("noService")
-          : environment?.blender ? `${environment.blender.version} · ${environment.blender.path}` : text(environment ? "notFound" : "loading")}</small>
+        <div class="ios-row-head"><span>${text("blender")}</span>
+          <button id="fabric-bake-set-path" class="ios-link" type="button" ?disabled=${!GLOBAL_STATE.localService.available || c.pathBusy}
+            @click=${() => { c.editingPath = true; c.path = environment?.configuredPath ?? environment?.blender?.path ?? ""; c.pathError = null; refresh(c); }}>${text("setBlenderPath")}</button></div>
+        <small id="fabric-bake-environment">${!GLOBAL_STATE.localService.available ? text("noService")
+          : environment?.state === "error" ? text("environmentFailed", { code: environment.error.code ?? "UNKNOWN_ERROR" })
+          : environment?.state !== "ok" ? text("loading") : environment.blender ? `${environment.blender.version} · ${environment.blender.path}` : text("notFound")}</small>
+        ${environment?.state === "error" ? html`<button class="ios-link" type="button" @click=${readEnvironment}>${text("retry")}</button>` : nothing}
+        ${c.editingPath ? html`<input id="fabric-bake-blender-path" class="ios-input fabric-bake-blender-path" type="text"
+          .value=${live(c.path)} placeholder=${text("blenderPathPlaceholder")} ?disabled=${c.pathBusy}
+          @input=${event => { c.path = event.target.value; c.pathError = null; refresh(c); }}>
+          ${c.pathError ? html`<small class="fabric-bake-path-error" role="alert">${text("blenderPathInvalid", { reason: c.pathError.details?.reason ?? c.pathError.code ?? c.pathError.message })}</small>` : nothing}
+          <div class="ios-row-head"><button id="fabric-bake-path-save" class="ios-link" type="button" ?disabled=${c.pathBusy}
+            @click=${() => saveBlenderPath(c)}>${text("blenderPathSave")}</button>
+          <button class="ios-link" type="button" ?disabled=${c.pathBusy} @click=${() => { c.editingPath = false; refresh(c); }}>${text("blenderPathCancel")}</button></div>` : nothing}
       </div></div></section>
       ${missing.length ? html`<div class="ios-warning"><p>${text("missingProperties")}</p><ul>${missing.map(yarn => html`<li>${text("missingYarn", {
         name: yarn.name ?? yarn.yarnId, missing: yarn.missing.map(key => text(key)).join(" / ") })}</li>`)}</ul></div>` : nothing}
@@ -294,17 +351,29 @@ export function fabricTextureWorkbench() {
       <div class="ios-toolbar view">
         ${segment("display", view.display, ["preview", "maps"], display => setView({ display }))}
         ${segment("face", view.face, FACES, face => setView({ face }))}
-        ${view.display === "preview" ? segment("zoom", view.zoom, ["fit", "actual"], zoom => setView({ zoom }))
-          : html`<label class="ios-repeat">${text("map")}<select class="ios-select" @change=${event => setView({ map: event.target.value })}>
-              ${MAPS.map(map => html`<option value=${map} .selected=${live(map === view.map)}>${text(map)}</option>`)}</select></label>`}
+        ${view.display === "maps" ? html`<label class="ios-repeat">${text("map")}<select class="ios-select" @change=${event => setView({ map: event.target.value })}>
+          ${MAPS.map(map => html`<option value=${map} .selected=${live(map === view.map)}>${text(map)}</option>`)}</select></label>` : nothing}
+        <div class="fabric-bake-zoom">${[["zoomOut", image.zoom / 1.25], ["zoomFit", "fit"], ["zoomActual", 1], ["zoomIn", image.zoom * 1.25]].map(([key, zoom]) => html`
+          <button id=${`fabric-bake-${key}`} type="button" class="ios-btn-capsule view" ?disabled=${!c.imageUrl}
+            @click=${() => zoomImage(c, zoom)}>${text(key)}</button>`)}<output id="fabric-bake-zoom-level">${text("zoomLevel", { percent: number(image.zoom * 100, 0) })}</output></div>
       </div>
       <div class="ios-well" data-signature=${c.signatureError ? "unknown" : c.stale === null ? "pending" : c.stale ? "stale" : "current"}>
-        ${c.imageUrl ? view.display === "preview"
-          ? html`<div class="fabric-bake-image" data-zoom=${view.zoom}><img src=${c.imageUrl} alt=${text(view.face)}></div>`
-          : html`<div class="fabric-bake-map"><div class="fabric-bake-tiles" role="img" aria-label=${`${text(view.face)} · ${text(view.map)}`}
-              style=${`--tile-ratio: ${bake.faces[view.face].width / bake.faces[view.face].height}; background-image: url("${c.imageUrl}")`}></div></div>`
-          : !bake && !busy ? html`<div class="ios-empty">${glyph("empty", 52)}<h2>${text("emptyTitle")}</h2><p>${text("emptyHelp")}</p></div>` : nothing}
-        ${c.stale ? html`<div class="ios-notice"><span class="ios-dot warning"></span>${text("stale")}</div>` : nothing}
+        ${c.imageUrl ? html`<div class=${view.display === "preview" ? "fabric-bake-image" : "fabric-bake-map"} ${ref(c.mountViewport)}
+          @wheel=${{ handleEvent(event) { event.preventDefault(); if (event.deltaY) zoomImage(c, imageGeometry(c).zoom * (event.deltaY < 0 ? 1.25 : 1 / 1.25), event); }, passive: false }}
+          @pointerdown=${event => beginPan(c, event)} @pointermove=${event => panImage(c, event)}
+          @pointerup=${() => { c.pan = null; }} @pointercancel=${() => { c.pan = null; }}
+          @dblclick=${event => zoomImage(c, GLOBAL_STATE.fabricTextureView.zoom === "fit" ? 1 : "fit", event)}>
+          <div class="fabric-bake-canvas" style=${`width:${Math.max(c.viewWidth, image.width * image.zoom)}px;height:${Math.max(c.viewHeight, image.height * image.zoom)}px`}>
+            ${view.display === "preview" ? html`<img src=${c.imageUrl} alt=${text(view.face)} draggable="false" style=${`width:${image.width * image.zoom}px;height:${image.height * image.zoom}px`}>`
+              : html`<div class="fabric-bake-tiles" role="img" aria-label=${`${text(view.face)} · ${text(view.map)}`}
+                style=${`width:${image.width * image.zoom}px;height:${image.height * image.zoom}px;background-image:url("${c.imageUrl}")`}></div>`}
+          </div></div>` : !bake && !busy ? html`<div class="ios-empty">${glyph("empty", 52)}<h2>${text("emptyTitle")}</h2><p>${text("emptyHelp")}</p></div>` : nothing}
+        <div class="fabric-bake-notices">
+          ${c.stale ? html`<div class="ios-notice"><span class="ios-dot warning"></span>${text("stale")}</div>` : nothing}
+          ${c.failure && !busy ? html`<div class="ios-notice fabric-bake-failure" role="alert"><strong>${text("failedTitle")}</strong><span>${errorText(c.failure)}</span>
+            ${["YARN_LENGTH_NOT_CONVERGED", "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_MISSING", "GEOMETRY_FAILED", "BLENDER_NOT_FOUND"].includes(c.failure.code)
+              ? html`<span>${text(`hint.${c.failure.code}`)}</span>` : nothing}</div>` : nothing}
+        </div>
         ${busy ? progressCard(c.job) : nothing}
       </div>
       <section class="ios-results"><dl class="ios-stats">

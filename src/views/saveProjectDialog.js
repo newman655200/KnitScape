@@ -12,6 +12,37 @@ import { download } from "../utils";
 let dialog = null;
 const label = (key, values) => t(key, GLOBAL_STATE.language, values);
 
+function reportFilesFailed(result) {
+  if (result.filesFailed?.length) window.alert(label("saveProject.filesFailed", { files: result.filesFailed.join("、") }));
+}
+
+export async function saveCurrentProject({ trigger, onSaved, onCancel } = {}) {
+  if (GLOBAL_STATE.projectExporting) return;
+  if (GLOBAL_STATE.projectLocation !== "projects" || !GLOBAL_STATE.projectName || !GLOBAL_STATE.localService.available) {
+    return openSaveProjectDialog({ trigger, onSaved, onCancel });
+  }
+  const snapshot = captureProjectSnapshot(), generation = GLOBAL_STATE.projectGeneration;
+  const name = GLOBAL_STATE.projectName, expectedModifiedAt = GLOBAL_STATE.projectFileModifiedAt;
+  let changed = false;
+  dispatch({ projectExporting: true });
+  try {
+    const blob = await createProjectPackage(snapshot.data);
+    if (GLOBAL_STATE.projectGeneration !== generation) return;
+    const result = await saveProject(name, blob, { overwrite: true, expectedModifiedAt });
+    if (GLOBAL_STATE.projectGeneration !== generation) return;
+    completeProjectSession({ name: result.name, location: "projects", modifiedAt: result.modifiedAt }, snapshot.text);
+    reportFilesFailed(result);
+    onSaved?.();
+  } catch (error) {
+    if (GLOBAL_STATE.projectGeneration !== generation) return;
+    if (error.code === "PROJECT_CHANGED") changed = true;
+    else { window.alert(serviceErrorText(error, GLOBAL_STATE.language)); onCancel?.(); }
+  } finally {
+    dispatch({ projectExporting: false });
+  }
+  if (changed) return openSaveProjectDialog({ trigger, onSaved, onCancel });
+}
+
 export async function openSaveProjectDialog({ trigger, onSaved, onCancel } = {}) {
   if (dialog) return;
   const current = { name: GLOBAL_STATE.projectName || "", trigger, onSaved, onCancel,
@@ -58,12 +89,13 @@ async function saveToProjects() {
     const result = await saveProject(current.name, blob, { overwrite: Boolean(match.warning || (match.project && isCurrentProject(match.project))) });
     if (dialog !== current || GLOBAL_STATE.projectGeneration !== generation) return;
     completeProjectSession({ name: result.name, location: "projects", modifiedAt: result.modifiedAt }, snapshot.text);
+    reportFilesFailed(result);
     closeSaveDialog(true);
   } catch (error) {
     if (dialog !== current) return;
     current.onSaved = null;
     current.onCancel?.(); current.onCancel = null;
-    if (error.code === "PROJECT_EXISTS" || error.status === 409) {
+    if (error.code === "PROJECT_EXISTS") {
       try { current.projects = await listProjects(); } catch { /* Keep the conflict visible even if refresh fails. */ }
       if (dialog !== current) return;
       current.conflict = current.projects.find(item => sameProjectName(item.name, current.name)) ||

@@ -20,10 +20,11 @@ async function probe(file) {
     });
   });
 }
-export async function findBlender({ env = process.env, platform = process.platform } = {}) {
+export async function findBlender({ env = process.env, platform = process.platform, configuredPath } = {}) {
   const candidates = [], seen = new Set(), paths = [];
   const add = (file, source) => { const key = platform === 'win32' ? file.toLowerCase() : file;
     if (!seen.has(key)) { seen.add(key); paths.push({ path: file, source }); } };
+  if (configuredPath) add(configuredPath, 'configured');
   if (env.KNITSCAPE_BLENDER) add(env.KNITSCAPE_BLENDER, 'KNITSCAPE_BLENDER');
   const filename = platform === 'win32' ? 'blender.exe' : 'blender';
   for (const directory of (env.PATH ?? '').split(path.delimiter).filter(Boolean)) add(path.join(directory.replace(/^"|"$/g, ''), filename), 'PATH');

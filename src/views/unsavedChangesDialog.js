@@ -3,7 +3,7 @@ import { GLOBAL_STATE, dispatch } from "../state";
 import { t } from "../i18n/index.js";
 import { iosDialog } from "../ui/iosControls.js";
 import { isProjectDirty } from "../actions/projectSession.js";
-import { openSaveProjectDialog } from "./saveProjectDialog.js";
+import { saveCurrentProject } from "./saveProjectDialog.js";
 
 let pending = null;
 export function requestUnsavedChanges(action) {
@@ -23,6 +23,6 @@ export function unsavedChangesDialog() {
         const action = pending; pending = null; dispatch({}); action?.();
       }}>${label("unsavedChanges.discard")}</button>
       <button id="unsaved-save" type="button" class="ios-btn-capsule project-save-button" @click=${() => {
-        const action = pending; pending = null; dispatch({}); openSaveProjectDialog({ onSaved: action });
+        const action = pending; pending = null; dispatch({}); saveCurrentProject({ onSaved: action });
       }}>${label("taskbar.save")}</button>` : nothing });
 }

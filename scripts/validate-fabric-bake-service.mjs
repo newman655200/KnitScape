@@ -179,12 +179,39 @@ try {
   await check('project CRUD, conflicts, invalid packages, case rename, copy and trash collisions', async () => {
     assert.deepEqual((await list()).projects, []); assert.equal(existsSync(projectDir), false);
     assert.equal((await save('中文')).status, 200); const collision = await save('中文'); errorIs(collision,409,'PROJECT_EXISTS'); assert.ok(collision.json.error.details.modifiedAt);
-    assert.equal((await save('中文',bytes,'?overwrite=1')).status,200); errorIs(await save('broken',Buffer.from('bad package')),400,'INVALID_PROJECT');
-    assert.equal(existsSync(join(projectDir,'broken.knitscape')),false); assert.deepEqual((await api('/api/projects/'+encodeURIComponent('中文'))).data,bytes);
+    assert.deepEqual(await readdir(join(projectDir,'中文')),['中文.knitscape']);
+    const before = await readFile(join(projectDir,'中文','中文.knitscape'));
+    const changed = await save('中文',bytes,'?overwrite=1&expectedModifiedAt=wrong'); errorIs(changed,409,'PROJECT_CHANGED');
+    assert.equal(changed.json.error.details.modifiedAt,collision.json.error.details.modifiedAt);
+    assert.deepEqual(await readFile(join(projectDir,'中文','中文.knitscape')),before);
+    const gone=await save('Gone',bytes,'?overwrite=1&expectedModifiedAt=wrong');errorIs(gone,409,'PROJECT_CHANGED');
+    assert.equal(gone.json.error.details.modifiedAt,null);
+    assert.equal(existsSync(join(projectDir,'Gone')),false);
+    assert.equal((await save('中文',bytes,'?overwrite=1&expectedModifiedAt='+encodeURIComponent(collision.json.error.details.modifiedAt))).status,200);
+    errorIs(await save('broken',Buffer.from('bad package')),400,'INVALID_PROJECT');
+    assert.equal(existsSync(join(projectDir,'broken')),false); assert.equal(existsSync(join(projectDir,'broken.knitscape')),false);
+    assert.deepEqual((await api('/api/projects/'+encodeURIComponent('中文'))).data,bytes);
+    await writeFile(join(projectDir,'Legacy.knitscape'),bytes);
+    assert.ok((await list()).projects.some(p=>p.name==='Legacy'));
+    assert.equal((await save('Legacy',bytes,'?overwrite=1')).status,200);
+    assert.deepEqual(await readFile(join(projectDir,'Legacy','Legacy.knitscape')),bytes);
+    assert.equal(existsSync(join(projectDir,'Legacy.knitscape')),false);
+    assert.deepEqual(await readFile(join(projectDir,'已删除','Legacy.knitscape')),bytes);
+    const ignoredBefore=(await list()).ignoredCount; await writeFile(join(projectDir,'Legacy.knitscape'),bytes);
+    const duplicates=await list(); assert.equal(duplicates.projects.filter(p=>p.name==='Legacy').length,1); assert.equal(duplicates.ignoredCount,ignoredBefore+1);
     assert.equal((await mutate('中文','rename','Case')).status,200); assert.equal((await mutate('Case','rename','case')).status,200);
+    assert.deepEqual(await readdir(join(projectDir,'case')),['case.knitscape']);
+    await writeFile(join(projectDir,'case','user.txt'),'keep me');
+    await writeFile(join(projectDir,'case','Taken.KNITSCAPE'),'user-owned project file');
+    errorIs(await mutate('case','rename','taken'),409,'PROJECT_EXISTS');
+    assert.deepEqual(await readFile(join(projectDir,'case','case.knitscape')),bytes);
+    assert.equal(await readFile(join(projectDir,'case','Taken.KNITSCAPE'),'utf8'),'user-owned project file');
+    assert.equal(existsSync(join(projectDir,'taken')),false);
     assert.equal((await mutate('case','copy','Copy')).status,200); errorIs(await mutate('case','copy','COPY'),409,'PROJECT_EXISTS');
+    assert.deepEqual(await readdir(join(projectDir,'Copy')),['Copy.knitscape']);
     for (let i=0;i<2;i++) { assert.equal((await api('/api/projects/case',{method:'DELETE'})).status,200); if(!i) await save('case'); }
-    assert.equal((await readdir(join(projectDir,'已删除'))).length,2); await writeFile(join(projectDir,'.hidden.knitscape'),bytes); await writeFile(join(projectDir,'corrupt.knitscape'),'corrupt');
+    assert.equal((await readdir(join(projectDir,'已删除'))).length,3); assert.equal(await readFile(join(projectDir,'已删除','case','user.txt'),'utf8'),'keep me');
+    await writeFile(join(projectDir,'.hidden.knitscape'),bytes); await writeFile(join(projectDir,'corrupt.knitscape'),'corrupt');
     const listing=await list(); assert.ok(listing.projects.some(p=>p.name==='corrupt'&&p.readable===false&&p.error.code)); assert.ok(!listing.projects.some(p=>p.name.startsWith('.')||p.name==='已删除'));
   });
   let completed,bakedBytes;
@@ -221,6 +248,69 @@ try {
       loaded.project.yarnLibrary.find(y=>y.id===assigned[0]).linearDensity.value++;
       await save('Stale',Buffer.from(await(await pack(loaded.project,loaded.registry)).arrayBuffer())); assert.equal((await list()).projects.find(p=>p.name==='Stale').bakeStale,true);
     }finally{loaded.registry.clear();}
+  });
+  await check('project folders export exact bake assets and remove only managed files', async () => {
+    assert.equal((await save('Exports',bakedBytes)).status,200);
+    const loaded=await read(new Blob([bakedBytes]));
+    try {
+      for(const [folder,maps] of [['面料预览',['preview']],['CLO贴图',['baseColor','normal','height','roughness','opacity']]]) {
+        const expected=['metadata.json',...(folder==='CLO贴图'?['README.md']:[])];
+        for(const face of ['technicalFace','technicalBack']) for(const map of maps) {
+          const name=`${face}_${map}.png`;expected.push(name);
+          const asset=loaded.project.fabricTextureBake.assets[map==='preview'?`preview_${face}`:`${face}_${map}`];
+          assert.equal(createHash('sha256').update(await readFile(join(projectDir,'Exports',folder,name))).digest('hex'),asset.sha256);
+        }
+        assert.deepEqual((await readdir(join(projectDir,'Exports',folder))).sort(),expected.sort());
+      }
+      await writeFile(join(projectDir,'Exports','面料预览','user.txt'),'keep me');
+      await writeFile(join(projectDir,'Exports','user.txt'),'also keep me');
+      assert.equal((await mutate('Exports','copy','ExportCopy')).status,200);
+      assert.equal(existsSync(join(projectDir,'ExportCopy','user.txt')),false);
+      assert.equal(existsSync(join(projectDir,'ExportCopy','面料预览','user.txt')),false);
+      assert.deepEqual(await readFile(join(projectDir,'ExportCopy','CLO贴图','technicalFace_height.png')),
+        await readFile(join(projectDir,'Exports','CLO贴图','technicalFace_height.png')));
+      delete loaded.project.fabricTextureBake;
+      assert.equal((await save('Exports',Buffer.from(await(await pack(loaded.project,loaded.registry)).arrayBuffer()),'?overwrite=1')).status,200);
+      assert.deepEqual(await readdir(join(projectDir,'Exports','面料预览')),['user.txt']);
+      assert.equal(existsSync(join(projectDir,'Exports','CLO贴图')),false);
+      assert.equal(await readFile(join(projectDir,'Exports','user.txt'),'utf8'),'also keep me');
+    } finally { loaded.registry.clear(); }
+  });
+  await check('configured Blender path is validated, persisted, used by jobs and cleared', async () => {
+    const configuredCalls=[],configuredDirectory=join(runDirectory,'configured-projects'),configuredServer=httpServer();
+    const configuredService=createLocalService({repositoryRoot:root,httpServer:configuredServer,projectsDirectory:configuredDirectory,
+      findBlender:async({configuredPath}={})=>{
+        configuredCalls.push(configuredPath);
+        const ok=configuredPath==='fixture-blender';
+        return {available:ok,blender:ok?{path:process.execPath,version:'5.0.0',commandPrefix:[fixture,'--fixture-mode','success']}:null,
+          candidates:configuredPath?[{path:configuredPath,source:'configured',ok,reason:ok?'Supported Blender version.':'not usable'}]:[]};
+      },geometryCommand:({jobFile})=>({executable:process.execPath,args:[fixture,'--fixture-mode','success','--job',jobFile]})});
+    configuredServer.on('request',(req,res)=>configuredService.handle(req,res));
+    await new Promise(done=>configuredServer.listen(0,'127.0.0.1',done));
+    const base=`http://127.0.0.1:${configuredServer.address().port}`;
+    const configuredApi=async(path,method='GET',body)=>{
+      const response=await fetch(base+path,{method,body,headers:{'X-KnitScape-Api':'1'}});
+      return {status:response.status,json:await response.json()};
+    };
+    try {
+      assert.equal((await configuredApi('/api/fabric-bake/environment')).json.configuredPath,'');
+      const invalid=await configuredApi('/api/fabric-bake/blender-path','PUT',JSON.stringify({path:'bad'}));
+      errorIs(invalid,400,'BLENDER_PATH_INVALID');assert.equal(invalid.json.error.details.reason,'not usable');
+      assert.equal(existsSync(join(configuredDirectory,'.local-settings.json')),false);
+      const saved=await configuredApi('/api/fabric-bake/blender-path','PUT',JSON.stringify({path:'fixture-blender'}));
+      assert.equal(saved.status,200);assert.equal(saved.json.configuredPath,'fixture-blender');assert.equal(saved.json.available,true);
+      assert.deepEqual(JSON.parse(await readFile(join(configuredDirectory,'.local-settings.json'),'utf8')),{blenderPath:'fixture-blender'});
+      configuredCalls.length=0;assert.equal((await configuredApi('/api/fabric-bake/environment')).json.configuredPath,'fixture-blender');
+      const accepted=await configuredApi('/api/fabric-bake/jobs'+query,'POST',bytes);assert.equal(accepted.status,202,JSON.stringify(accepted.json));
+      assert.deepEqual(configuredCalls,['fixture-blender','fixture-blender']);
+      await configuredApi(`/api/fabric-bake/jobs/${accepted.json.id}`,'DELETE');
+      errorIs(await configuredApi('/api/fabric-bake/blender-path','PUT',JSON.stringify({path:'bad'})),400,'BLENDER_PATH_INVALID');
+      assert.equal((await configuredApi('/api/fabric-bake/environment')).json.configuredPath,'fixture-blender');
+      const cleared=await configuredApi('/api/fabric-bake/blender-path','PUT',JSON.stringify({path:''}));
+      assert.equal(cleared.status,200);assert.equal(cleared.json.configuredPath,'');
+      assert.deepEqual(JSON.parse(await readFile(join(configuredDirectory,'.local-settings.json'),'utf8')),{blenderPath:''});
+      configuredCalls.length=0;await configuredApi('/api/fabric-bake/environment');assert.deepEqual(configuredCalls,['']);
+    } finally { await configuredService.close(); await new Promise(done=>configuredServer.close(done)); }
   });
   for(const [fixtureMode,code] of [['blender-fail','BLENDER_FAILED'],['missing-metadata','OUTPUT_INVALID'],['wrong-dimensions','OUTPUT_INVALID'],['geometry-fail','GEOMETRY_FAILED'],['hang','TIMEOUT']])
     await check(`failure ${fixtureMode} reports ${code} and cleans directory`,async()=>{mode=fixtureMode;const accepted=await submit();assert.equal(accepted.status,202,JSON.stringify(accepted.json));

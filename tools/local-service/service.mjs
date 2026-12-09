@@ -3,7 +3,7 @@ import os from 'node:os';
 import { randomBytes, createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile, rm, cp, realpath } from 'node:fs/promises';
 import { existsSync, cpSync, rmSync, mkdirSync, realpathSync } from 'node:fs';
-import { ApiError, sendJson, sendError, isAllowedRequest, streamBody, readPackage } from './http.mjs';
+import { ApiError, sendJson, sendError, isAllowedRequest, streamBody, readPackage, readJson } from './http.mjs';
 import { findBlender as discoverBlender } from './blender.mjs';
 import { runProcess, killTree, killTreeSync } from './process.mjs';
 import { createProjectStore } from './projects.mjs';
@@ -51,6 +51,27 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
   let keep=keepInput && path.isAbsolute(keepInput) && !inside(path.resolve(keepInput),root) ? path.resolve(keepInput) : null;
   if (keepInput && !keep) console.warn('KNITSCAPE_BAKE_KEEP_DIR ignored: expected an absolute path outside the repository.');
   const projects=createProjectStore({directory}), yarns=createYarnStore({directory:yarnDirectory}), jobs=new Map();
+  const settingsFile=path.join(directory,'.local-settings.json');
+  async function configuredBlenderPath() {
+    try {
+      const settings=await readJsonFile(settingsFile);
+      return typeof settings?.blenderPath==='string' ? settings.blenderPath : '';
+    } catch { return ''; }
+  }
+  async function blenderEnvironment() {
+    const configuredPath=await configuredBlenderPath();
+    return {...await findBlender({configuredPath}),configuredPath};
+  }
+  async function setBlenderPath(req) {
+    const body=await readJson(req,os.tmpdir()), configuredPath=body?.path;
+    if(typeof configuredPath!=='string')throw new ApiError(400,'BLENDER_PATH_INVALID','Invalid Blender path.',{reason:'Path must be a string.'});
+    const environment=await findBlender({configuredPath});
+    const candidate=environment.candidates.find(item=>item.source==='configured');
+    if(configuredPath&&!candidate?.ok)throw new ApiError(400,'BLENDER_PATH_INVALID','Invalid Blender path.',{reason:candidate?.reason??'Configured path could not be checked.'});
+    await mkdir(directory,{recursive:true});
+    await writeFile(settingsFile,JSON.stringify({blenderPath:configuredPath},null,2)+'\n');
+    return {...environment,configuredPath};
+  }
   let active=null, pendingJob=null, accepting=false, closed=false;
   const snapshot=job=>({id:job.id,state:job.state,stage:job.stage,stages:job.stages.map(stage=>({...stage,
     seconds:stage.state==='running' ? (Date.now()-Date.parse(stage.startedAt))/1000 : stage.seconds})),
@@ -216,7 +237,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
         ratio={wpc:size.wpc,cpc:size.cpc,source:parameters.size.wpc.source,description:parameters.size.wpc.description};
       }
       checkImageSize(input.cell,options.pxPerMm);
-      const environment=await findBlender();
+      const environment=await blenderEnvironment();
       if (!environment.available || !environment.blender) throw new ApiError(503,'BLENDER_NOT_FOUND','Blender 4.2 or newer was not found.');
       job.signature=await computeFabricBakeSignature({project,registry,size:{...size,sizing},pxPerMm:options.pxPerMm});
       job.parameters=parameters;job.yarnNames=Object.fromEntries(project.yarnLibrary.map(y=>[y.id,y.name]));job.blender=environment.blender;
@@ -249,7 +270,8 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       if (!isAllowedRequest(req,port)) {req.resume();throw new ApiError(403,'FORBIDDEN','Only same-origin local API requests are allowed.');}
       if(closed)throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
       if(req.method==='GET'&&url.pathname==='/api/service')return sendJson(res,200,{service:'knitscape-local',apiVersion:1,projectsDirectory:directory,yarnsDirectory:yarnDirectory});
-      if(req.method==='GET'&&url.pathname==='/api/fabric-bake/environment')return sendJson(res,200,await findBlender());
+      if(req.method==='GET'&&url.pathname==='/api/fabric-bake/environment')return sendJson(res,200,await blenderEnvironment());
+      if(req.method==='PUT'&&url.pathname==='/api/fabric-bake/blender-path')return sendJson(res,200,await setBlenderPath(req));
       if(req.method==='POST'&&url.pathname==='/api/fabric-bake/jobs')return sendJson(res,202,await start(req,url));
       const match=/^\/api\/fabric-bake\/jobs\/([a-f0-9]{32})(?:\/files\/([^/]+))?$/.exec(url.pathname);
       if(match) {

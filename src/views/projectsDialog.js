@@ -8,6 +8,7 @@ import { isCurrentProject, renameProjectSession, invalidateProjectSession } from
 import { loadProjectFile, uploadFile } from "../actions/importers";
 import { validateProjectName, sameProjectName } from "../domain/projectName.js";
 import { requestUnsavedChanges } from "./unsavedChangesDialog.js";
+import { openSaveProjectDialog } from "./saveProjectDialog.js";
 
 let dialog = null;
 let editor = null;
@@ -224,6 +225,9 @@ export function projectsDialog({ now = new Date() } = {}) {
           const trigger = event.currentTarget; closeProjects(); current.onNew?.(trigger);
         }}>${glyph("plus")}${label("projects.new")}</button>
         <button type="button" id="projects-open-file" class="project-link" ?disabled=${current.busy} @click=${() => openOtherFile(current)}>${label("projects.openFile")}</button>
+        <button type="button" id="projects-save-as" class="project-link" ?disabled=${current.busy || GLOBAL_STATE.projectExporting} @click=${event => {
+          const trigger = event.currentTarget; closeProjects(); openSaveProjectDialog({ trigger });
+        }}>${label("projects.saveAs")}</button>
         ${current.available ? html`<span class="projects-summary">${label("projects.summary", { count: current.projects.length })}</span>` : nothing}
       </div>
       ${current.openFileAgain ? html`<p id="projects-open-file-again" class="project-help" role="status">${label("projects.openFileAgain")}</p>` : nothing}

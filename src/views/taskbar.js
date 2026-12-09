@@ -3,7 +3,7 @@ import { GLOBAL_STATE, dispatch } from "../state";
 import { toggleFullscreen } from "../actions/zoomFit";
 import { newPattern } from "../actions/importers";
 import { isProjectDirty } from "../actions/projectSession.js";
-import { openSaveProjectDialog } from "./saveProjectDialog.js";
+import { saveCurrentProject } from "./saveProjectDialog.js";
 import { openProjectsDialog } from "./projectsDialog.js";
 import companyLogo from "../assets/company-logo.jpg";
 import { t } from "../i18n";
@@ -54,7 +54,7 @@ export function taskbar({ compact = typeof window !== "undefined" && window.inne
         ${actionContent("new", "taskbar.new")}</button>
       <button type="button" class="ios-taskbar-action ios-taskbar-save" id="taskbar-save"
         aria-label=${label("taskbar.save")} title=${label("taskbar.save")}
-        @click=${event => openSaveProjectDialog({ trigger: event.currentTarget })}>${actionContent("save", "taskbar.save")}</button>
+        @click=${event => saveCurrentProject({ trigger: event.currentTarget })}>${actionContent("save", "taskbar.save")}</button>
       <span class="ios-taskbar-divider" aria-hidden="true"></span>
       <button type="button" class="ios-taskbar-action"
         aria-label=${label("taskbar.settings")} title=${label("taskbar.settings")} aria-pressed=${GLOBAL_STATE.showSettings}

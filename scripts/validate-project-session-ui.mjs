@@ -198,21 +198,23 @@ try {
   });
 
   await check('save: new file, ordinary current-file overwrite=1, changed file, explicit overwrite, invalid name', async () => {
-    await openSave(); inputName('新 项目'); await saveNow();
+    await save.saveCurrentProject(); inputName('新 项目'); await saveNow();
     await waitFor(() => current().projectName === '新 项目', 'saved session');
     assert.equal(current().projectLocation, 'projects'); assert.ok(current().projectFileModifiedAt);
     assert.equal(session.isProjectDirty(), false);
-    const file = join(projectsDirectory, '新 项目.knitscape'), first = await readFile(file);
+    const file = join(projectsDirectory, '新 项目', '新 项目.knitscape'), first = await readFile(file);
     state.dispatch({ previewNeedleCount: 43 });
-    await openSave(); assert.doesNotMatch(saving().markup, /id="save-project-overwrite-warning"/);
-    assert.equal(saving().find('save-project-submit').text, '保存');
-    await saveNow(); await waitFor(() => !current().projectExporting, 'ordinary save finish');
-    assert.ok(requests.filter(row => row.method === 'PUT').at(-1).url.endsWith('?overwrite=1'));
+    const expectedModifiedAt = current().projectFileModifiedAt;
+    await save.saveCurrentProject(); await waitFor(() => !current().projectExporting, 'ordinary save finish');
+    assert.equal(saving().controls.some(item => item.attrs.id === 'save-project-submit'), false);
+    const directQuery = new URL(requests.filter(row => row.method === 'PUT').at(-1).url, base).searchParams;
+    assert.equal(directQuery.get('overwrite'), '1'); assert.equal(directQuery.get('expectedModifiedAt'), expectedModifiedAt);
     assert.notDeepEqual(await readFile(file), first, 'ordinary save must update actual file');
     const opened = await codec.readProjectPackage(new Blob([await readFile(file)]));
     try { assert.equal(opened.project.width, 43); } finally { opened.registry.clear(); }
     const externalDate = new Date(Date.now() + 60000); await utimes(file, externalDate, externalDate);
-    await openSave(); assert.match(saving().markup, /id="save-project-overwrite-warning"/); closeSave();
+    await save.saveCurrentProject(); assert.match(saving().markup, /id="save-project-overwrite-warning"/);
+    assert.ok(saving().markup.includes(externalDate.toLocaleString('zh-CN'))); closeSave();
     await openSave(); inputName('SOP');
     assert.match(saving().markup, /id="save-project-overwrite-warning"/);
     assert.equal(saving().find('save-project-submit').text, '覆盖保存');
@@ -221,13 +223,15 @@ try {
       'overwrite warning includes existing modification time');
     await saveNow(); await waitFor(() => current().projectName === 'SOP', 'explicit overwrite');
     assert.ok(requests.filter(row => row.method === 'PUT').at(-1).url.endsWith('?overwrite=1'));
-    await openSave(); inputName('CON'); assert.ok(Object.hasOwn(saving().find('save-project-submit').attrs, 'disabled')); closeSave();
+    await projects.openProjectsDialog(); listing().find('projects-save-as').fire('click'); await saveReady();
+    assert.equal(saving().find('save-project-name').attrs.value, 'SOP');
+    inputName('CON'); assert.ok(Object.hasOwn(saving().find('save-project-submit').attrs, 'disabled')); closeSave();
   });
 
   await check('save: post-list race returns 409 without overwriting and double click sends one PUT', async () => {
     await openSave(); inputName('Race');
     const blob = await codec.createProjectPackage(exporters.getProjectData());
-    await client.saveProject('Race', blob); const file = join(projectsDirectory,'Race.knitscape'), before = await readFile(file);
+    await client.saveProject('Race', blob); const file = join(projectsDirectory,'Race','Race.knitscape'), before = await readFile(file);
     const count = putCount(); await saveNow();
     assert.equal(putCount(), count + 1); assert.deepEqual(await readFile(file), before);
     assert.match(saving().markup, /id="save-project-overwrite-warning"/); closeSave();
@@ -291,7 +295,7 @@ try {
       camFixture.project.singleJerseyCamProgram.tracks[0][0] = 'M';
       await client.saveProject('SOP', await codec.createProjectPackage(camFixture.project, camFixture.registry), { overwrite: true });
     } finally { camFixture.registry.clear(); }
-    for (const [name,date] of dates) await utimes(join(projectsDirectory,name+'.knitscape'),date,date);
+    for (const [name,date] of dates) await utimes(name === 'SOP' ? join(projectsDirectory,name,name+'.knitscape') : join(projectsDirectory,name+'.knitscape'),date,date);
     await projects.openProjectsDialog();
     const list = await client.listProjects();
     assert.equal(list.find(item => item.name === 'Current preview').thumbnail, 'preview');
@@ -376,7 +380,7 @@ try {
     assert.equal(current().showSettings, false, 'Escape outside a dialog still closes settings');
   });
 
-  await check('unsaved open: cancel/discard/save/save-cancel, landing state and session identity', async () => {
+  await check('unsaved open: cancel/discard/direct save, landing state and session identity', async () => {
     const edited = current().previewNeedleCount + 1;
     state.dispatch({ previewNeedleCount: edited }); await projects.openProjectsDialog(); openCard('Current preview');
     unsavedView().find('unsaved-changes-dialog').fire('close');
@@ -387,10 +391,9 @@ try {
     assert.deepEqual([current().workbenchMode,current().workspaceMode,current().projectLocation], ['classic2d','machine','projects']);
     await flush(); assert.equal(session.isProjectDirty(), false);
     state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 }); await projects.openProjectsDialog(); openCard('SOP');
-    unsavedView().find('unsaved-save').fire('click'); await waitFor(() => saving().markup.includes('save-project-name'), 'save dialog');
-    closeSave(); assert.equal(current().projectName, 'Current preview');
-    openCard('SOP'); await unsavedView().find('unsaved-save').fire('click'); await saveReady(); await saveNow();
-    await waitFor(() => current().projectName === 'SOP', 'saved then open');
+    await unsavedView().find('unsaved-save').fire('click');
+    await waitFor(() => current().projectName === 'SOP', 'direct save then open');
+    assert.equal(saving().controls.some(item => item.attrs.id === 'save-project-submit'), false);
     await flush(); assert.equal(session.isProjectDirty(), false);
   });
 
@@ -422,10 +425,11 @@ try {
     delete window.showSaveFilePicker;
     state.dispatch({ previewNeedleCount: current().previewNeedleCount + 1 });
     unsaved.requestUnsavedChanges(() => { continued++; });
-    unsavedView().find('unsaved-save').fire('click'); await saveReady();
-    unavailable = true; await saveNow(); unavailable = false;
-    assert.equal(continued, 1); assert.match(saving().markup, /role="alert"/);
-    inputName('Recovered save'); await saveNow();
+    const alertCount = alerts.length;
+    unavailable = true; unsavedView().find('unsaved-save').fire('click');
+    await waitFor(() => !current().projectExporting, 'direct save failure'); unavailable = false;
+    assert.equal(continued, 1); assert.equal(alerts.length, alertCount + 1);
+    await openSave(); inputName('Recovered save'); await saveNow();
     assert.equal(current().projectName, 'Recovered save');
     assert.equal(continued, 1, 'saving after a prior real failure does not revive the cancelled open operation');
   });
@@ -463,17 +467,15 @@ try {
       await projects.openProjectsDialog();
       listing().find('projects-open-file').fire('click');
       assert.equal(fileInputs.length, inputCount, 'dirty project first asks whether to save');
-      unsavedView().find('unsaved-save').fire('click'); await saveReady();
-      inputName('Activation delayed save');
-      const beforePut = putCount();
+      const beforePut = putCount(), savedName = current().projectName;
       holdPut = new Promise(resolve => { releaseSave = resolve; });
-      savingTask = saveNow();
+      savingTask = unsavedView().find('unsaved-save').fire('click');
       await waitFor(() => putCount() === beforePut + 1, 'real save request is waiting');
       assert.equal(fileInputs.length, inputCount, 'file chooser cannot start before save completion');
       activation.isActive = false;
       holdPut = null; releaseSave(); await savingTask;
       await waitFor(() => fileInputs.length > inputCount || listing().markup.includes('已保存。请再点一次'), 'post-save open continuation ran');
-      assert.equal(current().projectName, 'Activation delayed save');
+      assert.equal(current().projectName, savedName);
       assert.equal(session.isProjectDirty(), false, 'save succeeded before activation is checked');
       assert.equal(fileInputs.length, inputCount, 'expired activation must not even create a chooser input');
       assert.match(listing().markup, /已保存。请再点一次/);

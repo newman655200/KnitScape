@@ -438,3 +438,249 @@ Height 是 16 位灰度图，本面最低可见纱面为 0，最高为 65535，�
 本轮归档为 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2b/resume-2026-12-09/`：`preflight.json`、`checks.json`、两项命令日志、`browser-04/` 的启动器/请求与控制台记录/逐项对照/截图、`final-scope-check.json`。原三轮运行及证据均保留。本轮新增 1 次浏览器补核、0 次出图、0 次任务创建；专用浏览器与服务已关闭。
 
 本轮无新增偏离；§10.1 的无效、中断、额外构建及当时停止记录均不改写。原文与续做记录一并进入功能提交，逐个文件显式暂存。
+
+### 10.4 架构师审查（2026-12-09）
+
+- 依据 `main @ 496660e`、`ui-preview @ fc35755`。**结论：实现符合任务书与 §10.2，接受。另有两处小问题，并入 §11 的 FT-3-2b-1，FT-3-2b-1 通过后一起结案。**
+- **架构师自己核对的**：
+  - 改动 10 个文件，都在 §7 与 §10.2 内；`index.html` 未改；CSS 只在末尾加 4 条规则。两个检查只删了 §6.1 所列的断言与导入。
+  - `localServiceClient.js` 只加 5 个函数，都用现有的 `request`；`state.js` 只改 `fabricTextureView` 初值。
+  - 读完 `fabricTextureWorkbench.js`（318 行）：
+    - 只 import `textureExport.js`，不 import `src/fabricTexture/` 的其他模块，不建 Worker；复用了服务接口、签名、项目包、资产登记、zip 与 iOS 控件。
+    - 任务挂在模块级的 `controller` 上，`projectGeneration` 变化时取消；上传包前后、开始请求返回后，三处都检查任务是否已被取消。
+    - 取回资产中途失败时，`finally` 会释放已登记的引用；dispatch 之后才释放旧结果的引用。
+    - 过期判断盯的输入与 `computeFabricBakeSignature` 实际读取的字段一致，并用序号丢弃过时的计算结果。
+    - 导出用 `registry.fork()`，结束后 `clear`；`projectChangedSinceBake` 取签名 Promise 的结果。README 与 §5 模板一致。
+  - i18n：`fabricBake.*` 四种语言各 95 个键，键集合相同；页面用到的键（包括动态拼出的）全部存在。
+  - ui-preview 静态复核（云端，对未知路径回 404 的静态服务）：面料纹理页为空状态，“Blender”行显示“需要用一键启动打开”，出图按钮禁用；控制台只有 `/api/service` 与 `/favicon.ico` 两个 404。看过截图 01～05。
+- **以执行方为准**：本机实机出图、切换、过期与改回、保存往返的 16 个资产哈希、导出 zip 内容、停止、同步错误、离开页面、静态页打开带结果的包。架构师没有带出图结果的包，ui-preview 只复核了空状态。
+- **小问题（并入 §11）**：
+  1. 两个 `<select>` 用 `.value=${live(...)}` 设值。首次渲染时选项还没生成，下拉框显示成第一项。在 ui-preview 实测：新页面“来源”显示“实测”，内部值却是 `processCard`，要等下一次重绘才改正。
+  2. 技术详情“不包含”一行直接显示服务返回的 `excludes` 英文原文。任务书 §1.2 第 6 条原话如此，是任务书的问题。
+- **记录**：`一键启动.bat` 不设置 `KNITSCAPE_BLENDER`。便携版 Blender 要用户自己设一次环境变量，否则页面显示“未找到”。本步不改。
+
+## 11. FT-3-2b-1：没有布、没填物性也能出图，以及两处小修
+
+- 起草：架构师（Claude），2026-12-09；依据 `main @ 496660e`。
+- **用户决定**：
+  - 2026-12-09 02:12：要达到的效果是“没有布就产出效果图”。横密、纵密不能让人以为必须拿布实测。
+  - 02:15：同意 §11.1 的改法，并要求“把纱线的物化性参数也做成默认值”。
+  - 02:19：“路密改成纵密”（§11.1 第 7 条）。
+- **授权**：
+  - 一个 `fix` 提交，改动限于 §11.5；只运行 §11.3 的检查与 `npm run build`。
+  - 在本机出一次图（§11.4）；推送后用本提交构建并更新 ui-preview；停下等架构师审查。
+- **精简要求**同本文件开头：只写本节要求的代码；不新增模块、检查脚本、verify 脚本；不重构；已通过的运行不重跑。
+- **本步不做**：
+  - 改服务、项目格式、签名或 `FABRIC_BAKE_RECIPE_VERSION`；
+  - 改 `yarnPhysicalProperties.js`、填充率的默认规则；
+  - 让程序自己算线圈比例（需要力学求解，另议）；
+  - 改 `一键启动.bat`。
+
+### 11.1 页面（`src/views/fabricTextureWorkbench.js`）
+
+1. **初值**：项目没有出图结果时，横密、纵密的初值为 22.6、44.5（SOP 工艺卡推导值，暂定），来源仍为“工艺卡推导”。有结果时照旧取结果里的值。两种尺寸依据都用这组初值。
+2. **按纱长时的说法**：
+   - 两行的标题改为“横密比例”“纵密比例”，不显示单位。
+   - 分组脚注换成新的 `yarnLengthHelp`（§11.2.1）。
+   - 按横密纵密时两行仍叫“横密”“纵密”，带单位。
+3. **“输入对照”卡片**：只在结果按纱长、并且 `bake.cell.source === "measured"` 时显示。卡片内容与 `title` 不变。
+4. **下拉框**：
+   - “来源”和“贴图通道”两个 `<select>` 去掉 `.value=${live(...)}`，改为在每个 `<option>` 上写 `?selected=${value === 当前值}`。
+   - 数字输入框不改。
+5. **“不包含”一行**：改为显示 i18n 文字 `excludesText`，不再显示服务返回的原文。
+6. **技术详情加一行“默认物性”**：
+   - 数据来自 `bake.geometrySummary.yarns`。
+   - 列出 `sources` 里有任一项不是 `yarnLibrary.user` 的纱线，写成“纱线名（线密度、纤维密度、填充率）”，括号里只列取了默认值的项；多支纱之间用 `separator` 连接。
+   - 没有这样的纱线时不显示这一行。
+7. **“路密”改称“纵密”**（用户 02:19）：
+   - 页面上凡是“路密”都改为“纵密”，单位“路/cm”改为“横列/cm”。单面机一路织一个横列，所以数值不变，只改叫法。
+   - CLO 包 `README.md` 的尺寸说明（`readme()` 里的两句）同样改：“路密 {cpc} 路/cm”改为“纵密 {cpc} 横列/cm”，“路密 {cpc}”改为“纵密 {cpc}”。
+   - 只改显示文字；查询参数、字段名（`cpc`）、元数据都不变。
+
+### 11.2 纱线物性默认值（`src/domain/fabricBakeInput.js` 的 `prepareFabricBakeParameters`）
+
+1. **用途**：这支纱在任意一路里是第一根（`feed.yarns[0]`）就算主纱，否则算添纱。
+2. **默认值**：新增导出常量 `ROLE_DEFAULTS`，注释写明“暂定，依据 SOP 参考值（主纱 N6/W(6040) 由质量比推得约 8 tex；添纱 20D 裸氨纶 2.22 tex；密度同 FT-1 参考）；未经实测”。
+
+```js
+export const ROLE_DEFAULTS = Object.freeze({
+  main: Object.freeze({ tex: 8, fiberDensity: 1.2 }),
+  companion: Object.freeze({ tex: 2.22, fiberDensity: 1.21 }),
+});
+```
+
+3. **取值顺序**：`resolveYarnPhysicalProperties` 的结果里，线密度或纤维密度为 `missing` 时，改用该用途的默认值。
+   - 参数记录的 `source` 写 `yarnLibrary.roleDefault`；`description` 写 `Assumed ${role} yarn default (FT3_2B §11.2); not measured`，其中 `${role}` 为 `main` 或 `companion`。
+   - 用户填的值和分类默认值照旧优先。填充率不改。
+4. **报缺**：`problems` 只剩“不在纱线库”（`notInLibrary`）一种。服务与页面的报缺逻辑不改。
+5. **为什么不改签名、不改配方版本**：这两项以前缺了就不能出图，所以已有的出图结果都不会因为本改动变化。签名本来就由纱线记录和各路分配决定。
+
+### 11.2.1 文字（`src/i18n/translations.js`，四种语言，键集合保持一致）
+
+| 键 | zh-CN |
+|---|---|
+| `fabricBake.ratioWpc` | 横密比例 |
+| `fabricBake.ratioCpc` | 纵密比例 |
+| `fabricBake.yarnLengthHelp`（改） | 两个比例只决定线圈的宽高比，单元大小由每路主纱的工艺纱长算出，不需要实测布。默认 22.6 : 44.5（SOP 工艺卡推导）。不含氨纶回缩。 |
+| `fabricBake.density`（改） | 按横密纵密 |
+| `fabricBake.cpc`（改） | 纵密 |
+| `fabricBake.cpcUnit`（改） | 横列/cm |
+| `fabricBake.densityHelp`（改） | 单元尺寸直接由横密和纵密算出。 |
+| `fabricBake.excludesText` | 不含氨纶织后回缩；推出的密度可能比成品松。 |
+| `fabricBake.defaultProperties` | 默认物性 |
+| `fabricBake.packingFraction` | 填充率 |
+| `fabricBake.YARN_PROPERTIES_MISSING`（改） | 有纱线不在纱线库里，请检查各路的纱线分配。 |
+| `yarnLibrary.physicalMissing`（改） | 出图时取默认 |
+| `yarnLibrary.physicalPropertiesHelp`（改） | 没填的项出图时取假设值：先按分类，分类没有的按主纱 / 添纱的默认值，都未经实测。填上实测值会更准。 |
+
+- `density`、`cpc`、`cpcUnit`、`densityHelp` 这四个键只改 zh-CN 与 zh-TW（繁体用“縱密”“橫列/cm”）；en、vi 原本就是 course / hàng，不改。表里其余的键（新增的和标“（改）”的）四种语言都要加或改。
+
+### 11.3 检查
+
+- **`scripts/validate-fabric-bake-service.mjs`**，只改下面两处期望：
+  - **第 143～156 行**（`five physical categories, explicit user values, provenance and missing facts` 这个检查）：
+    - 分类为 OTHER、没填纤维密度时：不报缺；纤维密度为 1.2，`source` 为 `yarnLibrary.roleDefault`（该纱是 `yarns[0]`）。
+    - 删去线密度后：不报缺；线密度为 8，`source` 为 `yarnLibrary.roleDefault`。
+    - 另加一个两根纱的分配：第二根纱分类为 OTHER，什么都不填，取 2.22 与 1.21。
+  - **第 197～198 行**：“删去线密度 → `YARN_PROPERTIES_MISSING`”改为“各路引用一支不在纱线库里的纱 → `YARN_PROPERTIES_MISSING`”。
+    - 如果读包阶段就拒绝这种包（返回的不是 `YARN_PROPERTIES_MISSING`），就删去这一条断言，并在 §11.8 写明原因和读包实际返回的结果。
+- **运行**（各一次）：
+  - `npm run validate:fabric-bake-service`
+  - `npm run validate:yarn-library-service`
+  - `npm run validate:fabric-yarn-length-size`
+  - `npm run validate:project-session-ui`
+  - `npm run validate:i18n`
+  - `npm run build`
+- 再用 `grep` 确认 `scripts/` 与 `tools/` 下没有别的检查或替身依赖“缺线密度 / 纤维密度就报缺”。有的话停下回报。
+
+### 11.4 本机验证（一次出图）
+
+开发服务器与 browser-03 的配置相同，要设 `KNITSCAPE_BLENDER`。
+
+1. **打开项目**：用“打开其他文件…”打开仓库里的 `public/current-SOP.knitscape`。它的纱线都没填物性，分类都是 OTHER。
+2. **出图前检查**：进面料纹理页，核对：
+   - 按纱长时两行显示“横密比例 / 纵密比例”，值为 22.6 / 44.5；页面上不再出现“路密”。
+   - “来源”首次显示就是“工艺卡推导”（读 `select.value` 和可见文字）；
+   - 没有缺物性提示；出图按钮可用。
+3. **出图**：点“出图”一次，记录用时、推出的横密 / 纵密、几何运行次数。
+   - 几何失败（`YARN_LENGTH_TOO_SHORT`、`GEOMETRY_FAILED` 等）不算本任务失败：照实记录错误码和 `details`，停下回报，不调默认值。
+4. **出图后检查**：
+   - 技术详情：“默认物性”一行列出 N6/W(6040) 与 20D裸氨纶，以及各自取了默认值的项；“不包含”一行为中文。
+   - 不显示“输入对照”卡片。
+5. **纱线库页**：没填的线密度输入框显示“出图时取默认”。
+6. **截图**：1 张，`docs/archive/ft3-2b-fabric-page-2026-12-08/06-defaults-details.jpg`。内容为出图完成后的面料预览 · 正面，技术详情展开，侧栏能看到“横密比例 / 纵密比例”。要求同前几张。
+
+### 11.5 改动范围
+
+- 允许改：
+  - `src/views/fabricTextureWorkbench.js`
+  - `src/domain/fabricBakeInput.js`（只改 `prepareFabricBakeParameters`，并加 `ROLE_DEFAULTS`）
+  - `src/i18n/translations.js`（只改或加 §11.2.1 所列的键）
+  - `scripts/validate-fabric-bake-service.mjs`（只改 §11.3 所列两处）
+  - `docs/FT3_2B_FABRIC_PAGE_TASK.md`
+  - `docs/NEXT_TASK.md`（末尾一行）
+  - 截图 06
+- 其他文件都不改，包括 `tools/local-service/`、`yarnPhysicalProperties.js`、`styles.css`。真需要改别处时停下回报。
+
+### 11.6 停止条件
+
+1. HEAD 或附件哈希不符。
+2. 现有检查要改 §11.3 所列以外的期望值。
+3. 需要改 §11.5 以外的文件。
+4. §11.4 第 2 项不符合；或第 3 项几何失败（照实记录后停下）。
+5. 外部中断不算失败，从中断那一步重跑。其他问题按最接近本节意图的方式处理，在 §11.8 列出“偏离任务书”。
+
+### 11.7 停下点
+
+- 一个 `fix` 提交推送 `main`，包含 §10.4、§11 与 §11.8、截图 06，以及 `NEXT_TASK.md` 末尾一行：“FT-3-2b-1：没有布、没填物性也能出图（§11），待审查。”
+- 逐个文件显式暂存。推送后用本提交构建并更新 ui-preview，记录发布后的提交号。
+- 停下等架构师审查和用户试用，不开始 Y2-2。
+- 提交信息写：§11.3 各项结果、§11.4 每一项的结果与出图用时、偏离之处。
+
+### 11.8 执行记录（Codex 填写；架构师审查意见原文追加在此）
+
+
+**2026-12-09：在 §11.6 第 4 条停止，按 §11.4 第 3 项照实回报。** 原始 SOP 用指定默认值开始出图后，第 1 次几何计算返回 `YARN_LENGTH_TOO_SHORT`。按任务书，这不计为本任务实现失败，但必须停止等待裁定；没有调默认值、改分类/填充率或再次出图。本次只提交本任务书（含附件原文）与交接停止行，并立即推送 main；四个实现/检查文件保留未提交草稿。不作 §11.7 的 `fix` 功能提交，不更新 ui-preview，不开始 Y2-2。
+
+#### 接收、实现草稿与证据边界
+
+- 接手 `main @ 496660ee3761f8e2696927ad3e71e8c913bfb249`；已跟踪文件无改动，另有未跟踪 `PBR/` 和本次附件。`PBR/` 未改动、未暂存。
+- 附件 SHA-256：`de2cd80413cee95fe199f6b6e5d513efe2eddcbac486292edd255ac23edff13e`，与用户转达值一致。附件已移至本任务外部归档根目录；从“原文”之后的字节逐字追加为 §10.4、§11（含本节标题），核对一致。§10.4 的审查结论属于架构师原文，不作为本轮实测结果。
+- 实现草稿仅改 §11.5 指定的四个代码/检查文件。角色默认值只在出图参数准备时填补 `missing`，没有写回项目或纱线记录；用户填写值、分类默认值仍优先，填充率规则不变。页面初值、比例标题/单位、条件显示输入对照、两个 option 的 `?selected`、默认物性明细和指定文字均按 §11 实现。
+- 四种语言各有 100 个 `fabricBake.*` 键且集合相同；zh-CN / zh-TW 各仅新增或修改指定 13 键，en / vi 各 9 键，后两种语言的四个密度键未改。README 两处改为“纵密 / 横列”。服务、签名、配方版本、机器域、项目格式、`yarnPhysicalProperties.js`、CSS 与启动器未改。
+
+#### §11.3 指定检查（本轮各一次）
+
+| 命令 | 结果 |
+| --- | --- |
+| `npm run validate:fabric-bake-service` | 退出 0，19/19 |
+| `npm run validate:yarn-library-service` | 退出 0，6/6 组 |
+| `npm run validate:fabric-yarn-length-size` | 退出 0；20/20 元数据检查、几何/尺寸与服务替身检查通过 |
+| `npm run validate:project-session-ui` | 退出 0，17/17 |
+| `npm run validate:i18n` | 退出 0 |
+| `npm run build -- --outDir <本轮归档>/build/site` | 退出 0；仅有 `yarnLibrary.js` 同时静态/动态导入的分块提示 |
+
+检查脚本只改 §11.3 指定的两处。各路引用 `not-in-library` 的包通过读包阶段，实际由出图预检返回 `YARN_PROPERTIES_MISSING`，因此保留该断言。`scripts/`、`tools/` 的 `rg` 搜索未发现其他需要改变期望值的检查或替身；`validate-fabric-bake-format.mjs` 中的 `missing` 断言针对本步未改的底层 `resolveYarnPhysicalProperties`，仍有效。未跑全量 validate、未新增仓库内检查或 verify 脚本；没有重跑已通过检查，没有推送后的发布构建。
+
+#### §11.4 唯一本机运行与停止
+
+运行：`defaults-2026-12-09/browser-01`。启动于 2026-12-09 10:31:15（Asia/Shanghai），通过与 browser-03 相同的 Vite 本机服务链、端口 5180，显式设置 `KNITSCAPE_BLENDER=D:/blender/blender-5.0.0-windows-x64/blender.exe`。Projects、TEMP/TMP、保留产物均隔离到本轮外部归档。浏览器为 Chrome，1600 × 1000，zh-CN。
+
+| 项 | 本轮实际结果 |
+| --- | --- |
+| 1 打开项目 | 从实际“项目 → 打开其他文件…”入口打开仓库 `public/current-SOP.knitscape`；SHA-256 `5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4`。原包无出图结果；纱线均为 OTHER，未填三项物性，没有改包。 |
+| 2 出图前 | 通过。按纱长，横密比例 22.6、纵密比例 44.5，两项无单位；页面不含“路密”。在首次 DOM 插入时记录来源 `select.value=processCard`、可见文字“工艺卡推导”，稳定后再次读取一致。无缺物性提示，出图按钮可用。等待覆盖纱线表 `data-pending=false`、Blender 环境返回、DOM 静止及渲染帧。 |
+| 3 一次出图 | 10:31:20 点击一次，仅 1 次 POST、1 次几何运行；任务 `257072338f8a52db34832686587a242f` 在第 1/6 次返回 `YARN_LENGTH_TOO_SHORT`。服务总用时 **145.182 秒**，几何阶段 145.166 秒。贴图、两面预览、打包均未开始；没有推出密度或成图。按停止条件终止后续验收。 |
+| 4 出图后 | 未执行；没有成功结果，不能声称默认物性技术详情或输入对照已完成界面验收。 |
+| 5 纱线库占位文案 | 未执行实际页面验收；此前仅完成指定翻译与 i18n 检查，不能替代本项。 |
+| 6 截图 06 | 未生成，因没有出图完成状态。只保留外部 `browser-01/failure.jpg`，已亲自看图确认是错误/空结果页面，不冒充成图截图，不复制进仓库。 |
+
+服务错误与 `details` 原值：
+
+```json
+{
+  "code": "YARN_LENGTH_TOO_SHORT",
+  "message": "Structure geometry failed.",
+  "details": {
+    "run": 1,
+    "targetMainMeanMmPerNeedle": 2.3000000000000003,
+    "wpc": 22.6,
+    "cpc": 44.5,
+    "rhoSeg": 0.9350480954278514,
+    "rhoOwn": 0.9352664770986823,
+    "maxSegmentStrain": 0.08629715697652314,
+    "residualMin": -0.051865662329004136,
+    "residualMax": 0.06402959816196474
+  }
+}
+```
+
+上述 `wpc/cpc=22.6/44.5` 是输入比例/求解起点，不是推出值或成品实测密度；主纱目标 2.3 mm/针来自原包 23 cm/100 针。`rhoSeg`、`rhoOwn`、应变和残差都是本次模型的无量纲输出。失败由服务错误与归档 `error.json` / 几何日志共同记录，不推断真实材料不可织，也不宣称找到物理原因。
+
+任务传入的物性（可复核 `kept/257072338f8a52db34832686587a242f/job.json`）：
+
+| 纱线 / 字段 | Value / Unit | Source / 推导原则 | Confidence / Applicable state |
+| --- | --- | --- | --- |
+| N6/W(6040) 线密度 | 8 tex | `yarnLibrary.roleDefault`；§11.2 SOP 主纱质量比参考约值 | 假设，未经实测；仅用于本次出图几何输入 |
+| N6/W(6040) 纤维密度 | 1.2 g/cm³ | `yarnLibrary.roleDefault`；§11.2 / FT-1 参考 | 同上 |
+| 20D裸氨纶线密度 | 2.22 tex | `yarnLibrary.roleDefault`；§11.2 的 20D / 9 近似参考 | 同上 |
+| 20D裸氨纶纤维密度 | 1.21 g/cm³ | `yarnLibrary.roleDefault`；§11.2 / FT-1 参考 | 同上 |
+| 两支纱填充率 | 各 0.5，无量纲 | `yarnLibrary.assumedDefault`；原包均为 OTHER，沿用既有分类规则 | 假设，未经实测；本步未改规则，也未将裸氨纶改成 OP |
+
+角色默认值的 description 为 `Assumed main/companion yarn default (FT3_2B §11.2); not measured`。尺寸采用 SOP 工艺卡推导的暂定比例 22.6 : 44.5，无单位，仅决定宽高比例，不含氨纶织后回缩；不能当成实测成品参数。
+
+合计：五项 npm 检查各一次、检查构建一次；浏览器启动一次、出图请求一次、几何运行一次、Blender 贴图零次、成功出图零次、重跑零次。浏览器控制台只有 Lit 开发模式提示与自动 favicon 404，无 pageerror。发生几何停止后只整理现有证据，没有继续交互验收。专用浏览器与开发服务已关闭。
+
+#### 静态审查提示（未复现，待架构师裁定）
+
+只读复核确认角色判定、物性来源键、四语键范围及检查改动范围；另提出 `?selected` 的原生 option dirty 状态风险：用户依次切换“实测 → 工艺卡推导 → 估计”再直接新建项目时，若 Lit 保留同一来源控件，显示项可能仍是“估计”，内部初值则已恢复 `processCard`。这是代码路径/HTML 语义推断，**未做浏览器复现**，不影响本轮已通过的首次渲染读数，也不作为本轮几何失败原因。因本轮已触发 §11.6.4，未增加检查或擅自偏离 §11.1.4 的指定写法；留待审查指示。
+
+#### 归档、偏离与恢复点
+
+外部归档：`C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-2b/defaults-2026-12-09/`。包含 `preflight.json`、`checks.json` 和全部命令日志、`static-review.json`、一次性浏览器启动器、`browser-01/summary.json`、失败截图、原始输入和几何错误产物、`decision.json`，以及 `stopped-draft/` 四文件副本与 SHA-256 清单。
+
+实现补丁 SHA-256：`0ea2d4ab9503ea97eee828736cc27e09c7de65f10dc9ad7354c09a4924ac8890`。这些实现/检查改动留在 main 工作区，**未提交、未发布**；后续接手必须核对该草稿，不得当成干净基线或覆盖回滚。原有 `PBR/` 保持原状。
+
+偏离任务书：没有功能范围或复跑偏离；按明示停止分支，仅作停止文档提交，§11.7 的 fix/截图 06/预览发布尚未执行。浏览器使用专用端口及归档内 Projects/TEMP，沿用前轮隔离方式。翻译批量编辑曾因语言块边界断言在写入前退出，随后修正编辑指令完成；这不是 npm 或浏览器重跑。发布前查得 `ui-preview` 为 `fc35755a89e6c6eafcb1fa5d3ce1e531df490087`，本轮保持不变。停止文档的推送结果另记 `stop-publication.json` 及交付回报。
+
+下一步等待架构师或用户对本次几何失败及上述静态风险的裁定。没有自行改变默认值、分类、填充率、求解器或服务，没有开始 Y2-2。

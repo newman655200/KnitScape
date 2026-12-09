@@ -31,7 +31,7 @@ function resetController() {
   if (controller?.job) stopJob(controller);
   const bake = GLOBAL_STATE.fabricTextureBake;
   controller = { generation: GLOBAL_STATE.projectGeneration,
-    wpc: bake?.cell.wpc ?? "", cpc: bake?.cell.cpc ?? "", source: bake?.cell.source ?? "processCard",
+    wpc: bake?.cell.wpc ?? 22.6, cpc: bake?.cell.cpc ?? 44.5, source: bake?.cell.source ?? "processCard",
     sizing: bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
     job: null, status: null, error: null, showTechnical: false, exporting: false,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
@@ -150,8 +150,8 @@ function readme(bake, stale) {
   const { cell, geometrySummary: { W, H }, pxPerMm, faces } = bake;
   const density = cell.derived ?? cell;
   const size = cell.sizing === "yarnLength"
-    ? `尺寸由主纱工艺纱长推出（横密 ${number(density.wpc)} 纵行/cm，路密 ${number(density.cpc)} 路/cm），不含氨纶回缩。`
-    : `尺寸由输入的横密 ${number(cell.wpc)}、路密 ${number(cell.cpc)} 算出（来源：${{ measured: "实测", processCard: "工艺卡推导", estimate: "估计" }[cell.source]}）。`;
+    ? `尺寸由主纱工艺纱长推出（横密 ${number(density.wpc)} 纵行/cm，纵密 ${number(density.cpc)} 横列/cm），不含氨纶回缩。`
+    : `尺寸由输入的横密 ${number(cell.wpc)}、纵密 ${number(cell.cpc)} 算出（来源：${{ measured: "实测", processCard: "工艺卡推导", estimate: "估计" }[cell.source]}）。`;
   return `# CLO 两面贴图导入说明
 
 每张图代表一个 ${number(W)} × ${number(H)} mm 的重复单元（横向 W，纵向 H），${pxPerMm} px/mm，${faces.technicalFace.width} × ${faces.technicalFace.height} px。导入时把一次纹理重复的宽、高设为这两个毫米数；正反面所有通道使用相同的尺寸、位置与方向。
@@ -223,6 +223,11 @@ function progressCard(job) {
 
 function technicalInformation(c, bake) {
   const generator = bake?.generator, geometry = bake?.geometrySummary, sizing = geometry?.sizing;
+  const defaultProperties = (geometry?.yarns ?? []).flatMap(yarn => {
+    const properties = [["tex", "linearDensity"], ["fiberDensity", "fiberDensity"], ["packingFraction", "packingFraction"]]
+      .filter(([key]) => yarn.sources[key] !== "yarnLibrary.user").map(([, label]) => text(label));
+    return properties.length ? [`${yarn.name}（${properties.join(text("separator"))}）`] : [];
+  });
   return html`<div id="fabric-bake-details" class="ios-details" ?hidden=${!c.showTechnical}>
     ${bake ? html`<dl>
       <div><dt>${text("generatedAt")}</dt><dd>${bake.generatedAt}</dd></div>
@@ -233,7 +238,8 @@ function technicalInformation(c, bake) {
         · ${text("displacement")}: ${number(bake.faces[face].displacementAmountMm)} mm</dd></div>`)}
       <div><dt>${text("geometryQuality")}</dt><dd>ρseg ${number(geometry.rhoSeg)} / ρown ${number(geometry.rhoOwn)} / ${text("maxStrain")} ${number(geometry.maxSegmentStrain)}</dd></div>
       ${sizing ? html`<div><dt>${text("geometryRuns")}</dt><dd>${sizing.runs} · ${text("residualRange")}: ${percent(sizing.residualMin)} / ${percent(sizing.residualMax)}</dd></div>
-        <div><dt>${text("excludes")}</dt><dd>${sizing.excludes}</dd></div>` : nothing}
+        <div><dt>${text("excludes")}</dt><dd>${text("excludesText")}</dd></div>` : nothing}
+      ${defaultProperties.length ? html`<div><dt>${text("defaultProperties")}</dt><dd>${defaultProperties.join(text("separator"))}</dd></div>` : nothing}
     </dl>` : nothing}
     ${c.signatureError ? html`<p>${text("staleUnknown")}</p>` : nothing}
     ${c.error ? html`<p>${text("errorCode")}: ${c.error.code ?? "UNKNOWN_ERROR"}</p><pre>${JSON.stringify(c.error.details ?? null, null, 2)}</pre>` : nothing}
@@ -265,11 +271,11 @@ export function fabricTextureWorkbench() {
       <section><div class="ios-section-header"><h2>${text("size")}</h2><span class="ios-tag recompute">${text("recompute")}</span></div>
         <div class="ios-group recompute">
           <div class="ios-row ios-row-stack"><span>${text("sizing")}</span>${segment("sizing", c.sizing, ["yarnLength", "density"], value => setInput("sizing", value))}</div>
-          ${["wpc", "cpc"].map(key => html`<label class="ios-row"><span>${text(key)}</span><span class="ios-row-value">
+          ${["wpc", "cpc"].map(key => html`<label class="ios-row"><span>${text(c.sizing === "yarnLength" ? key === "wpc" ? "ratioWpc" : "ratioCpc" : key)}</span><span class="ios-row-value">
             <input id=${`fabric-bake-${key}`} class="ios-input" type="number" required min="0" max="200" step="any"
-              .value=${live(String(c[key]))} @input=${event => setInput(key, event.target.value)}><span class="ios-unit">${text(`${key}Unit`)}</span></span></label>`)}
-          <label class="ios-row"><span>${text("source")}</span><select class="ios-select" .value=${live(c.source)} @change=${event => setInput("source", event.target.value)}>
-            ${["measured", "processCard", "estimate"].map(source => html`<option value=${source}>${text(source)}</option>`)}</select></label>
+              .value=${live(String(c[key]))} @input=${event => setInput(key, event.target.value)}>${c.sizing === "yarnLength" ? nothing : html`<span class="ios-unit">${text(`${key}Unit`)}</span>`}</span></label>`)}
+          <label class="ios-row"><span>${text("source")}</span><select class="ios-select" @change=${event => setInput("source", event.target.value)}>
+            ${["measured", "processCard", "estimate"].map(source => html`<option value=${source} .selected=${live(source === c.source)}>${text(source)}</option>`)}</select></label>
           <div class="ios-row ios-row-stack"><div class="ios-row-head"><span>${text("resolution")}</span><span class="ios-unit">${text("pxPerMm")}</span></div>
             ${segment("resolution", c.pxPerMm, [400, 200], value => setInput("pxPerMm", value))}</div>
         </div><p class="ios-section-footer">${text(c.sizing === "yarnLength" ? "yarnLengthHelp" : "densityHelp")}</p>
@@ -289,8 +295,8 @@ export function fabricTextureWorkbench() {
         ${segment("display", view.display, ["preview", "maps"], display => setView({ display }))}
         ${segment("face", view.face, FACES, face => setView({ face }))}
         ${view.display === "preview" ? segment("zoom", view.zoom, ["fit", "actual"], zoom => setView({ zoom }))
-          : html`<label class="ios-repeat">${text("map")}<select class="ios-select" .value=${live(view.map)} @change=${event => setView({ map: event.target.value })}>
-              ${MAPS.map(map => html`<option value=${map}>${text(map)}</option>`)}</select></label>`}
+          : html`<label class="ios-repeat">${text("map")}<select class="ios-select" @change=${event => setView({ map: event.target.value })}>
+              ${MAPS.map(map => html`<option value=${map} .selected=${live(map === view.map)}>${text(map)}</option>`)}</select></label>`}
       </div>
       <div class="ios-well" data-signature=${c.signatureError ? "unknown" : c.stale === null ? "pending" : c.stale ? "stale" : "current"}>
         ${c.imageUrl ? view.display === "preview"
@@ -304,7 +310,7 @@ export function fabricTextureWorkbench() {
       <section class="ios-results"><dl class="ios-stats">
         ${["wpc", "cpc"].map(key => html`<div class="ios-stat"><dt>${text(key)}</dt><dd>${number(density?.[key], 2)} <small>${text(`${key}Unit`)}</small></dd></div>`)}
         <div class="ios-stat"><dt>${text("cell")}</dt><dd>${number(bake?.geometrySummary.W)} × ${number(bake?.geometrySummary.H)} <small>mm</small></dd></div>
-        ${bake?.cell.sizing === "yarnLength" ? html`<div class="ios-stat" title=${text("deviation", {
+        ${bake?.cell.sizing === "yarnLength" && bake.cell.source === "measured" ? html`<div class="ios-stat" title=${text("deviation", {
           wpc: number(bake.cell.wpc, 2), cpc: number(bake.cell.cpc, 2), dw: percent(bake.geometrySummary.sizing.deviation.wpc), dc: percent(bake.geometrySummary.sizing.deviation.cpc) })}>
           <dt>${text("comparison")}</dt><dd>${percent(bake.geometrySummary.sizing.deviation.wpc)} / ${percent(bake.geometrySummary.sizing.deviation.cpc)}</dd></div>` : nothing}
       </dl><div class="ios-exports">${[false, true].map(preview => html`<button id=${preview ? "fabric-bake-export-preview" : "fabric-bake-export-clo"}

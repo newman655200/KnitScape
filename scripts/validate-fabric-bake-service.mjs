@@ -141,16 +141,26 @@ try {
       ...['<','>',':','"','|','?','*','\u0000','\u001f'].map(c => 'a'+c+'b')]) assert.throws(() => validateProjectName(name), e => e.code === 'INVALID_NAME');
   });
   await check('five physical categories, explicit user values, provenance and missing facts', () => {
-    for (const [category,density,phi] of [['N',1.14,.5],['T',1.38,.5],['CD',1.38,.5],['OP',1.21,1],['OTHER',null,.5]]) {
+    for (const [category,density,phi] of [['N',1.14,.5],['T',1.38,.5],['CD',1.38,.5],['OP',1.21,1],['OTHER',1.2,.5]]) {
       const p = { yarnLibrary: [{ id: 'a', name: 'A', category, linearDensity: { value: 18, unit: 'denier' } }], singleJerseyCamProgram: { feeds: [{ yarns: [{ yarnId: 'a' }] }] } };
       const result = prepare({ project: p, size }); assert.equal(result.yarnParameters.a.tex.value, 2); assert.equal(result.yarnParameters.a.tex.source, 'yarnLibrary.user');
       assert.equal(result.yarnParameters.a.densityGPerCm3.value, density); assert.equal(result.yarnParameters.a.phi0.value, phi);
-      if (density !== null) assert.equal(result.yarnParameters.a.densityGPerCm3.source, 'yarnLibrary.assumedDefault');
-      else assert.deepEqual(result.problems[0].missing, ['fiberDensity']);
-      delete p.yarnLibrary[0].linearDensity; assert.ok(prepare({ project: p, size }).problems[0].missing.includes('linearDensity'));
+      if (category === 'OTHER') assert.equal(result.yarnParameters.a.phi0.source, 'yarnLibrary.assumedDefault');
+      assert.equal(result.yarnParameters.a.densityGPerCm3.source, category === 'OTHER' ? 'yarnLibrary.roleDefault' : 'yarnLibrary.assumedDefault');
+      assert.deepEqual(result.problems, []);
+      delete p.yarnLibrary[0].linearDensity;
+      const defaults = prepare({ project: p, size }); assert.deepEqual(defaults.problems, []);
+      assert.equal(defaults.yarnParameters.a.tex.value, 8); assert.equal(defaults.yarnParameters.a.tex.source, 'yarnLibrary.roleDefault');
       Object.assign(p.yarnLibrary[0], { linearDensity: { value: 3, unit: 'tex' }, fiberDensity: 1.3, packingFraction: .7 });
       const user = prepare({ project: p, size }); assert.deepEqual(user.problems, []); assert.equal(user.yarnParameters.a.densityGPerCm3.source, 'yarnLibrary.user'); assert.equal(user.yarnParameters.a.phi0.value, .7);
     }
+    const companion = prepare({ project: { yarnLibrary: [{ id: 'a', category: 'OTHER' }, { id: 'b', category: 'OTHER' }],
+      singleJerseyCamProgram: { feeds: [{ yarns: [{ yarnId: 'a' }, { yarnId: 'b' }] }] } }, size });
+    assert.deepEqual(companion.problems, []);
+    assert.equal(companion.yarnParameters.b.tex.value, 2.22); assert.equal(companion.yarnParameters.b.densityGPerCm3.value, 1.21);
+    assert.equal(companion.yarnParameters.b.tex.source, 'yarnLibrary.roleDefault'); assert.equal(companion.yarnParameters.b.densityGPerCm3.source, 'yarnLibrary.roleDefault');
+    assert.equal(companion.yarnParameters.b.phi0.value, 1); assert.equal(companion.yarnParameters.b.phi0.source, 'yarnLibrary.roleDefault');
+    assert.equal(companion.yarnParameters.a.phi0.value, .5); assert.equal(companion.yarnParameters.a.phi0.source, 'yarnLibrary.roleDefault');
     assert.deepEqual(prepare({ project: { singleJerseyCamProgram: { feeds: [{ yarns: [{ yarnId: 'lost' }] }] } }, size }).problems[0].missing, ['notInLibrary']);
     for (const [source, expected] of [['measured','measured'],['processCard','processCardDerived'],['estimate','userEntered']]) assert.equal(prepare({ project, size: { ...size, source } }).size.wpc.source, expected);
   });
@@ -194,7 +204,8 @@ try {
   await check('synchronous rejections start no geometry, clean temporary directories and retain last result', async () => {
     assert.ok(completed); const before=geometryStarts, tempBefore=(await readdir(tmpdir())).filter(x=>x.startsWith('knitscape-bake-')).sort();
     errorIs(await submit(bytes,'?wpc=0&cpc=20&source=estimate&pxPerMm=200'),400,'INVALID_BAKE_OPTIONS'); errorIs(await submit(Buffer.from('bad package')),400,'INVALID_PROJECT');
-    errorIs(await submit(bakedBytes),400,'BAKE_INPUT_HAS_RESULT'); const missing=structuredClone(project); delete missing.yarnLibrary.find(y=>y.id===assigned[0]).linearDensity;
+    errorIs(await submit(bakedBytes),400,'BAKE_INPUT_HAS_RESULT'); const missing=structuredClone(project);
+    for (const feed of missing.singleJerseyCamProgram.feeds) feed.yarns[0].yarnId = 'not-in-library';
     errorIs(await submit(await packageBytes(missing)),400,'YARN_PROPERTIES_MISSING');
     const unsupported=structuredClone(project); unsupported.singleJerseyCamProgram.tracks=unsupported.singleJerseyCamProgram.tracks.map(row=>row.map(()=>'M'));
     errorIs(await submit(await packageBytes(unsupported)),400,'UNSUPPORTED_STRUCTURE'); errorIs(await submit(bytes,'?wpc=0.01&cpc=0.01&source=estimate&pxPerMm=400'),400,'BAKE_IMAGE_TOO_LARGE');

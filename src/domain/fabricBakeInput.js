@@ -4,6 +4,15 @@ import { canonicalJson } from './canonicalJson.js';
 // Increment when bake/preview script settings that affect pixels change.
 export const FABRIC_BAKE_RECIPE_VERSION = 1;
 
+// 暂定，依据 SOP 参考值（主纱 N6/W(6040) 由质量比推得约 8 tex；
+// 添纱 20D 裸氨纶 2.22 tex；密度同 FT-1 参考）；未经实测。
+// tex 单位 tex，fiberDensity 单位 g/cm³；仅用于出图假设，不代表成品实测物性。
+// packingFraction 无量纲，按 §11.9 沿用 FT-3-1d 主纱/实心添纱参考，未经实测。
+export const ROLE_DEFAULTS = Object.freeze({
+  main: Object.freeze({ tex: 8, fiberDensity: 1.2, packingFraction: 0.5 }),
+  companion: Object.freeze({ tex: 2.22, fiberDensity: 1.21, packingFraction: 1 }),
+});
+
 const SIZE_SOURCES = {
   measured: ['measured', 'Measured density entered by user'],
   processCard: ['processCardDerived', 'Process-card-derived density entered by user; not measured'],
@@ -21,6 +30,8 @@ export function prepareFabricBakeParameters({ project, size }) {
   if (!provenance) throw new RangeError('Unknown fabric bake size source.');
   const sizeRecord = value => ({ value, source: provenance[0], description: provenance[1] });
   const library = new Map((project.yarnLibrary ?? []).map(yarn => [String(yarn.id), yarn]));
+  const mainIds = new Set((project.singleJerseyCamProgram?.feeds ?? [])
+    .filter(feed => feed?.yarns?.length).map(feed => String(feed.yarns[0].yarnId)));
   const yarnParameters = Object.create(null), materialColors = Object.create(null), problems = [];
   for (const yarnId of assignedIds(project)) {
     const yarn = library.get(yarnId);
@@ -29,15 +40,18 @@ export function prepareFabricBakeParameters({ project, size }) {
       continue;
     }
     const resolved = resolveYarnPhysicalProperties(yarn);
-    const missing = [];
-    if (resolved.tex.source === 'missing') missing.push('linearDensity');
-    if (resolved.fiberDensity.source === 'missing') missing.push('fiberDensity');
-    if (missing.length) problems.push({ yarnId, name: yarn.name, missing });
+    const role = mainIds.has(yarnId) ? 'main' : 'companion';
+    for (const key of ['tex', 'fiberDensity']) {
+      if (resolved[key].source === 'missing') resolved[key] = { value: ROLE_DEFAULTS[role][key], source: 'roleDefault' };
+    }
+    if (resolved.tex.source === 'roleDefault' && resolved.packingFraction.source !== 'user') {
+      resolved.packingFraction = { value: ROLE_DEFAULTS[role].packingFraction, source: 'roleDefault' };
+    }
     const parameter = record => ({ value: record.value, source: `yarnLibrary.${record.source}`,
       description: record.source === 'user' ? 'Entered in yarn library; measurement method not recorded'
         : record.source === 'assumedDefault'
           ? `Assumed value for category ${yarn.category} (FT3_1B §3.2); not measured`
-          : 'Missing yarn library property; no value assumed' });
+          : `Assumed ${role} yarn default (FT3_2B §11.2); not measured` });
     yarnParameters[yarnId] = { tex: parameter(resolved.tex),
       densityGPerCm3: parameter(resolved.fiberDensity), phi0: parameter(resolved.packingFraction) };
     materialColors[yarnId] = yarn.color ?? null;

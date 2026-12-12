@@ -39,6 +39,7 @@ export async function exportJob(jobFile) {
   }
   const inputMs = performance.now() - started, geometryStarted = performance.now();
   const input = { project: loaded.project, yarnParameters, options: { kb } };
+  const fitLength = sizing === 'yarnLength' || sizing === 'greige';
   const runStarts = [];
   function onRun({ index, max }) {
     runStarts.push(performance.now());
@@ -47,7 +48,8 @@ export async function exportJob(jobFile) {
   let result, structure, exportStarted;
   const runMs = () => runStarts.map((start, i) => (runStarts[i + 1] ?? exportStarted) - start);
   try {
-    result = sizing === 'yarnLength' ? buildLengthSizedGeometry({ ...input, ratio, onRun })
+    result = fitLength
+      ? buildLengthSizedGeometry({ ...input, ...(sizing === 'greige' ? { fixedSize: size } : { ratio }), onRun })
       : buildStructureGeometry({ ...input, size });
     exportStarted = performance.now();
     const generatorVersion = textureGeneratorVersion();
@@ -61,11 +63,11 @@ export async function exportJob(jobFile) {
     const details = error.details ?? {
       message: error.message, stopCondition: result?.report?.stopCondition ?? null,
       rhoSeg: result?.report?.segmentContacts?.relaxed?.rhoSeg ?? null, S: result?.cell?.S ?? null,
-      ...(sizing === 'yarnLength' ? { run: runStarts.length } : {}),
+      ...(fitLength ? { run: runStarts.length } : {}),
     };
     await writeFile(path.join(path.dirname(jobFile), 'error.json'), json({
       code: error.code ?? 'GEOMETRY_FAILED', ...details,
-      ...(sizing === 'yarnLength' ? { runs: error.runs ?? result?.metadata?.sizing?.runs ?? [],
+      ...(fitLength ? { runs: error.runs ?? result?.metadata?.sizing?.runs ?? [],
         timings: { runMs: runMs() }, memory: { processPeakRssKiB: process.resourceUsage().maxRSS } } : {}),
     }));
     throw error;
@@ -80,10 +82,10 @@ export async function exportJob(jobFile) {
     timings: { inputMs, structureGeometryMs, exportMs: performance.now() - exportStarted, totalMs: performance.now() - started },
     memory: { processPeakRssKiB: process.resourceUsage().maxRSS },
   });
-  if (sizing === 'yarnLength') {
+  if (fitLength) {
     const { derived, runs } = result.metadata.sizing;
     const { residualMin, residualMax, allowanceMin, allowanceMax } = runs.at(-1);
-    summary.sizing = { derived, runs: runs.length, residualMin, residualMax, allowanceMin, allowanceMax };
+    summary.sizing = { ...(derived && { derived }), runs: runs.length, residualMin, residualMax, allowanceMin, allowanceMax };
     summary.timings.runMs = runMs();
   }
   await writeFile(path.join(outputDirectory, 'summary.json'), json(summary));

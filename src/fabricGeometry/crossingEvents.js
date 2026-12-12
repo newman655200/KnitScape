@@ -13,13 +13,14 @@ export function explainCrossingEvents(events, { disableBoundaryMatching = false 
     const selected = ledger.filter(event => event.kind === kind && event.explanation !== "initialTemplate")
       .sort((a, b) => a.step - b.step || a.eventIndex - b.eventIndex);
     const pairs = [];
-    for (let i = 0; i < selected.length; i++) {
+    // Reserve same-step pairs before looking across the ten-step window.
+    for (const stepWindow of [0, 10]) for (let i = 0; i < selected.length; i++) {
       const a = selected[i];
       if (a.explanation) continue;
       let partner = null, bestDistance = Infinity;
       for (let j = i + 1; j < selected.length; j++) {
         const b = selected[j];
-        if (b.step - a.step > 10) break;
+        if (b.step - a.step > stepWindow) break;
         if (b.explanation || a.key !== b.key || a.sigma !== b.sigma) continue;
         const distance = crossingMaterialDistance(a, b, !disableBoundaryMatching);
         if (distance < bestDistance) { bestDistance = distance; partner = b; }

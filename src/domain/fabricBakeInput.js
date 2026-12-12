@@ -1,4 +1,5 @@
 import { resolveYarnPhysicalProperties } from './yarnPhysicalProperties.js';
+import { resolveYarnLengthInput } from './yarnLengthInput.js';
 import { canonicalJson } from './canonicalJson.js';
 
 // Increment when bake/preview script settings that affect pixels change.
@@ -60,6 +61,46 @@ export function prepareFabricBakeParameters({ project, size }) {
     yarnParameters, materialColors, problems };
 }
 
+/**
+ * Process-card estimate for open-width greige fabric (FT-3-3 §1.2).
+ * Width in inches, weight in g/yard. Use relaxed length for mass, before
+ * draft. Tex may be a role assumption from prepareFabricBakeParameters.
+ * Missing feed indices are zero-based. Partial form inputs yield nulls.
+ */
+export function computeGreigeDensity({ project, needleCount, widthIn, yardWeightG }) {
+  const widthCm = widthIn * 2.54;
+  const wpc = widthCm > 0 && needleCount > 0 ? needleCount / widthCm : null;
+  const gsm = widthCm > 0 && yardWeightG > 0 ? yardWeightG / (0.9144 * widthCm / 100) : null;
+  const { yarnParameters } = prepareFabricBakeParameters({ project, size: { source: 'processCard' } });
+  const cam = project.singleJerseyCamProgram;
+  const feeds = cam?.feeds ?? [];
+  const feedCount = cam?.tracks?.[0]?.length ?? feeds.length;
+  const missing = [], masses = new Map();
+  let total = 0;
+  for (let feed = 0; feed < feedCount; feed++) {
+    const yarns = feeds[feed]?.yarns ?? [];
+    if (!yarns.length) missing.push({ feed, yarnId: null });
+    for (const yarn of yarns) {
+      const yarnId = String(yarn.yarnId);
+      const tex = yarnParameters[yarnId]?.tex.value;
+      const input = resolveYarnLengthInput(yarn);
+      const length = input.relaxedLengthCmPer100Needles ?? input.directTargetLengthCmPer100Needles;
+      if (!(length > 0 && tex > 0)) {
+        missing.push({ feed, yarnId });
+        continue;
+      }
+      // cm/100 needles → m/needle, tex → g/m.
+      const grams = length * 1e-4 * tex / 1000;
+      masses.set(yarnId, (masses.get(yarnId) ?? 0) + grams);
+      total += grams;
+    }
+  }
+  if (missing.length || !total) return { wpc, cpc: null, gsm, massShare: null, missing };
+  const cpc = wpc && gsm ? gsm / (total / feedCount * wpc * 1e4) : null;
+  const massShare = Object.fromEntries(Array.from(masses, ([id, grams]) => [id, grams / total]));
+  return { wpc, cpc, gsm, massShare, missing };
+}
+
 async function sha256(bytes) {
   const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -101,5 +142,9 @@ export async function computeFabricBakeSignature({ project, registry, size, pxPe
     size: { wpc: size.wpc, cpc: size.cpc }, needleArrangement: project.needleArrangement,
     singleJerseyCamProgram: project.singleJerseyCamProgram, yarns };
   if (size.sizing === 'yarnLength') input.sizing = 'yarnLength';
+  if (size.greige) {
+    const { needleCount, widthIn, yardWeightG } = size.greige;
+    input.greige = { needleCount, widthIn, yardWeightG };
+  }
   return `fb1-${await sha256(new TextEncoder().encode(canonicalJson(input)))}`;
 }

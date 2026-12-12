@@ -233,6 +233,16 @@ async function validateGeometry() {
   }
   console.log('§4 actual straight/V disappearance controls passed: opposite sigma 2 unexplained; same sigma 0');
 
+  // A single ten-step pass would match 4 to 5 across steps, leaving 2 and 7
+  // outside the three-point material window. Each step has its own valid pair.
+  const interleaved = [[13, 4], [16, 5], [13, 2], [16, 7]].map(([step, s], id) => ({
+    kind: 'death', key: '1:3:0', sigma: 1, id, step, sA: s, sB: s, nA: 48, nB: 48,
+  }));
+  const { deaths } = explainCrossingEvents(interleaved);
+  assert.equal(deaths.unexplainedCount, 0);
+  assert.deepEqual(deaths.pairs.map(pair => pair.ids), [[0, 2], [1, 3]]);
+  console.log('FT-3-3 same-step priority: two interleaved disappearance pairs explained');
+
   // A new nearby crossing must not inherit an already-used predecessor's sign.
   const materialHit = (sA, sB, zDifference) => ({ yarnA: 0, yarnB: 1, p: 0, q: 0,
     sA, sB, zDifference, radiusSum: 0.1 });

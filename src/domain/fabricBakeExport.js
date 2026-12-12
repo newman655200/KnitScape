@@ -4,7 +4,9 @@ export const number = (value, digits = 3) => Number.isFinite(value) ? value.toFi
 function readme(bake, stale) {
   const { cell, geometrySummary: { W, H }, pxPerMm, faces } = bake;
   const density = cell.derived ?? cell;
-  const size = cell.sizing === "yarnLength"
+  const size = cell.greige
+    ? `尺寸由坯布幅宽 ${cell.greige.widthIn}″、码重 ${cell.greige.yardWeightG} g/码、总针数 ${cell.greige.needleCount} 算出（横密 ${number(cell.wpc)} 纵行/cm，纵密 ${number(cell.cpc)} 横列/cm），并按各路主纱工艺纱长出图（下机坯布状态）。`
+    : cell.sizing === "yarnLength"
     ? `尺寸由主纱工艺纱长推出（横密 ${number(density.wpc)} 纵行/cm，纵密 ${number(density.cpc)} 横列/cm），不含氨纶回缩。`
     : `尺寸由输入的横密 ${number(cell.wpc)}、纵密 ${number(cell.cpc)} 算出（来源：${{ measured: "实测", processCard: "工艺卡推导", estimate: "估计" }[cell.source]}）。`;
   return `# CLO 两面贴图导入说明

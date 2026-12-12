@@ -33,7 +33,7 @@ function symmetryClasses({ feeds, symmetryGroup }) {
   return groups;
 }
 
-function nextAllowances(groups, main) {
+function nextAllowances(groups, main, normalize) {
   const byFeed = new Map(main.map(yarn => [yarn.feed, yarn]));
   const next = {};
   for (const group of groups) {
@@ -42,8 +42,10 @@ function nextAllowances(groups, main) {
     const allowance = first.allowance * first.processMmPerNeedle / geometric;
     for (const { yarns } of group) for (const { id } of yarns) next[id] = allowance;
   }
-  const normalization = BASE_ALLOWANCE / mean(main, yarn => next[yarn.id]);
-  for (const id of Object.keys(next)) next[id] *= normalization;
+  if (normalize) {
+    const normalization = BASE_ALLOWANCE / mean(main, yarn => next[yarn.id]);
+    for (const id of Object.keys(next)) next[id] *= normalization;
+  }
   return next;
 }
 
@@ -66,16 +68,17 @@ function measuredYarns(result, allowances) {
   }));
 }
 
-/** Fit cell scale to mean main-yarn length, then distribute the correction across symmetric feeds. */
-export function buildLengthSizedGeometry({ project, ratio, yarnParameters, options, build = buildStructureGeometry, onRun, tolerance = LENGTH_TOLERANCE }) {
-  const input = prepareStructureInput({ project, yarnParameters, size: scaledSize(ratio, 1) });
+/** Fit main-yarn lengths across symmetric feeds. A fixed greige cell leaves the full correction to allowances. */
+export function buildLengthSizedGeometry({ project, ratio, fixedSize, yarnParameters, options,
+  build = buildStructureGeometry, onRun, tolerance = LENGTH_TOLERANCE }) {
+  const input = prepareStructureInput({ project, yarnParameters, size: fixedSize ?? scaledSize(ratio, 1) });
   const groups = symmetryClasses(input);
   const runs = [];
   let scale = 1, crossingRetries = 0;
   let allowances = Object.fromEntries(input.feeds.flatMap(({ yarns }) => yarns.map(({ id }) => [id, BASE_ALLOWANCE])));
 
   for (let index = 1; index <= MAX_RUNS + MAX_CROSSING_RETRIES; index++) {
-    const size = scaledSize(ratio, scale);
+    const size = fixedSize ?? scaledSize(ratio, scale);
     onRun?.({ index, max: MAX_RUNS + MAX_CROSSING_RETRIES });
     const result = build({ project, size, yarnParameters, options: { ...options, yarnLengthAllowance: allowances } });
     const { report } = result;
@@ -101,15 +104,23 @@ export function buildLengthSizedGeometry({ project, ratio, yarnParameters, optio
     Object.assign(record, { mainMeanMmPerNeedle: mean(main, yarn => yarn.geometricMmPerNeedle), residualMin, residualMax });
     const details = { targetMainMeanMmPerNeedle: target, wpc, cpc, rhoSeg, rhoOwn, maxSegmentStrain, residualMin, residualMax };
     const quality = rhoSeg >= 0.90 && rhoOwn >= 0.90 && maxSegmentStrain <= 0.08;
-    const next = nextScale(runs, target);
-    if (!quality && next < scale) fail('YARN_LENGTH_TOO_SHORT', details);
+    function sizingFailure(reason) {
+      if (fixedSize) fail('YARN_LENGTH_DENSITY_MISMATCH', { ...details, reason });
+      if (reason === 'quality') fail('YARN_LENGTH_TOO_SHORT', details);
+      fail('YARN_LENGTH_NOT_CONVERGED', { ...details, reason });
+    }
+    const next = fixedSize ? 1 : nextScale(runs, target);
+    if (!quality && next < scale) sizingFailure('quality');
     const converged = residualMin >= -tolerance && residualMax <= tolerance;
     if (converged && quality && stopCondition === 'UNEXPLAINED_CROSSING_EVENT' && crossingRetries < MAX_CROSSING_RETRIES) {
       crossingRetries++;
     } else if (converged) {
       if (stopCondition) geometryFailure();
-      if (!quality) fail('YARN_LENGTH_TOO_SHORT', details);
-      const sizing = {
+      if (!quality) sizingFailure('quality');
+      const sizing = fixedSize ? {
+        mode: 'greige', target: { mainMeanMmPerNeedle: target }, tolerance,
+        maxRuns: MAX_RUNS, maxCrossingRetries: MAX_CROSSING_RETRIES, baseAllowance: BASE_ALLOWANCE, runs, yarns,
+      } : {
         mode: 'yarnLength', ratio: { wpc: ratio.wpc, cpc: ratio.cpc, source: ratio.source },
         derived: { wpc, cpc, scale }, target: { mainMeanMmPerNeedle: target },
         tolerance, maxRuns: MAX_RUNS, maxCrossingRetries: MAX_CROSSING_RETRIES, firstStepExponent: FIRST_STEP_EXPONENT,
@@ -117,17 +128,17 @@ export function buildLengthSizedGeometry({ project, ratio, yarnParameters, optio
         excludes: 'Spandex retraction after knitting is not modelled; derived densities may be looser than finished fabric.',
       };
       return { ...result, metadata: { ...result.metadata, sizing,
-        lengthUsage: "Main-yarn process lengths are imposed: cell scale fitted to the mean and per-yarn rest-length allowances fitted per feed (FT-3-1d); plating yarns follow their feed's main yarn.",
+        lengthUsage: fixedSize ? '单元固定为坯布密度，各路主纱余量拟合工艺纱长；添纱沿主纱'
+          : "Main-yarn process lengths are imposed: cell scale fitted to the mean and per-yarn rest-length allowances fitted per feed (FT-3-1d); plating yarns follow their feed's main yarn.",
       } };
     }
     if (index === MAX_RUNS + crossingRetries) {
-      if (!quality) fail('YARN_LENGTH_TOO_SHORT', details);
-      fail('YARN_LENGTH_NOT_CONVERGED', { ...details, reason: 'maxRuns' });
+      sizingFailure(quality ? 'maxRuns' : 'quality');
     }
     scale = next;
-    allowances = nextAllowances(groups, main);
+    allowances = nextAllowances(groups, main, !fixedSize);
     if (Object.values(allowances).some(a => a < ALLOWANCE_RANGE[0] || a > ALLOWANCE_RANGE[1])) {
-      fail('YARN_LENGTH_NOT_CONVERGED', { ...details, reason: 'allowanceOutOfRange' });
+      sizingFailure('allowanceOutOfRange');
     }
   }
 }

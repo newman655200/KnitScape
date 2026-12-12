@@ -35,7 +35,7 @@ export async function runProcess(job, command, { root, stage, timeout, attempt =
     stdout.write(bytes); outputTail = (outputTail + bytes.toString()).slice(-65536);
     line += bytes.toString(); const lines=line.split(/\r?\n/); line=lines.pop();
     if (stage === 'bake') for (const text of lines) if (text.startsWith('BL0_FACE_COMPLETE')) job.facesDone += 1;
-    if (stage === 'geometry' && job.options.sizing === 'yarnLength') for (const text of lines) {
+    if (stage === 'geometry' && ['yarnLength', 'greige'].includes(job.options.sizing)) for (const text of lines) {
       const run = /^FT3_GEOMETRY_RUN (\d+) (\d+)$/.exec(text);
       if (run) job.geometryRun = { index: Number(run[1]), max: Number(run[2]) };
     }

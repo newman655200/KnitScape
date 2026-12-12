@@ -196,7 +196,8 @@ export const geometryBaseline = {
     ]
   },
   "reference-kb-0.0002": {
-    "summarySha256": "650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc",
+    // FT-3-3 同一步优先配对：配对记录变化，中心线不变；旧值 650aaf0b90d96a07eb9ed41b83f2bd5e57303b3c180a8ad00d275ab122571dfc
+    "summarySha256": "d78d8c8f2f9cc906eeea42e93bf761e98fca32a41360f8a61af1f9bee0092f59",
     "centerlines": [
       {
         "id": "feed-0:main:yarn-1793283489150",
@@ -281,7 +282,8 @@ export const geometryBaseline = {
     ]
   },
   "reference-kb-0.002": {
-    "summarySha256": "d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db",
+    // FT-3-3 同一步优先配对：配对记录变化，中心线不变；旧值 d632c4f04ea723248786b2468c9f70e0b316f22e5bee23ab56016aa577ef24db
+    "summarySha256": "610197cd0c8bd7dc5a9021ee0b7b2b1ee8e66ad024d20d4807de33a99e92804c",
     "centerlines": [
       {
         "id": "feed-0:main:yarn-1793283489150",

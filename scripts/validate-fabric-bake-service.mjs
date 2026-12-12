@@ -240,6 +240,48 @@ try {
     assert.equal(geometryStarts,before); assert.deepEqual((await readdir(tmpdir())).filter(x=>x.startsWith('knitscape-bake-')).sort(),tempBefore);
     assert.equal((await api(Object.values(completed.result.fabricTextureBake.assets)[0].url)).status,200);
   });
+  await check('greige options, companion length, process-card densities and result signature', async () => {
+    const greige = { needleCount: 3216, widthIn: 56, yardWeightG: 264 };
+    const params = new URLSearchParams({ sizing: 'greige', source: 'processCard', pxPerMm: 200, ...greige });
+    for (const key of ['needleCount', 'widthIn', 'yardWeightG', 'source', 'pxPerMm']) {
+      const incomplete = new URLSearchParams(params);
+      incomplete.delete(key);
+      errorIs(await submit(Buffer.alloc(0), '?' + incomplete), 400, 'INVALID_BAKE_OPTIONS');
+    }
+    for (const [key, value] of [['needleCount', 1.5], ['needleCount', 0], ['needleCount', 100001],
+      ['widthIn', 0], ['widthIn', 401], ['yardWeightG', 0], ['yardWeightG', 10001]]) {
+      const invalid = new URLSearchParams(params);
+      invalid.set(key, value);
+      errorIs(await submit(Buffer.alloc(0), '?' + invalid), 400, 'INVALID_BAKE_OPTIONS');
+    }
+    const missing = structuredClone(project), companion = missing.singleJerseyCamProgram.feeds[1].yarns[1];
+    delete companion.relaxedLengthCmPer100Needles;
+    const rejected = await submit(await packageBytes(missing), '?' + params);
+    errorIs(rejected, 400, 'YARN_LENGTH_MISSING');
+    assert.deepEqual(rejected.json.error.details.feeds, [{ feed: 1, yarnId: companion.yarnId }]);
+
+    // Use the existing length-* geometry fixture without its length-success progress handshake.
+    mode = 'length-greige';
+    try {
+      const accepted = await submit(bytes, '?' + params);
+      assert.equal(accepted.status, 202, JSON.stringify(accepted.json));
+      const done = await poll(accepted.json.id);
+      assert.equal(done.state, 'done', JSON.stringify(done.error));
+      const result = done.result.fabricTextureBake;
+      const { greige: saved, ...density } = result.cell;
+      const { gsm, ...inputs } = saved;
+      assert.deepEqual(inputs, greige);
+      assert.equal(Object.hasOwn(result.cell, 'sizing'), false);
+      assert.equal(density.source, 'processCard');
+      for (const [actual, expected] of [[density.wpc, 22.609673790776153], [density.cpc, 44.49555213270528],
+        [gsm, 202.97659642938333]]) assert.ok(Math.abs(actual / expected - 1) <= 1e-12, String(actual));
+      assert.equal(result.geometrySummary.sizing.targetMainMeanMmPerNeedle, 2.3);
+      assert.equal(Object.hasOwn(result.geometrySummary.sizing, 'deviation'), false);
+      assert.equal(Object.hasOwn(result.geometrySummary.sizing, 'derived'), false);
+      assert.equal(result.signature, await sig(project, result.cell));
+      assert.notEqual(result.signature, await sig(project, density));
+    } finally { mode = 'success'; }
+  });
   await check('project freshness and 320x240 thumbnail preserve names and detect physical edits', async () => {
     assert.ok(bakedBytes); assert.equal((await save('Baked',bakedBytes)).status,200); const fresh=(await list()).projects.find(p=>p.name==='Baked'); assert.equal(fresh.hasBake,true); assert.equal(fresh.bakeStale,false);
     const thumb=await api('/api/projects/Baked/thumbnail'); assert.equal(thumb.status,200); const png=decodePng(thumb.data); assert.equal(png.width,320); assert.equal(png.height,240);

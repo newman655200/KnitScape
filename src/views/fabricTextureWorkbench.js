@@ -8,7 +8,7 @@ import { glyph } from "../ui/iosIcons.js";
 import { getProjectData } from "../actions/exporters.js";
 import { createProjectPackage } from "../actions/projectPackage.js";
 import { fabricBakeEnvironment, startFabricBake, fabricBakeJob, cancelFabricBake, fabricBakeAsset, setBlenderPath } from "../actions/localServiceClient.js";
-import { computeFabricBakeSignature, prepareFabricBakeParameters } from "../domain/fabricBakeInput.js";
+import { computeFabricBakeSignature, computeGreigeDensity, prepareFabricBakeParameters } from "../domain/fabricBakeInput.js";
 import { yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 import { createFabricTextureZip } from "../fabricTexture/textureExport.js";
 import { download } from "../utils.js";
@@ -17,23 +17,44 @@ import { FACES, number, fabricBakeExportFiles } from "../domain/fabricBakeExport
 const MAPS = ["baseColor", "normal", "height", "roughness", "ambientOcclusion", "opacity"];
 const STAGES = ["geometry", "bake", "previewFace", "previewBack", "packaging"];
 const ERRORS = ["BLENDER_NOT_FOUND", "YARN_PROPERTIES_MISSING", "YARN_LENGTH_MISSING", "UNSUPPORTED_STRUCTURE",
-  "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_NOT_CONVERGED", "GEOMETRY_FAILED", "BAKE_IMAGE_TOO_LARGE", "BAKE_BUSY"];
+  "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_NOT_CONVERGED", "YARN_LENGTH_DENSITY_MISMATCH", "GEOMETRY_FAILED", "BAKE_IMAGE_TOO_LARGE", "BAKE_BUSY"];
+const GREIGE_FIELDS = [
+  { key: "needleCount", label: "needleCount", max: 100000, integer: true },
+  { key: "widthIn", label: "widthIn", max: 400 },
+  { key: "yardWeightG", label: "yardWeight", max: 10000 },
+];
 const text = (key, values) => t(`fabricBake.${key}`, GLOBAL_STATE.language, values);
 const percent = value => Number.isFinite(value) ? `${value >= 0 ? "+" : ""}${(value * 100).toFixed(1)}%` : "—";
 const active = () => GLOBAL_STATE.workbenchMode === "fabricTexture";
 let controller, monitorRegistered = false, environment, wasActive = false;
 const current = c => controller === c && c.generation === GLOBAL_STATE.projectGeneration;
 const refresh = c => { if (current(c) && active()) dispatch({}); };
-const validSize = c => [c.wpc, c.cpc].every(value => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 200);
 const problems = () => prepareFabricBakeParameters({ project: GLOBAL_STATE, size: { wpc: 1, cpc: 1, source: "estimate" } }).problems;
+
+function readGreige(c) {
+  if (c.sizing !== "greige") return null;
+  const inputs = {};
+  for (const { key, max, integer } of GREIGE_FIELDS) {
+    const value = Number(c[key]);
+    inputs[key] = value > 0 && value <= max && (!integer || Number.isInteger(value)) ? value : null;
+  }
+  return { inputs, ...computeGreigeDensity({ project: GLOBAL_STATE, ...inputs }) };
+}
+
+function validSize(c, greige) {
+  if (greige) return !greige.missing.length && [greige.wpc, greige.cpc, greige.gsm].every(value => Number.isFinite(value) && value > 0);
+  return [c.wpc, c.cpc].every(value => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 200);
+}
 
 function resetController() {
   if (controller?.job) stopJob(controller);
   controller?.resizeObserver?.disconnect();
-  const bake = GLOBAL_STATE.fabricTextureBake;
+  const bake = GLOBAL_STATE.fabricTextureBake, greige = bake?.cell.greige;
   controller = { generation: GLOBAL_STATE.projectGeneration,
     wpc: bake?.cell.wpc ?? 22.6, cpc: bake?.cell.cpc ?? 44.5, source: bake?.cell.source ?? "processCard",
-    sizing: bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
+    needleCount: greige?.needleCount ?? GLOBAL_STATE.knittabilitySettings?.machine?.needleCount ?? "",
+    widthIn: greige?.widthIn ?? "", yardWeightG: greige?.yardWeightG ?? "",
+    sizing: greige ? "greige" : bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
     job: null, status: null, error: null, failure: null, showTechnical: false, showSizeHelp: false, exporting: false,
     editingPath: false, path: "", pathError: null, pathBusy: false, viewport: null, viewWidth: 0, viewHeight: 0,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
@@ -126,18 +147,20 @@ function panImage(c, event) {
   c.viewport.scrollTop = c.pan.top + c.pan.y - event.clientY;
 }
 
-function checkSignature(c) {
+function checkSignature(c, greige = readGreige(c)) {
   const bake = GLOBAL_STATE.fabricTextureBake;
   const inputs = [GLOBAL_STATE.singleJerseyCamProgram, GLOBAL_STATE.needleArrangement, GLOBAL_STATE.yarnLibrary,
-    bake, c.wpc, c.cpc, c.sizing, c.pxPerMm];
+    bake, c.wpc, c.cpc, c.sizing, c.pxPerMm, c.needleCount, c.widthIn, c.yardWeightG];
   if (c.signatureInputs?.every((value, index) => value === inputs[index])) return;
   c.signatureInputs = inputs;
   const sequence = ++c.signatureSequence;
   c.stale = null; c.signatureError = false;
   if (!bake) return;
-  const size = validSize(c) ? { wpc: Number(c.wpc), cpc: Number(c.cpc), sizing: c.sizing } : bake.cell;
+  const useInputs = greige !== null || validSize(c, greige);
+  const size = greige ? { wpc: greige.wpc, cpc: greige.cpc, greige: greige.inputs }
+    : useInputs ? { wpc: Number(c.wpc), cpc: Number(c.cpc), sizing: c.sizing } : bake.cell;
   c.signaturePromise = computeFabricBakeSignature({ project: getProjectData(), registry: yarnAssetRegistry,
-    size, pxPerMm: validSize(c) ? c.pxPerMm : bake.pxPerMm }).then(signature => {
+    size, pxPerMm: useInputs ? c.pxPerMm : bake.pxPerMm }).then(signature => {
     const stale = signature !== bake.signature;
     if (current(c) && sequence === c.signatureSequence) c.stale = stale;
     return stale;
@@ -204,9 +227,11 @@ async function pollJob(c, job) {
 }
 
 async function startJob(c) {
-  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c) || problems().length) return;
+  const greige = readGreige(c);
+  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c, greige) || problems().length) return;
   const job = { id: null, startedAt: performance.now(), snapshot: null };
-  const query = { wpc: Number(c.wpc), cpc: Number(c.cpc), source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing };
+  const dimensions = greige ? greige.inputs : { wpc: Number(c.wpc), cpc: Number(c.cpc) };
+  const query = { ...dimensions, source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing };
   c.job = job; c.error = null; c.failure = null; c.status = null; refresh(c);
   try {
     const blob = await createProjectPackage({ ...getProjectData(), fabricTextureBake: null });
@@ -248,6 +273,28 @@ function segment(key, value, values, onChange) {
   return iosSegment({ id: `fabric-bake-${key}`, label: text(key), value,
     options: values.map(value => ({ value, label: typeof value === "number" ? String(value) : text(value) })), onChange });
 }
+
+function greigeFields(c, greige, setInput) {
+  const names = new Map(GLOBAL_STATE.yarnLibrary.map(yarn => [String(yarn.id), yarn.name]));
+  const feeds = greige.missing.map(({ feed, yarnId }) =>
+    [text("feed", { index: feed + 1 }), names.get(yarnId) ?? yarnId].filter(Boolean).join(" ")).join(text("separator"));
+  return html`
+    ${GREIGE_FIELDS.map(({ key, label, max, integer }) => html`<label class="ios-row"><span>${text(label)}</span><span class="ios-row-value">
+      <input id=${`fabric-bake-${key}`} class="ios-input" type="number" required min=${integer ? 1 : 0} max=${max} step=${integer ? 1 : "any"}
+        .value=${live(String(c[key]))} @input=${event => setInput(key, event.target.value)}>
+      ${integer ? nothing : html`<span class="ios-unit">${text(`${label}Unit`)}</span>`}</span></label>`)}
+    <div class="ios-row ios-row-stack">
+      ${(feeds ? ["wpc", "gsm"] : ["wpc", "cpc", "gsm"]).map(key => html`<div class="ios-row-head">
+        <span>${text(key)}</span><span class="ios-row-value"><output id=${`fabric-bake-greige-${key}`}>${number(greige[key], key === "gsm" ? 1 : 2)}</output>
+          <span class="ios-unit">${text(`${key}Unit`)}</span></span></div>`)}
+      ${feeds ? html`<span id="fabric-bake-greigeMissing" class="ios-row-notice" role="alert">${text("greigeMissing", { feeds })}</span>` : nothing}
+    </div>
+    ${greige.massShare ? html`<div class="ios-row ios-row-stack" id="fabric-bake-massShare"><span>${text("massShare")}</span>
+      ${Object.entries(greige.massShare).sort((a, b) => b[1] - a[1]).map(([id, share]) => html`<div class="ios-row-head">
+        <span>${names.get(id) ?? id}</span><output class="ios-row-value">${number(share * 100, 1)}%</output></div>`)}
+    </div>` : nothing}`;
+}
+
 function progressCard(job) {
   const snapshot = job.snapshot;
   const state = name => snapshot?.stages.find(stage => stage.name === name)?.state ?? "pending";
@@ -281,8 +328,8 @@ function technicalInformation(c, bake) {
         · ${text("heightRange")}: ${bake.faces[face].heightRangeMm.map(value => number(value)).join(" / ")} mm
         · ${text("displacement")}: ${number(bake.faces[face].displacementAmountMm)} mm</dd></div>`)}
       <div><dt>${text("geometryQuality")}</dt><dd>ρseg ${number(geometry.rhoSeg)} / ρown ${number(geometry.rhoOwn)} / ${text("maxStrain")} ${number(geometry.maxSegmentStrain)}</dd></div>
-      ${sizing ? html`<div><dt>${text("geometryRuns")}</dt><dd>${sizing.runs} · ${text("residualRange")}: ${percent(sizing.residualMin)} / ${percent(sizing.residualMax)}</dd></div>
-        <div><dt>${text("excludes")}</dt><dd>${text("excludesText")}</dd></div>` : nothing}
+      ${sizing ? html`<div><dt>${text("geometryRuns")}</dt><dd>${sizing.runs} · ${text("residualRange")}: ${percent(sizing.residualMin)} / ${percent(sizing.residualMax)}</dd></div>` : nothing}
+      ${sizing && !bake.cell.greige ? html`<div><dt>${text("excludes")}</dt><dd>${text("excludesText")}</dd></div>` : nothing}
       ${defaultProperties.length ? html`<div><dt>${text("defaultProperties")}</dt><dd>${defaultProperties.join(text("separator"))}</dd></div>` : nothing}
     </dl>` : nothing}
     ${c.signatureError ? html`<p>${text("staleUnknown")}</p>` : nothing}
@@ -296,7 +343,8 @@ export function fabricTextureWorkbench() {
   observeState();
   const c = controller, bake = GLOBAL_STATE.fabricTextureBake, view = GLOBAL_STATE.fabricTextureView;
   if (GLOBAL_STATE.localService.available && !environment) readEnvironment();
-  checkSignature(c);
+  const greige = readGreige(c);
+  checkSignature(c, greige);
   const asset = bake?.assets[view.display === "preview" ? `preview_${view.face}` : `${view.face}_${view.map}`];
   loadPreview(c, asset?.assetRef);
   const setInput = (key, value) => { c[key] = value; c.failure = null; c.error = null; refresh(c); };
@@ -314,15 +362,15 @@ export function fabricTextureWorkbench() {
           @click=${() => { c.showSizeHelp = !c.showSizeHelp; refresh(c); }}>${glyph("info")}${text("sizeHelpButton")}</button>
         <span class="ios-tag recompute">${text("recompute")}</span></div>
         <div class="ios-group recompute">
-          <div class="ios-row ios-row-stack"><span>${text("sizing")}</span>${segment("sizing", c.sizing, ["yarnLength", "density"], value => setInput("sizing", value))}</div>
-          ${["wpc", "cpc"].map(key => html`<label class="ios-row"><span>${text(c.sizing === "yarnLength" ? key === "wpc" ? "ratioWpc" : "ratioCpc" : key)}</span><span class="ios-row-value">
+          <div class="ios-row ios-row-stack"><span>${text("sizing")}</span>${segment("sizing", c.sizing, ["yarnLength", "density", "greige"], value => setInput("sizing", value))}</div>
+          ${greige ? greigeFields(c, greige, setInput) : ["wpc", "cpc"].map(key => html`<label class="ios-row"><span>${text(c.sizing === "yarnLength" ? key === "wpc" ? "ratioWpc" : "ratioCpc" : key)}</span><span class="ios-row-value">
             <input id=${`fabric-bake-${key}`} class="ios-input" type="number" required min="0" max="200" step="any"
               .value=${live(String(c[key]))} @input=${event => setInput(key, event.target.value)}>${c.sizing === "yarnLength" ? nothing : html`<span class="ios-unit">${text(`${key}Unit`)}</span>`}</span></label>`)}
           <label class="ios-row"><span>${text("source")}</span><select class="ios-select" @change=${event => setInput("source", event.target.value)}>
             ${["measured", "processCard", "estimate"].map(source => html`<option value=${source} .selected=${live(source === c.source)}>${text(source)}</option>`)}</select></label>
           <div class="ios-row ios-row-stack"><div class="ios-row-head"><span>${text("resolution")}</span><span class="ios-unit">${text("pxPerMm")}</span></div>
             ${segment("resolution", c.pxPerMm, [400, 200], value => setInput("pxPerMm", value))}</div>
-        </div><p class="ios-section-footer">${text(c.sizing === "yarnLength" ? "yarnLengthHelp" : "densityHelp")}</p>
+        </div><p class="ios-section-footer">${text(`${c.sizing}Help`)}</p>
         ${c.showSizeHelp ? html`<div id="fabric-bake-size-help-text" class="ios-section-footer">${[1, 2, 3, 4].map(index => html`<p>${text(`sizeHelp${index}`)}</p>`)}</div>` : nothing}
       </section>
       <section><div class="ios-section-header"><h2>${text("local")}</h2></div><div class="ios-group"><div class="ios-row ios-row-stack">
@@ -344,7 +392,7 @@ export function fabricTextureWorkbench() {
       ${missing.length ? html`<div class="ios-warning"><p>${text("missingProperties")}</p><ul>${missing.map(yarn => html`<li>${text("missingYarn", {
         name: yarn.name ?? yarn.yarnId, missing: yarn.missing.map(key => text(key)).join(" / ") })}</li>`)}</ul></div>` : nothing}
       <div><button id="fabric-bake-start" class="ios-btn-primary ${busy ? "stop" : "recompute"}" type="button"
-        ?disabled=${!busy && (!GLOBAL_STATE.localService.available || !validSize(c) || missing.length > 0)}
+        ?disabled=${!busy && (!GLOBAL_STATE.localService.available || !validSize(c, greige) || missing.length > 0)}
         @click=${() => busy ? stopJob(c) : startJob(c)}>${text(busy ? "stop" : "start")}</button><small class="ios-action-note">${text("duration")}</small></div>
     </aside>
     <div class="ios-detail">
@@ -371,7 +419,7 @@ export function fabricTextureWorkbench() {
         <div class="fabric-bake-notices">
           ${c.stale ? html`<div class="ios-notice"><span class="ios-dot warning"></span>${text("stale")}</div>` : nothing}
           ${c.failure && !busy ? html`<div class="ios-notice fabric-bake-failure" role="alert"><strong>${text("failedTitle")}</strong><span>${errorText(c.failure)}</span>
-            ${["YARN_LENGTH_NOT_CONVERGED", "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_MISSING", "GEOMETRY_FAILED", "BLENDER_NOT_FOUND"].includes(c.failure.code)
+            ${["YARN_LENGTH_NOT_CONVERGED", "YARN_LENGTH_TOO_SHORT", "YARN_LENGTH_DENSITY_MISMATCH", "YARN_LENGTH_MISSING", "GEOMETRY_FAILED", "BLENDER_NOT_FOUND"].includes(c.failure.code)
               ? html`<span>${text(`hint.${c.failure.code}`)}</span>` : nothing}</div>` : nothing}
         </div>
         ${busy ? progressCard(c.job) : nothing}

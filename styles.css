@@ -1033,3 +1033,5 @@ button.btn:hover {
 [data-ui="ios"] .fabric-bake-failure { flex-direction: column; align-items: flex-start; border-radius: 12px; color: var(--ios-label); line-height: 1.5; }
 [data-ui="ios"] .fabric-bake-blender-path { width: 100%; min-width: 0; text-align: left; }
 [data-ui="ios"] .fabric-bake-path-error { color: var(--ios-error); overflow-wrap: anywhere; }
+#fabric-bake-sizing button { height: auto; min-height: 28px; padding: 4px; white-space: normal; }
+#fabric-bake-massShare .ios-row-head > span { min-width: 0; overflow-wrap: anywhere; }

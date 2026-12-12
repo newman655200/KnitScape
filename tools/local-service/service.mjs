@@ -8,7 +8,7 @@ import { findBlender as discoverBlender } from './blender.mjs';
 import { runProcess, killTree, killTreeSync } from './process.mjs';
 import { createProjectStore } from './projects.mjs';
 import { createYarnStore } from './yarns.mjs';
-import { prepareFabricBakeParameters, computeFabricBakeSignature, FABRIC_BAKE_RECIPE_VERSION } from '../../src/domain/fabricBakeInput.js';
+import { prepareFabricBakeParameters, computeGreigeDensity, computeFabricBakeSignature, FABRIC_BAKE_RECIPE_VERSION } from '../../src/domain/fabricBakeInput.js';
 import { prepareStructureInput } from '../../src/fabricGeometry/index.js';
 
 const FACES = ['technicalFace', 'technicalBack'];
@@ -19,13 +19,19 @@ const FALLBACK = '--device GPU requested but no supported Cycles GPU was found';
 const inside = (file, root) => { const relative=path.relative(root,file); return !relative || (!relative.startsWith('..'+path.sep) && relative !== '..' && !path.isAbsolute(relative)); };
 const readJsonFile = async file => JSON.parse(await readFile(file,'utf8'));
 function optionsFrom(url) {
-  const wpc=Number(url.searchParams.get('wpc')),cpc=Number(url.searchParams.get('cpc')),
-    source=url.searchParams.get('source'),pxPerMm=Number(url.searchParams.get('pxPerMm')),
-    sizing=url.searchParams.get('sizing')??'density';
-  if (!['density','yarnLength'].includes(sizing) || ![wpc,cpc].every(value=>Number.isFinite(value)&&value>0&&value<=200) ||
-    !['measured','processCard','estimate'].includes(source) || ![400,200].includes(pxPerMm)) {
-    throw new ApiError(400,'INVALID_BAKE_OPTIONS','Invalid fabric bake options.');
+  const params=url.searchParams, sizing=params.get('sizing')??'density', source=params.get('source');
+  const number=key=>Number(params.get(key)), pxPerMm=number('pxPerMm');
+  const invalid=()=>new ApiError(400,'INVALID_BAKE_OPTIONS','Invalid fabric bake options.');
+  if (!['measured','processCard','estimate'].includes(source) || ![400,200].includes(pxPerMm)) throw invalid();
+  if (sizing==='greige') {
+    const needleCount=number('needleCount'), widthIn=number('widthIn'), yardWeightG=number('yardWeightG');
+    if (!Number.isInteger(needleCount) || needleCount<1 || needleCount>100000 ||
+        !(widthIn>0 && widthIn<=400 && yardWeightG>0 && yardWeightG<=10000) ||
+        params.has('wpc') || params.has('cpc')) throw invalid();
+    return {size:{source,greige:{needleCount,widthIn,yardWeightG}},pxPerMm,sizing};
   }
+  const wpc=number('wpc'), cpc=number('cpc');
+  if (!['density','yarnLength'].includes(sizing) || ![wpc,cpc].every(value=>Number.isFinite(value)&&value>0&&value<=200)) throw invalid();
   return {size:{wpc,cpc,source},pxPerMm,sizing};
 }
 function checkImageSize(cell,pxPerMm,derived) {
@@ -160,6 +166,10 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       cell.derived={wpc,cpc};
       geometrySummary.sizing={...summary.sizing,targetMainMeanMmPerNeedle:target.mainMeanMmPerNeedle,
         deviation:{wpc:cell.wpc/wpc-1,cpc:cell.cpc/cpc-1},excludes};
+    } else if (job.options.sizing==='greige') {
+      cell.greige={...cell.greige,gsm:job.gsm};
+      const {derived,...range}=summary.sizing;
+      geometrySummary.sizing={...range,targetMainMeanMmPerNeedle:structure.geometryMetadata.sizing.target.mainMeanMmPerNeedle};
     }
     return {fabricTextureBake:{signature:job.signature,cell,pxPerMm:job.options.pxPerMm,generatedAt:new Date().toISOString(),
       generator:{name:'KnitScape FT-3 Blender bake',recipeVersion:FABRIC_BAKE_RECIPE_VERSION,repositoryCommit:source.repositoryCommit,
@@ -189,8 +199,8 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
           if (result.code!==0) {
             if (name==='geometry') {
               const {code,runs,timings,memory,...details}=await readJsonFile(path.join(job.directory,'error.json')).catch(()=>({stopCondition:null,rhoSeg:null,S:null}));
-              if (job.options.sizing==='yarnLength') details.run??=job.geometryRun?.index??null;
-              const failure=['YARN_LENGTH_TOO_SHORT','YARN_LENGTH_NOT_CONVERGED'].includes(code)?code:'GEOMETRY_FAILED';
+              if (['yarnLength','greige'].includes(job.options.sizing)) details.run??=job.geometryRun?.index??null;
+              const failure=['YARN_LENGTH_TOO_SHORT','YARN_LENGTH_NOT_CONVERGED','YARN_LENGTH_DENSITY_MISMATCH'].includes(code)?code:'GEOMETRY_FAILED';
               throw new ApiError(500,failure,'Structure geometry failed.',details);
             }
             throw new ApiError(500,'BLENDER_FAILED','Blender stage failed.',{stage:name,exitCode:result.code,stderr:result.stderr.split(/\r?\n/).slice(-40).join('\n')});
@@ -222,19 +232,25 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       await streamBody(req,projectFile);loaded=await readPackage(projectFile);const {project,registry}=loaded;
       if (closed || job.cancelRequested) throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
       if (project.fabricTextureBake) throw new ApiError(400,'BAKE_INPUT_HAS_RESULT','Bake input already contains a result.');
-      const parameters=prepareFabricBakeParameters({project,size:options.size});
+      const {sizing,size}=options;
+      if (sizing==='greige') {
+        const {wpc,cpc,gsm,missing}=computeGreigeDensity({project,...size.greige});
+        if (missing.length) throw new ApiError(400,'YARN_LENGTH_MISSING','All yarns require process lengths.',{feeds:missing});
+        Object.assign(size,{wpc,cpc});
+        job.gsm=gsm;
+      }
+      const parameters=prepareFabricBakeParameters({project,size});
       if (parameters.problems.length) throw new ApiError(400,'YARN_PROPERTIES_MISSING','Assigned yarns are missing physical properties.',{yarns:parameters.problems});
       let input;
       try {input=prepareStructureInput({project,size:parameters.size,yarnParameters:parameters.yarnParameters});}
       catch(error) {throw new ApiError(400,'UNSUPPORTED_STRUCTURE','The project structure is unsupported.',{code:error.code??'INVALID_STRUCTURE'});}
-      const {sizing,size}=options;
       let ratio;
-      if (sizing==='yarnLength') {
+      if (sizing==='yarnLength' || sizing==='greige') {
         const feeds=input.feeds.map(feed=>feed.yarns[0])
           .filter(yarn=>!Number.isFinite(yarn.targetLengthMmPerNeedle)||yarn.targetLengthMmPerNeedle<=0)
           .map(({feed,yarnId})=>({feed,yarnId}));
         if (feeds.length) throw new ApiError(400,'YARN_LENGTH_MISSING','Main yarns require process lengths.',{feeds});
-        ratio={wpc:size.wpc,cpc:size.cpc,source:parameters.size.wpc.source,description:parameters.size.wpc.description};
+        if (sizing==='yarnLength') ratio={wpc:size.wpc,cpc:size.cpc,source:parameters.size.wpc.source,description:parameters.size.wpc.description};
       }
       checkImageSize(input.cell,options.pxPerMm);
       const environment=await blenderEnvironment();

@@ -3,8 +3,11 @@ import { assertProjectCompatibility, prepareProjectForSave } from '../src/action
 
 // FT-3-1d §12.1: exercise the same metadata check at both package boundaries.
 const sizing = 'yarnLength', derived = { wpc: 20, cpc: 40 };
+const greige = { needleCount: 3216, widthIn: 56, yardWeightG: 264, gsm: 202.97659642938333 };
 const cases = [
   ['legacy', {}, true], ['valid', { sizing, derived }, true],
+  ['greige', { greige }, true],
+  ['fractional needle count', { greige: { ...greige, needleCount: 1.5 } }],
   ['wrong mode', { sizing: 'density', derived }], ['null mode', { sizing: null, derived }],
   ['missing densities', { sizing }], ['array', { sizing, derived: [] }],
   ['zero', { sizing, derived: { ...derived, wpc: 0 } }],
@@ -23,7 +26,7 @@ for (const [name, fields, valid] of cases) {
     else assert.throws(check, { name: 'TypeError', message: 'Invalid fabric bake metadata.' }, name);
   }
 }
-console.log('PASS: fabric bake sizing metadata at load and save (20/20)');
+console.log('PASS: fabric bake sizing metadata at load and save (24/24)');
 
 await import('./fixtures/fabric-yarn-length-size/geometry.mjs');
 await import('./fixtures/fabric-yarn-length-size/sizing.mjs');

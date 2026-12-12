@@ -274,3 +274,4 @@ FT-3-1e 结案（§9.9）；FT-3-2b 在 §8 第 3 条停止：静态 favicon 404
 FT-3-2b-1：没有布、没填物性也能出图（§11），待审查。
 
 FT-3-2c：项目存成文件夹、直接保存、图片缩放与试用问题，见 FT3_2C_PROJECT_FOLDER_TASK。
+M2-1：组织图推导排针与三角（单面），见 M2_PATTERN_DERIVATION_TASK。

@@ -133,8 +133,8 @@ if (indexSource.includes("color-dragger") || indexSource.includes("resizeColorCa
 }
 if (styles.includes("resize-repeat")) failures.push("styles must not retain the removed canvas drag button.");
 
-if (!fs.existsSync(path.join(root, "src", "assets", "company-logo.jpg"))) {
-  failures.push("company logo must be copied into src/assets/company-logo.jpg.");
+if (!fs.existsSync(path.join(root, "src", "assets", "company-logo.png"))) {
+  failures.push("company logo must be copied into src/assets/company-logo.png.");
 }
 
 if (failures.length) {

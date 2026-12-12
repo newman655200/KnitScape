@@ -5,7 +5,7 @@ import { newPattern } from "../actions/importers";
 import { isProjectDirty } from "../actions/projectSession.js";
 import { saveCurrentProject } from "./saveProjectDialog.js";
 import { openProjectsDialog } from "./projectsDialog.js";
-import companyLogo from "../assets/company-logo.jpg";
+import companyLogo from "../assets/company-logo.png";
 import { t } from "../i18n";
 import { glyph } from "../ui/iosIcons.js";
 import { iosDialog, iosSegment } from "../ui/iosControls.js";

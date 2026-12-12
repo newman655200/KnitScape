@@ -275,3 +275,4 @@ FT-3-2b-1：没有布、没填物性也能出图（§11），待审查。
 
 FT-3-2c：项目存成文件夹、直接保存、图片缩放与试用问题，见 FT3_2C_PROJECT_FOLDER_TASK。
 M2-1：组织图推导排针与三角（单面），见 M2_PATTERN_DERIVATION_TASK。
+FT-3-3 在 §8 第 2 条停止，reference-kb-0.002 中心线通过但完整摘要哈希不符，待架构师裁定，见 FT3_3_GREIGE_TASK §10.1。

@@ -182,3 +182,19 @@ Node v20.17.0 下只运行 1 次 `npm run validate:single-jersey-derivation`，�
 - §5 范围为 §2 列出的六个文件。`package.json` 仅增加专项命令一行，`validate:*` 由 57 增至 58。未跑全量 validate 或 build，未更新 ui-preview。
 - **偏离任务书**。接手时桌面主工作区有未提交的 Logo 改动，涉及 `scripts/validate-single-face-ui-labels.mjs`、`src/views/taskbar.js`、已删除的 `src/assets/company-logo.jpg` 和未跟踪的 `src/assets/company-logo.png`。按 §6 第 5 条，在归档目录从相同提交克隆干净的 `main` 执行。上述改动和 `PBR/` 均未纳入。原文一末尾空行按要求保留，`git diff --check` 对该行提示 `new blank line at EOF`。
 - 附件、核对记录与日志 `validate-single-jersey-derivation.log` 位于 `C:\Users\liuchen\Documents\KnitScape\archives\m2-pattern-derivation-2026-12-09\M2-1\`。按 §8 推送后停下，等待架构师审查。
+
+### 9.2 架构师审查（2026-12-12）
+
+- 依据 `main @ e7eb35b`。**结论：M2-1 通过。** M2-2 仍未授权：架构师先出效果图，用户确认后另写任务书。
+- **架构师自己核对的**：
+  - 范围：`git diff 8715f98 e7eb35b` 共 6 个文件，都在 §2 内；`package.json` 只加一行，`validate:*` 共 58 项；新模块只 `import` 两个允许的模块。
+  - 原文：用附件开头的执行说明、FT-3-2c §10.2 的追加段和本文件 §9 之前的部分，拼回附件，209 行，SHA-256 为 `0c837d6a…`，与发出的一致。
+  - 云端（Node 22.23.5）复跑 `validate:single-jersey-derivation`：10 项通过，(a)–(c)、(f)、(g) 的输出与 §9.1 一致。
+  - 代码通读：路数与 `feedSource`；自动对位（s 从 0 到 L − 1，在 lcm 联合循环上比较）；未用针道保留原值；合并条件；`changedCamCells`；内部往返核对。这些都与 §3.3 一致。
+  - 独立暴力对照（架构师另写，不进仓库）：4000 个随机例子，覆盖现有排针 1～8 位，以及有现有三角、没有现有三角、现有三角不合法三种情况。逐项比对：循环；路数与 `feedSource`；沿用排针的 `shift`、三角、`changedCamCells`；冲突明细（针型、针位、第一处不同的路）；合并；独立往返。全部一致。其中：
+    - 沿用排针可行 1987 例，偏移不为 0 的 47 例；
+    - 冲突 1759 例；
+    - 现有配置不合法 254 例；
+    - 合并 97 例。
+- **偏离**：在归档目录用同一提交的干净副本执行，认可；原文一末尾空行原样保留，认可。
+- **只记录，不要求改**：没有现有三角、而现有排针里有非正整数（如 0、1.5）时，函数直接抛出机器函数的原错误，不返回 `CURRENT_MACHINE_INVALID`。任务书只要求在有现有三角时检查，项目里的排针也由现有校验保证。M2-2 接界面时再看要不要统一。

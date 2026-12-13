@@ -5,7 +5,6 @@ import { normalizeSingleJerseyCamProgram } from "./singleJerseyCamProgram.js";
 import { resolveSingleJerseyOperations } from "../domain/singleJerseyMachine.js";
 import { validateMachineGauge } from "../domain/machineGauge.js";
 import { normalizeKnittabilitySettings } from "../domain/knittabilitySettings.js";
-import { normalizePatternChart } from "../domain/patternChart.js";
 import { YarnAssetRegistry, yarnAssetRegistry, getYarnPbrAssetRefs } from "../yarnTexture/yarnAssetRegistry.js";
 import { assertProjectCompatibility, migrateYarnLibraryAssets, readProjectPackage } from "./projectPackage.js";
 import { cancelYarnPbrImports } from "./yarnLibrary.js";
@@ -74,7 +73,6 @@ export function loadJSON(patternJSON, assetRegistry = null, { allowBake = false 
     validatePreviewDimensions(project);
     action = {
       ...yarnProjectFields(project),
-      patternChart: normalizePatternChart(project.patternChart),
       knittabilitySettings: normalizeKnittabilitySettings(project.knittabilitySettings),
       workspaceMode: "machine",
       previewNeedleCount: project.width,
@@ -132,7 +130,6 @@ export function newPattern() {
   yarnAssetRegistry.retain(GLOBAL_STATE.yarnLibrary.flatMap(asset => getYarnPbrAssetRefs(asset.pbr)));
   dispatch({
     singleJerseyCamProgram: null,
-    patternChart: null,
     needleArrangement: [],
     needleArrangementInputs: ["", "", "", ""],
     machineGauge: DEFAULT_MACHINE_GAUGE,

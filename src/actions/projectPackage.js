@@ -1,7 +1,6 @@
 import { normalizeYarnId } from "../domain/yarnIdentity.js";
 import { normalizeYarnLengthFields } from "../domain/yarnLengthInput.js";
 import { normalizeKnittabilitySettings } from "../domain/knittabilitySettings.js";
-import { normalizePatternChart } from "../domain/patternChart.js";
 import { YARN_PBR_MAP_KEYS } from "../yarnTexture/yarnScanTexture.js";
 import { YarnAssetRegistry, yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 import { MAX_PACKAGE_ENTRIES as MAX_PROJECT_ENTRIES, MAX_PACKAGE_BYTES as MAX_PROJECT_BYTES,
@@ -13,7 +12,7 @@ export { migrateYarnLibraryAssets } from "./packageCommon.js";
 const PROJECT_FIELDS = ["width", "height", "repeats", "yarnPalette", "yarnSequence",
   "yarnPlies", "yarnLibrary", "singleJerseyCamProgram", "needleArrangement",
   "needleArrangementInputs", "machineGauge"];
-const OPTIONAL_PROJECT_FIELDS = ["knittabilitySettings", "patternChart"];
+const OPTIONAL_PROJECT_FIELDS = ["knittabilitySettings"];
 const RELAXED_LENGTH_CAPABILITY = "relaxed-yarn-length-with-draft-v1";
 const FABRIC_BAKE_CAPABILITY = "fabric-texture-bake-v1";
 const KNOWN_CAPABILITIES = [RELAXED_LENGTH_CAPABILITY, FABRIC_BAKE_CAPABILITY];
@@ -138,8 +137,6 @@ export function prepareProjectForSave(project) {
   const captured = structuredClone(Object.fromEntries([...PROJECT_FIELDS, ...OPTIONAL_PROJECT_FIELDS]
     .filter(key => Object.hasOwn(project, key)).map(key => [key, project[key]])));
   captured.knittabilitySettings = normalizeKnittabilitySettings(project.knittabilitySettings);
-  if (captured.patternChart == null) delete captured.patternChart;
-  else captured.patternChart = normalizePatternChart(captured.patternChart);
   const cam = captured.singleJerseyCamProgram;
   if (cam) captured.singleJerseyCamProgram = {
     tracks: cam.tracks,
@@ -250,9 +247,6 @@ export async function readProjectPackage(blob) {
     validateProjectFields(project);
     if (Object.hasOwn(project, "knittabilitySettings")) {
       project.knittabilitySettings = normalizeKnittabilitySettings(project.knittabilitySettings);
-    }
-    if (Object.hasOwn(project, "patternChart")) {
-      project.patternChart = normalizePatternChart(project.patternChart);
     }
     project.yarnLibrary = mapAssets(project.yarnLibrary, (map, id, slot) =>
       registerPackageAsset(map, assetPath(id, slot), files, registry, BlobWriter, "project"));

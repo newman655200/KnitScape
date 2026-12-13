@@ -1036,20 +1036,5 @@ button.btn:hover {
 #fabric-bake-sizing button { height: auto; min-height: 28px; padding: 4px; white-space: normal; }
 #fabric-bake-massShare .ios-row-head > span { min-width: 0; overflow-wrap: anywhere; }
 
-/* iOS UI v1 · Single jersey chart and derived settings */
-[data-ui="ios"] .ios-chart-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
-[data-ui="ios"] .ios-chart-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
-[data-ui="ios"] .ios-chart-layout > * { flex: 1 1 300px; }
-[data-ui="ios"] .ios-chart-plan { padding: 12px; border-radius: 12px; background: var(--ios-well); }
-[data-ui="ios"] .ios-chart-stack .ios-seg button { height: auto; min-height: 28px; white-space: normal; padding: 4px 8px; }
-[data-ui="ios"] .ios-chart-stack .ios-cam-grid-scroller { max-height: 440px; }
-[data-ui="ios"] .ios-chart-grid { width: max-content; border-spacing: 3px; text-align: center; user-select: none; }
-[data-ui="ios"] .ios-chart-grid .ios-cam-cell { width: 28px; min-width: 28px; height: 28px; border-radius: 6px; cursor: inherit; }
-[data-ui="ios"] .ios-chart-grid button.ios-cam-cell { touch-action: none; cursor: crosshair; }
-[data-ui="ios"] .ios-chart-grid [data-repeat] { box-shadow: inset 0 0 0 2px var(--ios-sec); }
-[data-ui="ios"] .ios-chart-grid [data-changed] { box-shadow: inset 0 0 0 2px var(--ios-warn); }
-[data-ui="ios"] .ios-chart-stack .ios-chart-error { color: var(--ios-error); white-space: normal; }
-[data-ui="ios"] .ios-chart-warning { color: var(--ios-c-recompute-text); }
-[data-ui="ios"] .ios-chart-info { font-size: 12px; color: var(--ios-sec); }
-[data-ui="ios"] .ios-chart-applied { padding: 4px 12px; border-radius: 9px; background: var(--ios-c-file-bg); color: var(--ios-c-file-text); font-weight: 600; }
-[data-ui="ios"] .ios-chart-value { padding: 8px 0; max-width: 68%; text-align: right; overflow-wrap: anywhere; color: var(--ios-ter); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* iOS UI v1 · Fabric summary */
+[data-ui="ios"] .ios-summary-value { padding: 8px 0; max-width: 68%; text-align: right; overflow-wrap: anywhere; color: var(--ios-ter); font-size: 13px; font-variant-numeric: tabular-nums; }

@@ -64,8 +64,11 @@ function validateFabricTextureBake(bake) {
   if (Object.hasOwn(bake, "appearance")) {
     const { appearance } = bake;
     if (!isPlainObject(appearance) || !Object.keys(appearance).length ||
-      !Object.entries(appearance).every(([key, value]) => key === "coreWidth"
-        ? [1.15, 1.25, 1.35].includes(value) : ["hairBand", "tint"].includes(key) && value === true)) {
+      !Object.entries(appearance).every(([key, value]) => {
+        if (key === "coreWidth") return [1.15, 1.25, 1.35].includes(value);
+        if (key === "fabricColor") return typeof value === "string" && /^#[0-9a-f]{6}$/.test(value);
+        return (key === "hairBand" || key === "tint") && value === true;
+      })) {
       throw new TypeError("Invalid fabric bake appearance.");
     }
   }

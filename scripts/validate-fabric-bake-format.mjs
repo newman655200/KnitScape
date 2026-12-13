@@ -121,7 +121,8 @@ try {
   });
   await check("bake appearance survives open and save without adding a capability", async () => {
     for (const appearance of [{ coreWidth: 1.15 }, { coreWidth: 1.35 }, { hairBand: true }, { tint: true },
-      { coreWidth: 1.25, hairBand: true, tint: true }]) {
+      { coreWidth: 1.25, hairBand: true, tint: true }, { fabricColor: "#3d5a88" },
+      { coreWidth: 1.25, hairBand: true, fabricColor: "#3d5a88" }]) {
       const input = baked();
       input.fabricTextureBake.appearance = appearance;
       const opened = await read(await archive(input, wireAssets));
@@ -136,7 +137,9 @@ try {
   });
   await check("bake appearance rejects unknown keys, invalid values and non-objects", async () => {
     for (const appearance of [null, [], true, {}, { unknown: true }, { coreWidth: 1.25, coreThickness: 1 },
-      { coreWidth: 1 }, { coreWidth: "1.25" }, { hairBand: false }, { hairBand: 1 }, { tint: "1" }, { tint: false }]) {
+      { coreWidth: 1 }, { coreWidth: "1.25" }, { hairBand: false }, { hairBand: 1 }, { tint: "1" }, { tint: false },
+      { fabricColor: "3d5a88" }, { fabricColor: "#3D5A88" }, { fabricColor: "#3d5a8" }, { fabricColor: "#3d5a8g" },
+      { fabricColor: "#3d5a88ff" }, { fabricColor: ["#3d5a88"] }, { fabricColor: null }]) {
       const value = baked();
       value.fabricTextureBake.appearance = appearance;
       assert.throws(() => compatible(value, options), /appearance/);

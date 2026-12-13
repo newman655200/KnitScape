@@ -22,17 +22,21 @@ function optionsFrom(url) {
   const params=url.searchParams, sizing=params.get('sizing')??'density', source=params.get('source');
   const number=key=>Number(params.get(key)), pxPerMm=number('pxPerMm');
   const invalid=()=>new ApiError(400,'INVALID_BAKE_OPTIONS','Invalid fabric bake options.');
-  if (new Set(params.keys()).size !== params.size) throw invalid();
+  if (params.has('tint') || new Set(params.keys()).size !== params.size) throw invalid();
   if (!['measured','processCard','estimate'].includes(source) || ![400,200].includes(pxPerMm)) throw invalid();
   const options={pxPerMm,sizing}, appearance={};
   if (params.has('coreWidth')) {
     if (!['1.15','1.25','1.35'].includes(params.get('coreWidth'))) throw invalid();
     appearance.coreWidth=number('coreWidth');
   }
-  for (const key of ['hairBand','tint']) {
-    if (!params.has(key)) continue;
-    if (params.get(key)!=='1') throw invalid();
-    appearance[key]=true;
+  if (params.has('hairBand')) {
+    if (params.get('hairBand')!=='1') throw invalid();
+    appearance.hairBand=true;
+  }
+  if (params.has('fabricColor')) {
+    const color=params.get('fabricColor');
+    if (!/^[0-9a-fA-F]{6}$/.test(color)) throw invalid();
+    appearance.fabricColor='#'+color.toLowerCase();
   }
   if (Object.keys(appearance).length) options.appearance=appearance;
   if (sizing==='greige') {

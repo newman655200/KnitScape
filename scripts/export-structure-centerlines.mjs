@@ -53,11 +53,14 @@ export function buildStructureExport(result, loaded, source, appearance) {
   if (result?.cell?.S !== 0) throw new Error('BL-0 requires cell.S = 0.');
   const centerlines = buildStructureCenterlines(result);
   const library = new Map(loaded.yarnLibrary.map(yarn => [yarn.id, yarn]));
+  const { coreWidth, hairBand, fabricColor } = appearance ?? {};
+  const tintColor = fabricColor && [1, 3, 5].map(i => parseInt(fabricColor.slice(i, i + 2), 16) / 255);
   const yarns = centerlines.map((line, index) => {
     const yarn = result.yarns[index];
     if (!library.has(yarn.yarnId)) throw new Error(`Missing yarnLibrary record for ${yarn.yarnId}.`);
     const input = { id: yarn.yarnId, name: library.get(yarn.yarnId).name,
       ...(Object.hasOwn(loaded.materialsByYarnId, yarn.yarnId) ? loaded.materialsByYarnId[yarn.yarnId] : {}) };
+    if (fabricColor && !input.baseColor) input.color = fabricColor;
     // pxPerMm is deliberately omitted: export original PNG bytes, not FT-2's
     // output-resolution-dependent box-filter tables. Scalar UV values are identical.
     const material = normalizeYarnMaterial(input, { diameterMm: yarn.diameterMm, lengthMm: line.lengthMm });
@@ -66,11 +69,7 @@ export function buildStructureExport(result, loaded, source, appearance) {
       parameters.hairBand = [material.hMin, material.hMax];
       parameters.hairRho = material.rho;
     }
-    const color = library.get(yarn.yarnId).color;
-    if (appearance?.tint && parameters.files.baseColor && color?.trim()) {
-      // Use the same CSS-to-sRGB conversion without changing the scan's fallback or mean.
-      parameters.tintColor = normalizeYarnMaterial({ color }, material).fallbackColor;
-    }
+    if (tintColor && parameters.files.baseColor) parameters.tintColor = tintColor;
     return { id: yarn.id, yarnId: yarn.yarnId, role: yarn.role, feed: yarn.feed, diameterMm: yarn.diameterMm,
       diameterProvenance: result.metadata?.yarnParameters?.[yarn.yarnId]?.diameter ?? null,
       samples: { points: line.points, tangents: line.tangents, arcLengths: Array.from(line.arcLengths),
@@ -99,8 +98,9 @@ export function buildStructureExport(result, loaded, source, appearance) {
   }
   const { W, H, m, n } = result.cell;
   return { format: 'knitscape-structure-centerlines', version: 1, units: 'mm', source,
-    ...(appearance && Object.keys(appearance).length && { appearance: {
-      ...appearance, ...(appearance.coreWidth && { coreThickness: 1 / Math.sqrt(appearance.coreWidth) }),
+    ...((coreWidth || hairBand || fabricColor) && { appearance: {
+      ...(coreWidth && { coreWidth }), ...(hairBand && { hairBand }), ...(fabricColor && { fabricColor }),
+      ...(coreWidth && { coreThickness: 1 / Math.sqrt(coreWidth) }),
     } }),
     cell: { W, H, m, n, S: 0 },
     conventions: {

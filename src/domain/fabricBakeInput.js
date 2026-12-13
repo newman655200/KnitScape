@@ -148,10 +148,12 @@ export async function computeFabricBakeSignature({ project, registry, size, pxPe
     const { needleCount, widthIn, yardWeightG } = size.greige;
     input.greige = { needleCount, widthIn, yardWeightG };
   }
-  if (appearance?.coreWidth || appearance?.hairBand || appearance?.tint) {
+  if (appearance?.coreWidth || appearance?.hairBand || appearance?.fabricColor || appearance?.tint) {
     input.appearance = {
       ...(appearance.coreWidth && { coreWidth: appearance.coreWidth }),
       ...(appearance.hairBand && { hairBand: true }),
+      ...(appearance.fabricColor && { fabricColor: appearance.fabricColor.toLowerCase() }),
+      // Only FT-3-4 saved results can still carry the per-yarn tint flag.
       ...(appearance.tint && { tint: true }),
     };
   }

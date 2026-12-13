@@ -63,7 +63,7 @@ export function startFabricBake(blob, { appearance, ...query }) {
   const params = new URLSearchParams(query);
   if (appearance?.coreWidth) params.set('coreWidth', appearance.coreWidth);
   if (appearance?.hairBand) params.set('hairBand', '1');
-  if (appearance?.tint) params.set('tint', '1');
+  if (appearance?.fabricColor) params.set('fabricColor', appearance.fabricColor.slice(1));
   return request(`/api/fabric-bake/jobs?${params}`, { method: 'POST', body: blob });
 }
 export function fabricBakeJob(id) { return request(`/api/fabric-bake/jobs/${encodeURIComponent(id)}`); }

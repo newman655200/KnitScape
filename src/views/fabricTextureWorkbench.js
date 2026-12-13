@@ -9,10 +9,8 @@ import { iosSegment } from "../ui/iosControls.js";
 import { glyph } from "../ui/iosIcons.js";
 import { getProjectData } from "../actions/exporters.js";
 import { createProjectPackage } from "../actions/projectPackage.js";
-import { updateYarnAssetColor } from "../actions/yarnLibrary.js";
 import { fabricBakeEnvironment, startFabricBake, fabricBakeJob, cancelFabricBake, fabricBakeAsset, setBlenderPath } from "../actions/localServiceClient.js";
 import { computeFabricBakeSignature, computeGreigeDensity, prepareFabricBakeParameters } from "../domain/fabricBakeInput.js";
-import { resolveYarnMaterial } from "../domain/yarnMaterial.js";
 import { yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
 import { sourceImageHasAlpha } from "../fabricTexture/sourceImageAlpha.js";
 import { normalizeYarnMaterial } from "../fabricTexture/yarnMaterial.js";
@@ -54,16 +52,41 @@ function validSize(c, greige) {
   return [c.wpc, c.cpc].every(value => Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= 200);
 }
 
+// The signature and the bake request use the same opaque sRGB value. Canvas
+// silently retains its previous fillStyle for unsupported colors.
+function normalizeFabricColor(input) {
+  const value = input.trim();
+  if (!value || !CSS.supports("color", value)) return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  canvas.style.color = value;
+  const color = canvas.style.color;
+  if (!color || /\b(?:var|env|attr|currentcolor|light-dark|inherit|initial|revert|unset)\b/i.test(color)) return null;
+  // Reject fractional alpha before 8-bit rounding can turn it into 255.
+  const alpha = value.match(/(?:\/|(?:rgba?|hsla?)\([^(),]*,[^(),]*,[^(),]*,)\s*([+.\de-]+)(%)?\s*\)$/i);
+  if (alpha && Number(alpha[1]) < (alpha[2] ? 100 : 1)) return null;
+  const context = canvas.getContext("2d", { colorSpace: "srgb" });
+  if (!context) return null;
+  context.fillStyle = "transparent";
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const { data } = context.getImageData(0, 0, 1, 1);
+  return data[3] === 255 ? "#" + [...data.slice(0, 3)].map(n => n.toString(16).padStart(2, "0")).join("") : null;
+}
+
 function resetController() {
   if (controller?.job) stopJob(controller);
   controller?.resizeObserver?.disconnect();
   const bake = GLOBAL_STATE.fabricTextureBake, greige = bake?.cell.greige;
+  const appearance = { ...bake?.appearance };
+  // Legacy per-yarn tint remains in the saved result, never in new page inputs.
+  delete appearance.tint;
   controller = { generation: GLOBAL_STATE.projectGeneration,
     wpc: bake?.cell.wpc ?? 22.6, cpc: bake?.cell.cpc ?? 44.5, source: bake?.cell.source ?? "processCard",
     needleCount: greige?.needleCount ?? GLOBAL_STATE.knittabilitySettings?.machine?.needleCount ?? "",
     widthIn: greige?.widthIn ?? "", yardWeightG: greige?.yardWeightG ?? "",
     sizing: greige ? "greige" : bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
-    appearance: bake?.appearance ?? {}, hairLabels: new Map(),
+    appearance, colorInput: appearance.fabricColor ?? "#3d5a88", hairLabels: new Map(),
     job: null, status: null, error: null, failure: null, showTechnical: false, showSizeHelp: false, exporting: false,
     editingPath: false, path: "", pathError: null, pathBusy: false, viewport: null, viewWidth: 0, viewHeight: 0,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
@@ -160,12 +183,17 @@ function checkSignature(c, greige = readGreige(c)) {
   const bake = GLOBAL_STATE.fabricTextureBake;
   const inputs = [GLOBAL_STATE.singleJerseyCamProgram, GLOBAL_STATE.needleArrangement, GLOBAL_STATE.yarnLibrary,
     bake, c.wpc, c.cpc, c.sizing, c.pxPerMm, c.needleCount, c.widthIn, c.yardWeightG,
-    c.appearance.coreWidth, c.appearance.hairBand, c.appearance.tint];
+    c.appearance.coreWidth, c.appearance.hairBand, c.appearance.fabricColor];
   if (c.signatureInputs?.every((value, index) => value === inputs[index])) return;
   c.signatureInputs = inputs;
   const sequence = ++c.signatureSequence;
   c.stale = null; c.signatureError = false;
   if (!bake) return;
+  if (c.appearance.fabricColor === null) {
+    c.stale = true;
+    c.signaturePromise = Promise.resolve(true);
+    return;
+  }
   const useInputs = greige !== null || validSize(c, greige);
   const size = greige ? { wpc: greige.wpc, cpc: greige.cpc, greige: greige.inputs }
     : useInputs ? { wpc: Number(c.wpc), cpc: Number(c.cpc), sizing: c.sizing } : bake.cell;
@@ -238,7 +266,8 @@ async function pollJob(c, job) {
 
 async function startJob(c) {
   const greige = readGreige(c);
-  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c, greige) || bakeParameters().problems.length) return;
+  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c, greige) ||
+    c.appearance.fabricColor === null || bakeParameters().problems.length) return;
   const job = { id: null, startedAt: performance.now(), snapshot: null };
   const dimensions = greige ? greige.inputs : { wpc: Number(c.wpc), cpc: Number(c.cpc) };
   const query = { ...dimensions, source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing, appearance: c.appearance };
@@ -335,42 +364,46 @@ function hairLabel(c, pbr) {
   return text(c.hairLabels.get(ref));
 }
 
-function yarnAppearanceRow(c, yarn) {
-  const { color } = resolveYarnMaterial({ yarnAsset: yarn });
-  return html`<label class="ios-row fabric-bake-yarn" data-yarn-id=${yarn.id}>
-    <span>${yarn.name}<small>${hairLabel(c, yarn.pbr)}</small></span>
-    <span class="ios-row-value">
-      <span class="ios-library-color-dot" style=${styleMap({ backgroundColor: color })} aria-hidden="true"></span>
-      <input class="ios-input" type="text" aria-label=${text("yarnColor", { name: yarn.name })} .value=${color}
-        @input=${event => event.currentTarget.setCustomValidity("")}
-        @change=${event => {
-          const input = event.currentTarget, nextColor = input.value.trim();
-          if (!nextColor || (globalThis.CSS?.supports && !globalThis.CSS.supports("color", nextColor))) {
-            input.setCustomValidity(t("yarnLibrary.colorInvalid", GLOBAL_STATE.language)); input.reportValidity(); return;
-          }
-          input.setCustomValidity(""); updateYarnAssetColor(yarn.id, nextColor);
-        }}>
-    </span>
-  </label>`;
-}
-
 function appearanceCard(c, materialColors, setInput) {
   const yarns = GLOBAL_STATE.yarnLibrary.filter(yarn => Object.hasOwn(materialColors, yarn.id));
-  function control(key, choices) {
-    return iosSegment({ id: `fabric-bake-${key}`, label: text(key), value: c.appearance[key],
+  // Absent = off, null = editing an invalid color, otherwise canonical #rrggbb.
+  const { fabricColor } = c.appearance;
+  const invalid = fabricColor === null;
+  function change(key, value) {
+    const next = { ...c.appearance };
+    if (value === undefined) delete next[key]; else next[key] = value;
+    setInput("appearance", next);
+  }
+  function control(key, choices, value = c.appearance[key]) {
+    return iosSegment({ id: `fabric-bake-${key}`, label: text(key), value,
       options: choices.map(([label, value]) => ({ label: text(label), value })),
-      onChange(value) {
-        const next = { ...c.appearance };
-        if (value === undefined) delete next[key]; else next[key] = value;
-        setInput("appearance", next);
-      } });
+      onChange: value => change(key, key === "fabricColor" && value ? normalizeFabricColor(c.colorInput) : value) });
+  }
+  function editColor(event) {
+    const input = event.currentTarget, color = normalizeFabricColor(input.value);
+    c.colorInput = event.type === "change" && color ? color : input.value;
+    change("fabricColor", color);
   }
   return html`<section id="fabric-bake-appearance">
     <div class="ios-section-header"><h2>${text("appearance")}</h2></div>
     <div class="ios-group recompute">
       <div class="ios-row ios-row-stack"><span>${text("coreWidth")}</span>${control("coreWidth", WIDTH_OPTIONS)}</div>
-      ${["hairBand", "tint"].map(key => html`<div class="ios-row"><span>${text(key)}</span>${control(key, TOGGLE_OPTIONS)}</div>`)}
-      ${repeat(yarns, yarn => yarn.id, yarn => yarnAppearanceRow(c, yarn))}
+      <div class="ios-row"><span>${text("hairBand")}</span>${control("hairBand", TOGGLE_OPTIONS)}</div>
+      <div class="ios-row"><span>${text("fabricColor")}</span>
+        ${control("fabricColor", TOGGLE_OPTIONS, fabricColor === undefined ? undefined : true)}</div>
+      ${fabricColor === undefined ? nothing : html`<div class="ios-row ios-row-stack">
+        <label class="ios-row-head">
+          <span class="ios-library-color-dot" style=${styleMap({ backgroundColor: fabricColor })} aria-hidden="true"></span>
+          <input id="fabric-bake-fabricColor-input" class="ios-input" type="text" required
+            aria-label=${text("fabricColor")} aria-invalid=${String(invalid)} .value=${live(c.colorInput)}
+            ${ref(input => input?.setCustomValidity(invalid ? text("fabricColorInvalid") : ""))}
+            @input=${editColor} @change=${editColor}>
+        </label>
+        ${invalid ? html`<small class="ios-row-notice" role="alert">${text("fabricColorInvalid")}</small>` : nothing}
+      </div>`}
+      ${repeat(yarns, yarn => yarn.id, yarn => html`<div class="ios-row fabric-bake-yarn" data-yarn-id=${yarn.id}>
+        <span>${yarn.name}</span><small>${hairLabel(c, yarn.pbr)}</small>
+      </div>`)}
     </div>
     <p class="ios-section-footer">${text("appearanceHelp")}</p>
   </section>`;
@@ -475,7 +508,7 @@ export function fabricTextureWorkbench() {
       ${missing.length ? html`<div class="ios-warning"><p>${text("missingProperties")}</p><ul>${missing.map(yarn => html`<li>${text("missingYarn", {
         name: yarn.name ?? yarn.yarnId, missing: yarn.missing.map(key => text(key)).join(" / ") })}</li>`)}</ul></div>` : nothing}
       <div><button id="fabric-bake-start" class="ios-btn-primary ${busy ? "stop" : "recompute"}" type="button"
-        ?disabled=${!busy && (!GLOBAL_STATE.localService.available || !validSize(c, greige) || missing.length > 0)}
+        ?disabled=${!busy && (!GLOBAL_STATE.localService.available || !validSize(c, greige) || c.appearance.fabricColor === null || missing.length > 0)}
         @click=${() => busy ? stopJob(c) : startJob(c)}>${text(busy ? "stop" : "start")}</button><small class="ios-action-note">${text("duration")}</small></div>
     </aside>
     <div class="ios-detail">

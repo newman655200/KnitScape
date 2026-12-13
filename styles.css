@@ -1043,6 +1043,5 @@ button.btn:hover {
 #fabric-bake-coreWidth button { padding: 0 4px; }
 [data-ui="ios"] .fabric-bake-yarn { padding-block: 8px; }
 [data-ui="ios"] .fabric-bake-yarn > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-[data-ui="ios"] .fabric-bake-yarn small { display: block; color: var(--ios-sec); font-size: 12px; }
-[data-ui="ios"] .fabric-bake-yarn .ios-row-value { flex: 0 1 168px; }
-[data-ui="ios"] .fabric-bake-yarn .ios-input { width: 140px; }
+[data-ui="ios"] .fabric-bake-yarn small { flex: none; max-width: 58%; text-align: right; color: var(--ios-sec); font-size: 12px; }
+#fabric-bake-fabricColor-input { flex: 1; }

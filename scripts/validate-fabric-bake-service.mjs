@@ -245,25 +245,90 @@ try {
     assert.equal(geometryStarts,before); assert.deepEqual((await readdir(tmpdir())).filter(x=>x.startsWith('knitscape-bake-')).sort(),tempBefore);
     assert.equal((await api(Object.values(completed.result.fabricTextureBake.assets)[0].url)).status,200);
   });
+  async function checkFabricColorMaterials() {
+    const { buildStructureExport } = await import('../scripts/export-structure-centerlines.mjs');
+    const yarns = ['main', 'plating'].map((role, i) => ({
+      id: role, yarnId: role, role, feed: 0, diameterMm: .2,
+      points: [[0, i, 0], [.25, i, 0], [.75, i, 0]], periodicEndpoint: [1, i, 0],
+    }));
+    const geometry = { yarns, cell: { W: 1, H: 2, S: 0, m: 1, n: 1 },
+      report: { segmentContacts: { relaxed: { rhoSeg: 1 } } } };
+    const loaded = {
+      yarnLibrary: [{ id: 'main', name: 'Scan' }, { id: 'plating', name: 'Solid', color: '#ff0000' }],
+      materialsByYarnId: {
+        main: { files: { baseColor: 'scan.png' },
+          baseColor: { width: 1, height: 1, channels: 3, data: Uint8Array.of(25, 50, 75) } },
+        plating: { color: '#ff0000' },
+      },
+    };
+    const before = buildStructureExport(geometry, loaded, {});
+    const colored = buildStructureExport(geometry, loaded, {}, { fabricColor: '#3d5a88' });
+    const target = [61, 90, 136].map(channel => channel / 255);
+    assert.deepEqual(colored.appearance, { fabricColor: '#3d5a88' });
+    assert.deepEqual(colored.materials.main.tintColor, target);
+    assert.deepEqual(colored.materials.main.averageColor, before.materials.main.averageColor);
+    assert.deepEqual(colored.yarns[0].materialParameters.tintColor, target);
+    assert.deepEqual(colored.materials.plating.fallbackColor, target);
+    assert.deepEqual(colored.yarns[1].materialParameters.fallbackColor, target);
+    assert.equal(Object.hasOwn(colored.materials.plating, 'tintColor'), false);
+    assert.deepEqual(before.materials.plating.fallbackColor, [1, 0, 0]);
+    assert.deepEqual(buildStructureExport(geometry, loaded, {}), before);
+  }
   await check('appearance query, job, result and saved-project signature use only enabled settings', async () => {
+    await checkFabricColorMaterials();
     const before = geometryStarts;
     for (const invalid of ['coreWidth=', 'coreWidth=1', 'coreWidth=1.20', 'coreWidth=1.250', 'hairBand=0',
       'hairBand=true', 'tint=', 'tint=2', 'coreWidth=1.15&coreWidth=1.25', 'hairBand=1&hairBand=1',
-      'tint=1&tint=1', 'pxPerMm=400']) {
+      'tint=1&tint=1', 'pxPerMm=400', 'tint=1', 'tint=1&fabricColor=3d5a88', 'fabricColor=3d5a8',
+      'fabricColor=%233d5a88', 'fabricColor=3d5a8g', 'fabricColor=3d5a88&fabricColor=3d5a88']) {
       errorIs(await submit(Buffer.alloc(0), query + '&' + invalid), 400, 'INVALID_BAKE_OPTIONS');
     }
     assert.equal(geometryStarts, before);
     const original = await sig(), inputs = { project, registry, size, pxPerMm: 200 };
+    // 21dd437, same SOP fixture at 200 px/mm. Replace only the two absolute
+    // paths containing the random job id, retaining all other job.json bytes.
+    const baseline = {
+      off: ['6cd3fa4269e53c971a5a13c4d86b5ac561f291ab8ca3aa3bf91cc9b4815b8b69',
+        'fb1-2cc25bb29d1114000a1aa91dc917065357d62c61abe680a4a81132325c222c0b'],
+      'coreWidth=1.15': ['db501e9d3d3c3d7f5791ab5fe0a75e6209c0a35acb3de2da417cb42508644206',
+        'fb1-1812d988180a78340dee6f023f819f1858838577f45a5d8c5fb137a7c6f07c5b'],
+      'hairBand=1': ['af676a553c8b94d49b0bd8e433b18dcc91f325e178a4e2d5cbb10b73c2af1907',
+        'fb1-aa08f5bdd5aade0dd01a05b5f25e65b8797a614674c1a5bc7b09d003936488c0'],
+      'coreWidth=1.35&hairBand=1': ['79b1cf58eeb73895f3978acc06d856dc4f97435b43b952a24403ad3b493654f0',
+        'fb1-4789ba863f4631e82e39a71d2b2019cd4098274a0f0b25640bf7df86de37b3b7'],
+    };
+    async function compareBaseline(done, key) {
+      const raw = await readFile(join(keepDirectory, done.id, 'job.json'), 'utf8');
+      const dir = join(tmpdir(), `knitscape-bake-${done.id}`);
+      const portable = raw.replace(JSON.stringify(join(dir, 'input.knitscape')), '"input.knitscape"')
+        .replace(JSON.stringify(join(dir, 'structure')), '"structure"');
+      const [jobHash, expectedSignature] = baseline[key];
+      assert.equal(createHash('sha256').update(portable).digest('hex'), jobHash, key);
+      assert.equal(done.result.fabricTextureBake.signature, expectedSignature, key);
+    }
+    await compareBaseline(completed, 'off');
+    const colorSignature = fabricColor => signature({ ...inputs, appearance: { fabricColor } });
+    assert.equal(await colorSignature('#3D5A88'), await colorSignature('#3d5a88'));
+    assert.notEqual(await colorSignature('#3d5a88'), await colorSignature('#3d5a89'));
+
+    // A saved FT-3-4 tint remains current in the list, but its page opens with color off.
+    const legacy = { ...project, fabricTextureBake: { ...completed.result.fabricTextureBake,
+      appearance: { tint: true }, signature: 'fb1-7892cf86e876b4bbb004e1a52610d5b5c9e866808b90123f29d1b254a75e059d' } };
+    assert.equal(await sig(legacy), legacy.fabricTextureBake.signature);
+    assert.equal(await signature({ ...inputs, project: legacy, appearance: {} }), original);
+    assert.notEqual(original, legacy.fabricTextureBake.signature);
     const signatures = new Set([original]);
     for (const [params, appearance] of [
-      ['coreWidth=1.15', { coreWidth: 1.15 }], ['hairBand=1', { hairBand: true }], ['tint=1', { tint: true }],
+      ['coreWidth=1.15', { coreWidth: 1.15 }], ['hairBand=1', { hairBand: true }],
+      ['fabricColor=3D5A88', { fabricColor: '#3d5a88' }],
       ['coreWidth=1.35&hairBand=1', { coreWidth: 1.35, hairBand: true }],
-      ['coreWidth=1.25&hairBand=1&tint=1', { coreWidth: 1.25, hairBand: true, tint: true }],
+      ['coreWidth=1.25&hairBand=1&fabricColor=3d5a88', { coreWidth: 1.25, hairBand: true, fabricColor: '#3d5a88' }],
     ]) {
       const accepted = await submit(bytes, query + '&' + params);
       assert.equal(accepted.status, 202, JSON.stringify(accepted.json));
       const done = await poll(accepted.json.id);
       assert.equal(done.state, 'done', JSON.stringify(done.error));
+      if (!appearance.fabricColor) await compareBaseline(done, params);
       const job = JSON.parse(await readFile(join(keepDirectory, done.id, 'job.json'), 'utf8'));
       const result = done.result.fabricTextureBake;
       assert.deepEqual(job.appearance, appearance);

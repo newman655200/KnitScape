@@ -31,11 +31,13 @@ export function normalizeStructureYarnIds(loaded) {
 export async function exportJob(jobFile) {
   const started = performance.now();
   const job = JSON.parse(await readFile(jobFile, 'utf8'));
-  const { projectFile, size, sizing, ratio, yarnParameters, materialColors, kb, outputDirectory } = job;
+  const { projectFile, size, sizing, ratio, yarnParameters, materialColors, kb, outputDirectory, appearance } = job;
   const loaded = normalizeStructureYarnIds(await readStructureTextureProject(projectFile));
-  for (const [id, color] of Object.entries(materialColors ?? {})) {
-    const material = loaded.materialsByYarnId[id];
-    if (material && !material.baseColor && color != null) material.color = color;
+  if (!appearance?.fabricColor) {
+    for (const [id, color] of Object.entries(materialColors ?? {})) {
+      const material = loaded.materialsByYarnId[id];
+      if (material && !material.baseColor && color != null) material.color = color;
+    }
   }
   const inputMs = performance.now() - started, geometryStarted = performance.now();
   const input = { project: loaded.project, yarnParameters, options: { kb } };
@@ -57,7 +59,7 @@ export async function exportJob(jobFile) {
       repositoryCommit: generatorVersion.replace(/-dirty$/, ''), generatorVersion,
       generatedAt: new Date().toISOString(), generator: 'KnitScape FT-3-1c bake service structure export',
       formatVersion: 1, case: 'project', kb, projectFile: 'input.knitscape',
-    }, job.appearance);
+    }, appearance);
   } catch (error) {
     exportStarted ??= performance.now();
     const details = error.details ?? {

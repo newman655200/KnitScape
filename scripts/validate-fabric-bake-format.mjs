@@ -112,11 +112,36 @@ try {
     const first = await pack(input, registry);
     const opened = await read(first);
     try {
+      assert.equal(Object.hasOwn(opened.project.fabricTextureBake, "appearance"), false);
       const ref = opened.project.fabricTextureBake.assets.technicalFace_baseColor.assetRef;
       assert.ok(opened.registry.has(ref));
       assert.deepEqual(await entriesOf(await pack(opened.project, opened.registry)), await entriesOf(first));
       assert.deepEqual(Buffer.from(await (await opened.registry.getBlob(ref)).arrayBuffer()), Buffer.from(await bytes.arrayBuffer()));
     } finally { opened.registry.clear(); }
+  });
+  await check("bake appearance survives open and save without adding a capability", async () => {
+    for (const appearance of [{ coreWidth: 1.15 }, { coreWidth: 1.35 }, { hairBand: true }, { tint: true },
+      { coreWidth: 1.25, hairBand: true, tint: true }]) {
+      const input = baked();
+      input.fabricTextureBake.appearance = appearance;
+      const opened = await read(await archive(input, wireAssets));
+      try {
+        assert.deepEqual(opened.project.fabricTextureBake.appearance, appearance);
+        const entries = await entriesOf(await pack(opened.project, opened.registry));
+        const manifest = JSON.parse(entries["project.json"]);
+        assert.deepEqual(manifest.requiredCapabilities, [bake]);
+        assert.deepEqual(manifest.fabricTextureBake.appearance, appearance);
+      } finally { opened.registry.clear(); }
+    }
+  });
+  await check("bake appearance rejects unknown keys, invalid values and non-objects", async () => {
+    for (const appearance of [null, [], true, {}, { unknown: true }, { coreWidth: 1.25, coreThickness: 1 },
+      { coreWidth: 1 }, { coreWidth: "1.25" }, { hairBand: false }, { hairBand: 1 }, { tint: "1" }, { tint: false }]) {
+      const value = baked();
+      value.fabricTextureBake.appearance = appearance;
+      assert.throws(() => compatible(value, options), /appearance/);
+      await assert.rejects(read(await archive(value, wireAssets)), /appearance/);
+    }
   });
   await check("bake accepts every declared map and preview key, all cell sources and exact signature boundary", async () => {
     const value = baked();

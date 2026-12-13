@@ -220,6 +220,11 @@ try {
     const done=await poll(accepted.json.id); assert.equal(done.state,'done',JSON.stringify(done)); completed=done;
     assert.deepEqual(done.stages.map(s=>s.name),['geometry','bake','previewFace','previewBack','packaging']); assert.ok(done.stages.every(s=>s.state==='done'&&s.seconds>=0));
     const result=structuredClone(done.result.fabricTextureBake); assert.equal(Object.keys(result.assets).length,16);
+    const job = JSON.parse(await readFile(join(keepDirectory, done.id, 'job.json'), 'utf8'));
+    assert.equal(Object.hasOwn(job, 'appearance'), false);
+    assert.equal(Object.hasOwn(result, 'appearance'), false);
+    assert.equal(result.signature, await sig());
+    assert.equal(result.signature, await signature({ project, registry, size, pxPerMm: 200, appearance: {} }));
     for(const asset of Object.values(result.assets)){ const response=await api(asset.url); assert.equal(response.status,200); decodePng(response.data);
       assert.equal(response.data.length,asset.byteLength); assert.equal(createHash('sha256').update(response.data).digest('hex'),asset.sha256);
       asset.assetRef=registry.register(new Blob([response.data],{type:'image/png'})); delete asset.url; }
@@ -239,6 +244,43 @@ try {
     available=false;try{errorIs(await submit(),503,'BLENDER_NOT_FOUND');}finally{available=true;}
     assert.equal(geometryStarts,before); assert.deepEqual((await readdir(tmpdir())).filter(x=>x.startsWith('knitscape-bake-')).sort(),tempBefore);
     assert.equal((await api(Object.values(completed.result.fabricTextureBake.assets)[0].url)).status,200);
+  });
+  await check('appearance query, job, result and saved-project signature use only enabled settings', async () => {
+    const before = geometryStarts;
+    for (const invalid of ['coreWidth=', 'coreWidth=1', 'coreWidth=1.20', 'coreWidth=1.250', 'hairBand=0',
+      'hairBand=true', 'tint=', 'tint=2', 'coreWidth=1.15&coreWidth=1.25', 'hairBand=1&hairBand=1',
+      'tint=1&tint=1', 'pxPerMm=400']) {
+      errorIs(await submit(Buffer.alloc(0), query + '&' + invalid), 400, 'INVALID_BAKE_OPTIONS');
+    }
+    assert.equal(geometryStarts, before);
+    const original = await sig(), inputs = { project, registry, size, pxPerMm: 200 };
+    const signatures = new Set([original]);
+    for (const [params, appearance] of [
+      ['coreWidth=1.15', { coreWidth: 1.15 }], ['hairBand=1', { hairBand: true }], ['tint=1', { tint: true }],
+      ['coreWidth=1.35&hairBand=1', { coreWidth: 1.35, hairBand: true }],
+      ['coreWidth=1.25&hairBand=1&tint=1', { coreWidth: 1.25, hairBand: true, tint: true }],
+    ]) {
+      const accepted = await submit(bytes, query + '&' + params);
+      assert.equal(accepted.status, 202, JSON.stringify(accepted.json));
+      const done = await poll(accepted.json.id);
+      assert.equal(done.state, 'done', JSON.stringify(done.error));
+      const job = JSON.parse(await readFile(join(keepDirectory, done.id, 'job.json'), 'utf8'));
+      const result = done.result.fabricTextureBake;
+      assert.deepEqual(job.appearance, appearance);
+      assert.deepEqual(result.appearance, appearance);
+      assert.equal(result.signature, accepted.json.signature);
+      assert.equal(result.signature, await signature({ ...inputs, appearance }));
+      assert.ok(!signatures.has(result.signature));
+      signatures.add(result.signature);
+      const saved = { ...project, fabricTextureBake: result };
+      assert.equal(await sig(saved), result.signature);
+      assert.equal(await signature({ ...inputs, project: saved, appearance: {} }), original);
+      assert.notEqual(await signature({ ...inputs, project: saved, appearance: { coreWidth: 1.25 } }), result.signature);
+    }
+    const updated = structuredClone(project);
+    const yarn = updated.yarnLibrary.find(y => y.id === assigned[0]);
+    yarn.color = yarn.color === '#3d5a88' ? '#112233' : '#3d5a88';
+    assert.notEqual(await sig(updated), original);
   });
   await check('greige options, companion length, process-card densities and result signature', async () => {
     const greige = { needleCount: 3216, widthIn: 56, yardWeightG: 264 };

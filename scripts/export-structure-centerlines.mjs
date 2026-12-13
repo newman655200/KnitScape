@@ -46,7 +46,7 @@ function materialParameters(material, input, yarnId) {
 }
 
 /** Convert existing FT-2 samples and normalized materials; never solve or resample here. */
-export function buildStructureExport(result, loaded, source) {
+export function buildStructureExport(result, loaded, source, appearance) {
   if (result?.report?.stopCondition) throw new Error(`Structure geometry stopped: ${result.report.stopCondition}`);
   const rhoSeg = result?.report?.segmentContacts?.relaxed?.rhoSeg;
   if (!(rhoSeg >= 0.90)) throw new Error(`BL-0 stop: rhoSeg ${rhoSeg} is below 0.90 or missing.`);
@@ -61,13 +61,23 @@ export function buildStructureExport(result, loaded, source) {
     // pxPerMm is deliberately omitted: export original PNG bytes, not FT-2's
     // output-resolution-dependent box-filter tables. Scalar UV values are identical.
     const material = normalizeYarnMaterial(input, { diameterMm: yarn.diameterMm, lengthMm: line.lengthMm });
+    const parameters = materialParameters(material, input, yarn.yarnId);
+    if (appearance?.hairBand && material.diagnostics.hasAlpha && material.rho >= 1.05) {
+      parameters.hairBand = [material.hMin, material.hMax];
+      parameters.hairRho = material.rho;
+    }
+    const color = library.get(yarn.yarnId).color;
+    if (appearance?.tint && parameters.files.baseColor && color?.trim()) {
+      // Use the same CSS-to-sRGB conversion without changing the scan's fallback or mean.
+      parameters.tintColor = normalizeYarnMaterial({ color }, material).fallbackColor;
+    }
     return { id: yarn.id, yarnId: yarn.yarnId, role: yarn.role, feed: yarn.feed, diameterMm: yarn.diameterMm,
       diameterProvenance: result.metadata?.yarnParameters?.[yarn.yarnId]?.diameter ?? null,
       samples: { points: line.points, tangents: line.tangents, arcLengths: Array.from(line.arcLengths),
         nodeIndices: Array.from(line.nodeIndices) },
       sampleClasses: Array.from(line.nodeIndices, node => sampleClass(yarn.pointLabels?.[node])),
       periodicDisplacement: [...line.D], lengthMm: line.lengthMm, materialLengthMm: line.materialLengthMm,
-      centerlineDiagnostics: line.diagnostics, materialParameters: materialParameters(material, input, yarn.yarnId) };
+      centerlineDiagnostics: line.diagnostics, materialParameters: parameters };
   });
   const materials = Object.create(null), names = new Map();
   for (const yarn of yarns) {
@@ -89,6 +99,9 @@ export function buildStructureExport(result, loaded, source) {
   }
   const { W, H, m, n } = result.cell;
   return { format: 'knitscape-structure-centerlines', version: 1, units: 'mm', source,
+    ...(appearance && Object.keys(appearance).length && { appearance: {
+      ...appearance, ...(appearance.coreWidth && { coreThickness: 1 / Math.sqrt(appearance.coreWidth) }),
+    } }),
     cell: { W, H, m, n, S: 0 },
     conventions: {
       technicalFace: 'Unchanged coordinates, view from +z; +z is the technical face',

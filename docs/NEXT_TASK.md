@@ -279,3 +279,4 @@ FT-3-3 在 §8 第 2 条停止，reference-kb-0.002 中心线通过但完整摘�
 FT-3-3：坯布出图（工艺单换算横密纵密 + 按纱长），见 FT3_3_GREIGE_TASK。
 M2-2a：组织图卡片、推导方案与应用，见 M2_2A_PATTERN_CHART_TASK。
 M2-2a 回退：删掉组织图卡片，保留本布概要，见 M2_2A_ROLLBACK_TASK。
+FT-3-4：面料纹理外观优化（纱线展宽、PBR 毛羽带、PBR 染色），见 FT3_4_APPEARANCE_TASK。

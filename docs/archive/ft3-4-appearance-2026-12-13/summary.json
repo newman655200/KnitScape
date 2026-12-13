@@ -1,0 +1,1861 @@
+{
+  "baseline": "54b6c5312f55fb00d4741a07401decce8f02a5a5",
+  "attachmentSHA256": "f90488461f3e8af9afffd93ae02d9916710dd2b5d945bd284ea99e1868af4e05",
+  "conventions": {
+    "signature": "service response",
+    "structure": "Only source.generatedAt line removed for A/B. job.json compared as raw bytes with same temporary path.",
+    "thresholds": "IDs exact, height maximum 2 and fraction <= 0.02, other images maximum 1 and fraction <= 0.001. D-F differences also shown for intentionally changed images.",
+    "coverageAtHalf": "Fraction of final opacity bytes >= 128. Hair included when enabled.",
+    "mainMeanSRGB8": "Unweighted mean of encoded RGB in the main curve IDs at center-pixel rays.",
+    "preview": "2 by 2 box reduction, 1600 x 1200 to 800 x 600, encoded RGB channels. Review previews saved as JPEG quality 97. Full PNG renders and lossless review copies remain in the local archive.",
+    "crop": "F centered at original scale with horizontal periodic extension, source x = (x - 46) mod 708, y = y + 59."
+  },
+  "holdout": {
+    "version": "5.0.0",
+    "seconds": 0.10451349999948434,
+    "observed": {
+      "behind": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "inFront": [
+        0.4000014066696167,
+        0.20000070333480835,
+        0.10000035166740417,
+        0.5
+      ],
+      "free": [
+        0.4000014066696167,
+        0.20000070333480835,
+        0.10000035166740417,
+        0.5
+      ]
+    },
+    "expected": {
+      "behind": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "inFront": [
+        0.4,
+        0.2,
+        0.1,
+        0.5
+      ],
+      "free": [
+        0.4,
+        0.2,
+        0.1,
+        0.5
+      ]
+    },
+    "tolerance": 0.01,
+    "pass": true
+  },
+  "runs": {
+    "A": {
+      "run": "A",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264",
+      "signature": "fb1-17f44cec77482ebfd4d1ee2820cd23b9f4d0b2edacf34239d93e0246a31dc6d6",
+      "appearance": null,
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4",
+        "job.json": "150b147314c552367679abd5b4969266a4c876276f70e60693df74e152ed9bd9",
+        "structure/structure.json": "40eab317ae390b9c68e8693c1a281504fc4c1c3987a8a89f15cfe938520c05d4",
+        "bake/metadata.json": "b3512a99646e034974760257feae871516c02054228b6c1571ca2c0a543ca861",
+        "bake/technicalBack_ao.png": "cfce66e43c2f74a283f1bc321fbfec9741838762cc991a1a0c4070bf705ee060",
+        "bake/technicalBack_baseColor.png": "cffcf986d0b8984d6f7b63ab1ec45c15d3730cf66e2e52e0c0ef55e104723b03",
+        "bake/technicalBack_classId.png": "f01c07774348b94f623f79e3f84f044befce635c059e30e3cde26924cfb4cbaf",
+        "bake/technicalBack_height.png": "98f0b5f31bb6b6c700ee83c86a28aa902c1c35978f56eccbbdfc84cfec60647c",
+        "bake/technicalBack_normal.png": "2ff7cf88c21545db046e272ff0c529ab9bc7af49db45173a0fb855560cced20b",
+        "bake/technicalBack_normalDirectX.png": "bb9cb60e7ce9ebca27006aa82d04b4b9f0093a61012e64c5327881fc9e77fdfa",
+        "bake/technicalBack_opacity.png": "f4660dfc79bedb9dab49873f49a4d0942923df2bf92da6710ccfd561161bb962",
+        "bake/technicalBack_roughness.png": "d6c4faff32d85ec4f0586ad6fbcc4eb7ed2ca05fb9988580c3e7d07cd8378801",
+        "bake/technicalBack_yarnId.png": "28025a9f041a213d87d290615aaa4b32d21066eebdd922994baa3ad6382d8ba6",
+        "bake/technicalFace_ao.png": "63b26f0366bada25c8ee09f5c08a79e597941afa2a645033b7d2c47675141554",
+        "bake/technicalFace_baseColor.png": "1f62c7c1adb3383b42a33902bffdb58f74021b2adda69100ba3167a1334537bc",
+        "bake/technicalFace_classId.png": "d846cb8496ef84170a646c6f56ff7bb5d84a060ed8ef420df71dd588e05ca82e",
+        "bake/technicalFace_height.png": "3367edf35982394d5a572f6b3917932733756c7c853c1db63764f352af6e7993",
+        "bake/technicalFace_normal.png": "0abebdb7212a95af157b337acee88ae990f5e79c9c9be567d35bf5a0bb78fb95",
+        "bake/technicalFace_normalDirectX.png": "f3d20fb75f2230528d8a6a7e9e81aaa89d212b4de725b9c2006fe1b0fac60018",
+        "bake/technicalFace_opacity.png": "a59ffc60acccc5779074f8bcad031b4d197c442d470646913c4e6ad6c62201d4",
+        "bake/technicalFace_roughness.png": "5d605bede457712b462ec21dc98fa0a6cf278c46383809162d51cde7f630c41e",
+        "bake/technicalFace_yarnId.png": "fa5880e177199ba14fcf971b2c5b1bdbf902176438e71d14968826b777fa7f41",
+        "preview/preview_oblique_20mm_technicalBack.png": "d1b98d1618e9974d0368276d1fa77beac3127a80c8e7c44c66b19acb43f95c22",
+        "preview/preview_oblique_20mm_technicalFace.png": "bc18d590ca92ac137b6a3df9486a6bc02d4cc02ca8fd46929b26239e95082ca5"
+      },
+      "structureWithoutGeneratedAtSha256": "5f59b4a26ece78f70c08dc3ea3485542f5768bc6345d983b9060c307bbebd9d2",
+      "stagesSeconds": {
+        "geometry": 307.847,
+        "bake": 56.801,
+        "previewFace": 58.129,
+        "previewBack": 65.656,
+        "packaging": 0.123
+      },
+      "totalSeconds": 488.66,
+      "geometryMs": {
+        "inputMs": 95.55799999999999,
+        "structureGeometryMs": 293121.44070000004,
+        "exportMs": 14266.483599999978,
+        "totalMs": 307483.4862,
+        "runMs": [
+          140429.2387,
+          152690.25960000002
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 22.007691400000112,
+        "totalSeconds": 55.47539489999963
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 495123,
+          "mainMeanSRGB8": [
+            64.24120471074865,
+            98.1545292785833,
+            141.18903181633655
+          ],
+          "opacityMean": 0.9849587075583635,
+          "coverageAtHalf": 0.9850349276694719,
+          "heightRangeMm": [
+            -0.5228662490844727,
+            0.36932373046875
+          ],
+          "raySeconds": 6.666063099999519,
+          "coreRenderSeconds": 9.036647800000537,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 16.272515300000123,
+          "previewTimings": {
+            "inputSeconds": 0.4225357000004806,
+            "sceneBuildSeconds": 3.381138199999441,
+            "renderSeconds": 16.510839900000065,
+            "outputCheckSeconds": 0.04117740000037884,
+            "holeMeasurementSeconds": 36.91921889999958,
+            "totalScriptSeconds": 57.28291750000062
+          }
+        },
+        "technicalBack": {
+          "mainPixels": 302737,
+          "mainMeanSRGB8": [
+            66.17834291811045,
+            97.85615897627314,
+            140.3760095396334
+          ],
+          "opacityMean": 0.9849598245905152,
+          "coverageAtHalf": 0.9850388565411785,
+          "heightRangeMm": [
+            -0.29270172119140625,
+            1.014617919921875
+          ],
+          "raySeconds": 6.083590900000672,
+          "coreRenderSeconds": 8.87846780000018,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 17.04487320000044,
+          "previewTimings": {
+            "inputSeconds": 0.3616523999999117,
+            "sceneBuildSeconds": 3.3817235000005894,
+            "renderSeconds": 20.412587700000586,
+            "outputCheckSeconds": 0.06200749999970867,
+            "holeMeasurementSeconds": 40.767701699999634,
+            "totalScriptSeconds": 64.99124180000035
+          }
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "offNoKeys": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "technicalFaceHairPass": true,
+        "technicalBackHairPass": true
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T20:50:01.982871+08:00"
+    },
+    "B": {
+      "run": "B",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264",
+      "signature": "fb1-17f44cec77482ebfd4d1ee2820cd23b9f4d0b2edacf34239d93e0246a31dc6d6",
+      "appearance": null,
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "5d63412da9ca4b8e95961d713af41beb614f27b6cc3647030861968b62cb6fb4",
+        "job.json": "150b147314c552367679abd5b4969266a4c876276f70e60693df74e152ed9bd9",
+        "structure/structure.json": "fbf8e7b68d5ac47586dc6e5ef9b2709c7d4e754dd5efd8ea8d4714c31162fcd5",
+        "bake/metadata.json": "a2e6385ebbac86b73e20611ae1bcc34fc51c1a5c4e0b9f214ae28b38df8bb1f8",
+        "bake/technicalBack_ao.png": "cfce66e43c2f74a283f1bc321fbfec9741838762cc991a1a0c4070bf705ee060",
+        "bake/technicalBack_baseColor.png": "979a490b9b7e77e8e72debe734cd711bef7828a3c868e6ebe16ccd5acd30f2f5",
+        "bake/technicalBack_classId.png": "f01c07774348b94f623f79e3f84f044befce635c059e30e3cde26924cfb4cbaf",
+        "bake/technicalBack_height.png": "83252abef7307037062d6f75c28768264ef7fd8ccb95ce838eaf561dacfc75a3",
+        "bake/technicalBack_normal.png": "91e29b3c0be2a1e83218a4df11a5c6389621adb105c4957b374820093665de2b",
+        "bake/technicalBack_normalDirectX.png": "659ab8e0bfd51c149981e7f2deb8e956554e726739c81d19e1959be36a8b830c",
+        "bake/technicalBack_opacity.png": "f4660dfc79bedb9dab49873f49a4d0942923df2bf92da6710ccfd561161bb962",
+        "bake/technicalBack_roughness.png": "2bcf4f00fc643a41c139ac02575de38624a39fda0cdcc7709713776753967e08",
+        "bake/technicalBack_yarnId.png": "28025a9f041a213d87d290615aaa4b32d21066eebdd922994baa3ad6382d8ba6",
+        "bake/technicalFace_ao.png": "63b26f0366bada25c8ee09f5c08a79e597941afa2a645033b7d2c47675141554",
+        "bake/technicalFace_baseColor.png": "29a012151355544bc8c60877e4c588dbb6606bbff1b9113f42290693fc2846a0",
+        "bake/technicalFace_classId.png": "d846cb8496ef84170a646c6f56ff7bb5d84a060ed8ef420df71dd588e05ca82e",
+        "bake/technicalFace_height.png": "3ae08e9d1c32de0b9a54a13541dc7588507c91bd0d3a861b19aa00345f37c0b4",
+        "bake/technicalFace_normal.png": "57d886e9ef74b8297930f183626b32d58940ce12bdc6f001c2b9eeff8aaec29e",
+        "bake/technicalFace_normalDirectX.png": "5483ab9bf3990b0b0ef983e446a76ecc58b090709f85df9ba483f681e33035b7",
+        "bake/technicalFace_opacity.png": "a59ffc60acccc5779074f8bcad031b4d197c442d470646913c4e6ad6c62201d4",
+        "bake/technicalFace_roughness.png": "086cc7e1eedbf385b5c87575eba939769a4ccf43e802a026801bd71c3229bcd2",
+        "bake/technicalFace_yarnId.png": "fa5880e177199ba14fcf971b2c5b1bdbf902176438e71d14968826b777fa7f41",
+        "preview/preview_oblique_20mm_technicalBack.png": "047ecd5ebce147e257b8c85896c2b2348653848a52bbd9112f9077a1da90a0a1",
+        "preview/preview_oblique_20mm_technicalFace.png": "9c04ba07e58f3578cb1836fc66d496f52ee0b79e60705e37c9488fd1007daf79"
+      },
+      "structureWithoutGeneratedAtSha256": "5f59b4a26ece78f70c08dc3ea3485542f5768bc6345d983b9060c307bbebd9d2",
+      "stagesSeconds": {
+        "geometry": 375.789,
+        "bake": 69.014,
+        "previewFace": 69.887,
+        "previewBack": 69.508,
+        "packaging": 0.157
+      },
+      "totalSeconds": 584.519,
+      "geometryMs": {
+        "inputMs": 109.42170000000002,
+        "structureGeometryMs": 358503.6835,
+        "exportMs": 16791.695600000035,
+        "totalMs": 375404.8057,
+        "runMs": [
+          168656.72989999998,
+          189844.7176
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 27.22609149999971,
+        "totalSeconds": 67.39427009999963
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 495123,
+          "mainMeanSRGB8": [
+            64.24120471074865,
+            98.15452725888315,
+            141.18902777693623
+          ],
+          "opacityMean": 0.9849587075583635,
+          "coverageAtHalf": 0.9850349276694719,
+          "heightRangeMm": [
+            -0.5228662490844727,
+            0.36932373046875
+          ],
+          "raySeconds": 8.924654600000395,
+          "coreRenderSeconds": 9.011184299999513,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 18.661689500000648,
+          "previewTimings": {
+            "inputSeconds": 0.4935040000000299,
+            "sceneBuildSeconds": 4.4815779000000475,
+            "renderSeconds": 19.01106989999971,
+            "outputCheckSeconds": 0.056101699999999255,
+            "holeMeasurementSeconds": 44.688859500000035,
+            "totalScriptSeconds": 68.7400477000001
+          },
+          "coverageDelta": 0,
+          "opacityMeanDelta": 0
+        },
+        "technicalBack": {
+          "mainPixels": 302737,
+          "mainMeanSRGB8": [
+            66.17834291811045,
+            97.85615897627314,
+            140.37601284283056
+          ],
+          "opacityMean": 0.9849598245905152,
+          "coverageAtHalf": 0.9850388565411785,
+          "heightRangeMm": [
+            -0.29270172119140625,
+            1.014617919921875
+          ],
+          "raySeconds": 8.747660900000483,
+          "coreRenderSeconds": 9.857771599999978,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 21.33491739999954,
+          "previewTimings": {
+            "inputSeconds": 0.4594180999993114,
+            "sceneBuildSeconds": 4.237714799999594,
+            "renderSeconds": 20.267339099999845,
+            "outputCheckSeconds": 0.045425900000736874,
+            "holeMeasurementSeconds": 43.59998360000009,
+            "totalScriptSeconds": 68.6161347999996
+          },
+          "coverageDelta": 0,
+          "opacityMeanDelta": 0
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.2508812549070735,
+            0.3843240476130005,
+            0.5528917798803891
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "offNoKeys": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "sameDevice": true,
+        "sameProject": true,
+        "sameCell": true,
+        "signatureVsBase": true,
+        "jobBytes": true,
+        "structureExceptGeneratedAt": true,
+        "bake/technicalBack_ao.png": true,
+        "bake/technicalBack_baseColor.png": true,
+        "bake/technicalBack_classId.png": true,
+        "bake/technicalBack_height.png": true,
+        "bake/technicalBack_normal.png": true,
+        "bake/technicalBack_normalDirectX.png": true,
+        "bake/technicalBack_opacity.png": true,
+        "bake/technicalBack_roughness.png": true,
+        "bake/technicalBack_yarnId.png": true,
+        "bake/technicalFace_ao.png": true,
+        "bake/technicalFace_baseColor.png": true,
+        "bake/technicalFace_classId.png": true,
+        "bake/technicalFace_height.png": true,
+        "bake/technicalFace_normal.png": true,
+        "bake/technicalFace_normalDirectX.png": true,
+        "bake/technicalFace_opacity.png": true,
+        "bake/technicalFace_roughness.png": true,
+        "bake/technicalFace_yarnId.png": true,
+        "preview/preview_oblique_20mm_technicalBack.png": true,
+        "preview/preview_oblique_20mm_technicalFace.png": true,
+        "technicalFaceHairPass": true,
+        "technicalFaceHeightRange": true,
+        "technicalBackHairPass": true,
+        "technicalBackHeightRange": true
+      },
+      "comparison": {
+        "reference": "A",
+        "png": {
+          "bake/technicalBack_ao.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_baseColor.png": {
+            "maxAbs": 1,
+            "differentPixels": 7,
+            "pixels": 509052,
+            "fraction": 0.000013751050973181521,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 2407,
+            "pixels": 509052,
+            "fraction": 0.004728397098921132,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_normal.png": {
+            "maxAbs": 1,
+            "differentPixels": 29,
+            "pixels": 509052,
+            "fraction": 0.000056968639746037735,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_normalDirectX.png": {
+            "maxAbs": 1,
+            "differentPixels": 29,
+            "pixels": 509052,
+            "fraction": 0.000056968639746037735,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_opacity.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true,
+            "minDelta": 0,
+            "meanDelta": 0
+          },
+          "bake/technicalBack_roughness.png": {
+            "maxAbs": 1,
+            "differentPixels": 2,
+            "pixels": 509052,
+            "fraction": 0.000003928871706623292,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_ao.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_baseColor.png": {
+            "maxAbs": 1,
+            "differentPixels": 7,
+            "pixels": 509052,
+            "fraction": 0.000013751050973181521,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 3678,
+            "pixels": 509052,
+            "fraction": 0.007225195068480234,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_normal.png": {
+            "maxAbs": 1,
+            "differentPixels": 31,
+            "pixels": 509052,
+            "fraction": 0.00006089751145266102,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_normalDirectX.png": {
+            "maxAbs": 1,
+            "differentPixels": 31,
+            "pixels": 509052,
+            "fraction": 0.00006089751145266102,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_opacity.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true,
+            "minDelta": 0,
+            "meanDelta": 0
+          },
+          "bake/technicalFace_roughness.png": {
+            "maxAbs": 1,
+            "differentPixels": 6,
+            "pixels": 509052,
+            "fraction": 0.000011786615119869876,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "preview/preview_oblique_20mm_technicalBack.png": {
+            "maxAbs": 1,
+            "differentPixels": 162,
+            "pixels": 1920000,
+            "fraction": 0.000084375,
+            "withinTolerance": true
+          },
+          "preview/preview_oblique_20mm_technicalFace.png": {
+            "maxAbs": 1,
+            "differentPixels": 195,
+            "pixels": 1920000,
+            "fraction": 0.0001015625,
+            "withinTolerance": true
+          }
+        }
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T20:59:59.387015+08:00"
+    },
+    "C": {
+      "run": "C",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264",
+      "signature": "fb1-170f31841230048f87fd31703f0a673f2c15917712ab7436e732d5fad1dc3034",
+      "appearance": null,
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "a3c628ca96f7f38d4c68709764cd1d54ce73c4cd499c06a6a0dfb1125dab8858",
+        "job.json": "5a52e9e2bf361ff9dd3a98e2dc4ccc2280b0dbc4eaff34c11c6613c62d4e0fca",
+        "structure/structure.json": "9cc58b9cbfcf462ee3a58c6b15c3bcbe5f6d9e478b59332cf3807640bf3a3ede",
+        "bake/metadata.json": "17d04122a029b8ed652f32080f985b296f0e82beebe6fd513f3c34f5440fe411",
+        "bake/technicalBack_ao.png": "cfce66e43c2f74a283f1bc321fbfec9741838762cc991a1a0c4070bf705ee060",
+        "bake/technicalBack_baseColor.png": "dd1c094928f3068a7922d3093207f808ff1416283cf982825e2b3d48d8a677f7",
+        "bake/technicalBack_classId.png": "f01c07774348b94f623f79e3f84f044befce635c059e30e3cde26924cfb4cbaf",
+        "bake/technicalBack_height.png": "f8edac3f98edffffc4e2569ad21c9c5709acad1bd8e9b496bc9b267b8f1cb684",
+        "bake/technicalBack_normal.png": "c8b81099e86697b4b7f44f2848bcd949f7ff3cc9bc0da364b5db9285438addfc",
+        "bake/technicalBack_normalDirectX.png": "4933f92bdff4b68669d7f36cd399864c2d6dea94ee8033612af530fecb7df5a0",
+        "bake/technicalBack_opacity.png": "f4660dfc79bedb9dab49873f49a4d0942923df2bf92da6710ccfd561161bb962",
+        "bake/technicalBack_roughness.png": "32c092f64c0318ad9830e3c81a6566128b11a3e2a9dd81ee679062f7a42cff9b",
+        "bake/technicalBack_yarnId.png": "28025a9f041a213d87d290615aaa4b32d21066eebdd922994baa3ad6382d8ba6",
+        "bake/technicalFace_ao.png": "63b26f0366bada25c8ee09f5c08a79e597941afa2a645033b7d2c47675141554",
+        "bake/technicalFace_baseColor.png": "618c8673f99cd2d8f24a0a378142704aa9ef4f2d8c0e875391ecadb8714b86c8",
+        "bake/technicalFace_classId.png": "d846cb8496ef84170a646c6f56ff7bb5d84a060ed8ef420df71dd588e05ca82e",
+        "bake/technicalFace_height.png": "d02fe8269cc27c6118694985e3456852ce0e2bb21941c07ccb063f8628e97125",
+        "bake/technicalFace_normal.png": "40efe1ecf1b37a781004d9b7ab1dd6292b19488242460c61ea89a8b1a1f9201e",
+        "bake/technicalFace_normalDirectX.png": "4f34ea943c5b54e655af7b3bc4aa9f80d1f54beaa3b6ca052cf84cf31c96343d",
+        "bake/technicalFace_opacity.png": "a59ffc60acccc5779074f8bcad031b4d197c442d470646913c4e6ad6c62201d4",
+        "bake/technicalFace_roughness.png": "a2e662be6cd157a1954a3f09dc1c66a958503c993997f2b69e673905c97ed229",
+        "bake/technicalFace_yarnId.png": "fa5880e177199ba14fcf971b2c5b1bdbf902176438e71d14968826b777fa7f41",
+        "preview/preview_oblique_20mm_technicalBack.png": "6a6b859f3eab4fde300b829e57db64066af5602d4026ebe6199e5d143fb9adb7",
+        "preview/preview_oblique_20mm_technicalFace.png": "277503b804c08a7ee8e3fff56ce0006c7603506a4892e43e8f46c50e8a8efabf"
+      },
+      "structureWithoutGeneratedAtSha256": "d9765c8547622056816488c592b2ce390fb1c95d836e17fc266e23fed885fede",
+      "stagesSeconds": {
+        "geometry": 327.171,
+        "bake": 59.694,
+        "previewFace": 63.751,
+        "previewBack": 102.966,
+        "packaging": 0.179
+      },
+      "totalSeconds": 553.946,
+      "geometryMs": {
+        "inputMs": 413.6977,
+        "structureGeometryMs": 311804.9966,
+        "exportMs": 14582.165600000008,
+        "totalMs": 326800.8639,
+        "runMs": [
+          151039.9914,
+          160762.7854
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 24.91525720000027,
+        "totalSeconds": 58.40771719999975
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 495123,
+          "mainMeanSRGB8": [
+            197.54027787034738,
+            194.65714378043435,
+            192.53087414642422
+          ],
+          "opacityMean": 0.9849587075583635,
+          "coverageAtHalf": 0.9850349276694719,
+          "heightRangeMm": [
+            -0.5228662490844727,
+            0.36932373046875
+          ],
+          "raySeconds": 7.514504300000226,
+          "coreRenderSeconds": 8.020614800000658,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 16.185625500000242,
+          "previewTimings": {
+            "inputSeconds": 0.3770782000001418,
+            "sceneBuildSeconds": 3.696200499999577,
+            "renderSeconds": 16.491086900000482,
+            "outputCheckSeconds": 0.04104559999996127,
+            "holeMeasurementSeconds": 42.27311229999941,
+            "totalScriptSeconds": 62.88694570000007
+          }
+        },
+        "technicalBack": {
+          "mainPixels": 302737,
+          "mainMeanSRGB8": [
+            195.76013503470008,
+            192.14555538305527,
+            189.8414927808626
+          ],
+          "opacityMean": 0.9849598245905152,
+          "coverageAtHalf": 0.9850388565411785,
+          "heightRangeMm": [
+            -0.29270172119140625,
+            1.014617919921875
+          ],
+          "raySeconds": 7.02657790000012,
+          "coreRenderSeconds": 7.931101000000126,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 17.128062300000238,
+          "previewTimings": {
+            "inputSeconds": 0.5203772999993816,
+            "sceneBuildSeconds": 5.266442200000711,
+            "renderSeconds": 27.33709760000056,
+            "outputCheckSeconds": 0.06939099999999598,
+            "holeMeasurementSeconds": 68.73328010000023,
+            "totalScriptSeconds": 101.93535819999943
+          }
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0.4350828729281768,
+            0.5814917127071824
+          ],
+          "averageColor": [
+            0.7748762587221567,
+            0.7638828648237567,
+            0.755495859212187
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "offNoKeys": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "technicalFaceHairPass": true,
+        "technicalBackHairPass": true
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T21:09:25.897011+08:00"
+    },
+    "D": {
+      "run": "D",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264&tint=1",
+      "signature": "fb1-58f5a23d59042640f777547618ca90c1a5ccb61ad0cebdc9e0af266ab488e2a2",
+      "appearance": {
+        "tint": true
+      },
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "a3c628ca96f7f38d4c68709764cd1d54ce73c4cd499c06a6a0dfb1125dab8858",
+        "job.json": "f3b3e6428a39ee06af548eb7f4cb6d8e68bd8c88a9001c8d371c87004a55a32e",
+        "structure/structure.json": "07ebd122adec3feed0b25fbcc0a975cf6554788e635a863b2ac36cace1073788",
+        "bake/metadata.json": "110ba684f210773e7b6103ae6fad89880c2c89cc37935bbbae8278a544ea92a1",
+        "bake/technicalBack_ao.png": "cfce66e43c2f74a283f1bc321fbfec9741838762cc991a1a0c4070bf705ee060",
+        "bake/technicalBack_baseColor.png": "afca771bff0701f3c474221bf5e5714de55760ca5e890b7ddae7e2f4881b86f6",
+        "bake/technicalBack_classId.png": "f01c07774348b94f623f79e3f84f044befce635c059e30e3cde26924cfb4cbaf",
+        "bake/technicalBack_height.png": "aed2d53d5e63cf13a057ca28eb8341f69f0a0532b8f9467ece05f7e08b6ee634",
+        "bake/technicalBack_normal.png": "741c5e8e209872c5eea1674a2270548121e247e681478590ed0231d60920890f",
+        "bake/technicalBack_normalDirectX.png": "12aaf8316e35d9a950c854fd1aadf994dfeaba8d7abbaf3ad41663fd0fa55e97",
+        "bake/technicalBack_opacity.png": "f4660dfc79bedb9dab49873f49a4d0942923df2bf92da6710ccfd561161bb962",
+        "bake/technicalBack_roughness.png": "e47c9176d35eab876d784972781d92815c55e3f08260f325becdf8782a3094d4",
+        "bake/technicalBack_yarnId.png": "28025a9f041a213d87d290615aaa4b32d21066eebdd922994baa3ad6382d8ba6",
+        "bake/technicalFace_ao.png": "63b26f0366bada25c8ee09f5c08a79e597941afa2a645033b7d2c47675141554",
+        "bake/technicalFace_baseColor.png": "4010d11400b441b8ce23bb6f2ab0e6213359b81584686019d918c9a96b66e3cf",
+        "bake/technicalFace_classId.png": "d846cb8496ef84170a646c6f56ff7bb5d84a060ed8ef420df71dd588e05ca82e",
+        "bake/technicalFace_height.png": "61e4fa51d3912ce48d4b4f07c0f4f368bc2a8a915d97500b5e9bd99da4022249",
+        "bake/technicalFace_normal.png": "5fa32f9116ea22f0fcd29b12d835720ca2af7c4f4ccf7f6c1b21b7ce8bf8e35a",
+        "bake/technicalFace_normalDirectX.png": "aeed0e9ac27bb6e2c1f4adb7b378138870c43d2a91ff5263fbe71351b0e76ded",
+        "bake/technicalFace_opacity.png": "a59ffc60acccc5779074f8bcad031b4d197c442d470646913c4e6ad6c62201d4",
+        "bake/technicalFace_roughness.png": "a2e662be6cd157a1954a3f09dc1c66a958503c993997f2b69e673905c97ed229",
+        "bake/technicalFace_yarnId.png": "fa5880e177199ba14fcf971b2c5b1bdbf902176438e71d14968826b777fa7f41",
+        "preview/preview_oblique_20mm_technicalBack.png": "1ca53f977289107e9e8b7e674f7d531bde328560ca6ba789fda676a3aff05fbd",
+        "preview/preview_oblique_20mm_technicalFace.png": "2eedb80adeeb30a7e43d846e2776e66c3da3905bbecd254e130543e78d28fdad"
+      },
+      "structureWithoutGeneratedAtSha256": "63299fd598c051d7695969ea046a0d1f4c8cf4c9544e0d9b5356ae2404b54fe5",
+      "stagesSeconds": {
+        "geometry": 314.031,
+        "bake": 59.365,
+        "previewFace": 55.976,
+        "previewBack": 65.625,
+        "packaging": 0.132
+      },
+      "totalSeconds": 495.254,
+      "geometryMs": {
+        "inputMs": 419.85540000000003,
+        "structureGeometryMs": 297870.1037,
+        "exportMs": 15369.596499999985,
+        "totalMs": 313659.5593,
+        "runMs": [
+          136935.1046,
+          160932.30610000002
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 23.03800500000034,
+        "totalSeconds": 57.950724000000264
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 495123,
+          "mainMeanSRGB8": [
+            61.16166487923203,
+            89.96233865120384,
+            135.90576483015332
+          ],
+          "opacityMean": 0.9849587075583635,
+          "coverageAtHalf": 0.9850349276694719,
+          "heightRangeMm": [
+            -0.5228662490844727,
+            0.36932373046875
+          ],
+          "raySeconds": 7.328967999999804,
+          "coreRenderSeconds": 8.851974199999859,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 16.822266500000296,
+          "previewTimings": {
+            "inputSeconds": 0.4412470999996003,
+            "sceneBuildSeconds": 3.971361699999761,
+            "renderSeconds": 15.350570599999628,
+            "outputCheckSeconds": 0.04247529999975086,
+            "holeMeasurementSeconds": 35.27306829999998,
+            "totalScriptSeconds": 55.08612929999981
+          },
+          "mainAbsErrorSRGB8": [
+            0.16166487923202766,
+            0.03766134879616345,
+            0.09423516984668368
+          ],
+          "coverageDelta": 0,
+          "opacityMeanDelta": 0
+        },
+        "technicalBack": {
+          "mainPixels": 302737,
+          "mainMeanSRGB8": [
+            62.657858140894575,
+            89.00455180569273,
+            134.0582122436306
+          ],
+          "opacityMean": 0.9849598245905152,
+          "coverageAtHalf": 0.9850388565411785,
+          "heightRangeMm": [
+            -0.29270172119140625,
+            1.014617919921875
+          ],
+          "raySeconds": 6.8288368000003175,
+          "coreRenderSeconds": 9.067843599999833,
+          "hairRenderSeconds": null,
+          "bakeFaceSeconds": 17.950622199999998,
+          "previewTimings": {
+            "inputSeconds": 0.3552614000000176,
+            "sceneBuildSeconds": 3.630968500000563,
+            "renderSeconds": 19.283807400000114,
+            "outputCheckSeconds": 0.04169129999991128,
+            "holeMeasurementSeconds": 41.57623049999984,
+            "totalScriptSeconds": 64.8932762000004
+          },
+          "mainAbsErrorSRGB8": [
+            1.6578581408945752,
+            0.9954481943072722,
+            1.9417877563693935
+          ],
+          "coverageDelta": 0,
+          "opacityMeanDelta": 0
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0.4350828729281768,
+            0.5814917127071824
+          ],
+          "tintColor": [
+            0.23921568627450981,
+            0.35294117647058826,
+            0.5333333333333333
+          ],
+          "averageColor": [
+            0.7748762587221567,
+            0.7638828648237567,
+            0.755495859212187
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "sameDevice": true,
+        "sameProject": true,
+        "sameCell": true,
+        "signatureVsBase": true,
+        "sameGeometry": true,
+        "bake/technicalBack_ao.png": true,
+        "bake/technicalBack_baseColor.pngChanged": true,
+        "bake/technicalBack_classId.png": true,
+        "bake/technicalBack_height.png": true,
+        "bake/technicalBack_normal.png": true,
+        "bake/technicalBack_normalDirectX.png": true,
+        "bake/technicalBack_opacity.png": true,
+        "bake/technicalBack_roughness.png": true,
+        "bake/technicalBack_yarnId.png": true,
+        "bake/technicalFace_ao.png": true,
+        "bake/technicalFace_baseColor.pngChanged": true,
+        "bake/technicalFace_classId.png": true,
+        "bake/technicalFace_height.png": true,
+        "bake/technicalFace_normal.png": true,
+        "bake/technicalFace_normalDirectX.png": true,
+        "bake/technicalFace_opacity.png": true,
+        "bake/technicalFace_roughness.png": true,
+        "bake/technicalFace_yarnId.png": true,
+        "technicalFaceHairPass": true,
+        "technicalFaceTintMean": true,
+        "technicalFaceHeightRange": true,
+        "technicalBackHairPass": true,
+        "technicalBackTintMean": true,
+        "technicalBackHeightRange": true
+      },
+      "comparison": {
+        "reference": "C",
+        "png": {
+          "bake/technicalBack_ao.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_baseColor.png": {
+            "maxAbs": 161,
+            "differentPixels": 331492,
+            "pixels": 509052,
+            "fraction": 0.6511947698859841,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 2459,
+            "pixels": 509052,
+            "fraction": 0.0048305477632933375,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_normal.png": {
+            "maxAbs": 1,
+            "differentPixels": 29,
+            "pixels": 509052,
+            "fraction": 0.000056968639746037735,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_normalDirectX.png": {
+            "maxAbs": 1,
+            "differentPixels": 29,
+            "pixels": 509052,
+            "fraction": 0.000056968639746037735,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_opacity.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true,
+            "minDelta": 0,
+            "meanDelta": 0
+          },
+          "bake/technicalBack_roughness.png": {
+            "maxAbs": 1,
+            "differentPixels": 1,
+            "pixels": 509052,
+            "fraction": 0.000001964435853311646,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_ao.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_baseColor.png": {
+            "maxAbs": 162,
+            "differentPixels": 499933,
+            "pixels": 509052,
+            "fraction": 0.982086309453651,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 3704,
+            "pixels": 509052,
+            "fraction": 0.0072762704006663365,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_normal.png": {
+            "maxAbs": 1,
+            "differentPixels": 24,
+            "pixels": 509052,
+            "fraction": 0.000047146460479479504,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_normalDirectX.png": {
+            "maxAbs": 1,
+            "differentPixels": 24,
+            "pixels": 509052,
+            "fraction": 0.000047146460479479504,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_opacity.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true,
+            "minDelta": 0,
+            "meanDelta": 0
+          },
+          "bake/technicalFace_roughness.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "preview/preview_oblique_20mm_technicalBack.png": {
+            "maxAbs": 141,
+            "differentPixels": 1919140,
+            "pixels": 1920000,
+            "fraction": 0.9995520833333333,
+            "withinTolerance": false
+          },
+          "preview/preview_oblique_20mm_technicalFace.png": {
+            "maxAbs": 148,
+            "differentPixels": 1919971,
+            "pixels": 1920000,
+            "fraction": 0.9999848958333334,
+            "withinTolerance": false
+          }
+        }
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T21:17:54.370670+08:00"
+    },
+    "E": {
+      "run": "E",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264&hairBand=1",
+      "signature": "fb1-7a5728657f044f8979edd7c83a0f1c31131cd61651bda20413b0e8e61137e28b",
+      "appearance": {
+        "hairBand": true
+      },
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "a3c628ca96f7f38d4c68709764cd1d54ce73c4cd499c06a6a0dfb1125dab8858",
+        "job.json": "aa48ae67c9d2b9c112855ea23593ac569a509c7a5ead0c9270f969314ad5ae05",
+        "structure/structure.json": "59501978cb3c0c4c2a0a81bd22d6fad2cc46e3386b3e00c42d2cd872868bde26",
+        "bake/metadata.json": "5f20de60de84d03c22723a067abe964d1bd703b6d278842c9b363934a557a1a8",
+        "bake/technicalBack_ao.png": "a4ef68f70314206e2d0296ce44978bf3061eacaf6fc4b052e6e8271cca55f084",
+        "bake/technicalBack_baseColor.png": "e1f25bf5c6d96086a7603f05b378ab478123b70bee2a3f46ae962c38ec1c869f",
+        "bake/technicalBack_classId.png": "f01c07774348b94f623f79e3f84f044befce635c059e30e3cde26924cfb4cbaf",
+        "bake/technicalBack_height.png": "0c29e9030bbf349af2875f4340a70c4ec2e067446522912b9e62116f6adfa3e1",
+        "bake/technicalBack_normal.png": "0c42616445d518bb4d59c98fac4c0cb11dafb0aa5441bbecfd20dc52cb6f5e6c",
+        "bake/technicalBack_normalDirectX.png": "0d0f3fb3e963ed58d39de6dc7ce33a90fdc7c39a6eaf764a9a584bee1418fc39",
+        "bake/technicalBack_opacity.png": "24d6b0a626b1459ff179e0ad2c9da5bcb1569f934106ae5413168efb33b55fc8",
+        "bake/technicalBack_roughness.png": "aa9dbe917e80e110738a7ce02004fcd1ce57ae3652c4f871fd7e079f4500c694",
+        "bake/technicalBack_yarnId.png": "28025a9f041a213d87d290615aaa4b32d21066eebdd922994baa3ad6382d8ba6",
+        "bake/technicalFace_ao.png": "23237711c73a216cc5b29cac6c7229722fd74313bb49c8d4c4546cb02eb4e0dd",
+        "bake/technicalFace_baseColor.png": "83de077afe20749bb02a8a92f41f16e85b5d9782e5c2570e0b8eb1b60fd3916b",
+        "bake/technicalFace_classId.png": "d846cb8496ef84170a646c6f56ff7bb5d84a060ed8ef420df71dd588e05ca82e",
+        "bake/technicalFace_height.png": "2900b44ba7556a863285e14df865b4cc8ae86092abf40165c1ecb3a9f865906c",
+        "bake/technicalFace_normal.png": "efbe009a189212ca3afdf19783b5a5cdb627f7a81081e9399a11d04d8bd57d04",
+        "bake/technicalFace_normalDirectX.png": "90e375347ec94478281427786f2cd935385952da272bb3c3f062a5dbdf1198a5",
+        "bake/technicalFace_opacity.png": "812c37ceb540b6d3ff8dfd152fbb9cf8dfaaedf16c3150484c51dbed6c9177c8",
+        "bake/technicalFace_roughness.png": "31665233a0594bf30148e50e26e8df55caec096b8c7b0df9acdd2bb6294dc4f8",
+        "bake/technicalFace_yarnId.png": "fa5880e177199ba14fcf971b2c5b1bdbf902176438e71d14968826b777fa7f41",
+        "preview/preview_oblique_20mm_technicalBack.png": "05f9a563346c0dfd5c96501a0d93e98a6953233b83069319f2155b885a77cd9f",
+        "preview/preview_oblique_20mm_technicalFace.png": "d4571f74584dcc5c05f1a3b62e4403ec4438be76b2f4a7b78296656929b12066"
+      },
+      "structureWithoutGeneratedAtSha256": "55f0f2c732207d3aacc99decba59be8000dfea37262091c8b4147b81411dca92",
+      "stagesSeconds": {
+        "geometry": 298.057,
+        "bake": 66.364,
+        "previewFace": 62.29,
+        "previewBack": 72.057,
+        "packaging": 0.136
+      },
+      "totalSeconds": 499.071,
+      "geometryMs": {
+        "inputMs": 386.59180000000003,
+        "structureGeometryMs": 283330.9732,
+        "exportMs": 13994.796199999982,
+        "totalMs": 297712.365,
+        "runMs": [
+          138873.7948,
+          144455.1771
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 21.723095899999862,
+        "totalSeconds": 65.17806829999972
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 495123,
+          "mainMeanSRGB8": [
+            196.31292628296404,
+            193.48063006566045,
+            191.37722545710864
+          ],
+          "opacityMean": 0.9889391938540737,
+          "coverageAtHalf": 0.9875651210485373,
+          "heightRangeMm": [
+            -0.5228662490844727,
+            0.36932373046875
+          ],
+          "raySeconds": 6.728446900000563,
+          "coreRenderSeconds": 7.52888669999993,
+          "hairRenderSeconds": 6.224472400000195,
+          "bakeFaceSeconds": 21.07086529999924,
+          "previewTimings": {
+            "inputSeconds": 0.35679200000049605,
+            "sceneBuildSeconds": 3.989647200000036,
+            "renderSeconds": 20.483746500000052,
+            "outputCheckSeconds": 0.04177160000017466,
+            "holeMeasurementSeconds": 36.641722299999856,
+            "totalScriptSeconds": 61.52294950000032
+          },
+          "coverageDelta": 0.0025301933790654596,
+          "opacityMeanDelta": 0.003980486295710239
+        },
+        "technicalBack": {
+          "mainPixels": 302737,
+          "mainMeanSRGB8": [
+            194.39398223540564,
+            190.88347311362668,
+            188.6154087541331
+          ],
+          "opacityMean": 0.9888437839009628,
+          "coverageAtHalf": 0.987474756999285,
+          "heightRangeMm": [
+            -0.29270172119140625,
+            1.014617919921875
+          ],
+          "raySeconds": 5.916247199999816,
+          "coreRenderSeconds": 7.790994199999659,
+          "hairRenderSeconds": 6.5301932000002125,
+          "bakeFaceSeconds": 22.2546298999996,
+          "previewTimings": {
+            "inputSeconds": 0.33661019999999553,
+            "sceneBuildSeconds": 3.9817895999995017,
+            "renderSeconds": 23.948800799999844,
+            "outputCheckSeconds": 0.049019699999917066,
+            "holeMeasurementSeconds": 42.96111120000023,
+            "totalScriptSeconds": 71.2830229000001
+          },
+          "coverageDelta": 0.002435900458106488,
+          "opacityMeanDelta": 0.0038839593104476045
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0.4350828729281768,
+            0.5814917127071824
+          ],
+          "hairBand": [
+            0.3660220994475138,
+            0.6422651933701657
+          ],
+          "hairRho": 1.9433962264150948,
+          "averageColor": [
+            0.7748762587221567,
+            0.7638828648237567,
+            0.755495859212187
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "sameDevice": true,
+        "sameProject": true,
+        "sameCell": true,
+        "signatureVsBase": true,
+        "sameGeometry": true,
+        "bake/technicalBack_classId.png": true,
+        "bake/technicalBack_height.png": true,
+        "bake/technicalBack_opacity.pngMonotonic": true,
+        "bake/technicalBack_yarnId.png": true,
+        "bake/technicalFace_classId.png": true,
+        "bake/technicalFace_height.png": true,
+        "bake/technicalFace_opacity.pngMonotonic": true,
+        "bake/technicalFace_yarnId.png": true,
+        "technicalFaceHairPass": true,
+        "technicalFaceHeightRange": true,
+        "technicalBackHairPass": true,
+        "technicalBackHeightRange": true
+      },
+      "comparison": {
+        "reference": "C",
+        "png": {
+          "bake/technicalBack_ao.png": {
+            "maxAbs": 255,
+            "differentPixels": 154422,
+            "pixels": 509052,
+            "fraction": 0.303352113340091,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_baseColor.png": {
+            "maxAbs": 212,
+            "differentPixels": 151044,
+            "pixels": 509052,
+            "fraction": 0.29671624902760424,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 2462,
+            "pixels": 509052,
+            "fraction": 0.004836441070853272,
+            "withinTolerance": true
+          },
+          "bake/technicalBack_normal.png": {
+            "maxAbs": 211,
+            "differentPixels": 143760,
+            "pixels": 509052,
+            "fraction": 0.2824072982720822,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_normalDirectX.png": {
+            "maxAbs": 211,
+            "differentPixels": 143760,
+            "pixels": 509052,
+            "fraction": 0.2824072982720822,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_opacity.png": {
+            "maxAbs": 208,
+            "differentPixels": 9262,
+            "pixels": 509052,
+            "fraction": 0.018194604873372464,
+            "withinTolerance": false,
+            "minDelta": 0,
+            "meanDelta": 0.003883959310447579
+          },
+          "bake/technicalBack_roughness.png": {
+            "maxAbs": 204,
+            "differentPixels": 126655,
+            "pixels": 509052,
+            "fraction": 0.24880562300118653,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_ao.png": {
+            "maxAbs": 255,
+            "differentPixels": 148821,
+            "pixels": 509052,
+            "fraction": 0.2923493081256925,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_baseColor.png": {
+            "maxAbs": 205,
+            "differentPixels": 140940,
+            "pixels": 509052,
+            "fraction": 0.2768675891657434,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_classId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_height.png": {
+            "maxAbs": 1,
+            "differentPixels": 3679,
+            "pixels": 509052,
+            "fraction": 0.007227159504333546,
+            "withinTolerance": true
+          },
+          "bake/technicalFace_normal.png": {
+            "maxAbs": 227,
+            "differentPixels": 140439,
+            "pixels": 509052,
+            "fraction": 0.27588340680323425,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_normalDirectX.png": {
+            "maxAbs": 227,
+            "differentPixels": 140439,
+            "pixels": 509052,
+            "fraction": 0.27588340680323425,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_opacity.png": {
+            "maxAbs": 205,
+            "differentPixels": 9383,
+            "pixels": 509052,
+            "fraction": 0.018432301611623174,
+            "withinTolerance": false,
+            "minDelta": 0,
+            "meanDelta": 0.0039804862957103036
+          },
+          "bake/technicalFace_roughness.png": {
+            "maxAbs": 204,
+            "differentPixels": 120086,
+            "pixels": 509052,
+            "fraction": 0.23590124388078232,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_yarnId.png": {
+            "maxAbs": 0,
+            "differentPixels": 0,
+            "pixels": 509052,
+            "fraction": 0,
+            "withinTolerance": true
+          },
+          "preview/preview_oblique_20mm_technicalBack.png": {
+            "maxAbs": 79,
+            "differentPixels": 1720283,
+            "pixels": 1920000,
+            "fraction": 0.8959807291666667,
+            "withinTolerance": false
+          },
+          "preview/preview_oblique_20mm_technicalFace.png": {
+            "maxAbs": 87,
+            "differentPixels": 1579816,
+            "pixels": 1920000,
+            "fraction": 0.8228208333333333,
+            "withinTolerance": false
+          }
+        }
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T21:26:27.045122+08:00"
+    },
+    "F": {
+      "run": "F",
+      "query": "?sizing=greige&source=processCard&pxPerMm=400&needleCount=3216&widthIn=56&yardWeightG=264&coreWidth=1.25&hairBand=1&tint=1",
+      "signature": "fb1-2a5b072820f742886645dd96c8e72c4be3e9763eb4aa62b7124fd81870070d52",
+      "appearance": {
+        "coreWidth": 1.25,
+        "hairBand": true,
+        "tint": true
+      },
+      "blender": "5.0.0",
+      "device": {
+        "type": "GPU",
+        "backend": "OPTIX",
+        "devices": [
+          "NVIDIA GeForce RTX 3060 Laptop GPU"
+        ]
+      },
+      "deviceFallback": false,
+      "samples": 256,
+      "resolution": [
+        708,
+        719
+      ],
+      "cell": {
+        "source": "processCard",
+        "greige": {
+          "needleCount": 3216,
+          "widthIn": 56,
+          "yardWeightG": 264,
+          "gsm": 202.97659642938333
+        },
+        "wpc": 22.609673790776153,
+        "cpc": 44.49555213270528
+      },
+      "sha256": {
+        "input.knitscape": "a3c628ca96f7f38d4c68709764cd1d54ce73c4cd499c06a6a0dfb1125dab8858",
+        "job.json": "ea76c62e07c64a91e490287e70d45eabee15f0643a04aae0b96ea360dd54054c",
+        "structure/structure.json": "bece42179fa6103d2c28b9c8ada7ee35cbbd908d87288d60fa5df8b802da922c",
+        "bake/metadata.json": "43da3019cfd77a0ef9a0bc56069b26f48c0540c6d715e5ca37f52d03f5c88f15",
+        "bake/technicalBack_ao.png": "0f1c25329cafb8b0526b4886e7706999c9c07b92948253ad545925b3469a9ddd",
+        "bake/technicalBack_baseColor.png": "9fb00f435d67b3ccfdef3f77c0e7e92b6b5a325d1bc552666ef7662ea7dba0ef",
+        "bake/technicalBack_classId.png": "4fc083e68be4bbadac9de9ecf470592a7debef65d7aa69f48e34b58c9b4e59ff",
+        "bake/technicalBack_height.png": "5491d236afd47f511a1c3b7422efb2f48c2e47ecfc7a3c5aa8abe9237c82e20a",
+        "bake/technicalBack_normal.png": "b797dde7996f0b6384321dbfb6c3499a8fd76faa0a08efa1d65e16e5d9d67df4",
+        "bake/technicalBack_normalDirectX.png": "74c620af9958a01430568c8980ef4dbdbf3bf09b26a5284f1ad75653ab800d97",
+        "bake/technicalBack_opacity.png": "440e50399543ede84916e2b8f96b32906b621d6ba2eb28b880db2af35672e8b0",
+        "bake/technicalBack_roughness.png": "24a03c6818e7938580c349696f277d9677bb324d3f2362873dd2f80d20fea46a",
+        "bake/technicalBack_yarnId.png": "5dbacbf99d8779ab002948a235acab7f8201212b39fc7a11bd5a20811dc0551a",
+        "bake/technicalFace_ao.png": "42bfc336837ebd15796f1fb647574b7fb5ca863591078e8d673e3d4953c3355d",
+        "bake/technicalFace_baseColor.png": "16dd805335bf12ea9c41e7a05dd774842baea1317547b51f87f9041a5c7114d6",
+        "bake/technicalFace_classId.png": "50053f6d0c06b8a935a0779efa48ce6a1d32446ea529e77f2044a39395f29c1a",
+        "bake/technicalFace_height.png": "624ae443183ecec6e09c262812e15ba18d85b0696d409f7d41d368355e130aab",
+        "bake/technicalFace_normal.png": "f93e95cb62571de72af5cf5ea7f572e5b0f935c66a6688a0af20298f854899a4",
+        "bake/technicalFace_normalDirectX.png": "1bb201b69026c10c26a6f91b52f499d25b02d7471593d59059a8a9e7173a5700",
+        "bake/technicalFace_opacity.png": "908832c4365248ee55aeab113eaee6e631927ea9b9c8ccc20564e11c713dbbf7",
+        "bake/technicalFace_roughness.png": "0fc4de079890cb60d06963b9405febea2a7368818cf63cd8e91cce4a2c55bcb0",
+        "bake/technicalFace_yarnId.png": "65b79c95b7337b229332a2f0873cd806dd8964f01b0f15de6270d7296286bce4",
+        "preview/preview_oblique_20mm_technicalBack.png": "a8c933ff74749a1ed4f4a6030fadf35be5686fe974df41956a56945fc7af6553",
+        "preview/preview_oblique_20mm_technicalFace.png": "b92b2d8399fc06c30ebc7ad1f2a924559c9f02949ade1268d6feba757bb02ac9"
+      },
+      "structureWithoutGeneratedAtSha256": "f178ccacbc9bfe012162dd94f42ed0527562700a005f15c5e2fe7acc241d6fbd",
+      "stagesSeconds": {
+        "geometry": 295.302,
+        "bake": 65.675,
+        "previewFace": 56.955,
+        "previewBack": 65.665,
+        "packaging": 0.114
+      },
+      "totalSeconds": 483.825,
+      "geometryMs": {
+        "inputMs": 437.5665,
+        "structureGeometryMs": 280644.1187,
+        "exportMs": 13838.319199999969,
+        "totalMs": 294920.0089,
+        "runMs": [
+          137477.65089999998,
+          143163.55820000003
+        ]
+      },
+      "bakeTimings": {
+        "sceneBuildSeconds": 21.748653300001024,
+        "totalSeconds": 64.48234690000027
+      },
+      "faces": {
+        "technicalFace": {
+          "mainPixels": 507802,
+          "mainMeanSRGB8": [
+            60.5512739217254,
+            89.3626295288321,
+            135.07809933793092
+          ],
+          "opacityMean": 0.9992180158643218,
+          "coverageAtHalf": 0.999306554143781,
+          "heightRangeMm": [
+            -0.32523441314697266,
+            0.3624916076660156
+          ],
+          "raySeconds": 6.380978299999697,
+          "coreRenderSeconds": 7.16771830000107,
+          "hairRenderSeconds": 6.03893860000062,
+          "bakeFaceSeconds": 20.201279599999907,
+          "previewTimings": {
+            "inputSeconds": 0.3457994000000326,
+            "sceneBuildSeconds": 4.043386300001657,
+            "renderSeconds": 17.812239999999292,
+            "outputCheckSeconds": 0.044655100000454695,
+            "holeMeasurementSeconds": 33.87302819999968,
+            "totalScriptSeconds": 56.12674420000076
+          },
+          "coverageDelta": 0.01427162647430913,
+          "opacityMeanDelta": 0.01425930830595834
+        },
+        "technicalBack": {
+          "mainPixels": 335607,
+          "mainMeanSRGB8": [
+            61.77095829348017,
+            88.61156948454591,
+            133.62997494092792
+          ],
+          "opacityMean": 0.9992229462131301,
+          "coverageAtHalf": 0.9994283491666863,
+          "heightRangeMm": [
+            -0.2744741439819336,
+            1.014617919921875
+          ],
+          "raySeconds": 5.692073199999868,
+          "coreRenderSeconds": 7.880347999998776,
+          "hairRenderSeconds": 6.759434599998713,
+          "bakeFaceSeconds": 22.381965199998376,
+          "previewTimings": {
+            "inputSeconds": 0.3350107999995089,
+            "sceneBuildSeconds": 4.053905899998426,
+            "renderSeconds": 21.22861759999978,
+            "outputCheckSeconds": 0.03708129999904486,
+            "holeMeasurementSeconds": 39.25572470000043,
+            "totalScriptSeconds": 64.91679449999901
+          },
+          "coverageDelta": 0.014389492625507816,
+          "opacityMeanDelta": 0.014263121622614894
+        }
+      },
+      "materials": {
+        "yarn-1793283489150": {
+          "coreBand": [
+            0.4350828729281768,
+            0.5814917127071824
+          ],
+          "hairBand": [
+            0.3660220994475138,
+            0.6422651933701657
+          ],
+          "hairRho": 1.9433962264150948,
+          "tintColor": [
+            0.23921568627450981,
+            0.35294117647058826,
+            0.5333333333333333
+          ],
+          "averageColor": [
+            0.7748762587221567,
+            0.7638828648237567,
+            0.755495859212187
+          ]
+        },
+        "yarn-1793283489292": {
+          "coreBand": [
+            0,
+            1
+          ],
+          "averageColor": [
+            0.6883280286589418,
+            0.28104903277242893,
+            0.1429714726469208
+          ]
+        }
+      },
+      "checks": {
+        "options": true,
+        "signature": true,
+        "allStagesDone": true,
+        "source": true,
+        "input": true,
+        "pngCount": true,
+        "sameDevice": true,
+        "sameProject": true,
+        "sameCell": true,
+        "signatureVsBase": true,
+        "sameGeometry": true,
+        "technicalFaceHairPass": true,
+        "technicalBackHairPass": true
+      },
+      "comparison": {
+        "reference": "C",
+        "png": {
+          "bake/technicalBack_ao.png": {
+            "maxAbs": 255,
+            "differentPixels": 452638,
+            "pixels": 509052,
+            "fraction": 0.8891783157712768,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_baseColor.png": {
+            "maxAbs": 179,
+            "differentPixels": 390876,
+            "pixels": 509052,
+            "fraction": 0.767850828599043,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_classId.png": {
+            "maxAbs": 4,
+            "differentPixels": 59081,
+            "pixels": 509052,
+            "fraction": 0.11606083464950535,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_height.png": {
+            "maxAbs": 49030,
+            "differentPixels": 508507,
+            "pixels": 509052,
+            "fraction": 0.9989293824599451,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_normal.png": {
+            "maxAbs": 251,
+            "differentPixels": 383791,
+            "pixels": 509052,
+            "fraction": 0.7539328005783299,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_normalDirectX.png": {
+            "maxAbs": 251,
+            "differentPixels": 383791,
+            "pixels": 509052,
+            "fraction": 0.7539328005783299,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_opacity.png": {
+            "maxAbs": 255,
+            "differentPixels": 10177,
+            "pixels": 509052,
+            "fraction": 0.01999206367915262,
+            "withinTolerance": false,
+            "minDelta": 0,
+            "meanDelta": 0.01426312162261477
+          },
+          "bake/technicalBack_roughness.png": {
+            "maxAbs": 239,
+            "differentPixels": 341618,
+            "pixels": 509052,
+            "fraction": 0.6710866473366178,
+            "withinTolerance": false
+          },
+          "bake/technicalBack_yarnId.png": {
+            "maxAbs": 15,
+            "differentPixels": 68667,
+            "pixels": 509052,
+            "fraction": 0.1348919167393508,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_ao.png": {
+            "maxAbs": 255,
+            "differentPixels": 479787,
+            "pixels": 509052,
+            "fraction": 0.9425107847528347,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_baseColor.png": {
+            "maxAbs": 185,
+            "differentPixels": 509052,
+            "pixels": 509052,
+            "fraction": 1,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_classId.png": {
+            "maxAbs": 3,
+            "differentPixels": 64285,
+            "pixels": 509052,
+            "fraction": 0.12628375883013915,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_height.png": {
+            "maxAbs": 62098,
+            "differentPixels": 508593,
+            "pixels": 509052,
+            "fraction": 0.99909832394333,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_normal.png": {
+            "maxAbs": 244,
+            "differentPixels": 508080,
+            "pixels": 509052,
+            "fraction": 0.9980905683505811,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_normalDirectX.png": {
+            "maxAbs": 244,
+            "differentPixels": 508080,
+            "pixels": 509052,
+            "fraction": 0.9980905683505811,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_opacity.png": {
+            "maxAbs": 255,
+            "differentPixels": 10198,
+            "pixels": 509052,
+            "fraction": 0.020033316832072167,
+            "withinTolerance": false,
+            "minDelta": 0,
+            "meanDelta": 0.014259308305958342
+          },
+          "bake/technicalFace_roughness.png": {
+            "maxAbs": 239,
+            "differentPixels": 445069,
+            "pixels": 509052,
+            "fraction": 0.874309500797561,
+            "withinTolerance": false
+          },
+          "bake/technicalFace_yarnId.png": {
+            "maxAbs": 15,
+            "differentPixels": 69698,
+            "pixels": 509052,
+            "fraction": 0.1369172501041151,
+            "withinTolerance": false
+          },
+          "preview/preview_oblique_20mm_technicalBack.png": {
+            "maxAbs": 141,
+            "differentPixels": 1919302,
+            "pixels": 1920000,
+            "fraction": 0.9996364583333334,
+            "withinTolerance": false
+          },
+          "preview/preview_oblique_20mm_technicalFace.png": {
+            "maxAbs": 149,
+            "differentPixels": 1920000,
+            "pixels": 1920000,
+            "fraction": 1,
+            "withinTolerance": false
+          }
+        }
+      },
+      "pass": true,
+      "decidedAt": "2026-12-13T21:34:50.791381+08:00"
+    }
+  },
+  "reviewFiles": [
+    {
+      "name": "C-technicalFace.jpg",
+      "bytes": 370093,
+      "sha256": "2a53c739ee54cc7c153a93f7d9497feffc3902f157dc8daef5fcfebb073287fc"
+    },
+    {
+      "name": "C-technicalBack.jpg",
+      "bytes": 418858,
+      "sha256": "b009448974af53a853dc79bad70688eabaa5e9ee311fc232da89ef12a2694b68"
+    },
+    {
+      "name": "D-technicalFace.jpg",
+      "bytes": 339081,
+      "sha256": "8a582946031119de18a3a97eb1a2f85c3fab47a7a4c25026abb704970cdabeba"
+    },
+    {
+      "name": "D-technicalBack.jpg",
+      "bytes": 373649,
+      "sha256": "df202a7fba22ef1de5e4647b351f7c8cfac80eb3370a142c88461e3bd119eeb5"
+    },
+    {
+      "name": "E-technicalFace.jpg",
+      "bytes": 357865,
+      "sha256": "0b41e269113d7ac5224e62ec289d4a40313cd37848990ab13244fc0022b5a694"
+    },
+    {
+      "name": "E-technicalBack.jpg",
+      "bytes": 414810,
+      "sha256": "90e705c6340f6d33b70f0878ccc6429facc8aa7c6571b80a60992111ec77967d"
+    },
+    {
+      "name": "F-technicalFace.jpg",
+      "bytes": 289708,
+      "sha256": "4f02fe8a38b9e92bd193e52515302e7b419525a217abada3bfe2624f8c8f8fda"
+    },
+    {
+      "name": "F-technicalBack.jpg",
+      "bytes": 360821,
+      "sha256": "9dd0b519d978234bf77857d826d4b5020b3c4347c79735bca44158bb0135c7c9"
+    },
+    {
+      "name": "F-technicalFace-baseColor-crop.png",
+      "bytes": 425395,
+      "sha256": "b2a151caba00582605bec04b52aa2ead8ba2fff53ffb9dc2e58b28a5bcb3eb64"
+    },
+    {
+      "name": "F-technicalFace-opacity-crop.png",
+      "bytes": 3185,
+      "sha256": "5107252298b5d28620a87a3a41146d9aa5348166709ef430d71787cb1b737ba0"
+    }
+  ]
+}

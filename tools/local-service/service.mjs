@@ -22,17 +22,29 @@ function optionsFrom(url) {
   const params=url.searchParams, sizing=params.get('sizing')??'density', source=params.get('source');
   const number=key=>Number(params.get(key)), pxPerMm=number('pxPerMm');
   const invalid=()=>new ApiError(400,'INVALID_BAKE_OPTIONS','Invalid fabric bake options.');
+  if (new Set(params.keys()).size !== params.size) throw invalid();
   if (!['measured','processCard','estimate'].includes(source) || ![400,200].includes(pxPerMm)) throw invalid();
+  const options={pxPerMm,sizing}, appearance={};
+  if (params.has('coreWidth')) {
+    if (!['1.15','1.25','1.35'].includes(params.get('coreWidth'))) throw invalid();
+    appearance.coreWidth=number('coreWidth');
+  }
+  for (const key of ['hairBand','tint']) {
+    if (!params.has(key)) continue;
+    if (params.get(key)!=='1') throw invalid();
+    appearance[key]=true;
+  }
+  if (Object.keys(appearance).length) options.appearance=appearance;
   if (sizing==='greige') {
     const needleCount=number('needleCount'), widthIn=number('widthIn'), yardWeightG=number('yardWeightG');
     if (!Number.isInteger(needleCount) || needleCount<1 || needleCount>100000 ||
         !(widthIn>0 && widthIn<=400 && yardWeightG>0 && yardWeightG<=10000) ||
         params.has('wpc') || params.has('cpc')) throw invalid();
-    return {size:{source,greige:{needleCount,widthIn,yardWeightG}},pxPerMm,sizing};
+    return {size:{source,greige:{needleCount,widthIn,yardWeightG}},...options};
   }
   const wpc=number('wpc'), cpc=number('cpc');
   if (!['density','yarnLength'].includes(sizing) || ![wpc,cpc].every(value=>Number.isFinite(value)&&value>0&&value<=200)) throw invalid();
-  return {size:{wpc,cpc,source},pxPerMm,sizing};
+  return {size:{wpc,cpc,source},...options};
 }
 function checkImageSize(cell,pxPerMm,derived) {
   const width=Math.ceil(cell.W*pxPerMm),height=Math.ceil(cell.H*pxPerMm);
@@ -175,7 +187,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       generator:{name:'KnitScape FT-3 Blender bake',recipeVersion:FABRIC_BAKE_RECIPE_VERSION,repositoryCommit:source.repositoryCommit,
         generatorVersion:source.generatorVersion,blenderVersion:bake.blenderVersion,device:{type:bake.device.type,backend:bake.device.backend},deviceFallback:job.deviceFallback,
         bake:{samples:256,kb:0.002},preview:{view:'oblique',sizeMm:20,width:1600,height:1200,samples:128}},faces,
-      geometrySummary,assets}};
+      geometrySummary,assets,...(job.options.appearance && {appearance:job.options.appearance})}};
   }
   async function execute(job) {
     try {
@@ -232,7 +244,7 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       await streamBody(req,projectFile);loaded=await readPackage(projectFile);const {project,registry}=loaded;
       if (closed || job.cancelRequested) throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
       if (project.fabricTextureBake) throw new ApiError(400,'BAKE_INPUT_HAS_RESULT','Bake input already contains a result.');
-      const {sizing,size}=options;
+      const {sizing,size,appearance}=options;
       if (sizing==='greige') {
         const {wpc,cpc,gsm,missing}=computeGreigeDensity({project,...size.greige});
         if (missing.length) throw new ApiError(400,'YARN_LENGTH_MISSING','All yarns require process lengths.',{feeds:missing});
@@ -255,10 +267,10 @@ export function createLocalService({ repositoryRoot, httpServer, projectsDirecto
       checkImageSize(input.cell,options.pxPerMm);
       const environment=await blenderEnvironment();
       if (!environment.available || !environment.blender) throw new ApiError(503,'BLENDER_NOT_FOUND','Blender 4.2 or newer was not found.');
-      job.signature=await computeFabricBakeSignature({project,registry,size:{...size,sizing},pxPerMm:options.pxPerMm});
+      job.signature=await computeFabricBakeSignature({project,registry,size:{...size,sizing},pxPerMm:options.pxPerMm,appearance});
       job.parameters=parameters;job.yarnNames=Object.fromEntries(project.yarnLibrary.map(y=>[y.id,y.name]));job.blender=environment.blender;
       await writeFile(path.join(job.directory,'job.json'),JSON.stringify({projectFile,size:parameters.size,sizing,ratio,yarnParameters:parameters.yarnParameters,
-        materialColors:parameters.materialColors,kb:0.002,outputDirectory:path.join(job.directory,'structure')},null,2));
+        materialColors:parameters.materialColors,kb:0.002,outputDirectory:path.join(job.directory,'structure'),appearance},null,2));
       if (closed) throw new ApiError(503,'SERVICE_CLOSED','The local service is closing.');
       for (const previous of jobs.values()) if (previous.state==='done') await release(previous);
       Object.assign(job,{state:'running',stage:'geometry',startedAt:Date.now(),stages:STAGES.map(name=>({name,state:'pending',startedAt:null,seconds:0}))});

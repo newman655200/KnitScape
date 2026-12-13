@@ -106,8 +106,10 @@ async function sha256(bytes) {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-/** Registry references are session-local; signatures use actual asset content. */
-export async function computeFabricBakeSignature({ project, registry, size, pxPerMm }) {
+/** Registry references are session-local; signatures use actual asset content.
+ * Saved-project checks use the bake's settings. Live controls pass {} for all off. */
+export async function computeFabricBakeSignature({ project, registry, size, pxPerMm,
+  appearance = project.fabricTextureBake?.appearance }) {
   const hashes = new Map();
   const assetHash = ref => {
     if (!hashes.has(ref)) hashes.set(ref, (async () => {
@@ -145,6 +147,13 @@ export async function computeFabricBakeSignature({ project, registry, size, pxPe
   if (size.greige) {
     const { needleCount, widthIn, yardWeightG } = size.greige;
     input.greige = { needleCount, widthIn, yardWeightG };
+  }
+  if (appearance?.coreWidth || appearance?.hairBand || appearance?.tint) {
+    input.appearance = {
+      ...(appearance.coreWidth && { coreWidth: appearance.coreWidth }),
+      ...(appearance.hairBand && { hairBand: true }),
+      ...(appearance.tint && { tint: true }),
+    };
   }
   return `fb1-${await sha256(new TextEncoder().encode(canonicalJson(input)))}`;
 }

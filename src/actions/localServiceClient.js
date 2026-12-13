@@ -59,8 +59,12 @@ export function fabricBakeEnvironment() { return request('/api/fabric-bake/envir
 export function setBlenderPath(path) {
   return request('/api/fabric-bake/blender-path', { method: 'PUT', body: { path }, json: true });
 }
-export function startFabricBake(blob, query) {
-  return request(`/api/fabric-bake/jobs?${new URLSearchParams(query)}`, { method: 'POST', body: blob });
+export function startFabricBake(blob, { appearance, ...query }) {
+  const params = new URLSearchParams(query);
+  if (appearance?.coreWidth) params.set('coreWidth', appearance.coreWidth);
+  if (appearance?.hairBand) params.set('hairBand', '1');
+  if (appearance?.tint) params.set('tint', '1');
+  return request(`/api/fabric-bake/jobs?${params}`, { method: 'POST', body: blob });
 }
 export function fabricBakeJob(id) { return request(`/api/fabric-bake/jobs/${encodeURIComponent(id)}`); }
 export function cancelFabricBake(id) {

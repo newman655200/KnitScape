@@ -57,7 +57,7 @@ export async function exportJob(jobFile) {
       repositoryCommit: generatorVersion.replace(/-dirty$/, ''), generatorVersion,
       generatedAt: new Date().toISOString(), generator: 'KnitScape FT-3-1c bake service structure export',
       formatVersion: 1, case: 'project', kb, projectFile: 'input.knitscape',
-    });
+    }, job.appearance);
   } catch (error) {
     exportStarted ??= performance.now();
     const details = error.details ?? {

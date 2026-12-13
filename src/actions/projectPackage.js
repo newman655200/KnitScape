@@ -61,6 +61,14 @@ function validateFabricTextureBake(bake) {
       !FABRIC_FACES.includes(face) || !isPlainObject(data))) {
     throw new TypeError("Invalid fabric bake metadata.");
   }
+  if (Object.hasOwn(bake, "appearance")) {
+    const { appearance } = bake;
+    if (!isPlainObject(appearance) || !Object.keys(appearance).length ||
+      !Object.entries(appearance).every(([key, value]) => key === "coreWidth"
+        ? [1.15, 1.25, 1.35].includes(value) : ["hairBand", "tint"].includes(key) && value === true)) {
+      throw new TypeError("Invalid fabric bake appearance.");
+    }
+  }
   if ([bake.generator, bake.faces, bake.geometrySummary].reduce((size, value) =>
     size + jsonMetadataBytes(value), 0) > MAX_BAKE_METADATA_BYTES) {
     throw new RangeError("Fabric bake metadata is too large.");

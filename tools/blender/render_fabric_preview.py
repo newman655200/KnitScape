@@ -119,8 +119,9 @@ def read_structure(input_dir):
         repeat = params['adjustedRepeatLengthMm']
         if not math.isfinite(repeat) or repeat <= 0:
             raise ValueError(f"Invalid per-curve texture repeat: {yarn['id']}")
-        minimum = np.minimum(minimum, points.min(axis=0)-diameter/2)
-        maximum = np.maximum(maximum, points.max(axis=0)+diameter/2)
+        radius = baker.outer_radius(data, yarn)
+        minimum = np.minimum(minimum, points.min(axis=0)-radius)
+        maximum = np.maximum(maximum, points.max(axis=0)+radius)
     return data, hashlib.sha256(source).hexdigest(), minimum, maximum
 
 
@@ -213,7 +214,9 @@ def make_fabric(scene, data, args, source_min, source_max, camera_meta):
     actual_min = np.full(3, math.inf)
     actual_max = np.full(3, -math.inf)
     for yarn in data['yarns']:
-        vertices, faces, uvs, segments = baker.sweep(yarn, W, baker.RADIAL, 0, 0)
+        scale, thickness = baker.section_scales(data, yarn)
+        vertices, faces, uvs, segments = baker.sweep(yarn, W, baker.RADIAL, 0, 0,
+                                                     width_scale=scale, thickness_scale=thickness)
         mesh = bpy.data.meshes.new(yarn['id'])
         mesh.from_pydata(vertices, [], faces)
         mesh.update()
@@ -234,6 +237,15 @@ def make_fabric(scene, data, args, source_min, source_max, camera_meta):
         mesh.materials.append(baker.material_nodes(yarn, args.input_dir, max_diameter,
                                                   (source_min[2], source_max[2])))
         mesh.update()
+        ribbon = None
+        if 'hairBand' in yarn['materialParameters']:
+            ribbon = baker.ribbon_mesh(yarn, W, 0, 0, scale, args.input_dir, preview=True)
+            if sign == -1:
+                baker.reflect_scan_v(ribbon, yarn)
+            coords = np.empty(len(ribbon.vertices)*3, dtype=np.float32)
+            ribbon.vertices.foreach_get('co', coords)
+            mesh_min = np.minimum(mesh_min, coords.reshape(-1, 3).min(axis=0))
+            mesh_max = np.maximum(mesh_max, coords.reshape(-1, 3).max(axis=0))
         for py in range(-ky, ky+1):
             for px in range(-kx, kx+1):
                 obj = bpy.data.objects.new(f"{yarn['id']}:x{px}:y{py}", mesh)
@@ -241,6 +253,11 @@ def make_fabric(scene, data, args, source_min, source_max, camera_meta):
                 if sign == -1:
                     obj.rotation_euler.y = math.pi
                 scene.collection.objects.link(obj)
+                if ribbon:
+                    strip = bpy.data.objects.new(f'Hair {obj.name}', ribbon)
+                    strip.location = obj.location
+                    strip.rotation_euler = obj.rotation_euler
+                    scene.collection.objects.link(strip)
         lower = mesh_min-center+np.array([-kx*W, -ky*H, 0])
         upper = mesh_max-center+np.array([kx*W, ky*H, 0])
         if sign == -1:
@@ -260,6 +277,8 @@ def make_fabric(scene, data, args, source_min, source_max, camera_meta):
             'normalGreen': yarn['materialParameters']['normalGreen'],
             'materialFiles': yarn['materialParameters'].get('files', {}),
         })
+        if ribbon:
+            mesh_reports[-1]['hairVertices'] = len(ribbon.vertices)
         del vertices, faces, uvs, segments, indices, uv_data
     bpy.context.view_layer.update()
     return {
@@ -271,9 +290,9 @@ def make_fabric(scene, data, args, source_min, source_max, camera_meta):
         'nominalBlockSizeMm': [(2*kx+1)*W, (2*ky+1)*H],
         'actualMeshBoundsMinMm': actual_min.tolist(), 'actualMeshBoundsMaxMm': actual_max.tolist(),
         'coveragePadding': 'full source-curve extent plus at least one extra cell outside corner-ray envelope',
-        'sharedMeshCount': len(mesh_reports),
-        'totalInstances': sum(row['instanceCount'] for row in mesh_reports),
-        'totalUniqueVertices': sum(row['verticesPerSharedMesh'] for row in mesh_reports),
+        'sharedMeshCount': sum(1 + ('hairVertices' in row) for row in mesh_reports),
+        'totalInstances': sum(row['instanceCount']*(1 + ('hairVertices' in row)) for row in mesh_reports),
+        'totalUniqueVertices': sum(row['verticesPerSharedMesh'] + row.get('hairVertices', 0) for row in mesh_reports),
         'radialSegments': baker.RADIAL, 'maximumCenterlineDeviationMm': 0,
         'centerlineDeviationBasis': 'all original exported samples retained; same piecewise-linear segments; no interpolation or decimation',
         'quarterPixelToleranceMm': camera_meta['conservativeMinimumPixelPitchMm']/4,
@@ -637,6 +656,10 @@ def main():
         'memoryMeasurement': 'OS process peak resident working set; includes Blender, meshes, render buffers; excludes dedicated GPU VRAM',
         'memoryLimitBytes': MEMORY_LIMIT_BYTES,
     }
+    if 'appearance' in data:
+        metadata['appearance'] = data['appearance']
+        if any('hairVertices' in row for row in fabric_meta['meshes']):
+            metadata['materialTransparency'] = 'Opaque cores; separate Principled hair strips use scan alpha'
     metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding='utf8')
     print(f'FT3_PREVIEW_SCENE_COMPLETE seconds={build_seconds:.3f} '
           f'uniqueVertices={fabric_meta["totalUniqueVertices"]} instances={fabric_meta["totalInstances"]} '

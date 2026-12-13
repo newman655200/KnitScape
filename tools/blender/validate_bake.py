@@ -35,6 +35,31 @@ class BakeContract(unittest.TestCase):
         self.assertAlmostEqual(uvs[0][0], -4.)
         self.assertEqual(len(segments), 10)
 
+    def test_widening_and_scan_strips_share_centers_and_edge_uvs(self):
+        yarn = dict(diameterMm=.2, lengthMm=1., role='main',
+                    samples=dict(points=[[0,0,0],[.5,0,0],[1,0,0]],
+                                 tangents=[[1,0,0]]*3, arcLengths=[0,.5,1]),
+                    materialParameters=dict(adjustedRepeatLengthMm=.5, coreBand=[.3,.7],
+                                            hairBand=[.2,.8], hairRho=1.5))
+        for width in (1.15, 1.25, 1.35):
+            data = dict(appearance=dict(coreWidth=width, coreThickness=width**-.5))
+            w, t = self.baker.section_scales(data, yarn)
+            self.assertEqual(self.baker.section_scales(data, dict(yarn, role='plating')), (1., 1.))
+            tube, _, uv, _ = self.baker.sweep(yarn, 1., 16, -2, 2, width_scale=w, thickness_scale=t)
+            strips, faces, scan = self.baker.hair_ribbon(yarn, 1., -2, 2, w)
+            self.assertEqual(len(strips), 11*4)
+            self.assertEqual(len(faces), 10*2)
+            for ring in range(11):
+                base = ring*16
+                for axis, target in enumerate((-2+ring*.5, 0, 0)):
+                    self.assertAlmostEqual(sum(p[axis] for p in tube[base:base+16])/16, target)
+                self.assertAlmostEqual(tube[base][1], -.1*width)
+                self.assertAlmostEqual(tube[base+4][2], .1*width**-.5)
+                self.assertAlmostEqual(strips[ring*4][1], .15*width)
+                for side, edge in ((1, 8), (2, 0)):
+                    self.assertEqual(scan[ring*4+side], uv[base+edge])
+                    self.assertEqual(strips[ring*4+side][:2], tube[base+edge][:2])
+
     def test_png16_preserves_integer_values_and_scanline_order(self):
         import numpy as np
         with tempfile.TemporaryDirectory() as tmp:

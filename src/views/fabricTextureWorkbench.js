@@ -1,15 +1,21 @@
 import { html, nothing } from "lit-html";
 import { live } from "lit-html/directives/live.js";
 import { ref } from "lit-html/directives/ref.js";
+import { repeat } from "lit-html/directives/repeat.js";
+import { styleMap } from "lit-html/directives/style-map.js";
 import { GLOBAL_STATE, dispatch, StateMonitor } from "../state.js";
 import { t } from "../i18n/index.js";
 import { iosSegment } from "../ui/iosControls.js";
 import { glyph } from "../ui/iosIcons.js";
 import { getProjectData } from "../actions/exporters.js";
 import { createProjectPackage } from "../actions/projectPackage.js";
+import { updateYarnAssetColor } from "../actions/yarnLibrary.js";
 import { fabricBakeEnvironment, startFabricBake, fabricBakeJob, cancelFabricBake, fabricBakeAsset, setBlenderPath } from "../actions/localServiceClient.js";
 import { computeFabricBakeSignature, computeGreigeDensity, prepareFabricBakeParameters } from "../domain/fabricBakeInput.js";
+import { resolveYarnMaterial } from "../domain/yarnMaterial.js";
 import { yarnAssetRegistry } from "../yarnTexture/yarnAssetRegistry.js";
+import { sourceImageHasAlpha } from "../fabricTexture/sourceImageAlpha.js";
+import { normalizeYarnMaterial } from "../fabricTexture/yarnMaterial.js";
 import { createFabricTextureZip } from "../fabricTexture/textureExport.js";
 import { download } from "../utils.js";
 
@@ -23,13 +29,15 @@ const GREIGE_FIELDS = [
   { key: "widthIn", label: "widthIn", max: 400 },
   { key: "yardWeightG", label: "yardWeight", max: 10000 },
 ];
+const WIDTH_OPTIONS = [["off", undefined], ["light", 1.15], ["medium", 1.25], ["strong", 1.35]];
+const TOGGLE_OPTIONS = [["off", undefined], ["on", true]];
 const text = (key, values) => t(`fabricBake.${key}`, GLOBAL_STATE.language, values);
 const percent = value => Number.isFinite(value) ? `${value >= 0 ? "+" : ""}${(value * 100).toFixed(1)}%` : "—";
 const active = () => GLOBAL_STATE.workbenchMode === "fabricTexture";
 let controller, monitorRegistered = false, environment, wasActive = false;
 const current = c => controller === c && c.generation === GLOBAL_STATE.projectGeneration;
 const refresh = c => { if (current(c) && active()) dispatch({}); };
-const problems = () => prepareFabricBakeParameters({ project: GLOBAL_STATE, size: { wpc: 1, cpc: 1, source: "estimate" } }).problems;
+const bakeParameters = () => prepareFabricBakeParameters({ project: GLOBAL_STATE, size: { wpc: 1, cpc: 1, source: "estimate" } });
 
 function readGreige(c) {
   if (c.sizing !== "greige") return null;
@@ -55,6 +63,7 @@ function resetController() {
     needleCount: greige?.needleCount ?? GLOBAL_STATE.knittabilitySettings?.machine?.needleCount ?? "",
     widthIn: greige?.widthIn ?? "", yardWeightG: greige?.yardWeightG ?? "",
     sizing: greige ? "greige" : bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
+    appearance: bake?.appearance ?? {}, hairLabels: new Map(),
     job: null, status: null, error: null, failure: null, showTechnical: false, showSizeHelp: false, exporting: false,
     editingPath: false, path: "", pathError: null, pathBusy: false, viewport: null, viewWidth: 0, viewHeight: 0,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
@@ -150,7 +159,8 @@ function panImage(c, event) {
 function checkSignature(c, greige = readGreige(c)) {
   const bake = GLOBAL_STATE.fabricTextureBake;
   const inputs = [GLOBAL_STATE.singleJerseyCamProgram, GLOBAL_STATE.needleArrangement, GLOBAL_STATE.yarnLibrary,
-    bake, c.wpc, c.cpc, c.sizing, c.pxPerMm, c.needleCount, c.widthIn, c.yardWeightG];
+    bake, c.wpc, c.cpc, c.sizing, c.pxPerMm, c.needleCount, c.widthIn, c.yardWeightG,
+    c.appearance.coreWidth, c.appearance.hairBand, c.appearance.tint];
   if (c.signatureInputs?.every((value, index) => value === inputs[index])) return;
   c.signatureInputs = inputs;
   const sequence = ++c.signatureSequence;
@@ -160,7 +170,7 @@ function checkSignature(c, greige = readGreige(c)) {
   const size = greige ? { wpc: greige.wpc, cpc: greige.cpc, greige: greige.inputs }
     : useInputs ? { wpc: Number(c.wpc), cpc: Number(c.cpc), sizing: c.sizing } : bake.cell;
   c.signaturePromise = computeFabricBakeSignature({ project: getProjectData(), registry: yarnAssetRegistry,
-    size, pxPerMm: useInputs ? c.pxPerMm : bake.pxPerMm }).then(signature => {
+    size, pxPerMm: useInputs ? c.pxPerMm : bake.pxPerMm, appearance: c.appearance }).then(signature => {
     const stale = signature !== bake.signature;
     if (current(c) && sequence === c.signatureSequence) c.stale = stale;
     return stale;
@@ -228,10 +238,10 @@ async function pollJob(c, job) {
 
 async function startJob(c) {
   const greige = readGreige(c);
-  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c, greige) || problems().length) return;
+  if (c.job || !GLOBAL_STATE.localService.available || !validSize(c, greige) || bakeParameters().problems.length) return;
   const job = { id: null, startedAt: performance.now(), snapshot: null };
   const dimensions = greige ? greige.inputs : { wpc: Number(c.wpc), cpc: Number(c.cpc) };
-  const query = { ...dimensions, source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing };
+  const query = { ...dimensions, source: c.source, pxPerMm: c.pxPerMm, sizing: c.sizing, appearance: c.appearance };
   c.job = job; c.error = null; c.failure = null; c.status = null; refresh(c);
   try {
     const blob = await createProjectPackage({ ...getProjectData(), fabricTextureBake: null });
@@ -295,6 +305,77 @@ function greigeFields(c, greige, setInput) {
     </div>` : nothing}`;
 }
 
+async function hasHairBand(assetRef) {
+  const blob = await yarnAssetRegistry.getBlob(assetRef);
+  if (!sourceImageHasAlpha(new Uint8Array(await blob.arrayBuffer()))) return false;
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const { width, height } = bitmap;
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const context = canvas.getContext("2d");
+    context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, width, height);
+    // Only the alpha bands are used here. Their ratio is independent of both lengths.
+    const { rho } = normalizeYarnMaterial({ baseColor: { width, height, channels: 4, data } },
+      { diameterMm: 1, lengthMm: 1 });
+    return rho >= 1.05;
+  } finally { bitmap.close(); }
+}
+
+function hairLabel(c, pbr) {
+  const ref = pbr?.baseColor?.assetRef;
+  if (!ref) return text(Object.values(pbr ?? {}).some(map => map?.assetRef) ? "withoutHairBand" : "noPbr");
+  if (!c.hairLabels.has(ref)) {
+    c.hairLabels.set(ref, "loading");
+    hasHairBand(ref).then(available => {
+      c.hairLabels.set(ref, available ? "withHairBand" : "withoutHairBand");
+    }).catch(() => c.hairLabels.set(ref, "hairBandUnknown")).finally(() => refresh(c));
+  }
+  return text(c.hairLabels.get(ref));
+}
+
+function yarnAppearanceRow(c, yarn) {
+  const { color } = resolveYarnMaterial({ yarnAsset: yarn });
+  return html`<label class="ios-row fabric-bake-yarn" data-yarn-id=${yarn.id}>
+    <span>${yarn.name}<small>${hairLabel(c, yarn.pbr)}</small></span>
+    <span class="ios-row-value">
+      <span class="ios-library-color-dot" style=${styleMap({ backgroundColor: color })} aria-hidden="true"></span>
+      <input class="ios-input" type="text" aria-label=${text("yarnColor", { name: yarn.name })} .value=${color}
+        @input=${event => event.currentTarget.setCustomValidity("")}
+        @change=${event => {
+          const input = event.currentTarget, nextColor = input.value.trim();
+          if (!nextColor || (globalThis.CSS?.supports && !globalThis.CSS.supports("color", nextColor))) {
+            input.setCustomValidity(t("yarnLibrary.colorInvalid", GLOBAL_STATE.language)); input.reportValidity(); return;
+          }
+          input.setCustomValidity(""); updateYarnAssetColor(yarn.id, nextColor);
+        }}>
+    </span>
+  </label>`;
+}
+
+function appearanceCard(c, materialColors, setInput) {
+  const yarns = GLOBAL_STATE.yarnLibrary.filter(yarn => Object.hasOwn(materialColors, yarn.id));
+  function control(key, choices) {
+    return iosSegment({ id: `fabric-bake-${key}`, label: text(key), value: c.appearance[key],
+      options: choices.map(([label, value]) => ({ label: text(label), value })),
+      onChange(value) {
+        const next = { ...c.appearance };
+        if (value === undefined) delete next[key]; else next[key] = value;
+        setInput("appearance", next);
+      } });
+  }
+  return html`<section id="fabric-bake-appearance">
+    <div class="ios-section-header"><h2>${text("appearance")}</h2></div>
+    <div class="ios-group recompute">
+      <div class="ios-row ios-row-stack"><span>${text("coreWidth")}</span>${control("coreWidth", WIDTH_OPTIONS)}</div>
+      ${["hairBand", "tint"].map(key => html`<div class="ios-row"><span>${text(key)}</span>${control(key, TOGGLE_OPTIONS)}</div>`)}
+      ${repeat(yarns, yarn => yarn.id, yarn => yarnAppearanceRow(c, yarn))}
+    </div>
+    <p class="ios-section-footer">${text("appearanceHelp")}</p>
+  </section>`;
+}
+
 function progressCard(job) {
   const snapshot = job.snapshot;
   const state = name => snapshot?.stages.find(stage => stage.name === name)?.state ?? "pending";
@@ -350,7 +431,8 @@ export function fabricTextureWorkbench() {
   const setInput = (key, value) => { c[key] = value; c.failure = null; c.error = null; refresh(c); };
   const setView = change => dispatch({ fabricTextureView: { ...view, ...change } });
   const image = imageGeometry(c, bake, view);
-  const missing = problems(), busy = Boolean(c.job), density = bake?.cell.sizing === "yarnLength" ? bake.cell.derived : bake?.cell;
+  const { problems: missing, materialColors } = bakeParameters();
+  const busy = Boolean(c.job), density = bake?.cell.sizing === "yarnLength" ? bake.cell.derived : bake?.cell;
   const status = c.error ? errorText(c.error) : busy ? text("running") : c.status ? text(c.status.key, c.status.values)
     : bake ? text("bakedAt", { time: bake.generatedAt }) : text("emptyTitle");
   return html`<section id="fabric-texture-workbench" class="ios-workbench" data-ui="ios"
@@ -373,6 +455,7 @@ export function fabricTextureWorkbench() {
         </div><p class="ios-section-footer">${text(`${c.sizing}Help`)}</p>
         ${c.showSizeHelp ? html`<div id="fabric-bake-size-help-text" class="ios-section-footer">${[1, 2, 3, 4].map(index => html`<p>${text(`sizeHelp${index}`)}</p>`)}</div>` : nothing}
       </section>
+      ${appearanceCard(c, materialColors, setInput)}
       <section><div class="ios-section-header"><h2>${text("local")}</h2></div><div class="ios-group"><div class="ios-row ios-row-stack">
         <div class="ios-row-head"><span>${text("blender")}</span>
           <button id="fabric-bake-set-path" class="ios-link" type="button" ?disabled=${!GLOBAL_STATE.localService.available || c.pathBusy}

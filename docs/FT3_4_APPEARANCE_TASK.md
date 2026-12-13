@@ -141,3 +141,17 @@ F 工艺正面中央裁切见 [baseColor](archive/ft3-4-appearance-2026-12-13/F-
 - 本轮 `npm run validate` 从首项完整执行一次，59/59 通过，退出 0，耗时 3408.094 s。包括 `validate:fabric-bake-service` 23/23、`validate:fabric-bake-format` 16/16、几何、结构纹理与四语检查。未增减 npm 验证项。服务夹具按原脚本另存至 `C:/Users/liuchen/Documents/KnitScape/archives/ft3-blender-page-2026-12-05/FT-3-1c/validator/run-2026-12-13T12-51-07-791Z-14768/`。
 - 本机 Blender `validate_bake.py` 一次 4/4 通过，包含原调用及三档主纱环中心、半宽、厚度、毛羽每环四顶点与接缝 UV。独立 holdout 实验一次通过。
 - 本轮 `npm run build` 验收构建一次退出 0，转换 716 个模块，生成 15 个文件。Vite 保留 yarnLibrary.js 同时静态和动态导入的提示。测试、构建、原始输出与完整日志保留在 §9.1 归档。发布时从已推送的 main 再构建并按字节核对，发布结果另记于本机 `publication.json`。按 §8 停下等待架构师审查。
+
+### 9.5 架构师审查（2026-12-13）：通过，结案
+
+- 依据 `main @ 21dd437`、`ui-preview @ be41c16`。
+- **架构师自己核对的**：
+  - 27 个文件都在 §5 范围内；本文件 §1～§8 与附件第 11～105 行逐字节相同。
+  - 读码：全关时 `optionsFrom` 不产生 `appearance`，签名只在有开启项时多 `input.appearance`，`job.json` 的 `appearance` 为 `undefined` 不写出，`structure.json` 与 `fabricTextureBake` 只在开启时加键；Blender 只在有纱带 `hairBand` 时才建两个集合和毛羽物体，否则纱芯仍挂在场景根集合上、代码路径与原来相同。毛羽集合在纱芯渲染和 `id_maps` 时排除，第二遍纱芯设 holdout、透明反弹 ≥ 16，结束后在 `finally` 里还原；合成公式、height 与 ID 不参与混合、法线混合后再归一化，都符合 §3。染色节点同时接到纱芯 Base Color 与 baseColor AOV；平均亮度过低时跳过并在元数据记 `tintSkipped`。展宽只作用于 `role === 'main'`，所有包围范围改用 `outer_radius`；预览脚本共用同一组函数。`validateFabricTextureBake` 只校验三个键及其取值，未知旧字段照旧。
+  - 看图：C 与 F 两面预览、F 正面 baseColor 裁切。F 正面线圈间隙明显收小、整体为 `#3d5a88`，扫描纱的明暗纹理与边缘绒感保留；反面主纱已染色，添纱保持原贴图颜色（见下“记录”第 1 条）。
+- **以执行方为准**（云端缺 npm 依赖与 Blender，未复跑）：validate 59/59、build 与发布构建逐字节核对、六次出图与逐图比较、holdout 小场景实验、`validate_bake.py` 4/4、Chrome 界面验收。
+- **偏离接受**：§9.3 第 1～5 条全部接受。第 1 条是任务书写错：§3.1 的 V 公式符号与现有 `sweep` 相反，执行方按“与 sweep 一致”处理并加了逐环接缝断言，处理正确。
+- **记录**：
+  1. 页面颜色框在纱线没有显式颜色时显示默认色，但染色只用纱线库里显式设置的颜色，所以本次的 20D 添纱开了染色也不变色。用户 2026-12-13 13:55 决定：不按纱线设颜色，改为整块面料一个颜色，见 FT-3-4a。
+  2. 仓库扫描纱毛羽稀疏（ρ ≈ 1.94），20 mm 斜视预览上看不太出来，主要体现在 opacity 平均 +0.4 个百分点和近看时的边缘绒感。毛羽多少取决于纱线贴图本身。
+  3. B 的几何耗时比 A 多约 68 s，执行方说明与全量验证同时运行，不作为性能结论。毛羽那一遍每面约 6～7 s。

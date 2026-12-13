@@ -87,3 +87,35 @@
   - `validate:single-jersey-derivation`、`validate:single-jersey-cam-editor`、`validate:project-load-lifecycle`、`validate:u1u2-domain`、`validate:i18n`：通过。
 - **未跑，需要在本机补**：`validate:classic2d-ios-ui`、`validate:workspace-mode`、`validate:project-session-ui`、`validate:pbr-persistence`（要用 d3、three、真的 vite 与 zip.js）；`npm run build`；§5.2 浏览器验收与截图（截图目录本次没有建）。
 - **偏离**：上面“未跑”的各项；提交先放在分支上，本机补完检查后再合进 `main` 并更新 ui-preview。
+
+### 7.2 本机验收（Codex）
+
+2026-12-13 在 Windows 本机执行。首次收到说明时缺少补丁，按开始条件暂停，未改仓库。收到补丁后重新核对，本地与远端 `main` 均为 `a708d1651d87ddcee2f0211b6a91feeede8249f0`，已跟踪文件无改动，仅有未跟踪的 `PBR/`。附件 `M2-2a-revert.patch` 的 SHA-256 为 `9e989daed9faa4c99e256c943dccf7b10054e218e9f13a056a43fce71c6f8f64`，与指定值一致。`git am --whitespace=error` 一次成功，得到 `1c5fb8f386fb2039a805396a782f8da60e6ac0e9`，提交标题和父提交均符合要求，未修改补丁或另改代码。
+
+**第 3 步检查**　Node v20.17.0、npm 10.8.2、Vite 4.4.7。以下命令按顺序各运行一次，全部退出 0，无中断、重跑或替身模块。仅运行指定清单。
+
+| npm run | 本机结果 |
+|---|---|
+| `validate:fabric-summary` | 5/5。SOP 四行、新建空值、缺纱长、旧包兼容、残留检查（242 个文件与 4 种语言）通过。 |
+| `validate:single-jersey-derivation` | 10/10，含 300 个随机往返样例。 |
+| `validate:single-jersey-cam-editor` | 通过，三角编辑与机器数据检查正常。 |
+| `validate:classic2d-ios-ui` | 12/12。 |
+| `validate:project-load-lifecycle` | 54/54。 |
+| `validate:project-session-ui` | 17/17。 |
+| `validate:u1u2-domain` | 8/8。 |
+| `validate:workspace-mode` | 通过。 |
+| `validate:pbr-persistence` | 三组均通过。 |
+| `validate:i18n` | 通过。 |
+| `build` | 通过，712 个模块。Vite 提示 `yarnLibrary.js` 同时由静态和动态导入使用，不会拆成独立块。 |
+
+**第 4 步浏览器验收**　使用本机 Chrome 158.0.8127.108、简体中文、1920 × 1320，一次完成 3 项，无中断或重跑。用独立的 Projects、Yarns 和缓存目录。读取前等待目标项目名、摘要各行、机器和预览状态、纱线表 `data-pending="false"`、DOM 静止及两帧绘制。已配置项目另等 16 槽均已收敛并应用，核对 32 个三角格、排针和画布。浏览器有 Lit 开发模式提示和站点图标 `favicon.ico` 404，无脚本异常、项目接口错误或报错弹窗。
+
+| 截图 | 字节 | 核对结果 |
+|---|---:|---|
+| [01-sop.jpg](archive/m2-2a-rollback-2026-12-13/01-sop.jpg) | 296140 | 从项目管理打开 `public/current-SOP.knitscape`。主栏第一项为三角，无组织图卡片。“本布概要”仅有排针 1234、三角 4 针道 × 8 路、每路纱线 N6/W(6040) + 20D裸氨纶、原料比例 91.2% / 8.8% 四行。纱线表 16/16，最终织物可见。比例是已有坯布计算的界面读数，未做实物标定。 |
+| [02-old-project.jpg](archive/m2-2a-rollback-2026-12-13/02-old-project.jpg) | 296789 | 打开上次验收的 `M2-2a 珠地.knitscape`，原包有 8 × 8 组织图。另存为“M2-2a 珠地 回退重存”，关闭页面后在新页面从项目管理重开，截图取自重开后。原件哈希未变。比较两包，`project.json` 仅少 `patternChart`，其余字段深度相等，10 个资源文件逐项 SHA-256 相同。SOP、旧项目和重存项目的 16 槽读数及三层画布哈希均相同。 |
+| [03-new.jpg](archive/m2-2a-rollback-2026-12-13/03-new.jpg) | 106143 | 从已配置项目点“新建”并确认。概要中三角、原料比例均显示“—”，无三角单元或纱线槽，预览为尚未配置织物。 |
+
+**提交和归档**　按用户最新指令第 5 步，保留原补丁提交，三张截图与本节另作一个文档提交，两提交一并推送，随后用新 HEAD 构建并更新 `ui-preview`。这取代了 §6 的单提交安排。相对本次用户指令无偏离，未执行已作废的旧任务书。
+
+归档根目录为 `C:/Users/liuchen/Documents/KnitScape/archives/m2-pattern-derivation-2026-12-09/M2-2a-rollback/`。原件、应用记录、逐项输出与判定见 `preflight.json`、`am.json`、`am-result.json`、`checks/`、`runs.ndjson`、`decisions.txt`。浏览器记录和包对比见 `browser-01/acceptance.json`、`browser-01/roundtrip.json`。发布后的远端提交号和文件核对结果另记于 `publication.json`。按第 6 步停下等待架构师审查。

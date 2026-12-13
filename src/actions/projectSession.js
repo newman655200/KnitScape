@@ -5,7 +5,7 @@ import { sameProjectName } from "../domain/projectName.js";
 // simulation outputs do not participate in the saved project comparison.
 const PROJECT_FIELDS = ["previewNeedleCount", "previewCourseCount", "yarnLibrary",
   "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs",
-  "machineGauge", "knittabilitySettings", "fabricTextureBake"];
+  "machineGauge", "knittabilitySettings", "fabricTextureBake", "patternChart"];
 
 let dependencies = null;
 let baseline = null;

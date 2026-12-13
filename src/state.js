@@ -33,6 +33,7 @@ let GLOBAL_STATE = {
   needleArrangementInputs: ["", "", "", ""],
   needleArrangement: [],
   singleJerseyCamProgram: null,
+  patternChart: null,
   // Runtime assignment identity generation; never accepted from project data.
   feedYarnStructureRevision: 0,
   yarnLibrary: [createYarnAsset("0", "Yarn 1")],

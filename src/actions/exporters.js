@@ -17,6 +17,7 @@ export function getProjectData() {
     yarnPlies: structuredClone(DEFAULT_YARN_PLIES),
     yarnLibrary: GLOBAL_STATE.yarnLibrary,
     singleJerseyCamProgram: GLOBAL_STATE.singleJerseyCamProgram,
+    patternChart: GLOBAL_STATE.patternChart,
     needleArrangement: GLOBAL_STATE.needleArrangement,
     needleArrangementInputs: GLOBAL_STATE.needleArrangementInputs,
     machineGauge: GLOBAL_STATE.machineGauge,

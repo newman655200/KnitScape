@@ -11,6 +11,7 @@ import { unsavedChangesDialog } from "./unsavedChangesDialog.js";
 import { settingsModal } from "./settingsModal";
 import { needleArrangementBar, machinePreviewSettings } from "./needleArrangementBar";
 import { singleJerseyCamProgramEditor } from "./singleJerseyCamProgramEditor";
+import { patternChartCard, patternChartSummary } from "./patternChartCard.js";
 import { feedYarnTable } from "./feedYarnTable.js";
 import { knittabilityPanel } from "./knittabilityPanel.js";
 import { knittabilitySettingsSheet } from "./knittabilitySettingsSheet.js";
@@ -49,9 +50,9 @@ export function view() {
               <aside class="ios-classic-sidebar">
                 <header><h1 class="ios-title">${t("workspace.machine", GLOBAL_STATE.language)}</h1>
                   <p class="ios-subtitle">${t("workspace.machineDescription", GLOBAL_STATE.language)}</p></header>
-                ${machinePreviewSettings()} ${needleArrangementBar()} ${knittabilityPanel()}
+                ${patternChartSummary()} ${machinePreviewSettings()} ${needleArrangementBar()} ${knittabilityPanel()}
               </aside>
-              <div class="ios-classic-main">${singleJerseyCamProgramEditor()}
+              <div class="ios-classic-main">${patternChartCard()} ${singleJerseyCamProgramEditor()}
                 ${feedYarnTable({ pending: snapshots.pending, machineExecutionError: snapshots.machineExecutionError })}</div>
             </div>
           </main>

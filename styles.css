@@ -1045,3 +1045,7 @@ button.btn:hover {
 [data-ui="ios"] .fabric-bake-yarn > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 [data-ui="ios"] .fabric-bake-yarn small { flex: none; max-width: 58%; text-align: right; color: var(--ios-sec); font-size: 12px; }
 #fabric-bake-fabricColor-input { flex: 1; }
+#fabric-bake-fabricColor-picker { appearance: none; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+#fabric-bake-fabricColor-picker::-webkit-color-swatch-wrapper { padding: 0; }
+#fabric-bake-fabricColor-picker::-webkit-color-swatch { border: 0; border-radius: 50%; box-shadow: inherit; }
+#fabric-bake-fabricColor-picker::-moz-color-swatch { border: 0; border-radius: 50%; box-shadow: inherit; }

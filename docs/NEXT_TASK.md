@@ -283,3 +283,5 @@ FT-3-4：面料纹理外观优化（纱线展宽、PBR 毛羽带、PBR 染色）
 FT-3-4 审查通过，结案（见 FT3_4_APPEARANCE_TASK §9.5）。
 FT-3-4a 在 §5 第 3 条停止，G 正面添纱蓝通道偏差 10.483 超过上限 8，待架构师裁定，见 FT3_4A_FABRIC_COLOR_TASK §7.1。
 FT-3-4a：外观染色改为统一面料颜色，见 FT3_4A_FABRIC_COLOR_TASK。
+FT-3-4a 审查通过，结案（见 FT3_4A_FABRIC_COLOR_TASK §7.4）。
+FT-3-4b：面料颜色加调色板，见 FT3_4B_COLOR_PICKER_TASK。

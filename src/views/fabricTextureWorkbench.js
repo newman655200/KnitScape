@@ -2,7 +2,6 @@ import { html, nothing } from "lit-html";
 import { live } from "lit-html/directives/live.js";
 import { ref } from "lit-html/directives/ref.js";
 import { repeat } from "lit-html/directives/repeat.js";
-import { styleMap } from "lit-html/directives/style-map.js";
 import { GLOBAL_STATE, dispatch, StateMonitor } from "../state.js";
 import { t } from "../i18n/index.js";
 import { iosSegment } from "../ui/iosControls.js";
@@ -81,12 +80,13 @@ function resetController() {
   const appearance = { ...bake?.appearance };
   // Legacy per-yarn tint remains in the saved result, never in new page inputs.
   delete appearance.tint;
+  const colorInput = appearance.fabricColor ?? "#3d5a88";
   controller = { generation: GLOBAL_STATE.projectGeneration,
     wpc: bake?.cell.wpc ?? 22.6, cpc: bake?.cell.cpc ?? 44.5, source: bake?.cell.source ?? "processCard",
     needleCount: greige?.needleCount ?? GLOBAL_STATE.knittabilitySettings?.machine?.needleCount ?? "",
     widthIn: greige?.widthIn ?? "", yardWeightG: greige?.yardWeightG ?? "",
     sizing: greige ? "greige" : bake ? bake.cell.sizing ?? "density" : "yarnLength", pxPerMm: bake?.pxPerMm ?? 400,
-    appearance, colorInput: appearance.fabricColor ?? "#3d5a88", hairLabels: new Map(),
+    appearance, colorInput, pickerColor: colorInput, hairLabels: new Map(),
     job: null, status: null, error: null, failure: null, showTechnical: false, showSizeHelp: false, exporting: false,
     editingPath: false, path: "", pathError: null, pathBusy: false, viewport: null, viewWidth: 0, viewHeight: 0,
     signatureSequence: 0, signatureInputs: null, stale: null, signatureError: false,
@@ -379,8 +379,15 @@ function appearanceCard(c, materialColors, setInput) {
       options: choices.map(([label, value]) => ({ label: text(label), value })),
       onChange: value => change(key, key === "fabricColor" && value ? normalizeFabricColor(c.colorInput) : value) });
   }
+  function previewColor(event) {
+    // Only the picker's change event commits the color to the bake signature.
+    c.pickerColor = event.currentTarget.value;
+    c.colorInput = c.pickerColor;
+    refresh(c);
+  }
   function editColor(event) {
     const input = event.currentTarget, color = normalizeFabricColor(input.value);
+    if (color) c.pickerColor = color;
     c.colorInput = event.type === "change" && color ? color : input.value;
     change("fabricColor", color);
   }
@@ -392,13 +399,15 @@ function appearanceCard(c, materialColors, setInput) {
       <div class="ios-row"><span>${text("fabricColor")}</span>
         ${control("fabricColor", TOGGLE_OPTIONS, fabricColor === undefined ? undefined : true)}</div>
       ${fabricColor === undefined ? nothing : html`<div class="ios-row ios-row-stack">
-        <label class="ios-row-head">
-          <span class="ios-library-color-dot" style=${styleMap({ backgroundColor: fabricColor })} aria-hidden="true"></span>
+        <div class="ios-row-head">
+          <input id="fabric-bake-fabricColor-picker" class="ios-library-color-dot" type="color"
+            aria-label=${text("fabricColor")} .value=${live(c.pickerColor)}
+            @input=${previewColor} @change=${editColor}>
           <input id="fabric-bake-fabricColor-input" class="ios-input" type="text" required
             aria-label=${text("fabricColor")} aria-invalid=${String(invalid)} .value=${live(c.colorInput)}
             ${ref(input => input?.setCustomValidity(invalid ? text("fabricColorInvalid") : ""))}
             @input=${editColor} @change=${editColor}>
-        </label>
+        </div>
         ${invalid ? html`<small class="ios-row-notice" role="alert">${text("fabricColorInvalid")}</small>` : nothing}
       </div>`}
       ${repeat(yarns, yarn => yarn.id, yarn => html`<div class="ios-row fabric-bake-yarn" data-yarn-id=${yarn.id}>

@@ -288,3 +288,4 @@ FT-3-4b：面料颜色加调色板，见 FT3_4B_COLOR_PICKER_TASK。
 FT-3-4b 审查通过，结案（见 FT3_4B_COLOR_PICKER_TASK §6.2）。
 M2-2c 在 §6 第 3 条停止，待裁定是否将依赖待删反馈模块的浏览器输入检查纳入修改范围，见 [M2_2C_FINAL_FABRIC_TASK §8.1](M2_2C_FINAL_FABRIC_TASK.md#81-2026-12-14-按-6-第-3-条停止待裁定浏览器输入检查的修改范围)。
 M2-2c：最终织物只看组织（去掉纱长求解），界面坯布改为胚布，见 M2_2C_FINAL_FABRIC_TASK。
+M2-2c 审查通过，结案（见 M2_2C_FINAL_FABRIC_TASK §8.4）。

@@ -277,3 +277,15 @@ X0 与 X1、第 1 路编辑前后（原 SOP 和 G 各一组）、批量设置前
 | `scripts/validate-yarn-simulation-worker.mjs` 127 | Worker 和同步计算的可变求解副本完全相同 | 删，移除副本比较 | 仍逐字段比较完整快照 |
 | `scripts/validate-yarn-simulation-worker.mjs` 134–139 | 主纱改成 100 时至少一个求解不可达 | 改，Worker 与同步快照完全一致，并与修改前比较所有纱线路径 | 目标长度不改变几何 |
 | `scripts/validate-yarn-simulation-worker.mjs` 252, 265, 272 | 待更新、失效回调和最新 Worker 完成时的结果清空与发布 | 删，移除旧结果字段检查 | 保留待更新、画布与最新快照宽度检查 |
+
+### 8.4 架构师审查（2026-12-14）：通过，结案
+
+- 依据 `main @ 983f480`、`ui-preview @ d8252c8`。
+- **架构师自己核对的**：
+  - 相对 `1ad5fee` 改了 49 个文件，都在 §4 与 §8.2 的范围内；`src/fabricGeometry/**`、`src/fabricTexture/**`、`tools/**`、面料纹理页没有改动。§8.2 与裁定原文一致。
+  - 残留：`src/` 下 `yarnLengthSolver`、`solveFeedYarnLengths`、`previewValidity`、`originalSolverResults` 为 0 处；“坯”只剩 `lengthSizing.js:131`；被删的 4 个源文件、4 个脚本和 `root-cause-regression.json` 已无引用；`package.json` 的 validate 为 56 项。
+  - 读码：`computeYarnSimulation` 每根纱直接用 `strandGeometry` 的基础路径，求解、缓存与输入键整段删除；快照不再带求解结果，`copyData` 改为总是只读；`runSimulation` 在机器结果变化或等待结束时 `dispatch({})` 触发重绘；`state` 去掉两个字段。
+  - **独立画面对照**：云端用 ui-preview `d8252c8` 打开原样 SOP（纱长都在），最终织物放大 14 档后截面板，与 12-14 02:1x 架构师在 `59a712b` 上用“纱长清空”的 SOP 截的同一区域逐像素比较：**0 个像素不同**。全页截图里纱线表没有“模型求解”列和求解胶囊，表下说明为新文字，输入方式与“8 × 3 = 24”都在。
+- **以执行方为准**（云端缺 npm 依赖）：全量 validate 56/56、build、发布 15 个文件逐字节一致、改纱长 23 → 25 与批量设置、原料比例变化、面料纹理结果过期、118 组断言处理表、三张截图。
+- **偏离接受**：§8.3 所列执行边界（X0 在 `1ad5fee` 采集、过期状态改用 G 包验证、浏览器脚本只做相关场景）都接受。
+- **记录（下次顺手改）**：左侧“机器与预览”下的说明 `machine.previewHelp` 仍写“针数、行数可填 5～300，越大求解越慢”（简繁两处），最终织物已不求解，应改为“越大越慢”。不影响功能，放到下一次改界面的任务里。

@@ -18,7 +18,7 @@ try {
   const { view } = await server.ssrLoadModule("/src/views/view.js");
   const state = () => stateModule.GLOBAL_STATE;
   const fields = ["previewNeedleCount", "previewCourseCount", "machineGauge", "yarnLibrary",
-    "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs", "yarnLengthSolverResults", "previewValidity"];
+    "singleJerseyCamProgram", "needleArrangement", "needleArrangementInputs"];
   const snapshotWorkspaceData = () => Object.fromEntries(fields.map(key => [key, state()[key]]));
   assert.equal(state().workspaceMode, "machine");
   assert.deepEqual([state().previewNeedleCount, state().previewCourseCount], [40, 40]);
@@ -29,7 +29,7 @@ try {
   for (const workspaceMode of ["machine", "yarns", "machine"]) {
     stateModule.dispatch({ workspaceMode }); view();
     assert.equal(state().workspaceMode, workspaceMode);
-    assert.deepEqual(snapshotWorkspaceData(), contents, "switching visible pages preserves machine, library and results");
+    assert.deepEqual(snapshotWorkspaceData(), contents, "switching visible pages preserves machine and library");
     for (const key of fields) assert.equal(state()[key], beforeModeSwitch[key], `${key} identity survives page switching`);
   }
   const before = state();

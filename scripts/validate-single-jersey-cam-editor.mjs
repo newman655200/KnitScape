@@ -491,9 +491,8 @@ try {
   const viewSource = fs.readFileSync(viewPath, "utf8");
   const feedSource = fs.readFileSync("src/views/feedYarnTable.js", "utf8");
   const batchSource = fs.readFileSync("src/views/yarnLengthBatchSheet.js", "utf8");
-  const detailsSource = fs.readFileSync("src/views/yarnLengthDetailsSheet.js", "utf8");
   const stylesSource = fs.readFileSync(stylesPath, "utf8");
-  const editorSource = `${actionSource}\n${viewSource}\n${feedSource}\n${batchSource}\n${detailsSource}`;
+  const editorSource = `${actionSource}\n${viewSource}\n${feedSource}\n${batchSource}`;
   for (const forbidden of [
     "repeats",
     "repeat.bitmap",

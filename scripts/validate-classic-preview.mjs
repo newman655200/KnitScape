@@ -279,14 +279,15 @@ try {
     canvasWidth: 640, canvasHeight: 480, scope: "machine", inputSignature: "classic-six-map-fixture",
     projectGeneration: 17, feedYarnStructureRevision: 9 });
   assert.equal(snapshot.yarnStrands.length, 2);
-  assert.equal(snapshot.originalSolverResults.length, 4);
+  assert.equal(snapshot.assignments.length, 4);
   assert.deepEqual(snapshot.assignments.map(({ yarnId, yarnIndex }) => [yarnId, yarnIndex]),
     [["main", 0], ["spandex", 1], ["spandex", 0], ["main", 1]]);
   assert.notDeepEqual([...snapshot.yarnStrands[0].modelPathByLink], [...snapshot.yarnStrands[1].modelPathByLink],
     "Main and spandex must retain independent model paths.");
-  for (const result of snapshot.originalSolverResults) {
-    const id = snapshot.feedYarnIds.get(result.feedIndex)[result.yarnIndex];
-    assert.equal(result.targetLengthCmPer100Needles, id === "main" ? 23 : 24);
+  const { resolveYarnLengthInput } = await server.ssrLoadModule("/src/domain/yarnLengthInput.js");
+  for (const { feedIndex, yarnIndex, yarnId } of snapshot.assignments) {
+    const input = resolveYarnLengthInput(snapshot.feeds[feedIndex].yarns[yarnIndex]);
+    assert.equal(input.effectiveTargetLengthCmPer100Needles, yarnId === "main" ? 23 : 24);
   }
   const protectedDigest = digest({ snapshot, operations, loaded });
   const baseComputations = globalThis.__classicComputations;
@@ -353,7 +354,7 @@ try {
   assert.ok(full.target.trace.every(event => event.strokeStyle !== "#123456"));
   assert.equal(globalThis.__classicComputations, baseComputations, "Drawing, filtering, flipping and recoloring never compute.");
   assert.equal(digest({ snapshot, operations, loaded }), protectedDigest,
-    "CN topology, both paths, targets, SolverResult, metrics, validity, revision and package fields must remain exact.");
+    "CN topology, both paths, targets, metrics, revision and package fields must remain exact.");
   assert.throws(() => snapshot.yarnStrands[0].modelPathByLink.set(0, "mutated"), TypeError);
   assert.throws(() => { snapshot.contacts[0].st = -1; }, TypeError);
 
@@ -462,7 +463,7 @@ try {
   }
   assert.deepEqual(counters, zeroCounters);
   console.log("PASS: original SOLID traces, widths/colors, group masks, legacy/Asset rules, actual Yarn ID filters, mapped front/back, DEV trial, latest colors and lifecycle.");
-  console.log("PASS: immutable shared core paths/topology/SolverResult/metrics/validity/revision; six-map real package and original bytes survive Classic/save/reload.");
+  console.log("PASS: immutable shared core paths/topology/metrics/revision; six-map real package and original bytes survive Classic/save/reload.");
   console.log(JSON.stringify({ resourceCalls: counters, binaryFileReads, comparisons: "exact drawing traces and snapshot SHA-256" }));
 } finally {
   guardAssets = false;

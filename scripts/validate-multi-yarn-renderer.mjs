@@ -24,26 +24,15 @@ globalThis.window = { location: { search: "" }, setTimeout, clearTimeout,
   btoa: value => Buffer.from(value, "binary").toString("base64") };
 const canvasPaths = [];
 globalThis.Path2D = class { constructor(data = "") { this.data = data; canvasPaths.push(data); } };
-const solverInputs = [];
 const strokes = [];
-const timings = { solverMs: 0, geometryMs: 0 };
+const timings = { geometryMs: 0 };
 const observations = { geometryBuilds: 0 };
 globalThis.__multiYarnTimings = timings;
-globalThis.__multiYarnSolverInputs = solverInputs;
 globalThis.__multiYarnObservations = observations;
 const server = await createServer({ appType: "custom", logLevel: "silent",
   server: { middlewareMode: true }, plugins: [{ name: "observe-multi-yarn", enforce: "pre",
     transform(source, id) {
       const file = id.replaceAll("\\", "/");
-      if (file.endsWith("/src/simulation/yarnLengthSolver.js")) {
-        return source.replace("export function solveFeedYarnLengths(", "function observedSolve(") +
-          `\nexport function solveFeedYarnLengths(args) {
-            globalThis.__multiYarnSolverInputs.push(args.feeds.flatMap(feed => feed.yarns.map(yarn => yarn.yarnLengthCmPer100Needles)));
-            const start = performance.now();
-            try { return observedSolve(args); }
-            finally { globalThis.__multiYarnTimings.solverMs += performance.now() - start; }
-          }`;
-      }
       if (file.endsWith("/src/simulation/yarnPathGeometry.js")) {
         return source.replace("export function buildYarnPathGeometry(", "function observedGeometry(") +
           `\nexport function buildYarnPathGeometry(args) {
@@ -132,7 +121,7 @@ try {
     yarnLengthCmPer100Needles: length, tensionCN: null, placement: "parallel" })) });
   const primary = { color: "#999999", diameter: 0.24, enabled: true, texture: null };
   async function render(feeds, options = {}) {
-    solverInputs.length = 0; canvasPaths.length = 0; strokes.length = 0;
+    canvasPaths.length = 0; strokes.length = 0;
     for (const key of Object.keys(timings)) timings[key] = 0;
     const start = performance.now();
     const inputSnapshot = structuredClone(feeds), assetSnapshot = structuredClone(library);
@@ -155,7 +144,6 @@ try {
     };
     scene.paths = scene.paint();
     scene.draws = [...result.renderItems.items];
-    scene.solverInputs = [...solverInputs];
     scene.stats = { ...timings, totalMs: performance.now() - start };
     assert.deepEqual(feeds, inputSnapshot); assert.deepEqual(library, assetSnapshot);
     return scene;
@@ -173,9 +161,9 @@ try {
     assert.equal(result.visibleYarnId, null);
     const allDraws = scene.draws, allPaths = scene.paths;
     const fixed = copyObservedData({ inputs: scene.inputs, strands: args.yarnStrands,
-      results: result.yarnLengthSolverResults, metrics: result.yarnLengthMetrics,
+      metrics: result.yarnLengthMetrics,
       materials: args.feedYarnPlies });
-    const geometryBuilds = observations.geometryBuilds, solverCalls = solverInputs.length;
+    const geometryBuilds = observations.geometryBuilds;
     const belongs = (link, slot, id) => args.feedYarnIds.get(link.row % args.feedCount)?.[slot] === id;
     for (const requested of [...result.yarnIds, "not-an-assigned-yarn"]) {
       const selected = result.yarnIds.includes(requested) ? requested : null;
@@ -201,9 +189,8 @@ try {
       assert.deepEqual(scene.paint(), expectedPaths,
         "Canvas must draw the selected Assignment's own resolved paths, including every matching Feed/slot.");
       assert.equal(observations.geometryBuilds, geometryBuilds, "visibility cannot rebuild geometry.");
-      assert.equal(solverInputs.length, solverCalls, "visibility cannot invoke the Solver.");
       assert.deepEqual(copyObservedData({ inputs: scene.inputs, strands: args.yarnStrands,
-        results: result.yarnLengthSolverResults, metrics: result.yarnLengthMetrics,
+        metrics: result.yarnLengthMetrics,
         materials: args.feedYarnPlies }), fixed,
       "visibility cannot mutate inputs, results, model/display paths or materials.");
     }
@@ -213,7 +200,6 @@ try {
     scene.renderer.update({ ...result, stitchWidth: args.stitchWidth });
     assert.equal(strokes.length, stoppedDrawCalls, "a stopped preview cannot draw again through its selection setter.");
     assert.equal(observations.geometryBuilds, geometryBuilds, "visibility cannot rebuild geometry.");
-    assert.equal(solverInputs.length, solverCalls, "visibility cannot invoke the Solver.");
   }
   // Software checks for the temporary display branch; these do not establish visual readability.
   {
@@ -222,9 +208,8 @@ try {
     assert.equal(typeof scene.renderer.update, "function", "The trial needs a redraw-only switch");
     assert.equal(scene.structureLineStyle, null, "The trial is off by default");
     const snapshot = () => copyObservedData({ inputs: scene.inputs, strands: args.yarnStrands,
-      links: args.yarnPathLinks, results: result.yarnLengthSolverResults, metrics: result.yarnLengthMetrics,
-      validity: result.previewValidity, materials: args.feedYarnPlies });
-    const before = snapshot(), builds = observations.geometryBuilds, solves = solverInputs.length;
+      links: args.yarnPathLinks, metrics: result.yarnLengthMetrics, materials: args.feedYarnPlies });
+    const before = snapshot(), builds = observations.geometryBuilds;
     const colorsById = new Map();
     for (const id of [null, "A", "B", null]) {
       result.setVisibleYarnId(id);
@@ -255,8 +240,8 @@ try {
       assert.deepEqual(strokes, normalStrokes,
         "Closing restores color, width, alpha, shadow, compositing, line caps/joins and draw order");
       assert.equal(result.visibleYarnId, id);
-      assert.deepEqual(snapshot(), before, "Paths, metrics, Solver, inputs and materials are unchanged");
-      assert.equal(observations.geometryBuilds, builds); assert.equal(solverInputs.length, solves);
+      assert.deepEqual(snapshot(), before, "Paths, metrics, inputs and materials are unchanged");
+      assert.equal(observations.geometryBuilds, builds);
     }
     assert.equal(new Set(colorsById.values()).size, 2, "Cross-slot Yarn IDs retain distinct colors");
     scene.renderer.dispose();
@@ -264,14 +249,12 @@ try {
     scene.renderer.update({ ...result, stitchWidth: args.stitchWidth,
       structureLineStyle: { colors: colorsById, lineWidth: devicePixelRatio } });
     assert.equal(strokes.length, drawCount, "Stopped previews cannot be redrawn by the trial");
-    assert.equal(observations.geometryBuilds, builds); assert.equal(solverInputs.length, solves);
+    assert.equal(observations.geometryBuilds, builds);
   }
   const duplicate = await render([feed(["A", 23], ["A", 23])]);
   assert.deepEqual(duplicate.result.yarnIds, ["A"], "the view choices must deduplicate actual Assignment Yarn IDs.");
-  assert.deepEqual(duplicate.solverInputs, [[23]], "identical targets in the same Feed must be solved once, then retain independent slot results.");
-  assert.equal(duplicate.result.yarnLengthSolverResults.length, 2);
-  assert.notEqual(duplicate.result.yarnLengthSolverResults[0].solvedPathByLink,
-    duplicate.result.yarnLengthSolverResults[1].solvedPathByLink);
+  assert.deepEqual(duplicate.args.yarnStrands.map(strand => strand.yarnIndex), [0, 1]);
+  const modelPaths = scene => scene.args.yarnStrands.map(strand => [...strand.modelPathByLink]);
   assertVisibilitySwitches(duplicate);
   for (const pairs of [[["A", 23]], [["A", 23], ["B", 21]], [["A", 23], ["B", 21], ["C", 25]]]) {
     const scene = await render([feed(...pairs)]);
@@ -279,14 +262,9 @@ try {
     assert.equal(scene.args.yarnStrands.length, pairs.length);
     const refs = new Set(pairs.map(([id]) => library.find(yarn => yarn.id === id).pbr.baseColor.assetRef));
     assert.deepEqual(new Set(scene.draws.map(draw => draw.material.texture.pbr.baseColor.assetRef)), refs);
-    const results = scene.result.yarnLengthSolverResults;
-    assert.equal(results.length, pairs.length);
-    assert.ok(results.every(result => result.converged));
-    assert.equal(new Set(results.map(result => result.solvedLoopHeight)).size, pairs.length);
-    for (const result of results) {
-      const track = scene.args.yarnStrands[result.yarnIndex];
-      for (const [index, path] of result.solvedPathByLink) assert.equal(track.modelPathByLink.get(index), path);
-    }
+    const empty = await render([feed(...pairs.map(([id]) => [id, 0]))]);
+    assert.deepEqual(modelPaths(scene), modelPaths(empty));
+    assert.deepEqual(scene.paths, empty.paths);
     for (const draw of scene.draws) {
       const slot = scene.args.feedYarnPlies.get(0).indexOf(draw.material);
       assert.ok(slot >= 0, "each draw must retain its assigned material identity.");
@@ -307,18 +285,14 @@ try {
     assertVisibilitySwitches(scene);
   }
   const failed = await render([feed(["A", 23], ["B", 8])]);
-  assert.equal(failed.result.yarnLengthSolverResults[0].converged, true);
-  assert.equal(failed.result.yarnLengthSolverResults[1].status, "UNREACHABLE_TARGET");
   assertVisibilitySwitches(failed);
   const base = await render([feed(["A", 0], ["B", 0])]);
   assert.deepEqual(copyObservedData(failed.args.yarnStrands[1].modelPathByLink), copyObservedData(base.args.yarnStrands[1].modelPathByLink));
-  assert.notDeepEqual(copyObservedData(failed.args.yarnStrands[0].modelPathByLink), copyObservedData(base.args.yarnStrands[0].modelPathByLink));
+  assert.deepEqual(copyObservedData(failed.args.yarnStrands[0].modelPathByLink), copyObservedData(base.args.yarnStrands[0].modelPathByLink));
   assertVisibilitySwitches(base);
   const firstFailed = await render([feed(["A", 8], ["B", 23])]);
-  assert.equal(firstFailed.result.yarnLengthSolverResults[0].status, "UNREACHABLE_TARGET");
-  assert.equal(firstFailed.result.yarnLengthSolverResults[1].converged, true);
   assert.deepEqual(copyObservedData(firstFailed.args.yarnStrands[0].modelPathByLink), copyObservedData(base.args.yarnStrands[0].modelPathByLink));
-  assert.notDeepEqual(copyObservedData(firstFailed.args.yarnStrands[1].modelPathByLink), copyObservedData(base.args.yarnStrands[1].modelPathByLink));
+  assert.deepEqual(copyObservedData(firstFailed.args.yarnStrands[1].modelPathByLink), copyObservedData(base.args.yarnStrands[1].modelPathByLink));
   const reuseFeeds = [feed(["A", 23], ["B", 21]), feed(["C", 25], ["A", 23]), feed(["A", 23], ["B", 21])];
   const reusedLibrary = library.map(asset => ({ ...asset, pbr: { ...asset.pbr,
     ...Object.fromEntries(slots.map(slot => [slot, { ...asset.pbr[slot],
@@ -328,7 +302,7 @@ try {
   assert.deepEqual(cold.result.yarnIds, ["A", "B", "C"]);
   assertVisibilitySwitches(cold);
   const repeated = await render(reuseFeeds, { height: 6, scale: 2, yarnLibrary: reusedLibrary });
-  assert.deepEqual(repeated.solverInputs, [], "zoom reuses all per-slot Solver results.");
+  assert.deepEqual(modelPaths(repeated), modelPaths(cold), "zoom preserves all model paths.");
   // Retired: deleted texture-brush cache, Solid/Auto selection and ready-image frames.
   const solid = await render([feed(["A", 23], ["B", 21], ["C", 25])]);
   assert.equal(solid.args.yarnStrands.length, 3);
@@ -341,7 +315,7 @@ try {
   assert.equal(asymmetric.args.feedYarnPlies.get(1).length, 3);
   const extra = await render([feed(["A", 23], ["B", 21], ["C", 25], ["A", 23], ["B", 21])]);
   assert.equal(extra.args.yarnStrands.length, 5, "N must not be capped to two or three.");
-  assert.deepEqual(extra.solverInputs, [[23, 21, 25]]);
+  assertCanvasCenterlines(extra);
   const { normalizeSingleJerseyCamProgram } = await server.ssrLoadModule("/src/actions/singleJerseyCamProgram.js");
   const oldCam = normalizeSingleJerseyCamProgram({ tracks: [["K"]] });
   const legacy = await render(oldCam.feeds);
@@ -357,14 +331,11 @@ try {
     yarnLibrary: [], plies: FIXED_PREVIEW_YARN_PLIES });
   assert.equal(fixedMachine.args.activeYarnPlies.length, 1);
   assert.equal(FIXED_PREVIEW_YARN_PLIES[0].lengthScaleY, 1);
-  assert.equal(fixedMachine.result.previewValidity, "DESIGN_PREVIEW");
   assertCanvasCenterlines(fixedMachine);
   // Explicit-input pure renderer fixtures remain supported independently of the removed editing UI.
   const patternPreview = await render(null);
   assert.equal(patternPreview.args.feedYarnPlies.size, 0);
   assert.equal(patternPreview.args.yarnStrands.length, 1);
-  assert.equal(patternPreview.result.yarnLengthSolverResults.length, 0);
-  assert.equal(patternPreview.result.previewValidity, "DESIGN_PREVIEW");
   assertCanvasCenterlines(patternPreview);
   assert.deepEqual(patternPreview.result.yarnIds, [], "pre-arrangement preview must not infer choices from the material library.");
   const legacyPlies = await render(null, { plies: library.slice(0, 2).map(asset => ({
@@ -390,42 +361,41 @@ try {
     relaxedLengthCmPer100Needles: length, draftRatio: ratio, tensionCN: 4, placement: "parallel" });
   const processFeeds = [{ yarns: [feed(["A", 23]).yarns[0], relaxed()] }];
   const drafted = await render(processFeeds);
-  assert.deepEqual(drafted.solverInputs, [[23, 24]], "Solver receives only the resolved numerical targets.");
-  assert.equal(drafted.result.previewValidity, "VALIDATED");
-  const draftedResult = drafted.result.yarnLengthSolverResults[1];
-  assert.equal(draftedResult.status, "CONVERGED");
+  const { resolveYarnLengthInput } = await server.ssrLoadModule("/src/domain/yarnLengthInput.js");
+  const lengthInput = (scene, index) => resolveYarnLengthInput(scene.args.feeds[0].yarns[index]);
+  const draftedResult = { lengthInput: lengthInput(drafted, 1) };
+  assert.deepEqual(drafted.paths, base.paths);
   assert.equal(draftedResult.lengthInput.relaxedLengthCmPer100Needles, 8);
   assert.equal(draftedResult.lengthInput.draftRatio, 3);
   assert.equal(draftedResult.lengthInput.effectiveTargetLengthCmPer100Needles, 24);
   const reusedDraft = await render(processFeeds, { scale: 2 });
-  assert.deepEqual(reusedDraft.solverInputs, [], "identical facts may reuse the existing bounded cache.");
+  assert.deepEqual(modelPaths(reusedDraft), modelPaths(drafted));
   const equalProduct = await render([{ yarns: [processFeeds[0].yarns[0], relaxed(10, 2.4)] }]);
-  assert.deepEqual(equalProduct.solverInputs, [[23, 24]], "equal product with changed facts invalidates cache.");
-  const changedSource = equalProduct.result.yarnLengthSolverResults[1].lengthInput;
+  assert.deepEqual(equalProduct.paths, drafted.paths);
+  const changedSource = lengthInput(equalProduct, 1);
   assert.equal(changedSource.relaxedLengthCmPer100Needles, 10);
   assert.equal(changedSource.draftRatio, 2.4);
   assert.notEqual(changedSource.inputSignature, draftedResult.lengthInput.inputSignature);
   const { draftRatio: unusedRatio, ...missingRatio } = relaxed();
   const incomplete = await render([{ yarns: [processFeeds[0].yarns[0], missingRatio] }]);
-  assert.deepEqual(incomplete.solverInputs, [[23]]);
-  assert.equal(incomplete.result.previewValidity, "PARTIAL", "incomplete relaxed assignment prevents false VALIDATED.");
-  assert.equal(incomplete.result.yarnLengthSolverResults.length, 1);
+  assert.equal(lengthInput(incomplete, 1).status, "INCOMPLETE");
+  assert.deepEqual(incomplete.paths, base.paths);
   assert.equal(incomplete.args.yarnStrands.length, 2,
     "an Assignment without an effective target still retains its own preview centerline.");
   assertCanvasCenterlines(incomplete);
   assertVisibilitySwitches(incomplete);
   const allIncomplete = await render([{ yarns: [missingRatio] }]);
-  assert.equal(allIncomplete.result.previewValidity, "DESIGN_PREVIEW", "incomplete input alone has no effective solve target.");
+  assert.equal(lengthInput(allIncomplete, 0).effectiveTargetLengthCmPer100Needles, null);
+  assertCanvasCenterlines(allIncomplete);
   const direct24 = await render([feed(["A", 23], ["B", 24])], { visibleYarnId: "B" });
   assert.equal(direct24.result.visibleYarnId, "B", "a redraw may retain an existing selection without changing solve input.");
   assert.deepEqual(direct24.paths, ["back", "front", "mid"].flatMap(layer => direct24.args.yarnPathLinks
     .filter(link => link.layer === layer).map(link => direct24.args.yarnStrands[1].resolvedPathByLink.get(link.index))));
-  assert.deepEqual(direct24.result.yarnLengthSolverResults.map(result => result.solvedLengthCmPer100Needles),
-    drafted.result.yarnLengthSolverResults.map(result => result.solvedLengthCmPer100Needles),
-    "resolved target must have zero numerical drift against the existing direct solver input.");
-  console.log("PASS: 1/2/3/N Assignment geometry/material, zero slot offsets, Classic Yarn ID selection without re-solving/rebuilding, own paths, duplicate/cross-slot/unused IDs, no-target/PARTIAL/Legacy, failure/cache/transform regressions.");
+  assert.deepEqual(modelPaths(direct24), modelPaths(drafted),
+    "Direct and relaxed-with-draft inputs preserve identical centerlines.");
+  console.log("PASS: 1/2/3/N Assignment geometry/material, zero slot offsets, Classic Yarn ID selection without rebuilds, duplicate/cross-slot/unused IDs, base paths for all length inputs.");
 } finally {
   await server.close();
-  delete globalThis.__multiYarnTimings; delete globalThis.__multiYarnSolverInputs;
+  delete globalThis.__multiYarnTimings;
   delete globalThis.__multiYarnObservations;
 }

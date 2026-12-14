@@ -403,8 +403,6 @@ try {
       const initial = lengthProject();
       if (format === "json") delete initial.yarnLibrary[0].pbr;
       loadJSON(initial);
-      stateModule.dispatch({ yarnLengthSolverResults: [{ targetCmPer100Needles: 24 }],
-        previewValidity: "VALIDATED" });
       const saved = getProjectData();
       assert.equal(saved.version, 3);
       assert.equal(saved.format, "knitscape");

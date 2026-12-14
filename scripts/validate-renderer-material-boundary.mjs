@@ -101,7 +101,7 @@ try {
       canvasDrawCalls: canvasDraws.length, canvasMaskBatchCalls: maskCalls,
       topologyHash: hash(args.yarnPathLinks.map(link => [link.index, link.row, link.layer])),
       geometryHash: hash(args.yarnStrands.map(strand => [...strand.modelPathByLink])),
-      previewMetric: result.yarnLengthMetrics, solverResults: result.yarnLengthSolverResults };
+      previewMetric: result.yarnLengthMetrics };
     rows.push(row);
     return row;
   }

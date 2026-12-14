@@ -180,7 +180,7 @@ try {
     await flush();
     assert.equal(timers.size, 0); assert.equal(session.isProjectDirty(), false);
     assert.equal(current().projectName, 'SOP'); assert.equal(current().projectLocation, 'external');
-    assert.ok(current().yarnLengthSolverResults.length > 0, 'actual deferred computation completed');
+    assert.ok(runtime.getCurrentSimulationSnapshots().machine?.yarnPathLinks.length > 0, 'actual deferred computation completed');
   });
 
   await check('shared pure project-name rules, encoding, service errors', () => {

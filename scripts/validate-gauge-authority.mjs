@@ -26,7 +26,6 @@ try {
   const { machinePreviewSettings } = await server.ssrLoadModule("/src/views/needleArrangementBar.js");
   const metrics = await server.ssrLoadModule("/src/simulation/yarnLengthMetrics.js");
   const { buildYarnPathGeometry } = await server.ssrLoadModule("/src/simulation/yarnPathGeometry.js");
-  const { solveFeedYarnLengths } = await server.ssrLoadModule("/src/simulation/yarnLengthSolver.js");
   const { Bimp } = await server.ssrLoadModule("/src/lib/Bimp.js");
   const { Pattern } = await server.ssrLoadModule("/src/simulation/Pattern.js");
   const { ProcessModel } = await server.ssrLoadModule("/src/simulation/ProcessModel.js");
@@ -66,7 +65,7 @@ try {
     }
   } else {
     for (const gauge of [1, 32, 32.5, 120]) {
-      await check(`${gauge}: import -> State -> UI -> geometry -> Solver -> export`, async () => {
+      await check(`${gauge}: import -> State -> UI -> geometry -> export`, async () => {
         loadJSON(project(gauge));
         assert.equal(state.GLOBAL_STATE.machineGauge, gauge);
         assert.equal(uiGauge(), gauge);
@@ -75,15 +74,6 @@ try {
         assert.equal(built.yarnLengthMetrics.gauge, gauge);
         near(built.yarnLengthMetrics.needlePitchMm, 25.4 / gauge);
         assert.ok(built.yarnLengthMetrics.cmPer100Loops > 0);
-        const modelLengths = [...built.measuredModelLengthPer100NeedlesByCourse.values()];
-        const measured = modelLengths.reduce((a, b) => a + b) / modelLengths.length;
-        const targetCm = measured * 25.4 / gauge / 10;
-        const [solved] = solveFeedYarnLengths({ gauge,
-          feeds: [{ yarns: [{ yarnLengthCmPer100Needles: targetCm }] }],
-          buildGeometry: height => geometry(gauge, height, false) });
-        assert.equal(solved.status, "CONVERGED");
-        near(solved.targetModelLengthPer100Needles, measured);
-        near(solved.solvedLengthCmPer100Needles, solved.solvedModelLengthPer100Needles * 25.4 / gauge / 10);
         const packed = await createProjectPackage(getProjectData());
         const opened = await readProjectPackage(packed);
         assert.equal(opened.project.machineGauge, gauge);
@@ -144,8 +134,6 @@ try {
         assert.throws(() => metrics.normalizeMachineGauge(gauge), /Gauge/i);
         assert.throws(() => metrics.gaugeToNeedlePitchMm(gauge), /Gauge/i);
         assert.throws(() => geometry(gauge, 0.6, false), /Gauge/i);
-        assert.throws(() => solveFeedYarnLengths({ gauge, feeds: [{ yarns: [] }],
-          buildGeometry: () => { throw new Error("must reject Gauge before geometry"); } }), /Gauge/i);
       }
     });
     await check("UI rejects 240 visibly, keeps canonical 32, accepts correction and decimals", () => {

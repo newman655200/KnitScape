@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 
-// Only drawing surfaces and timers are fixtures. Actions/state/runner/solver are real.
+// Only drawing surfaces and timers are fixtures. Actions/state/runner are real.
 globalThis.devicePixelRatio = 1;
 globalThis.Path2D = class { constructor(data = "") { this.data = data; } };
 const timers = new Map(); let nextTimer = 0;
@@ -43,7 +43,7 @@ try {
     actions.createSingleJerseyCamProgram(4, 4);
     ['A', 'C', 'D', 'E'].forEach((id, feed) => actions.setSingleJerseyFeedYarns(feed, [yarn(id, 23)]));
     actions.setSingleJerseyFeedYarns(0, pair); flush();
-    assert.equal(current().previewValidity, 'VALIDATED');
+    assert.ok(runner.getCurrentSimulationSnapshots().machine.yarnStrands.length > 0);
   }
   function reject(selection, value = 27, reason = 'STALE_ASSIGNMENT_STRUCTURE') {
     const before = current(); const pending = timers.size; const count = commits.length;
@@ -55,12 +55,16 @@ try {
   }
   function success(selection) {
     const rev = revision();
+    const paths = () => runner.getCurrentSimulationSnapshots().machine.yarnStrands.map(strand =>
+      [[...strand.modelPathByLink], [...strand.resolvedPathByLink]]);
+    const before = paths();
     assert.equal(actions.setSingleJerseyFeedYarnLengths(selection, 27).ok, true);
-    assert.equal(revision(), rev); flush(); assert.equal(current().previewValidity, 'VALIDATED');
+    assert.equal(revision(), rev); flush();
+    assert.deepEqual(paths(), before);
   }
   const results = [];
   const record = testCase => results.push({ testCase, revision: revision(), targets: current().singleJerseyCamProgram.feeds.map(f =>
-    f.yarns.map(y => y.yarnLengthCmPer100Needles)), previewValidity: current().previewValidity });
+    f.yarns.map(y => y.yarnLengthCmPer100Needles)) });
 
   prepare(); const a = select([0, 0]);
   library.removeFeedYarnSlot(0, 0);
@@ -105,7 +109,6 @@ try {
   assert.equal(Object.hasOwn(replaced, 'draftRatio'), false,
     'A replacement Yarn cannot inherit another Yarn draft ratio');
   assert.equal(Object.hasOwn(replaced, 'yarnLengthCmPer100Needles'), false);
-  assert.deepEqual(current().yarnLengthSolverResults, []);
 
   prepare(); const g = select([0, 0]); const project = JSON.parse(JSON.stringify(getProjectData()));
   project.feedYarnStructureRevision = g.structureRevision; // Imported runtime data cannot restore the old generation.
@@ -130,7 +133,6 @@ try {
   changes('draft ratio edit', () => actions.setSingleJerseyFeedYarnDraftRatio(0, 0, 3), 0);
   changes('explicit Clear draft', () => actions.clearSingleJerseyFeedYarnDraftRatio(0, 0), 0);
   changes('switch direct input mode', () => actions.setSingleJerseyFeedYarnLengthInputMode(0, 0, 'directTarget'), 0);
-  changes('solver/validity', () => state.dispatch({ yarnLengthSolverResults: [], previewValidity: 'DESIGN_PREVIEW' }), 0);
   changes('failed full replacement', () => assert.throws(() => actions.setSingleJerseyFeedYarns(0, [yarn('A', -1)])), 0);
   changes('runtime field cannot be overwritten', () => state.dispatch({ feedYarnStructureRevision: 0 }), 0);
   changes('legacy workspace load replacement', () => state.loadWorkspace({ singleJerseyCamProgram:

@@ -1,7 +1,5 @@
 import { createSimulationCoordinator } from "./simulationCoordinator.js";
 import { createSimulationPreviewHost } from "./simulationPreviewHost.js";
-import { copySolverResults } from "../simulation/simulationSnapshot.js";
-import { PREVIEW_VALIDITY } from "../simulation/previewValidity.js";
 import { GLOBAL_STATE, dispatch } from "../state";
 import { html } from "lit-html";
 import { live } from "lit-html/directives/live.js";
@@ -12,7 +10,7 @@ import { iosMenu, iosSegment } from "../ui/iosControls.js";
 import { t } from "../i18n";
 let coordinator = null, previewHost = null, calculationTimer = null;
 let machineExecutionError = null;
-// Ephemeral view choice; never enters project state, undo or Solver inputs.
+// Ephemeral view choice; never enters project state, undo or machine inputs.
 let machinePreview = null;
 let visibleYarnId = null;
 let structureLineTrial = false;
@@ -217,13 +215,7 @@ export function runSimulation() {
           machinePreview = result.machine ? snapshotPreview(result.machine) : null;
           if (!result.machine) visibleYarnId = null;
         }
-        const outputs = {};
-        if (result.machineChanged) Object.assign(outputs, {
-          yarnLengthSolverResults: result.machine ? copySolverResults(result.machine) : [],
-          previewValidity: result.machineExecutionError ? PREVIEW_VALIDITY.INVALID
-            : result.machine?.previewValidity ?? PREVIEW_VALIDITY.DESIGN_PREVIEW,
-        });
-        if (Object.keys(outputs).length || wasPending) dispatch(outputs);
+        if (result.machineChanged || wasPending) dispatch({});
         ownedHost.sync();
       }
     }
@@ -237,9 +229,6 @@ export function runSimulation() {
         if (calculationInputChanged && ownedCoordinator.invalidate(state)) {
           calculationRevision++;
           ownedHost.invalidate();
-          if (ownedCoordinator.read().pendingMachine &&
-            (GLOBAL_STATE.yarnLengthSolverResults.length || GLOBAL_STATE.previewValidity !== PREVIEW_VALIDITY.DESIGN_PREVIEW))
-            dispatch({ yarnLengthSolverResults: [], previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
           window.clearTimeout(calculationTimer);
           calculationTimer = window.setTimeout(run, 150);
         }

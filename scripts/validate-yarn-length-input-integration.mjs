@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { createServer } from "vite";
 
-// Browser surfaces/timers are fixtures; project actions, state, runner, solver,
+// Browser surfaces/timers are fixtures; project actions, state, runner,
 // geometry and rendering path dispatch execute real production modules.
 globalThis.devicePixelRatio = 1;
 globalThis.Path2D = class { constructor(data = "") { this.data = data; } };
@@ -51,16 +51,17 @@ try {
     for (let feed = 0; feed < 4; feed++) actions.setSingleJerseyFeedYarnLength(feed, 0, value);
     flushTimers();
   }
-  function assertConverged(value) {
-    assert.equal(current.previewValidity, "VALIDATED");
-    current.yarnLengthSolverResults.forEach(result => {
-      assert.equal(result.status, "CONVERGED");
-      assert.equal(result.appliedToSimulation, true);
-      assert.equal(result.targetLengthCmPer100Needles, value);
-      assert.ok(Math.abs(result.solvedLengthCmPer100Needles - value) <= result.toleranceCmPer100Needles);
-    });
+  function previewPaths() {
+    return runner.getCurrentSimulationSnapshots().machine.yarnStrands.map(strand => ({
+      model: [...strand.modelPathByLink], display: [...strand.resolvedPathByLink],
+    }));
   }
-  setAll(23); assertConverged(23);
+  const emptyPaths = previewPaths();
+  function assertDirectLengths(expected) {
+    assert.deepEqual(current.singleJerseyCamProgram.feeds.map(feed => feed.yarns[0].yarnLengthCmPer100Needles), expected);
+    assert.deepEqual(previewPaths(), emptyPaths);
+  }
+  setAll(23); assertDirectLengths([23, 23, 23, 23]);
   for (const [testCase, value] of [["A", -1], ["B", "invalid"], ["C-NaN", NaN],
     ["C-Infinity", Infinity], ["C--Infinity", -Infinity], ["negative-string", "-1"],
     ["string-NaN", "NaN"], ["string-Infinity", "Infinity"], ["object", {}], ["boolean", true],
@@ -73,11 +74,10 @@ try {
     assert.equal(target(), 23, `${testCase}: reject must preserve the user's 23`);
     assert.deepEqual(returned, { ok: false, reason: "INVALID_YARN_LENGTH", previousValue: 23 });
     assert.equal(state.GLOBAL_STATE, before, `${testCase}: no dispatch, not even a replacement state object`);
-    assert.equal(current.yarnLengthSolverResults, before.yarnLengthSolverResults);
     assert.equal(timers.size, timerCount, `${testCase}: no new solver timer`);
     assert.deepEqual([...canvases.values()].map(canvas => [...canvas.paths]), beforePaths);
-    assertConverged(23);
-    results.push({ testCase, returned, target: target(), previewValidity: current.previewValidity });
+    assertDirectLengths([23, 23, 23, 23]);
+    results.push({ testCase, returned, target: target() });
   }
   // The existing multi-Feed setter also shares the safety guard, without changing its workflow.
   const beforeBatch = state.GLOBAL_STATE;
@@ -85,7 +85,7 @@ try {
     yarnId: current.singleJerseyCamProgram.feeds[feedIndex].yarns[0].yarnId })) };
   assert.equal(actions.setSingleJerseyFeedYarnLengths(batchSelection, -1).reason, "INVALID_YARN_LENGTH");
   assert.equal(state.GLOBAL_STATE, beforeBatch);
-  assertConverged(23);
+  assertDirectLengths([23, 23, 23, 23]);
   for (const draft of [0, "", null, undefined]) {
     assert.equal(actions.setSingleJerseyFeedYarnLengths(batchSelection, draft).reason, "INVALID_YARN_LENGTH");
     assert.equal(state.GLOBAL_STATE, beforeBatch);
@@ -97,41 +97,31 @@ try {
   assert.equal(cleared.operation, "CLEAR");
   assert.equal(cleared.previousValue, 23);
   assert.equal(target(), 0);
-  assert.deepEqual(current.yarnLengthSolverResults, []);
   flushTimers();
-  assert.equal(current.yarnLengthSolverResults.length, 3);
-  assert.equal(current.yarnLengthSolverResults.some(result => result.feedIndex === 0), false);
-  assert.equal(current.previewValidity, "VALIDATED", "Remaining participating targets still converge");
+  assertDirectLengths([0, 23, 23, 23]);
   for (let feed = 1; feed < 4; feed++) actions.clearSingleJerseyFeedYarnLength(feed, 0);
   flushTimers();
-  assert.equal(current.previewValidity, "DESIGN_PREVIEW");
-  assert.deepEqual(current.yarnLengthSolverResults, []);
-  results.push({ testCase: "D", target: target(), previewValidity: current.previewValidity });
+  assertDirectLengths([0, 0, 0, 0]);
+  results.push({ testCase: "D", target: target() });
 
-  // E: valid changes invalidate only after committing and then solve the new facts.
+  // E: valid changes update the committed target and leave the preview unchanged.
   setAll(23);
   const changed = actions.setSingleJerseyFeedYarnLength(0, 0, "27");
   assert.equal(changed.ok, true);
   assert.equal(changed.operation, "SET");
   assert.equal(changed.previousValue, 23);
   assert.equal(target(), 27);
-  assert.deepEqual(current.yarnLengthSolverResults, []);
-  assert.equal(current.previewValidity, "DESIGN_PREVIEW");
   flushTimers();
-  assert.equal(current.previewValidity, "VALIDATED");
-  const solved27 = current.yarnLengthSolverResults.find(result => result.feedIndex === 0);
-  assert.equal(solved27.status, "CONVERGED");
-  assert.equal(solved27.targetLengthCmPer100Needles, 27);
-  assert.ok(Math.abs(solved27.solvedLengthCmPer100Needles - 27) <= solved27.toleranceCmPer100Needles);
-  results.push({ testCase: "E", target: target(), solved: solved27.solvedLengthCmPer100Needles });
+  assertDirectLengths([27, 23, 23, 23]);
+  results.push({ testCase: "E", target: target() });
 
   // Domain-valid values are independent of the model's reachable range.
   assert.equal(actions.setSingleJerseyFeedYarnLength(0, 0, 0.5).ok, true);
   assert.equal(target(), 0.5); flushTimers();
-  assert.equal(current.yarnLengthSolverResults[0].status, "UNREACHABLE_TARGET");
+  assertDirectLengths([0.5, 23, 23, 23]);
   assert.equal(actions.setSingleJerseyFeedYarnLength(0, 0, 23.14).ok, true);
   assert.equal(target(), 23.14); flushTimers();
-  assert.equal(current.yarnLengthSolverResults[0].status, "CONVERGED");
+  assertDirectLengths([23.14, 23, 23, 23]);
 
   // F: reject one Yarn without altering its sibling or any current result.
   setAll(23);
@@ -139,12 +129,12 @@ try {
     { ...current.singleJerseyCamProgram.feeds[0].yarns[0], yarnLengthCmPer100Needles: 18 }]);
   flushTimers();
   const beforePair = state.GLOBAL_STATE;
+  const pairPaths = previewPaths();
   assert.equal(actions.setSingleJerseyFeedYarnLength(0, 0, -1).ok, false);
   assert.equal(state.GLOBAL_STATE, beforePair);
   assert.equal(target(), 23); assert.equal(target(0, 1), 18);
-  assert.equal(current.yarnLengthSolverResults.length, 5);
-  assert.equal(current.previewValidity, "VALIDATED");
-  results.push({ testCase: "F", targets: [target(), target(0, 1)], previewValidity: current.previewValidity });
+  assert.deepEqual(previewPaths(), pairPaths);
+  results.push({ testCase: "F", targets: [target(), target(0, 1)] });
   // Feed assignment replacement validates all entries before dispatch too.
   assert.throws(() => actions.setSingleJerseyFeedYarns(0, [
     { ...current.singleJerseyCamProgram.feeds[0].yarns[0], yarnLengthCmPer100Needles: 27 },
@@ -179,15 +169,14 @@ try {
   assert.equal(actions.clearSingleJerseyFeedYarnLength(0, 0).operation, "CLEAR");
   assert.equal(target(), 0); flushTimers();
   actions.setSingleJerseyFeedYarns(0, [current.singleJerseyCamProgram.feeds[0].yarns[0]]);
-  setAll(23); assertConverged(23);
+  setAll(23); assertDirectLengths([23, 23, 23, 23]);
   setAll(100);
-  assert.equal(current.previewValidity, "INVALID");
-  assert.ok(current.yarnLengthSolverResults.every(result => result.status === "UNREACHABLE_TARGET" && !result.appliedToSimulation));
+  assertDirectLengths([100, 100, 100, 100]);
   actions.setSingleJerseyFeedYarnLength(0, 0, 23); flushTimers();
-  assert.equal(current.previewValidity, "PARTIAL");
+  assertDirectLengths([23, 100, 100, 100]);
   for (let feed = 0; feed < 4; feed++) actions.clearSingleJerseyFeedYarnLength(feed, 0);
   flushTimers();
-  assert.equal(current.previewValidity, "DESIGN_PREVIEW");
+  assertDirectLengths([0, 0, 0, 0]);
   assert.equal(Object.hasOwn(getProjectData(), "previewValidity"), false);
   assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
   assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
@@ -241,28 +230,21 @@ try {
   }
   setAll(23);
   const parameterRevision = current.feedYarnStructureRevision;
-  const parameterCommits = [];
-  state.StateMonitor.register([() => ({ syncState(snapshot, changes) {
-    if (changes.includes("singleJerseyCamProgram")) parameterCommits.push(snapshot);
-  } })]);
   const assignment = () => current.singleJerseyCamProgram.feeds[0].yarns[0];
   assert.equal(actions.setSingleJerseyFeedYarnLengthInputMode(0, 0, "relaxedWithDraft").ok, true);
   assert.equal(Object.hasOwn(assignment(), "yarnLengthCmPer100Needles"), false);
   assert.equal(Object.hasOwn(assignment(), "relaxedLengthCmPer100Needles"), false);
   assert.equal(Object.hasOwn(assignment(), "draftRatio"), false);
   assert.equal(resolveYarnLengthInput(assignment()).status, "INCOMPLETE");
-  assert.deepEqual(current.yarnLengthSolverResults, []);
-  assert.equal(current.previewValidity, "DESIGN_PREVIEW");
   assert.equal(current.feedYarnStructureRevision, parameterRevision);
   assert.equal(actions.setSingleJerseyFeedYarnLength(0, 0, "8").ok, true);
   assert.equal(actions.setSingleJerseyFeedYarnDraftRatio(0, 0, "3.0").ok, true);
   assert.equal(resolveYarnLengthInput(assignment()).effectiveTargetLengthCmPer100Needles, 24);
   flushTimers();
-  const result24 = current.yarnLengthSolverResults.find(result => result.feedIndex === 0);
-  assert.equal(result24.status, "CONVERGED");
-  assert.equal(result24.targetLengthCmPer100Needles, 24);
-  assert.equal(result24.lengthInput.relaxedLengthCmPer100Needles, 8);
-  assert.equal(result24.lengthInput.draftRatio, 3);
+  const input24 = resolveYarnLengthInput(assignment());
+  assert.equal(input24.relaxedLengthCmPer100Needles, 8);
+  assert.equal(input24.draftRatio, 3);
+  assert.deepEqual(previewPaths(), emptyPaths);
   for (const [setter, field, reason] of [
     [actions.setSingleJerseyFeedYarnLength, "relaxedLengthCmPer100Needles", "INVALID_YARN_LENGTH"],
     [actions.setSingleJerseyFeedYarnDraftRatio, "draftRatio", "INVALID_DRAFT_RATIO"],
@@ -272,7 +254,6 @@ try {
       const beforeTimers = timers.size;
       assert.deepEqual(setter(0, 0, value), { ok: false, reason, previousValue: assignment()[field] });
       assert.equal(state.GLOBAL_STATE, before);
-      assert.equal(current.yarnLengthSolverResults, before.yarnLengthSolverResults);
       assert.equal(timers.size, beforeTimers);
     }
   }
@@ -283,14 +264,12 @@ try {
   actions.setSingleJerseyFeedYarnDraftRatio(0, 0, 2.4);
   assert.equal(resolveYarnLengthInput(assignment()).effectiveTargetLengthCmPer100Needles, 24);
   assert.equal(current.feedYarnStructureRevision, parameterRevision);
-  assert.deepEqual(current.yarnLengthSolverResults, []);
   flushTimers();
-  const equalProductResult = current.yarnLengthSolverResults.find(result => result.feedIndex === 0);
-  assert.equal(equalProductResult.status, "CONVERGED");
-  assert.equal(equalProductResult.targetLengthCmPer100Needles, 24);
-  assert.equal(equalProductResult.lengthInput.relaxedLengthCmPer100Needles, 10);
-  assert.equal(equalProductResult.lengthInput.draftRatio, 2.4);
-  assert.notEqual(equalProductResult.lengthInput.inputSignature, result24.lengthInput.inputSignature);
+  const equalProductInput = resolveYarnLengthInput(assignment());
+  assert.equal(equalProductInput.relaxedLengthCmPer100Needles, 10);
+  assert.equal(equalProductInput.draftRatio, 2.4);
+  assert.notEqual(equalProductInput.inputSignature, input24.inputSignature);
+  assert.deepEqual(previewPaths(), emptyPaths);
   assert.equal(actions.clearSingleJerseyFeedYarnLength(0, 0).operation, "CLEAR");
   assert.equal(Object.hasOwn(assignment(), "relaxedLengthCmPer100Needles"), false);
   assert.equal(assignment().draftRatio, 2.4);
@@ -308,8 +287,6 @@ try {
   assert.equal(actions.setSingleJerseyFeedYarnLengthInputMode(0, 0, "future").ok, false);
   assert.equal(actions.setSingleJerseyFeedYarnDraftRatio(0, 0, 3).ok, false);
   assert.equal(state.GLOBAL_STATE, beforeInvalidMode);
-  assert.ok(parameterCommits.every(snapshot => snapshot.yarnLengthSolverResults.length === 0 &&
-    snapshot.previewValidity === "DESIGN_PREVIEW"), "Every parameter commit invalidates derived results atomically");
   results.push({ testCase: "P0-C2", normalizedModes: ["directTarget", "relaxedWithDraft"],
     sopTarget: 24, parameterRevisionUnchanged: true, invalidInputsPreserveState: true });
 
@@ -317,7 +294,6 @@ try {
   // the registered runner. Assertions run AFTER the debounce, not just invalidation.
   const { readProjectPackage } = await server.ssrLoadModule("/src/actions/projectPackage.js");
   const { createSingleJerseyExecutionInput } = await server.ssrLoadModule("/src/components/singleJerseyExecutionInput.js");
-  const { getYarnLengthFeedbackRows } = await server.ssrLoadModule("/src/views/yarnLengthSolverFeedback.js");
   const opened = await readProjectPackage(new Blob([await fs.readFile(
     "scripts/fixtures/SOP-001-N6W6040-bare-spandex.knitscape")]));
   const sop = opened.project;
@@ -328,23 +304,21 @@ try {
   });
   assert.equal(loadJSON(unset, opened.registry), true);
   flushTimers();
+  const sopPaths = previewPaths();
   const forFeeds = callback => current.singleJerseyCamProgram.feeds.forEach((_feed, index) => callback(index));
   const inputs = () => current.singleJerseyCamProgram.feeds.flatMap(feed => feed.yarns.map(resolveYarnLengthInput));
   const observe = testCase => {
-    const reading = { testCase, previewValidity: current.previewValidity,
+    const reading = { testCase,
       inputs: inputs().map(input => [input.status, input.effectiveTargetLengthCmPer100Needles]),
-      results: current.yarnLengthSolverResults.map(result => [result.feedIndex, result.yarnIndex, result.status]),
       machineError: machineError.textContent };
     results.push(reading);
     console.log(JSON.stringify(reading));
   };
   const assertBasePreview = testCase => {
     assert.ok(inputs().every(input => input.effectiveTargetLengthCmPer100Needles === null));
-    assert.deepEqual(current.yarnLengthSolverResults, [], "No missing target may produce a failed or stale SolverResult");
-    assert.ok(getYarnLengthFeedbackRows(current).every(row => row.target === null && row.result === null));
     assert.equal(machineError.hidden, true);
     observe(testCase);
-    assert.equal(current.previewValidity, "DESIGN_PREVIEW", `${testCase}: no effective targets must retain the base design preview`);
+    assert.deepEqual(previewPaths(), sopPaths, testCase);
   };
   assert.deepEqual([current.previewNeedleCount, current.previewCourseCount, current.machineGauge], [30, 40, 32]);
   assert.deepEqual(current.needleArrangement, [1, 2, 3, 4]);
@@ -368,37 +342,26 @@ try {
   assert.ok(inputs().filter(input => input.lengthInputMode === "relaxedWithDraft").every(input => input.status === "INCOMPLETE"));
   const incompleteProject = structuredClone(getProjectData());
 
-  // F preserves the existing new-mode mixed contract; direct unset slots are
-  // still excluded (covered above by the original single-Clear regression).
+  // F: main yarn lengths and incomplete companion inputs are independent.
+  function assertSopLengths(main, companion) {
+    assert.deepEqual(inputs().map(input => input.effectiveTargetLengthCmPer100Needles),
+      Array.from({ length: 8 }, () => [main, companion]).flat());
+    assert.deepEqual(previewPaths(), sopPaths);
+  }
   forFeeds(feed => actions.setSingleJerseyFeedYarnLength(feed, 0, 23));
   flushTimers();
-  assert.equal(current.previewValidity, "PARTIAL");
-  assert.equal(current.yarnLengthSolverResults.length, 8);
-  assert.ok(current.yarnLengthSolverResults.every(result => result.yarnIndex === 0 && result.status === "CONVERGED"));
+  assertSopLengths(23, null);
   observe("F-main-23-relaxed-incomplete");
   forFeeds(feed => actions.clearSingleJerseyFeedYarnLength(feed, 1));
   flushTimers();
-  assert.equal(current.previewValidity, "PARTIAL");
-  assert.equal(current.yarnLengthSolverResults.length, 8);
+  assertSopLengths(23, null);
   forFeeds(feed => actions.setSingleJerseyFeedYarnDraftRatio(feed, 1, "3.0"));
   flushTimers();
-  assert.equal(current.previewValidity, "PARTIAL");
-  assert.equal(current.yarnLengthSolverResults.length, 8);
+  assertSopLengths(23, null);
   observe("F-main-23-ratio-only");
   forFeeds(feed => actions.setSingleJerseyFeedYarnLength(feed, 1, 8));
   flushTimers();
-  assert.equal(current.previewValidity, "VALIDATED");
-  assert.equal(current.yarnLengthSolverResults.length, 16);
-  const frozen = JSON.parse(await fs.readFile(
-    "scripts/fixtures/root-cause-regression.json", "utf8"))
-    .summaries.find(summary => summary.label === "current" && summary.scene === "C").results;
-  const numericFields = ["targetLengthCmPer100Needles", "solvedLengthCmPer100Needles",
-    "errorCmPer100Needles", "solvedLoopHeight", "status", "appliedToSimulation"];
-  current.yarnLengthSolverResults.forEach(result => {
-    const old = frozen.find(row => row.feedIndex === result.feedIndex && row.yarnIndex === result.yarnIndex);
-    assert.deepEqual(numericFields.map(field => result[field]), numericFields.map(field => old[field]), "SOP numeric drift must be exactly zero");
-    assert.equal(result.lengthInput.effectiveTargetLengthCmPer100Needles, result.yarnIndex === 0 ? 23 : 24);
-  });
+  assertSopLengths(23, 24);
   assert.equal(current.feedYarnStructureRevision, sopRevision);
   observe("G / K-complete-23-and-8-times-3");
 
@@ -413,31 +376,27 @@ try {
     assert.equal(timers.size, 0);
   }
 
-  // E: explicit Clear revokes results and their input provenance immediately.
+  // E: explicitly clear both length inputs, then the remaining draft ratio.
   forFeeds(feed => {
     assert.equal(actions.clearSingleJerseyFeedYarnLength(feed, 0).operation, "CLEAR");
     assert.equal(actions.clearSingleJerseyFeedYarnLength(feed, 1).operation, "CLEAR");
   });
-  assert.deepEqual(current.yarnLengthSolverResults, []);
   flushTimers(); assertBasePreview("E-clear-success / D-ratio-only");
   forFeeds(feed => assert.equal(actions.clearSingleJerseyFeedYarnDraftRatio(feed, 1).operation, "CLEAR"));
   flushTimers(); assertBasePreview("E-clear-both-facts");
 
-  // H/I: absence of targets must not hide actual solve or machine errors.
+  // H/I: length edits leave the preview unchanged. Machine errors remain visible.
   forFeeds(feed => actions.setSingleJerseyFeedYarnLength(feed, 0, 0.5));
   flushTimers();
-  assert.equal(current.previewValidity, "INVALID");
-  assert.equal(current.yarnLengthSolverResults.length, 8);
-  assert.ok(current.yarnLengthSolverResults.every(result => result.status === "UNREACHABLE_TARGET" && !result.appliedToSimulation));
-  observe("H-unreachable");
+  assertSopLengths(0.5, null);
+  observe("H-short-length");
   forFeeds(feed => actions.clearSingleJerseyFeedYarnLength(feed, 0));
-  flushTimers(); assertBasePreview("H-clear-unreachable");
+  flushTimers(); assertBasePreview("H-clear-short-length");
   actions.resizeSingleJerseyCamProgram(3, 8);
   flushTimers();
-  assert.equal(current.previewValidity, "INVALID");
   assert.equal(machineError.hidden, false);
   assert.match(machineError.textContent, /Needle Type 4/);
-  assert.deepEqual(current.yarnLengthSolverResults, []);
+  assert.equal(runner.getCurrentSimulationSnapshots().machine, null);
   observe("I-invalid-machine-with-no-targets");
 
   // L: imports and active-mode switches remove old results/errors through the
@@ -446,29 +405,27 @@ try {
   flushTimers(); assertBasePreview("L-reload-incomplete-after-machine-error");
   forFeeds(feed => actions.setSingleJerseyFeedYarnDraftRatio(feed, 1, 3));
   flushTimers();
-  assert.equal(current.previewValidity, "VALIDATED");
-  assert.equal(current.yarnLengthSolverResults.length, 8);
-  assert.ok(current.yarnLengthSolverResults.every(result => result.yarnIndex === 1 && result.status === "CONVERGED"));
+  assertSopLengths(null, 24);
   forFeeds(feed => actions.setSingleJerseyFeedYarnLengthInputMode(feed, 1, "directTarget"));
   flushTimers(); assertBasePreview("L-switch-to-direct-unset");
   assert.equal(loadJSON(sop), true);
   flushTimers();
-  assert.equal(current.previewValidity, "VALIDATED");
-  assert.equal(current.yarnLengthSolverResults.length, 16);
+  assertSopLengths(23, 24);
   assert.equal(loadJSON(unset), true);
   flushTimers(); assertBasePreview("L-reload-original-unset");
   // A positive target on an unused Feed must not turn participating incomplete
   // assignments into failures. This 40-course fixture cannot use Feed 48.
   actions.resizeSingleJerseyCamProgram(4, 48);
+  flushTimers();
+  const resizedPaths = previewPaths();
   assert.equal(actions.setSingleJerseyFeedYarnLength(47, 0, 23).ok, true);
   flushTimers();
-  assert.equal(current.previewValidity, "DESIGN_PREVIEW");
-  assert.deepEqual(current.yarnLengthSolverResults, []);
+  assert.deepEqual(previewPaths(), resizedPaths);
   assert.equal(machineError.hidden, true);
   observe("unused-feed-target");
   runner.stopSimulation();
   results.forEach(result => console.log(JSON.stringify(result)));
-  console.log("PASS: P0-3 A–F, atomic rejection/clear/commit, raw normalization/legacy imports, unchanged Solver state and P0-1/P0-2 regressions.");
+  console.log("PASS: P0-3 A–F, atomic rejection/clear/commit, raw normalization/legacy imports and consistent base paths.");
 } finally {
   await server.close();
 }

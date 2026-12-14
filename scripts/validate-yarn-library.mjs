@@ -382,7 +382,7 @@ try {
     feeds: state().singleJerseyCamProgram.feeds, yarnLibrary: state().yarnLibrary, scope: "machine",
   });
   const physicalBefore = computePhysicalProbe();
-  assert.ok(physicalBefore.originalSolverResults.some(result => result.converged), "probe must contain an actual solved target");
+  assert.ok(physicalBefore.yarnStrands.some(strand => strand.modelPathByLink.size > 0), "probe must contain actual yarn paths");
   openYarnLibraryForAsset(physicalId);
   const physicalView = () => renderedPhysicalControls(yarnLibraryWorkspace());
   for (const [field, value] of [["linearDensity", 78], ["fiberDensity", 1.18], ["packingFraction", 0.63]]) {
@@ -416,8 +416,8 @@ try {
   physicalView().radio("D").fire("click");
   assert.deepEqual(physicalAsset().linearDensity, { value: 79, unit: "denier" }, "unit segment commits the chosen unit");
   const physicalAfter = computePhysicalProbe();
-  assert.deepEqual(physicalAfter.originalSolverResults, physicalBefore.originalSolverResults,
-    "only physical property edits leave actual Cam solver results unchanged");
+  assert.deepEqual(physicalAfter.yarnStrands, physicalBefore.yarnStrands,
+    "only physical property edits leave actual Cam paths unchanged");
   assert.deepEqual(resolveYarnRenderItems({ snapshot: physicalAfter }), resolveYarnRenderItems({ snapshot: physicalBefore }),
     "physical properties leave resolved preview paths and materials unchanged");
   const physicalProject = getProjectData(); loadJSON(physicalProject);

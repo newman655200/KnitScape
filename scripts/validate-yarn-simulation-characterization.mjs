@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { createServer } from "vite";
 import { observeYarnSimulation } from "./lib/yarn-simulation-observation.mjs";
 
@@ -45,6 +47,7 @@ const canvases = new Map(
 
 const viewport = { width: 320, height: 240 };
 const documentFixture = {
+  createTreeWalker: () => ({}),
   getElementById(id) {
     if (id === "sim-container") {
       return { getBoundingClientRect: () => ({ ...viewport }) };
@@ -53,16 +56,14 @@ const documentFixture = {
   },
 };
 
-let solverCalls = 0;
 let geometryCalls = 0;
-globalThis.__countYarnLengthSolverCall = () => { solverCalls += 1; };
 globalThis.__countYarnLengthGeometryCall = () => { geometryCalls += 1; };
 const server = await createServer({
   appType: "custom",
   logLevel: "silent",
   server: { middlewareMode: true },
   plugins: [{
-    name: "count-real-yarn-length-solver",
+    name: "count-yarn-geometry",
     enforce: "pre",
     transform(source, id) {
       if (id.replaceAll("\\", "/").endsWith("/src/simulation/yarnPathGeometry.js")) {
@@ -72,14 +73,6 @@ const server = await createServer({
             return measuredBuildYarnPathGeometry(options);
           }\n`;
       }
-      if (!id.replaceAll("\\", "/").endsWith("/src/simulation/yarnLengthSolver.js")) return;
-      return source.replace(
-        "export function solveFeedYarnLengths(",
-        "function measuredSolveFeedYarnLengths("
-      ) + `\nexport function solveFeedYarnLengths(options) {
-        globalThis.__countYarnLengthSolverCall();
-        return measuredSolveFeedYarnLengths(options);
-      }\n`;
     },
   }],
 });
@@ -185,7 +178,7 @@ try {
     ]);
     draw(output);
     assert.equal(geometryCalls, geometryCallsBefore + 1,
-      "Solver candidates must not rebuild full Geometry; only the original preview builds it.");
+      "One shared diameter profile builds exactly one full preview geometry.");
     assert.deepEqual(feeds, snapshot, "preview must not mutate Feed Yarn data.");
     assert.deepEqual(Array.from(inputPattern.pixels), pixels);
     assert.deepEqual(Array.from(pattern.pixels), patternSnapshot);
@@ -217,70 +210,36 @@ try {
   const lengths = [21, 23, 27];
   const finalPreviews = [];
   for (const length of lengths) finalPreviews.push((await preview(feed(length))));
-  const solvedCalls = solverCalls;
-  assert.ok(solvedCalls >= 3, "initial valid lengths must invoke the real Solver.");
   const rebuilt = (await preview(structuredClone(feed(27)), new Bimp(12, 1, [...pattern.pixels])));
-  assert.deepEqual(rebuilt.yarnLengthSolverResults, finalPreviews[2].yarnLengthSolverResults);
-  assert.equal(solverCalls, solvedCalls, "identical structural inputs must reuse the Solver result.");
-  (await preview(feed(27), pattern, { scale: 2 }));
-  assert.equal(solverCalls, solvedCalls, "display scale must not rerun the Solver.");
-  const solved = [];
+  assert.deepEqual(rebuilt.paths, finalPreviews[2].paths);
+  const modelPaths = output => output.snapshot.yarnStrands.map(strand => [...strand.modelPathByLink]);
   for (const output of finalPreviews) {
-    assert.equal(output.yarnLengthSolverResults.length, 1);
-    const [result] = output.yarnLengthSolverResults;
-    assert.equal(result.converged, true);
-    assert.ok(result.error <= 0.01);
-    const candidate = geometryAt(result.solvedLoopHeight);
+    const candidate = {
+      needleX: output.snapshot.contacts.map(node => node.x),
+      geometry: { yarnPathLinks: output.snapshot.yarnPathLinks.map(
+        ({ sourceOccurrenceId, targetOccurrenceId, ...link }) => link) },
+    };
     assert.deepEqual(candidate.needleX, base.needleX, "X needle positions stay fixed.");
     assert.deepEqual(candidate.geometry.yarnPathLinks, base.geometry.yarnPathLinks);
-    const canvasPaths = new Map(base.geometry.resolvedPathByLink);
-    result.solvedPathByLink.forEach((modelPath, linkIndex) => {
-      assert.equal(modelPath, candidate.geometry.modelPathByLink.get(linkIndex),
-        "optimized Solver paths must exactly match the original full geometry builder.");
-      canvasPaths.set(linkIndex, base.geometry.modelPathToCanvas(modelPath));
-    });
+    assert.deepEqual(modelPaths(output), [modelSnapshot]);
+    const canvasPaths = base.geometry.resolvedPathByLink;
     const expectedPaths = ["back", "front", "mid"].flatMap((layer) =>
       base.geometry.yarnPathLinks
         .filter((link) => link.layer === layer)
         .map((link) => canvasPaths.get(link.index))
         .filter(Boolean)
     );
-    assert.deepEqual(output.paths, expectedPaths, "draw must consume solved Canvas paths.");
-    assert.notDeepEqual(output.paths, design.paths);
+    assert.deepEqual(output.paths, expectedPaths, "draw must consume the base Canvas paths.");
+    assert.deepEqual(output.paths, design.paths);
     assert.deepEqual((await preview()).paths, design.paths, "the parameterized unsolved geometry must remain unchanged.");
-    solved.push(result);
   }
-  // Corrected periodic, high-precision scalar baselines.
-  assert.deepEqual(solved.map((result) => [
-    result.solvedLoopHeight,
-    result.solvedModelLengthPer100Needles,
-    result.error,
-  ]), [
-    [0.3667083740234376, 264.55848407606294, 0.008445057795370303],
-    [0.47929992675781247, 289.7620645905616, 0.0017149369974731599],
-    [0.7258468627929688, 340.1574557820884, 0.000024532872259896976],
-  ]);
   for (let index = 0; index < lengths.length; index++) {
     const originalResult = (await preview(feed(lengths[index])));
-    const callCount = solverCalls;
     (await preview());
     const repeated = (await preview(structuredClone(feed(lengths[index]))));
-    assert.equal(solverCalls, callCount, "unsolved base geometry must not evict the solved geometry cache.");
-    assert.deepEqual(originalResult.yarnLengthSolverResults, finalPreviews[index].yarnLengthSolverResults);
-    assert.deepEqual(repeated.yarnLengthSolverResults, finalPreviews[index].yarnLengthSolverResults);
+    assert.deepEqual(originalResult.paths, finalPreviews[index].paths);
     assert.deepEqual(repeated.paths, finalPreviews[index].paths);
   }
-
-  const stableResult = (await preview(feed(27)));
-  const stableSnapshot = structuredClone(stableResult.yarnLengthSolverResults);
-  const stableCalls = solverCalls;
-  stableResult.yarnLengthSolverResults[0].solvedPathByLink.clear();
-  stableResult.yarnLengthSolverResults[0].reachableRange.minLoopHeight = 100;
-  stableResult.yarnLengthSolverResults[0].solvedLoopHeight = 100;
-  stableResult.yarnLengthSolverResults.push({ corrupted: true });
-  assert.deepEqual((await preview(feed(27))).yarnLengthSolverResults, stableSnapshot,
-    "mutating returned diagnostic objects/Maps must not pollute cached results.");
-  assert.equal(solverCalls, stableCalls);
 
   for (const displayOptions of [
     { scale: 0.6 },
@@ -289,92 +248,46 @@ try {
       ...ply, color: "#224466", texture: { enabled: false, textureSize: 512 },
     })) },
   ]) {
-    assert.deepEqual((await preview(feed(27), pattern, displayOptions)).yarnLengthSolverResults, stableSnapshot);
-    assert.equal(solverCalls, stableCalls, "display/material changes must not rerun the Solver.");
+    assert.deepEqual(modelPaths(await preview(feed(27), pattern, displayOptions)), [modelSnapshot]);
   }
   Object.assign(viewport, { width: 640, height: 480 });
   const resized = (await preview(feed(27)));
-  assert.deepEqual(resized.yarnLengthSolverResults, stableSnapshot);
+  assert.deepEqual(modelPaths(resized), [modelSnapshot]);
   assert.notDeepEqual(resized.paths, finalPreviews[2].paths, "Canvas resize must still redraw display geometry.");
-  assert.equal(solverCalls, stableCalls, "Canvas resize must not rerun the Solver.");
   Object.assign(viewport, { width: 320, height: 240 });
 
-  async function expectRecompute(nextFeeds, nextPattern = pattern, options = {}) {
-    const callCount = solverCalls;
-    const result = (await preview(nextFeeds, nextPattern, options));
-    assert.ok(solverCalls > callCount, "a real Solver input change must invalidate the result cache.");
-    return result;
+  assert.deepEqual(modelPaths(await preview(feed("27"), pattern, { machineGauge: "32" })), [modelSnapshot]);
+  for (const input of [Bimp.empty(14, 1, 0), Bimp.empty(12, 2, 0),
+    new Bimp(12, 1, [...pattern.pixels].map((pixel, index) => index === 3 ? 3 : pixel))]) {
+    assert.deepEqual((await preview(feed(27), input)).paths, (await preview(feed(0), input)).paths);
   }
-  (await expectRecompute(feed(27), pattern, { machineGauge: 30 }));
-  (await expectRecompute(feed(27)));
-  const gaugeCalls = solverCalls;
-  assert.deepEqual((await preview(feed("27"), pattern, { machineGauge: "32" })).yarnLengthSolverResults, stableSnapshot);
-  assert.equal(solverCalls, gaugeCalls, "equivalent normalized Gauge/length values must reuse results.");
-  (await expectRecompute(feed(27), Bimp.empty(14, 1, 0)));
-  (await expectRecompute(feed(27), Bimp.empty(12, 2, 0)));
-  (await expectRecompute(feed(27)));
-  const tuckPattern = new Bimp(12, 1, [...pattern.pixels].map((pixel, index) => index === 3 ? 3 : pixel));
-  (await expectRecompute(feed(27), tuckPattern));
-  (await expectRecompute(feed(27)));
-  (await expectRecompute(feed(23)));
-  (await expectRecompute([...feed(23), ...feed(21)]));
-  (await expectRecompute(feed(23, 21)));
-  const reordered = (await expectRecompute(feed(21, 23)));
-  assert.equal(reordered.yarnLengthSolverResults[0].targetModelLengthPer100Needles,
-    finalPreviews[0].yarnLengthSolverResults[0].targetModelLengthPer100Needles);
-  const indexed = (await expectRecompute(feed(null, 23)));
-  assert.equal(indexed.yarnLengthSolverResults[0].yarnIndex, 1);
-  (await expectRecompute(feed(27)));
-  (await expectRecompute(feed(27), pattern, {
-    yarnPlies: constants.DEFAULT_YARN_PLIES.map((ply, index) => index === 0 ? { ...ply, diameter: 0.3 } : ply),
-  }));
-  (await expectRecompute(feed(27), pattern, {
-    yarnPlies: constants.DEFAULT_YARN_PLIES.map((ply, index) => index === 0 ? { ...ply, lengthScaleY: 1.05 } : ply),
-  }));
-  (await expectRecompute(feed(27)));
-  for (let index = 1; index < solved.length; index++) {
-    assert.ok(solved[index].solvedLoopHeight > solved[index - 1].solvedLoopHeight);
-    assert.ok(
-      solved[index].solvedModelLengthPer100Needles >
-        solved[index - 1].solvedModelLengthPer100Needles
-    );
-    assert.notDeepEqual(finalPreviews[index].paths, finalPreviews[index - 1].paths);
+  for (const options of [{ machineGauge: 30 }, ...[{ diameter: 0.3 }, { lengthScaleY: 1.05 }].map(change => ({
+    yarnPlies: constants.DEFAULT_YARN_PLIES.map((ply, index) => index === 0 ? { ...ply, ...change } : ply),
+  }))]) {
+    assert.deepEqual((await preview(feed(27), pattern, options)).paths, (await preview(feed(0), pattern, options)).paths);
   }
-  const validCalls = solverCalls;
+  const doubleBase = await preview(feed(0, 0));
+  assert.deepEqual((await preview(feed(21, 23))).paths, doubleBase.paths);
   for (const invalid of [undefined, null, "", 0, -1, NaN, "invalid", Infinity]) {
     const fallback = (await preview(feed(invalid)));
     assert.deepEqual(fallback.paths, design.paths);
-    assert.deepEqual(fallback.yarnLengthSolverResults, []);
   }
-  assert.equal(solverCalls, validCalls, "missing/invalid yarn length must not call the Solver.");
   const unreachable = (await preview(feed(100)));
-  assert.equal(unreachable.yarnLengthSolverResults[0].status, "UNREACHABLE_TARGET");
   assert.deepEqual(unreachable.paths, design.paths);
-  const unreachableCalls = solverCalls;
-  assert.deepEqual((await preview(feed(100))).yarnLengthSolverResults, unreachable.yarnLengthSolverResults);
-  assert.equal(solverCalls, unreachableCalls, "UNREACHABLE_TARGET diagnostics must be reusable with original paths.");
   const multipleYarns = (await preview(feed(23, 21)));
   assert.equal(multipleYarns.paths.length, finalPreviews[1].paths.length * 2,
     "both Feed Yarn geometries must be drawn while single-Yarn baselines remain unchanged.");
-  assert.deepEqual(multipleYarns.yarnLengthSolverResults.map((item) => item.yarnIndex), [0, 1]);
-  assert.ok(multipleYarns.yarnLengthSolverResults.every((item) => item.converged));
+  assert.deepEqual(multipleYarns.paths, doubleBase.paths);
   const secondaryOnly = (await preview(feed(null, 23)));
   assert.equal(secondaryOnly.paths.length, design.paths.length * 2,
-    "the first Yarn keeps its base path while the second Yarn renders its own solved path.");
-  assert.equal(secondaryOnly.yarnLengthSolverResults[0].yarnIndex, 1);
-  assert.equal(secondaryOnly.yarnLengthSolverResults[0].converged, true);
+    "both yarns retain their base paths.");
+  assert.deepEqual(secondaryOnly.paths, doubleBase.paths);
   const extraFeed = (await preview([...feed(23), ...feed(21)]));
   assert.deepEqual(extraFeed.paths, finalPreviews[1].paths, "uncovered Feed must not disable valid covered Feed.");
-  assert.deepEqual(extraFeed.yarnLengthSolverResults.map((item) => item.feedIndex), [0]);
   const multiCoursePattern = Bimp.empty(12, 8, 0);
   const multiCourse = geometryAt(null, multiCoursePattern).geometry;
   const mixedFeeds = (await preview([...feed(21), ...feed(27)], multiCoursePattern));
-  assert.equal(mixedFeeds.yarnLengthSolverResults.length, 2);
-  assert.ok(mixedFeeds.yarnLengthSolverResults.every((item) => item.converged));
-  const multiCourseCalls = solverCalls;
-  assert.deepEqual((await preview([...feed(21), ...feed(27)], Bimp.empty(12, 8, 0))).yarnLengthSolverResults,
-    mixedFeeds.yarnLengthSolverResults);
-  assert.equal(solverCalls, multiCourseCalls, "all Feed course results must be reused for equivalent topology.");
+  assert.deepEqual(mixedFeeds.paths, (await preview([...feed(0), ...feed(0)], multiCoursePattern)).paths);
   const drawOrder = ["back", "front", "mid"].flatMap((layer) =>
     multiCourse.yarnPathLinks.filter((link) => link.layer === layer)
   );
@@ -400,39 +313,74 @@ try {
 
   const distinctTopology = new Bimp(12, 2,
     Array.from({ length: 24 }, (_, index) => index === 15 ? 3 : 0));
-  const distinctCalls = solverCalls;
   const distinctFeeds = (await preview([...feed(23), ...feed(23)], distinctTopology));
-  assert.equal(solverCalls, distinctCalls + 2, "different Feed course topologies must be solved independently.");
-  assert.equal(distinctFeeds.yarnLengthSolverResults.length, 2);
-  for (const result of distinctFeeds.yarnLengthSolverResults) {
-    assert.equal(result.converged, true);
-    const candidate = geometryAt(result.solvedLoopHeight, distinctTopology).geometry;
-    const expected = new Map(candidate.yarnPathLinks
-      .filter((link) => link.row % 2 === result.feedIndex)
-      .map((link) => [link.index, candidate.modelPathByLink.get(link.index)]));
-    assert.deepEqual(result.solvedPathByLink, expected,
-      "each Feed result must contain its own course paths from the unchanged full geometry builder.");
-    assert.ok(Math.abs(result.solvedModelLengthPer100Needles -
-      candidate.measuredModelLengthPer100NeedlesByCourse.get(result.feedIndex)) < 1e-9);
-  }
-  assert.notEqual(distinctFeeds.yarnLengthSolverResults[0].solvedLoopHeight,
-    distinctFeeds.yarnLengthSolverResults[1].solvedLoopHeight,
-    "equal target lengths with different course topology must not share a solved height.");
+  assert.deepEqual(distinctFeeds.paths, (await preview([...feed(0), ...feed(0)], distinctTopology)).paths);
   assert.deepEqual([...base.geometry.modelPathByLink], modelSnapshot);
   assert.deepEqual([...base.geometry.resolvedPathByLink], canvasSnapshot);
   const { FIXED_PREVIEW_YARN_PLIES, FIXED_PREVIEW_YARN_PALETTE } = await server.ssrLoadModule("/src/domain/yarnMaterial.js");
   const fixedMachine = (await preview(feed(27), pattern, { yarnPlies: FIXED_PREVIEW_YARN_PLIES, palette: FIXED_PREVIEW_YARN_PALETTE }));
   assert.deepEqual(fixedMachine.paths, finalPreviews[2].paths, "fixed machine fallback preserves the original default geometry");
-  assert.deepEqual(fixedMachine.yarnLengthSolverResults, finalPreviews[2].yarnLengthSolverResults);
-  console.log(JSON.stringify(solved.map((item, index) => ({
-    cmPer100Needles: lengths[index],
-    loopHeight: item.solvedLoopHeight,
-    measuredModelLengthPer100Needles: item.solvedModelLengthPer100Needles,
-    error: item.error,
-  }))));
+  assert.deepEqual(modelPaths(fixedMachine), modelPaths(finalPreviews[2]));
+
+  const retired = /yarnLengthSolver|solveFeedYarnLengths|previewValidity|originalSolverResults/;
+  for (const name of readdirSync("src", { recursive: true })) {
+    const file = join("src", name);
+    assert.doesNotMatch(name, retired);
+    if (statSync(file).isFile()) assert.doesNotMatch(readFileSync(file, "utf8"), retired, file);
+  }
+
+  const [state, { readProjectPackage }, { loadJSON }, { createSingleJerseyExecutionInput },
+    { computeYarnSimulation }, { resolveYarnLengthInput }, { feedYarnTable }] = await Promise.all([
+    "/src/state.js", "/src/actions/projectPackage.js", "/src/actions/importers.js",
+    "/src/components/singleJerseyExecutionInput.js", "/src/simulation/computeYarnSimulation.js",
+    "/src/domain/yarnLengthInput.js", "/src/views/feedYarnTable.js",
+  ].map(file => server.ssrLoadModule(file)));
+  const sop = await readProjectPackage(new Blob([readFileSync("public/current-SOP.knitscape")]));
+  assert.equal(loadJSON(sop.project, sop.registry), true);
+  const { singleJerseyCamProgram: cam, needleArrangement, previewNeedleCount: width,
+    previewCourseCount: height, machineGauge, yarnLibrary } = state.GLOBAL_STATE;
+  const sopOptions = {
+    pattern: createSingleJerseyExecutionInput(cam, needleArrangement, width, height),
+    yarnSequence: Bimp.empty(1, height, 0), palette: FIXED_PREVIEW_YARN_PALETTE,
+    yarnPlies: FIXED_PREVIEW_YARN_PLIES, machineGauge, yarnLibrary, canvasWidth: 640, canvasHeight: 480,
+  };
+  const cleared = structuredClone(cam.feeds);
+  for (const feed of cleared) for (const yarn of feed.yarns) {
+    assert.equal(resolveYarnLengthInput(yarn).status, "READY");
+    delete yarn.lengthInputMode;
+    delete yarn.relaxedLengthCmPer100Needles;
+    delete yarn.draftRatio;
+    yarn.yarnLengthCmPer100Needles = 0;
+    assert.equal(resolveYarnLengthInput(yarn).status, "NOT_SET");
+  }
+  const full = computeYarnSimulation({ ...sopOptions, feeds: cam.feeds });
+  const empty = computeYarnSimulation({ ...sopOptions, feeds: cleared });
+  assert.equal(full.yarnStrands.length, 2);
+  assert.equal(empty.yarnStrands.length, full.yarnStrands.length);
+  for (const [index, strand] of full.yarnStrands.entries()) {
+    const previous = empty.yarnStrands[index];
+    assert.equal(strand.yarnIndex, previous.yarnIndex);
+    for (const key of ["baseModelPathByLink", "baseDisplayPathByLink", "modelPathByLink", "resolvedPathByLink"]) {
+      assert.ok(strand[key].size > 0);
+      assert.deepEqual([...strand[key]], [...previous[key]], `SOP yarn ${index}: ${key}`);
+    }
+  }
+
+  // Inspect the real Lit template, including evaluated translations and nested rows.
+  function markup(value) {
+    if (Array.isArray(value)) return value.map(markup).join("");
+    if (value?.strings) return value.strings.map((part, i) => part + markup(value.values[i])).join("");
+    if (Array.isArray(value?.values)) return markup(value.values);
+    return typeof value === "string" || typeof value === "number" ? String(value) : "";
+  }
+  const table = markup(feedYarnTable());
+  assert.doesNotMatch(table, /模型求解|ios-feed-col-solved|ios-solver-button|ios-solver-capsule|纱长求解/);
+  for (const field of ["directTarget", "relaxedWithDraft", "draftRatio"]) {
+    const inputs = table.match(new RegExp(`<input[^>]*data-length-field=${field}\\b`, "g"));
+    assert.equal(inputs?.length, 8, `SOP table: ${field} inputs`);
+  }
 } finally {
   await server.close();
-  delete globalThis.__countYarnLengthSolverCall;
   delete globalThis.__countYarnLengthGeometryCall;
 }
 

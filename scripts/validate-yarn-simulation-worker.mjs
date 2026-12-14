@@ -99,7 +99,7 @@ try {
   ].map(file => server.ssrLoadModule(file)));
   const { computeYarnSimulation, computeYarnSimulationData } = computation;
   const { handleYarnSimulationJob } = workerModule;
-  const { createSimulationSnapshot, copySolverResults } = snapshots;
+  const { createSimulationSnapshot } = snapshots;
   const { createSimulationCoordinator } = coordinatorModule;
   assert.equal(typeof computeYarnSimulationData, "function");
   assert.equal(typeof handleYarnSimulationJob, "function");
@@ -124,19 +124,20 @@ try {
     assert.equal(response.id, id); assert.equal(response.error, undefined, `${label}: Worker success`);
     const actual = createSimulationSnapshot(structuredClone(response.data));
     equalData(actual, expected, `${label}: complete snapshot`);
-    equalData(copySolverResults(actual), copySolverResults(expected), `${label}: copySolverResults`);
     return actual;
   }
   for (const [width, height] of [[48, 60], [96, 120]]) {
     checkEquivalent(optionsFor(sopState, width, height), width, `(a) SOP ${width} × ${height}`);
-    console.log(`PASS (a) SOP ${width} × ${height}: full snapshot and solver results match exactly`);
+    console.log(`PASS (a) SOP ${width} × ${height}: full snapshots match exactly`);
   }
-  const failedState = { ...sopState, singleJerseyCamProgram: structuredClone(sopState.singleJerseyCamProgram) };
-  Object.assign(failedState.singleJerseyCamProgram.feeds[0].yarns[0],
+  const changed = optionsFor(sopState, 48, 60);
+  changed.feeds = structuredClone(changed.feeds);
+  Object.assign(changed.feeds[0].yarns[0],
     { lengthInputMode: "directTarget", yarnLengthCmPer100Needles: 100 });
-  const unreachable = checkEquivalent(optionsFor(failedState, 48, 60), 3, "(b) unreachable target");
-  assert.ok(unreachable.originalSolverResults.some(result => result.status === "UNREACHABLE_TARGET"));
-  console.log("PASS (b) unreachable target: full snapshot and solver results match exactly");
+  const edited = checkEquivalent(changed, 3, "(b) changed target");
+  equalData(edited.yarnStrands, computeYarnSimulation(optionsFor(sopState, 48, 60)).yarnStrands,
+    "(b) changing a target must preserve all strand paths");
+  console.log("PASS (b) changed target: full snapshots match exactly and paths are unchanged");
 
   const invalid = { ...optionsFor(sopState, 8, 8), canvasWidth: -1 };
   let thrown;
@@ -249,7 +250,6 @@ try {
   const previousStrokes = canvasStrokes, previousClears = canvasClears;
   state.dispatch({ previewNeedleCount: 10 });
   assert.equal(canvasClears, previousClears, "(d) invalidation retains the previously drawn fabric");
-  assert.deepEqual(state.GLOBAL_STATE.yarnLengthSolverResults, [], "(d) pending table keeps its established cleared-result behavior");
   state.dispatch({ simScale: 1.3, flipped: false, workspaceMode: "machine" });
   assert.equal(canvasClears, previousClears, "(d) pending appearance change retains the canvas");
   assert.equal(canvasStrokes, previousStrokes, "(d) pending appearance change does not redraw the old snapshot");
@@ -262,14 +262,12 @@ try {
   nextLiveWorker.deliver(handleYarnSimulationJob(nextLiveWorker.messages[0]));
   state.dispatch({ previewNeedleCount: 11 });
   await settle();
-  assert.deepEqual(state.GLOBAL_STATE.yarnLengthSolverResults, [], "(d) invalidated promise continuation cannot republish old solver results");
   assert.equal(runtime.getCurrentSimulationSnapshots().pending, true);
   flushTimers();
   const latestLiveWorker = FakeWorker.instances.at(-1);
   assert.notEqual(latestLiveWorker, nextLiveWorker);
   latestLiveWorker.deliver(handleYarnSimulationJob(latestLiveWorker.messages[0])); await settle();
   assert.equal(runtime.getCurrentSimulationSnapshots().machine.pattern.width, 11);
-  assert.ok(state.GLOBAL_STATE.yarnLengthSolverResults.length > 0);
   const clearsBeforeConfig = canvasClears;
   state.dispatch({ needleArrangement: [2] }); flushTimers();
   assert.ok(runtime.getCurrentSimulationSnapshots().machineExecutionError);

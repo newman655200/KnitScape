@@ -1,5 +1,5 @@
 // Full SOP fixture replay spans persistence, Machine adapter, simulation and the
-// independent historical diagnostic; narrow input validators cover editing.
+// independent path audit. Narrow input validators cover editing.
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -68,29 +68,34 @@ try {
         sourceNeedle: Math.floor(points[link.index].i / 2) - 1,
         targetNeedle: Math.floor(points[link.index + 1].i / 2) - 1 })),
       strands: result.snapshot.yarnStrands.map(strand => ({ paths: [...strand.modelPathByLink] })) };
-    return { previewValidity: result.previewValidity, rows: result.yarnLengthSolverResults.map(r => ({
-      feed: r.feedIndex + 1, yarnIndex: r.yarnIndex, input: r.lengthInput,
-      target: r.targetLengthCmPer100Needles, status: r.status, applied: r.appliedToSimulation,
-      M1: r.solvedLengthCmPer100Needles, error: r.errorCmPer100Needles,
-      loopHeight: r.solvedLoopHeight, tolerance: r.toleranceCmPer100Needles,
-      M3: auditFinalYarnLength({ geometry, feedIndex: r.feedIndex, yarnIndex: r.yarnIndex }).normalizedCmPer100Needles,
-    })) };
+    const rows = p.singleJerseyCamProgram.feeds.flatMap((feed, feedIndex) => feed.yarns.map((yarn, yarnIndex) => {
+      const lengthInput = input.resolveYarnLengthInput(yarn);
+      return { feed: feedIndex + 1, yarnIndex, input: lengthInput,
+        target: lengthInput.effectiveTargetLengthCmPer100Needles,
+        M3: auditFinalYarnLength({ geometry, feedIndex, yarnIndex }).normalizedCmPer100Needles };
+    }));
+    const paths = result.snapshot.yarnStrands.map(strand => ({
+      model: [...strand.modelPathByLink], display: [...strand.resolvedPathByLink],
+    }));
+    return { rows, paths };
   };
   const directControl = await diagnostics(project);
   const nominal = await diagnostics(fixture);
   assert.equal(nominal.rows.length, 16);
-  assert.equal(nominal.previewValidity, "VALIDATED");
+  const unset = structuredClone(fixture);
+  for (const feed of unset.singleJerseyCamProgram.feeds) {
+    for (const yarn of feed.yarns) {
+      delete yarn.yarnLengthCmPer100Needles;
+      delete yarn.relaxedLengthCmPer100Needles;
+      delete yarn.draftRatio;
+    }
+  }
+  const base = await diagnostics(unset);
+  assert.deepEqual(nominal.paths, base.paths);
   for (const row of nominal.rows) {
-    assert.equal(row.status, "CONVERGED");
-    assert.equal(row.applied, true);
-    assert.equal(row.tolerance, 0.00079375, "SOP ±2% does not change Solver tolerance.");
-    const old = historical.runs.find(run => run.id === "draft-3.0").diagnostics
-      .find(d => d.feed === row.feed && d.yarnIndex === row.yarnIndex);
-    assert.deepEqual([row.M1, row.M3, row.error, row.loopHeight, row.status],
-      [old.M1, old.M3, old.error, old.loopHeight, old.status], "Historical M1/M3 drift must be exactly zero.");
     if (row.yarnIndex === 0) {
       const control = directControl.rows.find(d => d.feed === row.feed);
-      assert.deepEqual([row.M1, row.M3, row.loopHeight], [control.M1, control.M3, control.loopHeight]);
+      assert.equal(row.M3, control.M3);
     } else {
       assert.deepEqual([row.input.relaxedLengthCmPer100Needles, row.input.draftRatio, row.target], [8, 3, 24]);
     }
@@ -104,17 +109,19 @@ try {
   });
   const perFeed = await diagnostics(varying);
   assert.deepEqual(perFeed.rows.filter(row => row.yarnIndex === 1).map(row => row.target), expectedTargets);
-  assert.ok(perFeed.rows.every(row => row.status === "CONVERGED"));
+  assert.deepEqual(perFeed.paths, base.paths);
   const old8 = structuredClone(fixture);
   old8.singleJerseyCamProgram.feeds.forEach(feed => {
     feed.yarns[1] = { yarnId: "sop001-bare-spandex", yarnLengthCmPer100Needles: 8, tensionCN: 4, placement: "parallel" };
   });
   const oldDiagnostic = await diagnostics(old8);
-  assert.ok(oldDiagnostic.rows.filter(row => row.yarnIndex === 1).every(row => row.status === "UNREACHABLE_TARGET"));
+  assert.deepEqual(oldDiagnostic.paths, base.paths);
   for (const row of oldDiagnostic.rows) {
     const old = historical.runs.find(run => run.id === "A-old8").diagnostics
       .find(d => d.feed === row.feed && d.yarnIndex === row.yarnIndex);
-    assert.deepEqual([row.M1, row.M3, row.status], [old.M1, old.M3, old.status]);
+    // In A-old8 the direct 8 slots retained the base paths. Only their
+    // independently integrated M3 still describes the same geometry.
+    if (row.yarnIndex === 1) assert.equal(row.M3, old.M3);
   }
   // Serialization must choose the new format even when cloning a v2 project.
   const blob = await pkg.createProjectPackage(fixture, opened.registry);
@@ -138,15 +145,15 @@ try {
     await fs.writeFile(`${outputDirectory}/SOP-001-N6W6040-bare-spandex.knitscape`, new Uint8Array(await blob.arrayBuffer()));
     await fs.writeFile(`${outputDirectory}/SOP-001-project.manifest.json`, JSON.stringify(roundTrip.project, null, 2));
     await fs.writeFile(`${outputDirectory}/sop-results.json`, JSON.stringify({
-      sourceFile, sourceSha256: sourceHash, historicalFile, directControl, nominal, perFeed, oldDiagnostic,
-      numericDrift: 0, solverToleranceCmPer100Needles: 0.00079375,
+      sourceFile, sourceSha256: sourceHash, historicalFile,
+      directControl: directControl.rows, nominal: nominal.rows, perFeed: perFeed.rows, oldDiagnostic: oldDiagnostic.rows,
       projectFormat: { version: 3, requiredCapabilities: roundTrip.project.requiredCapabilities },
       processMeasurementContract: "ESTABLISHED_FOR_SOP001", spandexPhysicalModel: "NOT_IMPLEMENTED",
       realMachineValidation: "PARTIAL",
     }, null, 2));
   }
   opened.registry.clear();
-  console.log("PASS: SOP-001 8/8 main + 8/8 spandex CONVERGED; 8 × 3 = 24; per-Feed facts; v3 package/JSON reimport; zero M1/M3 drift; legacy direct 8 diagnostic unchanged.");
+  console.log("PASS: SOP-001 8/8 main + 8/8 spandex inputs; 8 × 3 = 24; per-Feed facts; v3 package/JSON reimport; unchanged base paths and legacy direct 8 spandex M3.");
 } finally {
   await server.close();
   delete globalThis.__processContractObservation;

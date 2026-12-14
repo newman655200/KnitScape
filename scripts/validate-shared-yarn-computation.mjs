@@ -10,21 +10,14 @@ const cacheDir = process.env.KNITSCAPE_TEST_CACHE_DIR || path.join(os.tmpdir(), 
 for (const name of ["computeYarnSimulation", "simulationSnapshot", "yarnRenderItems"]) {
   assert.ok(fs.existsSync(`src/simulation/${name}.js`), `${name} must provide the shared headless boundary`);
 }
-globalThis.__sharedSnapshotDropApplication = false;
 const server = await createServer({ configFile: false, cacheDir, appType: "custom", logLevel: "silent",
   server: { middlewareMode: true, hmr: { server: createHttpServer() } },
-  plugins: [{ name: "observe-snapshot-application", enforce: "pre", transform(source, id) {
-    if (!id.replaceAll("\\", "/").endsWith("/src/simulation/yarnPathGeometry.js")) return;
-    const seam = "function resolveModelPathsForDisplay(solvedPathByLink) {";
-    assert.equal(source.split(seam).length, 2);
-    return source.replace(seam, `${seam}\n    if (globalThis.__sharedSnapshotDropApplication) return resolvedPathByLink;`);
-  } }],
 });
 try {
   for (const key of ["document", "window", "devicePixelRatio", "Image", "WebGLRenderingContext"]) {
     assert.equal(key in globalThis, false, `${key} must not be needed by headless computation`);
   }
-  const [{ computeYarnSimulation }, { createSimulationSnapshot, copySolverResults },
+  const [{ computeYarnSimulation }, { createSimulationSnapshot },
     { resolveYarnRenderItems }, { normalizeYarnPlies, resolveFeedYarnPlies }, { Bimp }] = await Promise.all([
     "/src/simulation/computeYarnSimulation.js", "/src/simulation/simulationSnapshot.js",
     "/src/simulation/yarnRenderItems.js", "/src/domain/yarnMaterial.js", "/src/lib/Bimp.js",
@@ -82,42 +75,19 @@ try {
   assert.deepEqual(snapshot.assignments.map(({ feedIndex, yarnIndex, yarnId }) => [feedIndex, yarnIndex, yarnId]),
     [[0, 0, "A"], [0, 1, "B"]]);
   assert.equal(snapshot.yarnStrands.length, 2);
-  const solved = snapshot.originalSolverResults.find(result => result.yarnIndex === 0);
-  const failed = snapshot.originalSolverResults.find(result => result.yarnIndex === 1);
-  assert.equal(solved.converged, true); assert.equal(solved.appliedToSimulation, true);
-  assert.equal(failed.status, "UNREACHABLE_TARGET"); assert.equal(failed.appliedToSimulation, false);
-  assert.equal(snapshot.previewValidity, "PARTIAL");
   for (const strand of snapshot.yarnStrands) {
     assert.ok(strand.baseModelPathByLink.size > 0); assert.ok(strand.baseDisplayPathByLink.size > 0);
     assert.ok(strand.modelPathByLink.size > 0); assert.ok(strand.resolvedPathByLink.size > 0);
     assert.throws(() => strand.modelPathByLink.set(0, "broken"), TypeError);
   }
-  assert.deepEqual([...snapshot.yarnStrands[1].modelPathByLink], [...snapshot.yarnStrands[1].baseModelPathByLink]);
-  assert.notDeepEqual([...snapshot.yarnStrands[0].modelPathByLink], [...snapshot.yarnStrands[0].baseModelPathByLink]);
-  const published = copySolverResults(snapshot);
-  assert.ok(published[0].solvedPathByLink instanceof Map);
-  const savedPath = snapshot.originalSolverResults[0].solvedPathByLink.values().next().value;
-  published[0].solvedPathByLink.clear(); published[0].lengthInput.inputSignature = "mutated";
-  assert.equal(snapshot.originalSolverResults[0].solvedPathByLink.values().next().value, savedPath);
-  assert.notEqual(snapshot.originalSolverResults[0].lengthInput.inputSignature, "mutated");
+  for (const strand of snapshot.yarnStrands) {
+    assert.deepEqual([...strand.modelPathByLink], [...strand.baseModelPathByLink]);
+    assert.deepEqual([...strand.resolvedPathByLink], [...strand.baseDisplayPathByLink]);
+  }
   pattern.pixels[0] = 2; feeds[0].yarns[0].yarnId = "changed"; plies[0].color = "changed";
   assert.equal(snapshot.pattern.pixels[0], 0); assert.equal(snapshot.assignments[0].yarnId, "A");
   assert.equal(snapshot.activeYarnPlies[0].color, "#888888");
   assert.equal(snapshot.feedYarnPlies.get(0)[0], snapshot.activeYarnPlies[0]);
-
-  const applicationOptions = { ...options, pattern: Bimp.empty(4, 2, 0), yarnPlies: [primary],
-    feeds: [{ yarns: [{ yarnId: "A", yarnLengthCmPer100Needles: 23 }] }] };
-  globalThis.__sharedSnapshotDropApplication = true;
-  const unapplied = computeYarnSimulation(applicationOptions);
-  assert.equal(unapplied.originalSolverResults[0].converged, true);
-  assert.equal(unapplied.originalSolverResults[0].appliedToSimulation, false);
-  assert.equal(unapplied.originalSolverResults[0].failureReason, "PATH_NOT_APPLIED",
-    "the immutable result is published only after application validity is finalized");
-  globalThis.__sharedSnapshotDropApplication = false;
-  const appliedAgain = computeYarnSimulation(applicationOptions);
-  assert.equal(appliedAgain.originalSolverResults[0].appliedToSimulation, true);
-  assert.notEqual(appliedAgain.originalSolverResults[0].failureReason, "PATH_NOT_APPLIED",
-    "a cache hit must re-evaluate application and never reuse a stale finalized failure");
 
   const render = resolveYarnRenderItems({ snapshot });
   assert.equal(render.activeYarnPlies, snapshot.activeYarnPlies);
@@ -153,7 +123,6 @@ try {
   // Below is the preserved explicit-input pure renderer contract, not an application Pattern workspace.
   const legacy = computeYarnSimulation({ ...options, pattern: Bimp.empty(4, 8, 0), yarnPlies: [primary,
     { ...primary, color: "#ff0000" }], feeds: null, machineGauge: 7, scope: "pattern", canvasWidth: 320, canvasHeight: 240 });
-  assert.equal(legacy.previewValidity, "DESIGN_PREVIEW"); assert.deepEqual(legacy.originalSolverResults, []);
   assert.ok(Math.abs(legacy.yarnLengthMetrics.totalPathLengthStitchUnits - 94.76508273180484) < 1e-9);
   assert.ok(Math.abs(legacy.yarnLengthMetrics.cmPer100Loops - 107.45683488338587) < 1e-9);
   const legacyItems = resolveYarnRenderItems({ snapshot: legacy });
@@ -171,8 +140,7 @@ try {
 
   assert.throws(() => computeYarnSimulation({ ...options, scope: "unknown" }), /scope/);
   assert.throws(() => computeYarnSimulation({ ...options, canvasWidth: undefined }), /canvasWidth/);
-  console.log("PASS: headless shared computation, detached readonly snapshot/maps, canonical occurrences, finalized solver results, shared assignment/material/visibility/mask/layer items, exact legacy metrics.");
+  console.log("PASS: headless shared computation, detached readonly snapshot/maps, canonical occurrences, base paths, shared assignment/material/visibility/mask/layer items, exact legacy metrics.");
 } finally {
   await server.close();
-  delete globalThis.__sharedSnapshotDropApplication;
 }

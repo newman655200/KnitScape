@@ -3,7 +3,6 @@ import { normalizeYarnLibrary } from "../domain/yarnLibrary.js";
 import { normalizeYarnId } from "../domain/yarnIdentity.js";
 import { normalizeYarnLengthFields, resolveYarnLengthInput, validateYarnLengthInput } from "../domain/yarnLengthInput.js";
 import { planYarnLengthBatchByFeeds, preflightYarnLengthBatch } from "../domain/yarnLengthBatch.js";
-import { PREVIEW_VALIDITY } from "../simulation/previewValidity.js";
 
 const DEFAULT_TRACK_COUNT = 4;
 const DEFAULT_FEED_COUNT = 4;
@@ -178,8 +177,7 @@ export function setSingleJerseyFeedYarns(feedIndex, yarns) {
       : { yarns: feed.yarns.map((yarn) => ({ ...yarn })) }
   );
   dispatch({ singleJerseyCamProgram: { ...camProgram, feeds },
-    yarnLibrary: normalizeYarnLibrary(GLOBAL_STATE.yarnLibrary, feeds),
-    yarnLengthSolverResults: [], previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW },
+    yarnLibrary: normalizeYarnLibrary(GLOBAL_STATE.yarnLibrary, feeds) },
     { replaceFeedYarnStructure: true });
 }
 
@@ -206,8 +204,7 @@ function commitFeedYarnFields(camProgram, feedIndex, yarnIndex, nextYarn) {
     ...feed,
     yarns: feed.yarns.map((yarn, currentYarnIndex) => currentYarnIndex === yarnIndex ? nextYarn : yarn),
   });
-  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds },
-    yarnLengthSolverResults: [], previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
+  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds } });
 }
 
 function commitFeedYarnLength(feedIndex, yarnIndex, validation, draft = false) {
@@ -279,9 +276,7 @@ export function setSingleJerseyFeedYarnLengths(selection, value) {
       ...yarn, [lengthField]: preflight.value,
     }),
   });
-  // Clear derived validation in the same commit, including consumers before runner.
-  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds }, yarnLengthSolverResults: [],
-    previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
+  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds } });
   return { ok: true, operation: "SET", value: preflight.value, updatedCount: preflight.targets.length };
 }
 
@@ -306,8 +301,7 @@ export function applyYarnLengthBatchByFeeds(request) {
           : { relaxedLengthCmPer100Needles: after.relaxedLength, draftRatio: after.draftRatio }) };
     }),
   });
-  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds }, yarnLengthSolverResults: [],
-    previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW });
+  dispatch({ singleJerseyCamProgram: { ...camProgram, feeds } });
   return { ok: true, updatedCount: plan.changes.length };
 }
 

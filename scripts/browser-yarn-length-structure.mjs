@@ -1,7 +1,7 @@
 // Disposable CUA tab after the batch browser test setup()/pair().
 // Native modal blocks outside edits. These scenarios invalidate the selected feeds
 // before opening the sheet; a disabled entry cannot submit a stale request.
-import { readYarnLengthBrowserState, useYarnRowMenu } from "./browser-yarn-length-feedback.mjs";
+import { readYarnLengthBrowserState, useYarnRowMenu } from "./browser-yarn-length-input.mjs";
 import { quickSelectFeeds } from "./browser-yarn-length-batch.mjs";
 
 export function createYarnLengthStructureBrowserTest(tab, capture = async () => {}, assetName = "Batch B") {
@@ -14,8 +14,7 @@ export function createYarnLengthStructureBrowserTest(tab, capture = async () => 
     await tab.playwright.getByRole("heading", { name: "三角", exact: true }).click();
   }
   async function wait(feed, slot, value) {
-    await tab.playwright.locator(`.ios-solver-button[data-solver-feed="${feed}"][data-solver-yarn="${slot}"][data-solver-target="${Number(value).toFixed(4)}"][data-solver-status="CONVERGED"]`)
-      .waitFor({ state: "visible", timeoutMs: 30000 });
+    await readYarnLengthBrowserState(tab, [[feed, slot, value]]);
   }
   async function pending(name) {
     await tab.playwright.getByRole("radio", { name: "纱线库", exact: true }).click();
@@ -37,8 +36,8 @@ export function createYarnLengthStructureBrowserTest(tab, capture = async () => 
     const after = await read();
     check(after.selectedCount === 0 && after.disabled && after.selections.every(item => !item.checked), "Old selection cleared");
     check((await tab.playwright.locator("#ios-yarn-length-batch[open]").count()) === 0, "Invalidated selection cannot create a request");
-    check(after.validity === before.validity && JSON.stringify(after.inputs) === JSON.stringify(before.inputs) &&
-      JSON.stringify(after.rows) === JSON.stringify(before.rows), "No wrong target/result mutation on rejected batch");
+    check(JSON.stringify(after.inputs) === JSON.stringify(before.inputs) &&
+      JSON.stringify(after.rows) === JSON.stringify(before.rows), "No wrong target or row mutation on rejected batch");
     await capture(`${name}-rejected`, after, await tab.screenshot({ fullPage: true }));
     return after;
   }

@@ -1,11 +1,11 @@
 // Data-only observation of the baseline yarnSimulation.simulate argument contract.
-// Load through the caller's Vite server so instrumentation and solver caches keep
+// Load through the caller's Vite server so instrumentation keeps
 // the same module identities as the validation that owns the server.
 export async function observeYarnSimulation(server, args) {
-  const [{ DEFAULT_MACHINE_GAUGE }, { computeYarnSimulation }, { copySolverResults },
+  const [{ DEFAULT_MACHINE_GAUGE }, { computeYarnSimulation },
     { resolveYarnRenderItems }] = await Promise.all([
     "/src/simulation/yarnLengthMetrics.js", "/src/simulation/computeYarnSimulation.js",
-    "/src/simulation/simulationSnapshot.js", "/src/simulation/yarnRenderItems.js",
+    "/src/simulation/yarnRenderItems.js",
   ].map(file => server.ssrLoadModule(file)));
   const [pattern, yarnSequence, palette, scale, yarnPlies, options = {}] = args;
   const {
@@ -44,7 +44,5 @@ export async function observeYarnSimulation(server, args) {
       return visibleYarnId;
     },
     yarnLengthMetrics: snapshot.yarnLengthMetrics,
-    yarnLengthSolverResults: copySolverResults(snapshot),
-    previewValidity: snapshot.previewValidity,
   };
 }

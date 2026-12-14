@@ -38,14 +38,13 @@ globalThis.document = { title: "", documentElement: { lang: "" }, createTreeWalk
 const observed = new Set();
 globalThis.ResizeObserver = class { constructor(fn) { this.fn = fn; observed.add(this); }
   observe() {} disconnect() { observed.delete(this); } };
-globalThis.__previewCounts = { compute: 0, execution: 0, geometry: 0, solver: 0 };
+globalThis.__previewCounts = { compute: 0, execution: 0, geometry: 0 };
 globalThis.__previewLifecycle = [];
 globalThis.__previewScenes = [];
 const instruments = [
   ["/simulation/computeYarnSimulation.js", "  if (scope !==", "compute"],
   ["/components/singleJerseyExecutionInput.js", "  if (", "execution"],
   ["/simulation/yarnPathGeometry.js", "  machineGauge = normalizeMachineGauge", "geometry"],
-  ["/simulation/yarnLengthSolver.js", "  gauge = normalizeMachineGauge(gauge);", "solver"],
 ];
 const server = await createServer({ configFile: false, appType: "custom", logLevel: "silent",
   cacheDir: process.env.KNITSCAPE_TEST_CACHE_DIR || path.join(os.tmpdir(), "knitscape-validation", "validation-cache", "preview-mode-isolation"),
@@ -98,15 +97,11 @@ try {
   assert.equal(globalThis.__previewCounts.compute, 1);
   assert.equal(globalThis.__previewCounts.execution, 1);
   assert.ok(globalThis.__previewCounts.geometry >= 3);
-  assert.ok(globalThis.__previewCounts.solver > 0, "Observe real Solver calls before asserting zero additional calls.");
   const counts = () => ({ ...globalThis.__previewCounts });
-  let results = current().yarnLengthSolverResults;
-  const validity = current().previewValidity, revision = current().feedYarnStructureRevision;
+  const revision = current().feedYarnStructureRevision;
   const assertUnchanged = label => {
     const next = runner.getCurrentSimulationSnapshots();
     assert.equal(next.machine, original.machine, label);
-    assert.equal(current().yarnLengthSolverResults, results, label);
-    assert.equal(current().previewValidity, validity, label);
     assert.equal(current().feedYarnStructureRevision, revision, label);
   };
   const before = counts();
@@ -130,8 +125,6 @@ try {
   const pendingRenders = appRenders.length;
   flush(); flushAppFrames();
   assert.equal(runner.getCurrentSimulationSnapshots().pending, false);
-  assert.deepEqual(current().yarnLengthSolverResults, results, "Settled cached Machine input republishes the same result values.");
-  results = current().yarnLengthSolverResults;
   assertUnchanged("Preview range reverted during debounce");
   assert.deepEqual(counts(), before, "The settled preview-range revert must reuse calculations.");
   if (appRenders.at(-1) !== false || appRenders.length !== pendingRenders + 1)
@@ -183,7 +176,7 @@ try {
   const projected = projectSimulationViewport(original.machine, { canvasWidth: 900, canvasHeight: 700 });
   assert.equal(projected.yarnStrands[0].modelPathByLink, original.machine.yarnStrands[0].modelPathByLink);
   assert.notEqual(projected.yarnStrands[0].resolvedPathByLink, original.machine.yarnStrands[0].resolvedPathByLink);
-  assert.deepEqual(counts(), before, "Projection never calls geometry or the solver.");
+  assert.deepEqual(counts(), before, "Projection never calls geometry.");
   assert.equal(runner.getSimulationPreviewStatus().derivedGeometry, null,
     "Future spatial output is separate and currently absent; planar labels are not XYZ.");
   for (const key of ["workbenchMode", "pbrView", "projectGeneration"])
@@ -192,10 +185,8 @@ try {
   // A mode change during the calculation debounce cannot republish stale results.
   actions.setSingleJerseyFeedYarnLength(0, 0, 25);
   assert.equal(runner.getCurrentSimulationSnapshots().pending, true);
-  assert.deepEqual(current().yarnLengthSolverResults, []);
   stateModule.dispatch({ workbenchMode: "fabricTexture" });
   await runner.whenSimulationPreviewsReady();
-  assert.deepEqual(current().yarnLengthSolverResults, []);
   assert.equal(runner.getSimulationPreviewStatus().phase, "pending");
   assert.deepEqual(counts(), before);
   flush(); await runner.whenSimulationPreviewsReady();
@@ -203,16 +194,18 @@ try {
   assert.equal(counts().compute, before.compute + 1, "Only the Machine scope recomputes for a target.");
   assert.equal(counts().execution, before.execution, "Target edits reuse Machine Execution.");
   const targetSnapshot = runner.getCurrentSimulationSnapshots().machine;
-  const targetResults = current().yarnLengthSolverResults;
+  for (const [index, strand] of targetSnapshot.yarnStrands.entries()) {
+    const previous = original.machine.yarnStrands[index];
+    assert.deepEqual([...strand.modelPathByLink], [...previous.modelPathByLink]);
+    // The viewport and DPR changed above, so compare display paths at the new size.
+    assert.deepEqual([...strand.resolvedPathByLink], [...strand.baseDisplayPathByLink]);
+  }
   const beforeRevert = counts();
   actions.setSingleJerseyFeedYarnLength(0, 0, 26);
   actions.setSingleJerseyFeedYarnLength(0, 0, 25);
-  assert.deepEqual(current().yarnLengthSolverResults, []);
   assert.equal(runner.getCurrentSimulationSnapshots().pending, true);
   flush();
   assert.equal(runner.getCurrentSimulationSnapshots().machine, targetSnapshot);
-  assert.deepEqual(current().yarnLengthSolverResults, targetResults,
-    "Returning to the cached input during debounce republishes its valid results only at flush.");
   assert.deepEqual(counts(), beforeRevert);
 
   let dependencyCounts = counts();
@@ -242,17 +235,14 @@ try {
   importer.loadJSON(exported);
   assert.equal(current().projectGeneration, generation + 1);
   assert.equal(runner.getSimulationPreviewStatus().phase, "pending");
-  assert.deepEqual(current().yarnLengthSolverResults, []);
   flush(); await runner.whenSimulationPreviewsReady();
   assert.equal(runner.getCurrentSimulationSnapshots().machine.projectGeneration, generation + 1);
   stateModule.dispatch({ needleArrangement: [999] }); flush();
   await runner.whenSimulationPreviewsReady();
-  assert.equal(current().previewValidity, "INVALID");
   assert.equal(runner.getCurrentSimulationSnapshots().machine, null);
   assert.ok(runner.getCurrentSimulationSnapshots().machineExecutionError);
   assert.equal(runner.getSimulationPreviewStatus().sceneScope, null, "Invalid Machine cannot masquerade as Pattern.");
   stateModule.dispatch({ needleArrangement: [] }); flush(); await runner.whenSimulationPreviewsReady();
-  assert.equal(current().previewValidity, "DESIGN_PREVIEW");
   assert.equal(runner.getSimulationPreviewStatus().sceneScope, null);
   assert.equal(runner.getSimulationPreviewStatus().phase, "empty");
   stateModule.dispatch({ needleArrangement: [1] }); flush(); await runner.whenSimulationPreviewsReady();

@@ -3,7 +3,6 @@ import {
 } from "./constants.js";
 import { getInitialLanguage } from "./i18n/index.js";
 import { createYarnAsset } from "./domain/yarnLibrary.js";
-import { PREVIEW_VALIDITY } from "./simulation/previewValidity.js";
 import { hasFeedYarnStructureChanged } from "./domain/feedYarnStructure.js";
 import { validateMachineGauge } from "./domain/machineGauge.js";
 import { normalizeKnittabilitySettings } from "./domain/knittabilitySettings.js";
@@ -27,9 +26,6 @@ let GLOBAL_STATE = {
   simPreviewPan: null,
   machineGauge: DEFAULT_MACHINE_GAUGE,
   knittabilitySettings: normalizeKnittabilitySettings(),
-  // Derived from the current machine preview; excluded from project persistence.
-  yarnLengthSolverResults: [],
-  previewValidity: PREVIEW_VALIDITY.DESIGN_PREVIEW,
   needleArrangementInputs: ["", "", "", ""],
   needleArrangement: [],
   singleJerseyCamProgram: null,

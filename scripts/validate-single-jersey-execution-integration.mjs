@@ -211,8 +211,7 @@ globalThis.__singleJerseySimulateStub = (options) => {
     primaryLengthScaleY: 1, primaryYarnDiameter: .24, stitchWidth: 24,
     stitchPattern: { width: pattern.width + 2, height: pattern.height },
     normalizedYarnSequence: { width: 1, height: pattern.height, pixels: Array(pattern.height).fill(0) },
-    originalSolverResults: [{ status: "CONVERGED", source: pattern }],
-    previewValidity: "VALIDATED", yarnLengthMetrics: { source: pattern } };
+    yarnLengthMetrics: { source: pattern } };
   record.snapshot = snapshot;
   simulationCalls.push(record);
   return snapshot;
@@ -358,7 +357,7 @@ const server = await createServer({
       name: "single-jersey-runner-boundaries",
       enforce: "pre",
       resolveId(source, importer) {
-        if (source === "../state.js" && /\/src\/views\/(?:yarnLengthSolverFeedback|feedYarnTable|yarnLengthBatchSheet|yarnLengthDetailsSheet)\.js$/.test(importer?.replaceAll("\\", "/") ?? ""))
+        if (source === "../state.js" && /\/src\/views\/(?:feedYarnTable|yarnLengthBatchSheet)\.js$/.test(importer?.replaceAll("\\", "/") ?? ""))
           return virtualModules.get("../state").id;
         const isRunnerImport = importer
           ?.replaceAll("\\", "/")
@@ -436,7 +435,7 @@ try {
   assert.equal(typeof changeYarn, "function");
   const stateBeforeSelection = JSON.stringify(runtimeState);
   const dispatchesBeforeSelection = dispatchCalls.length;
-  const resultsBeforeSelection = runtimeState.yarnLengthSolverResults;
+  const strandsBeforeSelection = runnerModule.getCurrentSimulationSnapshots().machine.yarnStrands;
   for (const id of ["0", "thread-b", "", "thread-b"]) {
     changeYarn({ target: { value: id } });
   }
@@ -445,7 +444,7 @@ try {
   assert.equal(dispatchCalls.length, dispatchesBeforeSelection,
     "Changing Yarn view must not dispatch project or simulation input changes.");
   assert.equal(JSON.stringify(runtimeState), stateBeforeSelection);
-  assert.equal(runtimeState.yarnLengthSolverResults, resultsBeforeSelection);
+  assert.equal(runnerModule.getCurrentSimulationSnapshots().machine.yarnStrands, strandsBeforeSelection);
   for (const eventName of ["pointerdown", "touchstart", "wheel", "keydown", "keyup"]) {
     const handler = templates(initialView).map(template => binding(template, `@${eventName}`))
       .find(value => typeof value === "function");
@@ -509,7 +508,7 @@ try {
   assert.equal(simulationCalls.length, beforeTrialCalls, "Click and keyboard toggles cannot regenerate");
   assert.equal(JSON.stringify(runtimeState), trialState,
     "Toggles preserve zoom, pan, flip, preview transform, Solver, project and material state");
-  assert.equal(runtimeState.yarnLengthSolverResults, resultsBeforeSelection);
+  assert.equal(runnerModule.getCurrentSimulationSnapshots().machine.yarnStrands, strandsBeforeSelection);
   dispatchCalls.slice(beforeTrialDispatches).forEach(action => assert.deepEqual(action, {},
     "Trial changes only request a view refresh, never solve or apply"));
   changeYarn({ target: { value: "thread-b" } });
@@ -547,8 +546,8 @@ try {
   assert.equal(machineExecutionErrorElement.textContent, mismatchMessage);
   assert.doesNotMatch(renderedMarkup(simulationView()), /class="simulation-empty-state"/,
     "A machine configuration error must retain invalid feedback, not an empty state.");
-  assert.match(renderedMarkup(feedYarnTable({ machineExecutionError: runnerModule.getCurrentSimulationSnapshots().machineExecutionError })), /data-preview-validity=INVALID/,
-    "A machine configuration error must retain its INVALID solver feedback.");
+  assert.doesNotMatch(renderedMarkup(feedYarnTable()), /data-preview-validity|ios-solver-capsule/,
+    "Machine errors stay in the final fabric panel without a yarn-length status.");
   assert.ok(!JSON.stringify(simulationView()).includes("Assigned elastic"),
     "A failed machine preview must not expose stale Yarn choices.");
   assert.equal(runtimeState.singleJerseyCamProgram, threeTrackProgram);

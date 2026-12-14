@@ -30,30 +30,23 @@ function readonlyMap(backing) {
   return Object.freeze(view);
 }
 
-function copyData(value, readonly, seen = new Map()) {
+function copyData(value, seen = new Map()) {
   if (value === null || typeof value !== "object") return value;
   if (seen.has(value)) return seen.get(value);
   if (value instanceof Map) {
     const backing = new Map();
-    const copy = readonly ? readonlyMap(backing) : backing;
+    const copy = readonlyMap(backing);
     seen.set(value, copy);
-    for (const [key, item] of value) backing.set(copyData(key, readonly, seen), copyData(item, readonly, seen));
+    for (const [key, item] of value) backing.set(copyData(key, seen), copyData(item, seen));
     return copy;
   }
   const copy = Array.isArray(value) || ArrayBuffer.isView(value) ? [] : {};
   seen.set(value, copy);
-  for (const [key, item] of Object.entries(value)) copy[key] = copyData(item, readonly, seen);
-  return readonly ? Object.freeze(copy) : copy;
+  for (const [key, item] of Object.entries(value)) copy[key] = copyData(item, seen);
+  return Object.freeze(copy);
 }
 
-// Snapshot construction owns the copy. Project inputs, working solver maps and
-// material aliases can never be mutated through the published boundary.
+// Own the copy so neither project inputs nor material aliases can mutate the snapshot.
 export function createSimulationSnapshot(data) {
-  return copyData(data, true);
-}
-
-// Legacy state consumers require real, mutable Maps. Never publish snapshot
-// proxies to GLOBAL_STATE or hand back the solver cache's mutable working copy.
-export function copySolverResults(snapshot) {
-  return copyData(snapshot.originalSolverResults, false);
+  return copyData(data);
 }

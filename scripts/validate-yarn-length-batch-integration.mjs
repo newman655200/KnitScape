@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 
-// Only drawing surfaces and timers are fixtures. Actions/state/runner/solver are real.
+// Only drawing surfaces and timers are fixtures. Actions/state/runner are real.
 globalThis.devicePixelRatio = 1;
 globalThis.Path2D = class { constructor(data = "") { this.data = data; } };
 const timers = new Map(); let nextTimer = 0;
@@ -30,7 +30,7 @@ try {
   const chart = Bimp.empty(48, 60, 0);
   state.dispatch({ previewNeedleCount: 48, previewCourseCount: 60, machineGauge: 32, needleArrangement: [1, 2, 3, 4] });
   const mutations = [];
-  // Observe BEFORE runner: even an early consumer must never receive new facts + old validation.
+  // Observe each business commit before the runner updates the preview.
   state.StateMonitor.register([() => ({ syncState(snapshot, changes) {
     if (changes.includes("singleJerseyCamProgram")) mutations.push(snapshot);
   } }), runner.runSimulation()]);
@@ -41,7 +41,7 @@ try {
     if (pair) actions.setSingleJerseyFeedYarns(0, [current().singleJerseyCamProgram.feeds[0].yarns[0],
       { yarnId: "B", yarnLengthCmPer100Needles: 18, tensionCN: 19, placement: "parallel" }]);
     flush(); mutations.length = 0;
-    assert.equal(current().previewValidity, "VALIDATED");
+    assert.ok(runner.getCurrentSimulationSnapshots().machine.yarnStrands.length > 0);
   }
   const locator = (feedIndex, yarnIndex = 0) => ({ feedIndex, yarnIndex,
     yarnId: current().singleJerseyCamProgram.feeds[feedIndex].yarns[yarnIndex].yarnId });
@@ -56,8 +56,6 @@ try {
     assert.equal(result.reason, reason);
     assert.equal(result.updatedCount, 0);
     assert.equal(current(), before, "Failed preflight must not dispatch any partial state");
-    assert.equal(current().yarnLengthSolverResults, before.yarnLengthSolverResults);
-    assert.equal(current().previewValidity, before.previewValidity);
     assert.equal(mutations.length, count);
     assert.equal(timers.size, timerCount);
     assert.deepEqual([...canvases.values()].map(canvas => [...canvas.paths]), paths);
@@ -66,14 +64,11 @@ try {
   function commit(targets, value) {
     const capturedSelection = selection(targets);
     const before = current(); const count = mutations.length;
+    const paths = previewPaths();
     const result = actions.setSingleJerseyFeedYarnLengths(capturedSelection, value);
     assert.equal(result.ok, true, JSON.stringify(result));
     assert.equal(result.updatedCount, targets.length);
     assert.equal(mutations.length, count + 1, "Exactly one business commit, never a loop of setters");
-    assert.deepEqual(mutations.at(-1).yarnLengthSolverResults, []);
-    assert.equal(mutations.at(-1).previewValidity, "DESIGN_PREVIEW", "No early observer sees old VALIDATED with new facts");
-    assert.equal(current().previewValidity, "DESIGN_PREVIEW");
-    assert.deepEqual(current().yarnLengthSolverResults, []);
     const nextCam = current().singleJerseyCamProgram;
     assert.equal(nextCam.tracks, before.singleJerseyCamProgram.tracks);
     for (const key of ["previewNeedleCount", "previewCourseCount", "needleArrangement", "machineGauge", "yarnLibrary"]) {
@@ -87,17 +82,14 @@ try {
         ? "relaxedLengthCmPer100Needles" : "yarnLengthCmPer100Needles"]: Number(value) });
     }));
     flush();
+    assert.deepEqual(previewPaths(), paths, "A batch edit preserves every model and display path");
     return result;
   }
-  const assertSolved = (feed, yarn, target) => {
-    const result = current().yarnLengthSolverResults.find(item => item.feedIndex === feed && item.yarnIndex === yarn);
-    assert.equal(result.targetLengthCmPer100Needles, target);
-    assert.equal(result.status, "CONVERGED"); assert.equal(result.appliedToSimulation, true);
-    assert.ok(Math.abs(result.solvedLengthCmPer100Needles - target) <= result.toleranceCmPer100Needles);
-    return result.solvedLengthCmPer100Needles;
-  };
-  const record = (testCase, details = {}) => readings.push({ testCase, lengths: lengths(),
-    previewValidity: current().previewValidity, ...details });
+  function previewPaths() {
+    return runner.getCurrentSimulationSnapshots().machine.yarnStrands.map(strand =>
+      [[...strand.modelPathByLink], [...strand.resolvedPathByLink]]);
+  }
+  const record = (testCase, details = {}) => readings.push({ testCase, lengths: lengths(), ...details });
 
   prepare();
   // A: real cross-Feed targets. Inject extension data to prove no normalization drops other facts.
@@ -111,13 +103,13 @@ try {
   assert.deepEqual(lengths(), [[27], [23], [27], [23]]);
   assert.equal(current().singleJerseyCamProgram.extension, camBeforeA.extension);
   assert.equal(current().singleJerseyCamProgram.feeds[0].extraFeedFact, "keep");
-  assertSolved(0, 0, 27); assertSolved(2, 0, 27); record("A");
+  record("A");
 
   prepare(true); const bBefore = current().singleJerseyCamProgram.feeds[0].yarns[1];
   commit([locator(0)], 25);
   assert.deepEqual(lengths()[0], [25, 18]);
   assert.equal(current().singleJerseyCamProgram.feeds[0].yarns[1], bBefore);
-  assertSolved(0, 1, 18); record("B");
+  record("B");
   const noTargets = reject([], 27, "NO_TARGETS"); record("C", { result: noTargets });
 
   prepare(true); const stale = [locator(2), locator(0)]; const oldSelection = selection(stale);
@@ -154,20 +146,18 @@ try {
   assert.equal(reject([locator(1), locator(0, 1)], 27, "TARGET_NOT_EDITABLE").failedTargetIndex, 1);
 
   prepare(); commit([0, 1, 2, 3].map(feed => locator(feed)), 27);
-  assert.equal(current().previewValidity, "VALIDATED");
-  record("F", { solved: [0, 1, 2, 3].map(feed => assertSolved(feed, 0, 27)) });
+  assert.deepEqual(lengths(), [[27], [27], [27], [27]]);
+  record("F");
 
   prepare(true); commit([0, 1, 2, 3].map(feed => locator(feed)), 100);
-  assert.equal(current().previewValidity, "PARTIAL");
-  const unreachable = current().yarnLengthSolverResults.filter(result => result.yarnIndex === 0);
-  assert.ok(unreachable.every(result => result.status === "UNREACHABLE_TARGET" && !result.appliedToSimulation));
-  record("G-partial");
+  assert.deepEqual(lengths(), [[100, 18], [100], [100], [100]]);
+  record("G-main");
   commit([locator(0, 1)], 100);
-  assert.equal(current().previewValidity, "INVALID"); record("G-invalid");
+  assert.deepEqual(lengths(), [[100, 100], [100], [100], [100]]); record("G-all");
 
   prepare(true); commit([locator(0), locator(1), locator(2)], 25);
   assert.deepEqual(lengths(), [[25, 18], [25], [25], [23]]);
-  assertSolved(0, 1, 18); record("H");
+  record("H");
   assert.deepEqual([state.GLOBAL_STATE.previewNeedleCount, state.GLOBAL_STATE.previewCourseCount], [48, 60], "Solving must preserve the machine preview range.");
   assert.deepEqual(state.GLOBAL_STATE.needleArrangement, [1, 2, 3, 4], "Solving must preserve needle arrangement facts.");
   assert.equal(Object.hasOwn(getProjectData(), "yarnLengthSolverResults"), false);

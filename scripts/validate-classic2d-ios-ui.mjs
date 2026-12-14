@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 
 for (const file of ["src/ui/iosControls.js", "src/views/feedYarnTable.js",
-  "src/views/yarnLengthBatchSheet.js", "src/views/yarnLengthDetailsSheet.js",
+  "src/views/yarnLengthBatchSheet.js",
   "src/views/knittabilityPanel.js", "src/views/knittabilitySettingsSheet.js"]) {
   assert.ok(existsSync(file), `U-2 requires ${file}`);
 }
@@ -122,15 +122,14 @@ try {
   const defaultSettings = structuredClone(current().knittabilitySettings);
   const controlWith = (view, predicate) => { const control = rendered(view).controls.find(predicate); assert.ok(control, "expected real view control"); return control; };
   const buttonText = (view, text) => controlWith(view, item => item.tag === "button" && item.text.includes(text));
-  group("(b) SOP conclusion, statistics, 16 rows and converged capsule; problem location", () => {
-    assert.equal(current().previewValidity, "VALIDATED");
+  group("(b) SOP conclusion, statistics, 16 rows without solver feedback; problem location", () => {
     const result = panel.getKnittabilityResult();
     assert.equal(panel.getKnittabilityResult(), result, "unchanged references reuse cached result");
     assert.deepEqual([result.stats.maxConsecutiveTucks.value, result.stats.maxHeldCourses.value, result.stats.maxFloatNeedles.value], [2, 2, 0]);
     assert.match(rendered(panel.knittabilityPanel()).markup, /可以织/);
     const table = rendered(feedView.feedYarnTable()).markup;
     assert.equal((table.match(/<tr data-feed=/g) ?? []).length, 16);
-    assert.match(table, /纱长求解已收敛\s*16\s*\/\s*16/);
+    assert.doesNotMatch(table, /模型求解|ios-solver-capsule|ios-solver-button/);
     const problem = structuredClone(initialCam);
     problem.tracks[2][4] = "M"; problem.tracks[2][5] = "M";
     state.dispatch({ singleJerseyCamProgram: problem, knittabilitySettings: {
@@ -259,29 +258,10 @@ try {
     const stale = rendered(batchSheet.yarnLengthBatchSheet());
     assert.match(stale.markup, /纱线分配已改变，请重新勾选/);
     assert.ok(Object.hasOwn(stale.controls.find(item => item.attrs.type === 'submit').attrs, 'disabled'));
-    const beforeCam = current().singleJerseyCamProgram, beforeResults = current().yarnLengthSolverResults;
+    const beforeCam = current().singleJerseyCamProgram;
     stale.controls.find(item => item.tag === 'form').fire('submit');
-    assert.equal(current().singleJerseyCamProgram, beforeCam); assert.equal(current().yarnLengthSolverResults, beforeResults);
+    assert.equal(current().singleJerseyCamProgram, beforeCam);
     assert.match(rendered(batchSheet.yarnLengthBatchSheet()).markup, /纱线分配已改变，请重新勾选/);
-  });
-  const detailsView = await server.ssrLoadModule('/src/views/yarnLengthDetailsSheet.js');
-  group("solver details retain failure reasons and the row dot priority", () => {
-    importers.loadJSON(sop.project); flush();
-    const settled = current().yarnLengthSolverResults;
-    for (const [status, failureReason, expected, color] of [
-      ['ERROR', 'ERROR', '求解失败：solver integration fault', 'red'],
-      ['MAX_ITERATIONS', 'MAX_ITERATIONS', '达到迭代上限，未在容差内收敛', 'red'],
-      ['CONVERGED', 'PATH_NOT_APPLIED', '求解路径未能应用到当前预览', 'orange'],
-    ]) {
-      state.dispatch({ yarnLengthSolverResults: settled.map(result => result.feedIndex === 0 && result.yarnIndex === 0
-        ? { ...result, status, failureReason, appliedToSimulation: false, errorMessage: 'solver integration fault' } : result) });
-      detailsView.openYarnLengthDetailsSheet(0, 0);
-      assert.ok(rendered(detailsView.yarnLengthDetailsSheet()).markup.includes(expected));
-      assert.ok(rendered(feedView.feedYarnTable()).markup.includes(`ios-status-dot ios-dot-${color}`));
-    }
-    state.dispatch({ yarnLengthSolverResults: [] });
-    assert.match(rendered(detailsView.yarnLengthDetailsSheet()).markup, /尚无当前结果|暂无当前结果|尚无当前状态|尚无求解结果/);
-    assert.ok(rendered(feedView.feedYarnTable()).markup.includes('ios-status-dot ios-dot-gray'));
   });
   const libraryView = await server.ssrLoadModule('/src/views/yarnLibrary.js');
   const domainLibrary = await server.ssrLoadModule('/src/domain/yarnLibrary.js');

@@ -195,7 +195,7 @@ await group("(c) every new details shape and unchanged domain messages", () => {
     assert.deepEqual(modeChoice.current, { directTarget: mixed, relaxedLength: mixed, draftRatio: mixed });
   });
   function prepareCam(cam = sopCam) {
-    state.dispatch({ singleJerseyCamProgram: clone(cam), yarnLengthSolverResults: [{ marker: "old result" }], previewValidity: "VALIDATED" });
+    state.dispatch({ singleJerseyCamProgram: clone(cam) });
     return current().feedYarnStructureRevision;
   }
   function expectedCam(cam, feeds, yarnId, fields) {
@@ -233,7 +233,6 @@ await group("(c) every new details shape and unchanged domain messages", () => {
       assert.equal(dispatches.length, count + 1);
       assert.deepEqual(current().singleJerseyCamProgram, expectedCam(snapshot, [0, 1, 2], yarnId, stored));
       assert.deepEqual(before, snapshot, "prior Cam not mutated");
-      assert.deepEqual(current().yarnLengthSolverResults, []); assert.equal(current().previewValidity, "DESIGN_PREVIEW");
       assert.equal(current().feedYarnStructureRevision, revision, "length edits preserve assignment structure");
     }
   });

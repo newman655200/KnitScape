@@ -74,9 +74,10 @@ export function completeProjectSession({ name, location, modifiedAt = null }, te
   syncProjectSession();
 }
 
-export function renameProjectSession({ name, modifiedAt }) {
+export function renameProjectSession({ name }) {
   if (!dependencies) return;
-  dependencies.dispatch({ projectName: name, projectFileModifiedAt: modifiedAt });
+  // Renaming reads no content, so keep the version this window last opened or saved.
+  dependencies.dispatch({ projectName: name });
 }
 
 export function invalidateProjectSession() {

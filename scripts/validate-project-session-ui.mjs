@@ -572,6 +572,50 @@ try {
     } finally { unavailable = false; closeSave(); }
   });
 
+  await check('rename keeps the version of the content this window holds, so another save is not overwritten', async () => {
+    const widthOf = async name => {
+      const opened = await codec.readProjectPackage(await client.readProject(name));
+      try { return opened.project.width; } finally { opened.registry.clear(); }
+    };
+    const modifiedAtOf = async name => (await client.listProjects()).find(item => item.name === name)?.modifiedAt;
+    const rename = async (from, to) => {
+      await projects.openProjectsDialog(); menu(from, 'rename');
+      listing().find('project-rename-name').fire('input', { value: to });
+      await listing().find('project-rename-submit').fire('click');
+      await waitFor(() => current().projectName === to, `rename to ${to}`); closeProjects();
+    };
+    const saveAs = async (name, width) => {
+      state.dispatch({ previewNeedleCount: width });
+      await openSave(); inputName(name); await saveNow();
+      await waitFor(() => current().projectName === name, `save ${name}`);
+    };
+    // No conflict: rename, then an ordinary save needs no confirmation.
+    await saveAs('Rename clean', 48);
+    const before = await modifiedAtOf('Rename clean');
+    state.dispatch({ previewNeedleCount: 45 }); await rename('Rename clean', 'Rename clean 2');
+    assert.equal(await modifiedAtOf('Rename clean 2'), before, 'renaming must not change the file modification time');
+    assert.equal(session.isProjectDirty(), true);
+    await save.saveCurrentProject();
+    assert.equal(await widthOf('Rename clean 2'), 45); assert.equal(session.isProjectDirty(), false);
+    // Conflict: another window saves 57 while this one holds an unsaved 43, then this one renames.
+    await saveAs('Rename conflict', 48);
+    const held = current().projectFileModifiedAt;
+    state.dispatch({ previewNeedleCount: 57 });
+    await client.saveProject('Rename conflict', await codec.createProjectPackage(exporters.getProjectData()), { overwrite: true });
+    state.dispatch({ previewNeedleCount: 43 });
+    await rename('Rename conflict', 'Rename conflict 2');
+    assert.equal(current().projectFileModifiedAt, held, 'rename must not adopt a version this window never read');
+    await save.saveCurrentProject();
+    assert.equal(new URL(requests.filter(row => row.method === 'PUT').at(-1).url, base).searchParams.get('expectedModifiedAt'), held);
+    assert.equal(await widthOf('Rename conflict 2'), 57, 'the other window\'s save survives');
+    assert.match(saving().markup, /id="save-project-overwrite-warning"/);
+    assert.equal(current().previewNeedleCount, 43); assert.equal(session.isProjectDirty(), true);
+    inputName('Rename conflict 3'); await saveNow();
+    await waitFor(() => current().projectName === 'Rename conflict 3', 'save under another name');
+    assert.equal(await widthOf('Rename conflict 2'), 57); assert.equal(await widthOf('Rename conflict 3'), 43);
+    assert.equal(session.isProjectDirty(), false);
+  });
+
   await check('Vite service initialization retries after one injected import failure', async () => {
     let attempts = 0, handler;
     const configSource = read('vite.config.js').replace(/import \{ defineConfig \} from "vite";/, '')

@@ -1,124 +1,111 @@
-# 三维面料样片第一步 · Humanoit 源码研究与 Claude 评审请求
+# 三维面料样片第一步 · 参考 Humanoit 的实时布料模拟
 
-2026-12-28　｜　KnitScape [main · 0b1c43d](https://github.com/newman655200/KnitScape/commit/0b1c43de94715d27efe18a2bf0158456b6f1b36d)　｜　[Humanoit 1.4.0 · b802c2a](https://github.com/azakhary/humanoit/commit/b802c2a8429c640fa871c23e3491e76a5778f9f4)
+2026-12-28 修订　｜　KnitScape [main · 3011dcc](https://github.com/newman655200/KnitScape/commit/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7)　｜　[Humanoit 1.4.0 · b802c2a](https://github.com/azakhary/humanoit/commit/b802c2a8429c640fa871c23e3491e76a5778f9f4)
 
-> **请 Claude 先独立评审，再在 `docs/` 写出第一阶段任务书（建议文件名 `FABRIC_3D_SWATCH_TASK.md`），写完停下。** 请对照接手时的 `main`，明确首个可交付效果、可改文件、禁改范围、依赖选择、逐步验收、失败与停止条件、每步提交回报和首次执行到哪里。请在任务书里记录对第 1 至 4 节建议的采纳、修改或否决及理由。本文是研究交接，尚待评审，不授权开工，不调整其他任务的优先级。
+> **请 Claude 按用户澄清的方向评审，以本次修订为准。** 用户要参考 Humanoit 项目里的面料模拟。请先读 §1–4 及链接的求解器和测试，再在 `docs/` 出第一阶段任务书（建议 `FABRIC_3D_SWATCH_TASK.md`），写完停下。撤回上一提交中把定尺平片和预设圆弧作为首交付的建议。本文只做研究交接，尚未授权实施。
 
-**建议让用户先能看清一块自己的布。** 打开已有出图的项目，进入“面料纹理（实验）”，按需打开一块带毫米标尺的样片。正视能核对组织循环，转过去能看工艺反面，切到圆弧能看纹理怎样沿曲面延续，放大能辨认线圈方向和孔隙。回到原页，项目内容和已有出图保持原样。
+**用户第一步应该能做什么**　夹住样布上沿，用鼠标把下摆一角拉起来。手停在不同地方，褶皱和另一侧的响应随之改变。松手后布继续下落、摆动、逐渐停住。复位后可以再拉。形状由重力、惯性、约束和当次操作逐步算出。只转相机、播放预录轨迹或指定一个弯曲半径，均不能完成这项验收。
 
-**第一阶段能证明什么**　同一段布从平放到规定弯曲，周期数、方向、相位和工艺两面仍然对应。形状由几何公式指定。密度与尺寸沿用出图时的模型和来源，屏幕上的毫米表示模型长度。这个试验不能给出真实悬垂、回弹、透气率、穿着压力或纱线立体交错的测量结论。
+**最值得先读的上游证据**　[cloth-sheet.test.mjs 29–89](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/tests/clothing/cloth-sheet.test.mjs#L29-L89) 已经给出脱离人体、没有预制褶的悬挂样片及拖放测试。[cloth-sheet.js 8–31](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L8-L31) 建立网格，[suspended-sheet.js 134–217](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L134-L217) 推进运动。它是可独立调用的模拟路径，样片来自自动化测试。此次没有在上游找到可直接复用的独立样片页面。
 
-| 影响优先级的发现 | 研究依据 | 对第一步的影响 |
-|---|---|---|
-| 现成贴图直接套入普通服装材质，周期可能放大约 7 倍 | 在指定参考几何和米制坐标假设下，横纵需求分别为 565、556.25 次/米，调用原版归一化函数后均为 80。详见附录 A | 先把两个方向的毫米尺寸做准，独立于图片像素和镜头 |
-| UI 上能区分方向，求解请求未必能区分 | 普通纸样交换两个方向的预览系数，或旋转布纹 90°，发给原生侧的请求分别与基线相同。详见附录 C | 保留材料坐标，分清视觉方向和力学方向 |
-| 动画停稳仍可能严重依赖网格 | 固定一边的 160 mm 合成样片，弯曲设置 95，第 600 帧自由边中点前伸位置按网格从粗到细为 43.43、3.60、−0.11 mm。详见附录 C | 先用有解析答案的形状验贴图，将悬垂另作标定课题 |
-
-**请先看第 1.2 节。** 现有单预览测试包在进入工作台时触发异常，已用同批无出图包做了对照。请先决定这项兼容性处理的归属，再限定三维任务的首个提交。
-
-第 1 至 4 节供裁定，附录 A 至 D 保留服装、布料、着色及工程证据，附录 E 和 F 说明后续物性需求与复核范围。表中软件读数取自本次研究，第一阶段的操作和验收均为待验证建议。
-
-## 1　从现有面料纹理页取什么
-
-### 1.1　当前主线可复核的事实
-
-| 位置 | 目前做法 | 对接时要防的错误 |
-|---|---|---|
-| [taskbar.js 39–44](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/taskbar.js#L39-L44) → [view.js 65–69](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/view.js#L65-L69) → [fabricTextureWorkbench.js 463–477](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L463-L477) 和 [fabricTextureWorkbench.js 524–547](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L524-L547) | 工作台从 `GLOBAL_STATE.fabricTextureBake` 取已生成的结果，已有斜视预览、分通道显示及面选择 | 20 mm 斜视图和通道查看器里的平铺图都不能替代原始周期纹理 |
-| [service.mjs 13–16](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/service.mjs#L13-L16) 和 [service.mjs 161–194](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/service.mjs#L161-L194) | 当前完整出图每面 7 个通道加 1 张预览，两面共 16 项。最终几何尺寸在 `geometrySummary.W/H`，另有各面像素尺寸和高度范围 | 保留 W、H 两个值。禁止把像素数、输入密度、请求的 px/mm 或预览尺寸当成最终几何尺寸 |
-| [fabricTextureWorkbench.js 227–248](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L227-L248)、[importers.js 76–86](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/importers.js#L76-L86)、[yarnAssetRegistry.js 21–60](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/yarnTexture/yarnAssetRegistry.js#L21-L60) | 新出图与重开的包均有资产引用。注册表能按需加载 Blob，并管理共享 URL | 用 `bake.assets[面名_通道名].assetRef` 查 `yarnAssetRegistry.getBlob`。不重新读取纱线扫描图，不撤销共享 URL |
-| [projectPackage.js 47–90](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectPackage.js#L47-L90)、[projects.mjs 19–22](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/scripts/fixtures/project-session-ui/projects.mjs#L19-L22) | 合法包可只含部分资产。已有合成测试项目恰好只有正面预览，`geometrySummary` 为空 | 包能打开不等于能显示定尺双面样片。把附加检查放在三维读端，避免旧项目被拒绝打开 |
-| [fabricBakeExport.js 36–47](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeExport.js#L36-L47)、[projects.mjs 201–213](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/projects.mjs#L201-L213) | `CLO贴图/` 导出每面 5 张图，元数据可列出更多资产，去掉了运行时引用 | 导出目录适合做独立对照。产品入口建议直接消费项目出图，省去导出、选目录和重导入 |
-
-**尺寸和来源**　横向沿针位，纵向沿路序。建议显示“一循环 W × H mm”、出图来源及是否匹配当前项目。按纱长定尺寸时，另看 `cell.derived`，其中没有模拟织后氨纶回缩。胚布模式的 `cell.greige.gsm` 属于工艺推导。保留这些区别，避免统一写成“成品实测”。见 [fabricBakeInput.js 7–60](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeInput.js#L7-L60)、[fabricBakeInput.js 64–101](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeInput.js#L64-L101)、[lengthSizing.js 120–132](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/fabricGeometry/lengthSizing.js#L120-L132)。
-
-### 1.2　已复现的兼容性问题，请先裁定
-
-**仅含预览的合成项目能导入，但点击面料纹理后报错，工作台没有出现。** 这会影响样片入口，即使新三维视图自己能处理缺图，外层页面也可能先失败。请 Claude 裁定是否在第一步让现有工作台容许技术信息缺项，或在复现后停下回报，另行安排。建议保留文件原始数据，缺失的技术信息显示为不可用。
-
-| 记录 | 同一份 `main` 隔离快照和仓库夹具 | 观察结果 |
-|---|---|---|
-| H1　准备失败 | 初次快照漏了 `scripts/lib/fabric-texture-png.mjs`，Vite 加载配置即退出 | 未进入浏览器，不计入有效复核。补齐同一提交的 `scripts/` 后再运行 |
-| H2　复现 | 从项目对话框打开 `Current preview.knitscape`，确认项目名和纱线表后点击“面料纹理（实验）” | 导入成功。`technicalInformation` 读取 `generator.device.type` 时抛出 TypeError，DOM 中找不到 `#fabric-texture-workbench`，导航仍显示“三角座 / 排针” |
-| H3　对照 | 新浏览器会话通过同一入口打开 H2 同批的 `SOP.knitscape`，没有烘焙结果 | 工作台打开并显示“还没有出图结果”，未捕获页面异常 |
-
-**复核路径**　用 [projects.mjs 8–27](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/scripts/fixtures/project-session-ui/projects.mjs#L8-L27) 的 `prepareProjects` 从仓库 `public/current-SOP.knitscape` 生成两包。两份 `project.json` 逐个顶层字段对比，仅 `fabricTextureBake` 和 `requiredCapabilities` 有别。按 [projectsDialog.js 115–128](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/projectsDialog.js#L115-L128) 从文件选择器导入，等项目名匹配、对话框关闭、`data-pending="false"`、DOM 静止 250 ms 和两个动画帧后点击。H2 等到异常，H3 等到空态标题，再等界面稳定读取。Chrome 159.0.8154.113 无头，1510 × 975。共两次有效入口检查。H2 的重复异常来自同一次点击，未验证其他历史项目。
-
-**与源码对应**　[fabricTextureWorkbench.js 560–564](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L560-L564) 在构建页面时调用 [fabricTextureWorkbench.js 435–453](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L435-L453)，即使隐藏技术详情也会求值。H2 的第一个异常在第 448 行。第 451 行还读取 `heightRangeMm.map`，该夹具也没有这个字段。后者为静态风险，未绕过首个异常另测。无出图对照以空态标题为准，此时没有待核对的出图签名。
-
-**区分损坏的项目包。** 声明过的 ZIP 条目缺失、登记长度与条目不符，已有 [projectPackage.js 246–268](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectPackage.js#L246-L268) 和 [packageCommon.js 46–59](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/packageCommon.js#L46-L59) 的导入拒绝路径，继续保持。这里要处理的是可导入的合法资产子集，或导入后读取、解码才失败的资产。
-
-### 1.3　建议的最小读入与失败处理
-
-1. **只读一份出图。** 检查 W、H 是有限正数，所需两面各通道存在，能解码，像素尺寸彼此匹配并与面元数据一致。建议首版每面用 `baseColor`、`normal`、`roughness`、`opacity`。缺少必需图时指出具体面和通道，保留原工作台。height、AO、DirectX 法线先不参与。不得复制正面冒充反面。
-2. **沿用现有签名。** [fabricTextureWorkbench.js 182–208](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L182-L208) 和 [fabricTextureWorkbench.js 533–545](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L533-L545) 已区分 `pending / current / stale / unknown`。校验中等待，匹配后再标为当前。过期或未知时请 Claude 裁定是否允许带明显标记查看历史结果。签名与贴图就绪分别判断。下载时只有明确过期才写 `true`，不能凭 `projectChangedSinceBake=false` 宣称当前，见 [fabricTextureWorkbench.js 297–304](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L297-L304)。
-3. **限定资源所有者。** 解码开始时记住项目、出图和本次视图，完成时再核对。切项目、重烘焙或关页后，晚到的旧图不能覆盖新图。退出时释放本视图创建的纹理、几何、监听和绘制资源，不影响已有二维预览。沿用 [fabricTextureWorkbench.js 76–116](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L76-L116) 的重置边界。相机、弯曲和缩放仅为临时视图状态，避免触发 [projectSession.js 4–23](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectSession.js#L4-L23) 的未保存标记。
-4. **把浏览和出图区分开。** 完整资产离线可读时，查看不应依赖 Blender 或重新发起 [fabricTextureWorkbench.js 268–285](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L268-L285) 的出图作业。无出图、显卡能力不足或渲染初始化失败时，保留原页面和现有功能，明确缺什么。
-
-## 2　怎样用一块能算出答案的样片排查问题
-
-### 2.1　先定材料坐标，再改变几何
-
-以下是待评审的几何方案，所有尺寸和角度都是**检验用设计值**。建议用 100 × 100 mm 方片，中心作材料原点，`s` 向右、`t` 向上，单位 mm，`L` 为片宽。把布纹正向相对样片逆时针旋转 θ，则把样片点反向转回布纹坐标。以同一个原点和相位供全部通道使用。
-
-```text
-x =  cos(θ) s + sin(θ) t
-y = -sin(θ) s + cos(θ) t
-u = x / W + u₀
-v = y / H + v₀
-```
-
-UV 在未变形片上计算一次，插值时保留跨越多个周期的连续值。若顶点先取小数部分，恰好跨整数个周期的两个端点会得到同一 UV，三角形内部的周期可能整段消失。重复采样在纹理端处理。相机、弯曲和显示网格密度不改变材料相位。0° 和 90° 两组可只做测试，无需引入排料编辑器。
-
-设总弯角为 α（弧度），`k = α / L`，围绕纵向弯曲。一个可核算的方案如下。
-
-```text
-平片                 P(s,t) = (s, t, 0)
-弯片                 P(s,t) = (sin(ks)/k, t, (1−cos(ks))/k)
-沿横向的单位切向     T      = (cos(ks), 0, sin(ks))
-沿纵向的单位切向     B      = (0, 1, 0)
-正面几何法向         N      = T × B = (−sin(ks), 0, cos(ks))
-```
-
-零弯角直接走平片，接近零时避免相消。两个方向的偏导正交且长度均为 1，因此连续曲面保留材料长度。取 `α = π`、`L = 100 mm` 时，中心线两端为 `(±31.831, 0, 31.831) mm`，端点直线距离约 63.662 mm，材料长度仍是 100 mm。**验收要沿弧长计数。** 若以 n 等段直线逼近半圆，折线长为 `2n × (100/π) × sin(π/(2n)) mm`。请据此区分几何离散误差、UV 误差和屏幕读数误差，分别定容差。
-
-### 2.2　工艺两面与光照
-
-- **不同的图，同一材料点。** [bake_knit_texture.py 678–684](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/blender/bake_knit_texture.py#L678-L684) 规定反面先绕 Y 轴转 180°，PNG 首行对应局部最大 y。正反取图应服从同一约定。若两侧共用正面 UV，采样器尚未做方向补偿，以 `(-u, v)` 周期采样反面作对照，连相位一同处理。若几何已转换就不要再翻一次。用不对称色标和偏心孔做最终判断。
-- **切线随材料转。** 上式 T、B 是样片坐标基。布纹为 0° 时，反面可对照 `(-T, B, -N)`。旋转布纹后，贴图法线也须沿对应的布纹基变换。PNG 上下方向和 OpenGL +Y 解码分别核实，避免叠加反转。固定斜光，检查正反面及弯曲处凹凸和高光的变化。
-- **把颜色、覆盖率和表面起伏分开。** baseColor 走 sRGB，其他取样通道按线性数据读取。opacity 是独立灰度覆盖率，孔隙应露出背景，不能取 PNG 的 Alpha。比较浅深背景、近看和缩小后的接缝与闪烁。初版建议先关闭额外染色、程序织纹和高度位移，不增加碰撞厚度。
-
-## 3　请 Claude 裁定第一份任务书的执行边界
-
-**建议第一个可评审结果是工作台里可翻面的定尺平片。** 让用户先能在实际项目上看、转、放大、复位。平片通过后，再在同一个视图增加规定圆弧。是否把弯片列为同一任务书的后续步骤，请明确裁定。
-
-| 候选步骤 | 可交付的变化 | 审查时能独立核对什么 |
-|---|---|---|
-| 1　读取与尺度 | 复用现有引用，提取双面通道、周期、来源、就绪状态。用纯函数给出材料坐标或明确的不可用原因 | 非方形重复、缺图、无尺寸和单预览包。无需碰机器输入、已有存盘格式或出图配方 |
-| 2　定尺平片 | 按需打开实际渲染视图。两面独立材质，毫米参照、翻面、缩放、复位，失败保留原页 | 通过合成方向校验及一份真实项目出图，重开离线可看。建议在此交 Claude 看图审查 |
-| 3　规定弯曲 | 同一材料坐标切换平片与圆弧，能观察内外两面。无需重烘焙 | 对照解析解、两档网格、同一材料点的纹理位置及弯曲后的法线。失败时停在此处查原因 |
-
-请在任务书中另外给出以下裁定。
-
-1. **入口和技术选型。** 现有 [package.json 79–92](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/package.json#L79-L92) 未列出 Three.js。建议在面料纹理页按需加载，评估本地打包的渲染库与直接使用 WebGL 的维护成本、首屏影响、内网可用性及清理责任。确定采用哪种方式、是否允许新增依赖、目标浏览器和不支持时的表现。
-2. **输入和显示边界。** 请先处理第 1.2 节的范围裁定。确定必需通道、对无完整双面图的处理、历史结果能否带警示查看、标尺与正反面控件的含义。明确透明孔隙的渲染方式和验收光照。指定用户会看到的最小界面，区分仅供测试的控制量。
-3. **保持现有领域边界。** 样片只消费出图。排针和三角仍由 [singleJerseyMachine.js 71–87](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/singleJerseyMachine.js#L71-L87) 计算，结构输入沿用 [structureInput.js 54–76](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/fabricGeometry/structureInput.js#L54-L76)。建议排除重写纱长、结构松弛、导入器和烘焙器，排除逐根纱线建模、自由落布、人体、纸样、缝合、成衣导出与新增项目字段。
-4. **验收和停下点。** 指定首轮执行到第几步、每步提交及回报格式、查看哪组证据后才能继续。若无法从现有资产确定尺寸或方向、必须改写存盘格式、渲染破坏原工作台、或验收仍有跨项目串图，请明确在哪一步停下回报。用户决定优先级。
-
-## 4　建议写进任务书的验收样例
-
-| 独立输入与操作 | 预期及能发现的问题 |
+| 请在任务书中区分 | 第一阶段的建议 |
 |---|---|
-| 人工标定图，周期 10 × 5 mm，100 × 100 mm 方片，标出向上箭头、两面不同色标及同一偏心孔 | 0° 横向 10 周期、纵向 20 周期。90° 后互换且箭头指向左。按材料坐标核查正反，孔应穿过同一点。设非零相位再翻一次，检出重复镜像或偏移 |
-| 用仓库 [BL-0 成对通道图](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/docs/archive/bl0-blender-bake-2026-12-03/clo/README.md) 交叉核对，再用现有服务形成完整项目，保存并重开 | 参考图的 W、H 见附录 A，100 mm 对应 56.5 和 55.625 个周期。核对数值和局部放大图，允许边缘出现部分周期。真实项目按自己的 W、H 计算。BL-0 图组本身不是完整项目包 |
-| 同一片切平面、半圆、平面，改变网格分段，再缩放相机 | 取中心和两侧有标记的材料点，对比 UV、空间位置、法线及可见颜色。周期总数不随网格变。不能用屏幕投影宽度或端点弦长反推布宽 |
-| 两面各放一处已知法线倾斜和粗糙度差异，固定斜光，在深浅背景上翻面、斜看、缩小 | 能指出哪处应更亮、哪处高光更宽，孔洞能看到背景。检查接缝、远景闪烁、背面变黑或凹凸翻转。应留实绘画面，不能只验算 UV |
-| 复核 H2 和 H3。另用可导入的部分通道、解码失败、图像尺寸不符、签名校验中、过期和校验失败的样例，再模拟无可用图形上下文 | 保留可读内容，H2 依第 1.2 节裁定验收或停下回报。提示与原因相符。任何一个条件都不能显示成已验证的当前双面结果 |
-| 拖慢项目 A 的解码，立即换 B，再重出图或关页。完整包断开出图服务后重开，反复进出视图 | A 不得覆盖 B，新旧图不得混用。无后台持续绘制或资源不断累积。翻面、弯曲和缩放不标脏、不启动新出图、不改已有导出内容 |
+| 布怎样动 | 主验收。固定边、重力、两向伸长约束、剪切、弯曲、阻尼、局部抓取、释放和复位。用实际操作改变形状 |
+| 如何看清布的运动 | 同一块布显示网格或材料标记，能从正面和侧面看下垂轮廓，能区分转相机与拉布。项目已有合适贴图时可叠加 |
+| 数字能否代表本厂面料 | 本轮只验证软件运动。与实物的对应关系仍未知。预览系数必须注明来源与用途，不能由克重、纱长或外观图直接推出整套布性 |
 
-**验证方法待裁定**　把尺寸和方向断言、通道检查与真实浏览器验收配对。比较画面前，等待本次任务终态、预期签名结果、当前代次所需资源解码完成并实际画出相应帧，交互后再等新帧和界面稳定。失败用例等到明确失败状态。保存输入、预期、实际、浏览器与图形环境、正反及斜视截图，按项目约定归档并记录每次判定。后续开发可按涉及范围选用 `validate:fabric-bake-format`、`validate:project-session-ui`、`validate:project-load-lifecycle`、`validate:event-driven-render`、`validate:i18n`、`validate:intranet` 等已有脚本和 `npm run build`。这些都是后续建议，本文没有执行这些检查。
+## 1　上游究竟模拟了什么
+
+### 1.1　从操作追到求解器
+
+1. **工具按衣物类型分流。** [workspace.js 617–643](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/workspace.js#L617-L643) 的模拟按钮对有纸样的衣物调用烘焙，其他衣物还可能走损伤测试或实时更新。创建与更新分别见 [workspace.js 353–360](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/workspace.js#L353-L360)、[workspace.js 385–391](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/workspace.js#L385-L391)。[layers.js 10–18](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/layers.js#L10-L18) 配合 [definitions.js 39–56](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/definitions.js#L39-L56) 将 `suntunic`、`sunveil` 分到 `couture`。第一块自由布可以省去衣服和人体。
+2. **选择单边悬挂分支。** [couture.js 69–79](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/couture.js#L69-L79) 为每块布创建长期保留的求解实例。[cloth-sheet.js 8–13](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L8-L13) 优先处理 `wrap`，随后由 `suspended` 标记或 `train / chiffon` 区域选择 [cloth-sheet.js 57–69](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L57-L69) 的悬挂分支。实际服装的 `cascade` 就显式开启了它，见 [couture-cut.js 349–351](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/couture-cut.js#L349-L351)。普通分支另有朝原姿态回拉的弹簧和位移上限，见 [cloth-sheet.js 84–101](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L84-L101)、[cloth-sheet.js 118–134](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L118-L134)。直接照搬普通分支会限制自由下垂。
+3. **抓取作用在材料上。** [gestures.js 87–107](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/gestures.js#L87-L107) 在命中点建立拖动平面，[gestures.js 130–142](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/gestures.js#L130-L142) 松手时可保留临时钉点。[couture.js 204–209](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/couture.js#L204-L209) 和 [couture.js 278–285](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/couture.js#L278-L285) 把控制交给布片。求解器把选中点映回材料网格，在小片区域按距离衰减施加修正。折过来碰巧靠近手指的另一层不应被同时拉走。见 [suspended-sheet.js 71–104](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L71-L104)。
+4. **按需更新。** [workspace.js 189–197](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/workspace.js#L189-L197)、[workspace.js 244–272](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/workspace.js#L244-L272) 在交互和布片仍活动时请求下一帧，限制传入的时间步。松手后还要让惯性和重力继续起作用。`active()` 是调度信号，不能单独用来认定布已平衡。
+
+### 1.2　一次更新怎样让布动起来
+
+| 环节 | 源码中确认的行为 | 对 KnitScape 的启发 |
+|---|---|---|
+| 建网和静止长度 | [cloth-sheet.js 13–31](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L13-L31) 从细网抽取计算点。行间、列间、两条对角、隔一节点的长边分配不同类型。[suspended-sheet.js 143–153](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L143-L153) 从初始裁片算边长 | 固定材料坐标和静止尺寸，另存当前位置和上一步位置。上游初始裁片用 mm，求解输入用 m。网格行列与织物横列、纵行的关系要明确 |
+| 夹持和预测 | [suspended-sheet.js 178–196](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L178-L196) 把第零行随支承边移动。其余点从位置差估计运动，施加阻尼、步长修正、限速及竖直向下的重力项 `−9.81 h²`。只对紧邻夹边的一排施加额外回正 | 区分固定边、自由点和手指约束。固定边严格保持，临时钉点可以有残差。松手时保留运动历史 |
+| 约束投影 | [suspended-sheet.js 40–69](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L40-L69)、[suspended-sheet.js 162–176](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L162-L176)、[suspended-sheet.js 197–209](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L197-L209) 按边长误差移动可动端，交替扫描。常态 3 轮，负载较高时 6 轮。另有只限制拉长的跨距和维持局部弧形的弦长约束 | 先记录横向、纵向和对角边的误差，再比较轮廓。不同类型的边分开调试。投影比例与迭代次数、网格及步长相关 |
+| 弯曲与局部形状 | [cloth-bending.js 1–29](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-bending.js#L1-L29) 和 [cloth-bending.js 30–59](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-bending.js#L30-L59) 给重叠的 3 × 3 邻域拟合随布转动的局部坐标，保存参考偏移，按当前局部方向重建并平均修正 | 整片能自由摆动，局部又有恢复形状的趋势。`bend` 同时影响跨格边、弦长、邻域和首排回正。单独改滑块不能解释成实测弯曲刚度 |
+| 接触和输出 | [suspended-sheet.js 210–243](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L210-L243) 在约束之后可处理自接触、人体和层间接触，并设地面下限。[cloth-sheet.js 43–63](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/cloth-sheet.js#L43-L63) 预存四角索引和权重。输出先沿两轴平滑，再插值回显示网格，并保留一部分原姿态细节 | 粗网负责力学，细网负责外观。需要同时量计算点和显示点。只看平滑后的表面可能漏掉局部伸长或穿插 |
+
+**两个容易把实现带偏的细节。** 每次给上游函数传入当帧的未变形姿态缓冲区，求解器闭包自己保存历史。若把上一帧已经下垂的显示结果又当新目标传入，会改变参考姿态。首次调用、`dt=0`、时间步超过 0.15 s 或支承边大幅跳变会重置，随后执行 98 个 1/90 s 的预热子步。正常调用分为 `ceil(dt × 90)` 个子步。见 [suspended-sheet.js 134–167](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/suspended-sheet.js#L134-L167)。因此“暂停”应停止推进。若希望看见从水平状态开始的第一次下落，请在任务书中明确初始状态与预热策略。
+
+## 2　实跑原版求解器，检查拖、钉、松、摆
+
+### 2.1　R7　用上游测试中的样布复核
+
+直接调用固定版本的 `clothSheet`，未修改上游求解器。按 [cloth-sheet.test.mjs 29–53](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/tests/clothing/cloth-sheet.test.mjs#L29-L53) 构造宽 240 mm、自由长 600 mm 的矩形，上沿高 1300 mm，初始沿 +Z 水平伸出。显示网格 8 × 20 格，计算网格 4 × 10 格。自由边中点另附同位置标记。无人体、无内层，开启自接触。设置来自上游测试，`weight=92 g/m²`、`thickness=0.65 mm`，相对控制量 `warp=86、weft=78、shear=23、bend=8、damping=32、friction=23`。都是合成样例输入，适用于这组软件测试。
+
+以 `dt=0` 预热。此后按 60 Hz 更新，追踪自由边中点。第 i 个拖动帧令目标相对预热高度上移 `20i mm`，绝对 Z 为 `16i mm`。拖 10 帧，按实际到达位置临时钉住 120 帧，解钉再走 151 帧，最后重置一次。下表的抬高量相对预热后中点 Y，Z 从夹边平面起算。均为显示网格坐标换算，单位 mm。
+
+| 阶段 | 抬高量 | 前伸 Z | 观察 |
+|---|---:|---:|---|
+| 预热后 | 0.00 | 17.79 | 已经下垂，中点 Y 为 699.11 |
+| 拖至第 10 帧 | 197.12 | 161.10 | 能追随目标，仍有误差 |
+| 钉住第 120 帧 | 192.98 | 161.21 | 临时钉住期间，Y 偏离钉目标最大 5.38 |
+| 解钉第 1 帧 | 183.13 | 161.88 | 从当时的位置继续运动 |
+| 解钉第 10 帧 | 1.84 | 28.62 | 已接近初始高度，仍在摆动 |
+| 解钉第 15 帧 | 32.86 | −44.07 | 摆过夹边平面，另一侧重新抬高 |
+| 解钉第 151 帧 | 0.20 | −0.20 | 高度接近预热值，前伸位置仍不同 |
+| 明确重置 | 0.00 | 17.79 | 整个显示网格与第一次预热结果逐值相同 |
+
+**283 次输出均为有限值，固定行逐点保持，附加标记与自由边中点逐值相同。** 解钉第 101 帧 `active()` 首次转为假，按测试继续推进至第 151 帧。预热结束、自然衰减、显式复位应当分别记录。验收时若只看中点高度，会在第 10 帧误以为布已经停下。
+
+### 2.2　R8　同一动作，改变更新频率
+
+把拖动时长固定为 1/6 s，临时固定 2 s，释放后 2.5 s。按同一目标函数在各自时间点取样。每组重新创建上游实例。比较解钉 **1/6 s 后** 的中点前伸 Z。外层调用频率由脚本模拟，不是浏览器性能测试。
+
+| 外层调用频率 | 每次直接按给定间隔推进 | 累计时间，每 1/60 s 推进一次，按步取目标 |
+|---|---:|---:|
+| 30 Hz | 59.08 mm | 28.62 mm |
+| 60 Hz | 28.62 mm | 28.62 mm |
+| 120 Hz | 20.99 mm | 28.62 mm |
+
+直接改变步长时，三个结果相差最多 38.09 mm，包含不同离散采样下抓取和钉住状态的差异。右栏三组以及直接 60 Hz 组的 281 个对应输出，整个显示网格都与 R7 同步位置相同。固定推进时刻和输入序列有利于复现。这个对照没有证明 60 Hz 物理精度最高，也没有验证跨设备误差。
+
+**网格影响仍然存在。** 附录 C.1 的 R5/R6 用另一块 160 mm 方片，弯曲设置 95，固定显示网格只改计算网格。第 600 帧的中点 Z 从 43.43 到 3.60 再到 −0.11 mm。建议第一步保留并报告这一类网格对照，把“可交互预览”和“可用于评估布性”分开验收。
+
+## 3　把模拟接到 KnitScape 的哪一层
+
+**建议最小操作流程**　进入样片视图 → 上沿固定，余下布面可动 → 抓下摆中间或一角并拖动 → 松手观察摆动与衰减 → 从侧面看轮廓 → 复位。抓布与转相机应有清晰的分工。保留临时钉点可方便复核 R7，是否纳入首交付请 Claude 裁定。研究样片 240 × 600 mm 方便对照上游，产品的样片宽度和自由长度请另定。
+
+| 边界 | 建议使用的数据与职责 |
+|---|---|
+| 针织组织和机器执行 | 仍由 [singleJerseyMachine.js 71–87](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/domain/singleJerseyMachine.js#L71-L87) 和 [structureInput.js 54–76](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/fabricGeometry/structureInput.js#L54-L76) 产生既有结果。布面求解不解释排针、三角，不改组织和纱长 |
+| 一个组织周期与一整块布 | [solveFabricCell.js 12–31](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/fabricForm/solveFabricCell.js#L12-L31) 处理单元几何和能量，[relaxGeometry.js 1–11](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/fabricGeometry/relaxGeometry.js#L1-L11) 处理结构松弛。保留既有结果。整片布另需自由长、宽、夹持边、材料方向、各点位置和时间状态。循环尺寸 W/H 与样片长宽分开 |
+| 动力学 | 建议从矩形开放网格开始。建立参考边长、可动点与夹边，持续保存位置历史。每步接受已采样的拖动目标，预测、投影、接触、更新诊断。返回布面位置、约束误差及活动信息。显示和相机不反写求解姿态 |
+| 显示与选点 | 可先用带横纵向色线的中性布面。拾取三角形后保留材料点及局部权重，在拖动期间稳定追踪同一片布。显示网格跟随计算网格，法线随形状更新。已有烘焙可用时，按未变形材料坐标和出图 W/H 铺设。图像缺失不能成为动力学测试的前置条件 |
+| 调度与回收 | [renderApp.js 1–23](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/components/renderApp.js#L1-L23) 为全局视图按事件排帧。建议布片只在可见且运动或交互时局部更新。恢复后台页时避免积压时间一次灌入。切项目、离开页面和复位时清理拖动、钉点与回调，禁止把每帧顶点写入项目或触发重烘焙。参见 [projectSession.js 4–23](https://github.com/newman655200/KnitScape/blob/3011dcc2fd1f3ed15ecb2ab47165604da867bcb7/src/actions/projectSession.js#L4-L23) |
+
+**方向不能只靠旋转图片。** 先约定哪组边沿横列、哪组沿纵行，另列剪切和弯曲的处理。在同一网格上只改变一个方向的约束，对该方向和垂直方向分别施加相同位移，记录应变场及材料点位移。若只做位置投影，缺少物理量纲的修正量不能标成牛顿或压力。附录 C.2 说明为什么不能据普通纸样的滑块直接认定它具备方向性。
+
+**借鉴到什么程度**　优先复用单边悬挂的建网、约束分类、局部抓取、运动历史与显示分离的思路。请评估原版相对刚度投影能否满足交互目标，若选用其他约束形式，请说明要解决的已观察问题以及如何用相同拖放输入复核。无需因单片预览引入人台、整套服装编辑器、NeDO 权重或 Blender 重烘焙。若直接移植代码，先核对附录 G 的上游声明和依赖。
+
+## 4　请 Claude 在任务书里裁定的范围和验收
+
+**建议首个审查停点**　先审一块可以被用户任意拉动、松手后自行运动、能够复位的三维布。若需要先交纯计算步骤，请把该提交与最终用户操作验收分别写清。让评审者能换一个抓取位置和时长，判断画面是否真正受求解驱动。
+
+| 验收问题 | 建议的独立操作与证据 |
+|---|---|
+| 布面由什么驱动 | 同一参考形、同一夹边，分别开启和关闭重力，从静止水平片开始。无重力对照关闭预置动作与其他外力。检查自由边高度、夹边误差、全点有限性。若先预热，另保留第一个子步前后的坐标 |
+| 是否能拉到不同的地方 | 分别拉中点、左角、右角。记录抓取点、邻近点、另一侧未抓取点的轨迹。检查邻域连续、夹边不走、左右响应随手势改变，释放后仍继续运动。相机转动不应重新施力 |
+| 是否能停、能重现 | 在运动中暂停和恢复，停稳后再次拖动，最后复位重放同一输入。记录位置及速度、临时钉残差、活动标志、资源和帧循环变化。上游解钉第 101 帧只是该样例的观察值 |
+| 频率和网格是否改变行为 | 用相同时间戳的输入分别做 30/60/120 Hz 外层调度，按相同模拟时刻比较。固定显示网格，至少两档计算网格，报告中点轨迹、中心剖面、最大边伸长与约束残差。换迭代数或预览系数要单列记录 |
+| 褶皱和外观是否跟随 | 抬角、折回，正视及侧视检查。记录材料标记是否漂走、局部有没有穿片。[fold-contact.js 1–14](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/fold-contact.js#L1-L14) 为顶点对三角形的自接触路径。若首版不做自接触，写清可演示的拉动范围和已知穿插，不宣称任意折叠无穿透 |
+| 能否进入和退出 | 从真实工作台操作，至少覆盖无烘焙、已有烘焙和切项目。没有烘焙仍能看清和拉动布。附录 F 的仅预览包已复现外层入口异常，请裁定最小保护或另行处理。交互不标脏，不改已有项目和导出 |
+
+**请落到任务书的具体决定。** 选择入口、允许修改的文件、依赖和渲染方式，明确求解在哪个线程运行、网格尺寸限制、时间步、休眠与唤醒策略、起始形状、自接触和临时钉点范围。区分示例参数与项目物性。按实测基线确定数值容差和性能目标，标明浏览器、设备、网格与计时方法。遇到非有限值、夹边漂移、拖动后失控、换项目残留或须修改机器与存盘边界时，明确在哪一步停下回报。
+
+**交付约定。** 对照接手时的 `main` 及项目规则，写明逐步提交、验证和首轮执行停点。建议将求解数值检查与真实浏览器拖放验收配对。每次先记录上一次比较结论，等待相关计算完成、本次模拟步和显示帧到达后再读数，保存轨迹、截图、失败及中断记录。按影响范围选择 `validate:event-driven-render`、`validate:project-session-ui`、`validate:project-load-lifecycle` 等和构建。本文只报告上游研究和既有入口复核，未执行 KnitScape 功能开发。
 
 ---
+
+以下保留上游服装模块、材质接口和历史试验，供后续核对。附录 A 与 F 的图像要求只在显示项目纹理时适用。
 
 ## 附录 A　普通服装材质的周期上限会怎样影响针织贴图
 
@@ -234,9 +221,9 @@ Humanoit 的纸样是裁片轮廓和缝合关系。KnitScape 区分设计组织�
 
 **把诊断值说清楚。** 普通纸样的应变显示取相邻边中绝对变化最大者，接触显示来自近表面距离。它们可帮助定位变形集中和接近人体的区域。后者没有压力单位，前者也没有按针织横列与纵行分别求应变。见 [loose.js 47–63](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/src/clothing/loose.js#L47-L63)。
 
-## 附录 E　什么时候才值得开始悬垂和试衣
+## 附录 E　从交互预览到实际布性标定和试衣
 
-**悬垂需要独立标定。** 若目标只到外观，完成样片验收即可停止。若要比较布的软硬，建议选同批、同整理状态的真实布样，记录夹持宽度、自由长度、纵行和横列方向，拍带标尺的侧视轮廓。先在两个方向各做一次悬臂，再做未参与拟合的长度与斜向对照。比较轮廓、自由边位置和网格加密后的变化。若差异大于实物重复测量的不确定度，先查离散模型和边界条件。未测前不设虚构的合格毫米数。
+**要用悬垂结果比较实物，须另做标定。** 若要比较布的软硬，建议选同批、同整理状态的真实布样，记录夹持宽度、自由长度、纵行和横列方向，拍带标尺的侧视轮廓。先在两个方向各做一次悬臂，再做未参与拟合的长度与斜向对照。比较轮廓、自由边位置和网格加密后的变化。若差异大于实物重复测量的不确定度，先查离散模型和边界条件。未测前不设虚构的合格毫米数。
 
 | 物理量 | 推荐记录和来源 | 当前可宣称范围 |
 |---|---|---|
@@ -250,14 +237,51 @@ Humanoit 的纸样是裁片轮廓和缝合关系。KnitScape 区分设计组织�
 
 **成衣研究可从两片开始。** 固定一个人体、一个姿态和两块已知纸样，先测侧缝配对、布纹、接缝残差、穿透和边界，再决定是否增加袖窿、领口和动态。样片阶段无需复制数字人编辑、整套衣橱或特定毛衣网格。
 
-## 附录 F　研究版本、复核方式与边界
+## 附录 F　KnitScape 现有出图与页面兼容性
+
+### F.1　当前主线可复核的事实
+
+| 位置 | 目前做法 | 对接时要防的错误 |
+|---|---|---|
+| [taskbar.js 39–44](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/taskbar.js#L39-L44) → [view.js 65–69](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/view.js#L65-L69) → [fabricTextureWorkbench.js 463–477](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L463-L477) 和 [fabricTextureWorkbench.js 524–547](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L524-L547) | 工作台从 `GLOBAL_STATE.fabricTextureBake` 取已生成的结果，已有斜视预览、分通道显示及面选择 | 20 mm 斜视图和通道查看器里的平铺图都不能替代原始周期纹理 |
+| [service.mjs 13–16](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/service.mjs#L13-L16) 和 [service.mjs 161–194](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/service.mjs#L161-L194) | 当前完整出图每面 7 个通道加 1 张预览，两面共 16 项。最终几何尺寸在 `geometrySummary.W/H`，另有各面像素尺寸和高度范围 | 保留 W、H 两个值。禁止把像素数、输入密度、请求的 px/mm 或预览尺寸当成最终几何尺寸 |
+| [fabricTextureWorkbench.js 227–248](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L227-L248)、[importers.js 76–86](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/importers.js#L76-L86)、[yarnAssetRegistry.js 21–60](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/yarnTexture/yarnAssetRegistry.js#L21-L60) | 新出图与重开的包均有资产引用。注册表能按需加载 Blob，并管理共享 URL | 用 `bake.assets[面名_通道名].assetRef` 查 `yarnAssetRegistry.getBlob`。不重新读取纱线扫描图，不撤销共享 URL |
+| [projectPackage.js 47–90](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectPackage.js#L47-L90)、[projects.mjs 19–22](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/scripts/fixtures/project-session-ui/projects.mjs#L19-L22) | 合法包可只含部分资产。已有合成测试项目恰好只有正面预览，`geometrySummary` 为空 | 包能打开不等于能显示定尺双面样片。把附加检查放在三维读端，避免旧项目被拒绝打开 |
+| [fabricBakeExport.js 36–47](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeExport.js#L36-L47)、[projects.mjs 201–213](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/tools/local-service/projects.mjs#L201-L213) | `CLO贴图/` 导出每面 5 张图，元数据可列出更多资产，去掉了运行时引用 | 导出目录适合做独立对照。产品入口建议直接消费项目出图，省去导出、选目录和重导入 |
+
+**尺寸和来源**　横向沿针位，纵向沿路序。建议显示“一循环 W × H mm”、出图来源及是否匹配当前项目。按纱长定尺寸时，另看 `cell.derived`，其中没有模拟织后氨纶回缩。胚布模式的 `cell.greige.gsm` 属于工艺推导。保留这些区别，避免统一写成“成品实测”。见 [fabricBakeInput.js 7–60](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeInput.js#L7-L60)、[fabricBakeInput.js 64–101](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/domain/fabricBakeInput.js#L64-L101)、[lengthSizing.js 120–132](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/fabricGeometry/lengthSizing.js#L120-L132)。
+
+### F.2　已复现的兼容性问题
+
+**仅含预览的合成项目能导入，但点击面料纹理后报错，工作台没有出现。** 若沿用此入口，外层页面可能先于布片视图失败。请 Claude 裁定是否在第一步让现有工作台容许技术信息缺项，或在复现后停下回报，另行安排。建议保留文件原始数据，缺失的技术信息显示为不可用。
+
+| 记录 | 同一份 `main` 隔离快照和仓库夹具 | 观察结果 |
+|---|---|---|
+| H1　准备失败 | 初次快照漏了 `scripts/lib/fabric-texture-png.mjs`，Vite 加载配置即退出 | 未进入浏览器，不计入有效复核。补齐同一提交的 `scripts/` 后再运行 |
+| H2　复现 | 从项目对话框打开 `Current preview.knitscape`，确认项目名和纱线表后点击“面料纹理（实验）” | 导入成功。`technicalInformation` 读取 `generator.device.type` 时抛出 TypeError，DOM 中找不到 `#fabric-texture-workbench`，导航仍显示“三角座 / 排针” |
+| H3　对照 | 新浏览器会话通过同一入口打开 H2 同批的 `SOP.knitscape`，没有烘焙结果 | 工作台打开并显示“还没有出图结果”，未捕获页面异常 |
+
+**复核路径**　用 [projects.mjs 8–27](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/scripts/fixtures/project-session-ui/projects.mjs#L8-L27) 的 `prepareProjects` 从仓库 `public/current-SOP.knitscape` 生成两包。两份 `project.json` 逐个顶层字段对比，仅 `fabricTextureBake` 和 `requiredCapabilities` 有别。按 [projectsDialog.js 115–128](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/projectsDialog.js#L115-L128) 从文件选择器导入，等项目名匹配、对话框关闭、`data-pending="false"`、DOM 静止 250 ms 和两个动画帧后点击。H2 等到异常，H3 等到空态标题，再等界面稳定读取。Chrome 159.0.8154.113 无头，1510 × 975。共两次有效入口检查。H2 的重复异常来自同一次点击，未验证其他历史项目。
+
+**与源码对应**　[fabricTextureWorkbench.js 560–564](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L560-L564) 在构建页面时调用 [fabricTextureWorkbench.js 435–453](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L435-L453)，即使隐藏技术详情也会求值。H2 的第一个异常在第 448 行。第 451 行还读取 `heightRangeMm.map`，该夹具也没有这个字段。后者为静态风险，未绕过首个异常另测。无出图对照以空态标题为准，此时没有待核对的出图签名。
+
+**区分损坏的项目包。** 声明过的 ZIP 条目缺失、登记长度与条目不符，已有 [projectPackage.js 246–268](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectPackage.js#L246-L268) 和 [packageCommon.js 46–59](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/packageCommon.js#L46-L59) 的导入拒绝路径，继续保持。这里要处理的是可导入的合法资产子集，或导入后读取、解码才失败的资产。
+
+### F.3　仅针对叠加现有贴图的读取和失败处理
+
+1. **只读一份出图。** 检查 W、H 是有限正数，所需两面各通道存在，能解码，像素尺寸彼此匹配并与面元数据一致。若显示项目材质，建议每面用 `baseColor`、`normal`、`roughness`、`opacity`。缺少必需图时指出具体面和通道，模拟可继续使用带材料标记的布面。height、AO、DirectX 法线先不参与。不得复制正面冒充反面。
+2. **沿用现有签名。** [fabricTextureWorkbench.js 182–208](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L182-L208) 和 [fabricTextureWorkbench.js 533–545](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L533-L545) 已区分 `pending / current / stale / unknown`。校验中等待，匹配后再标为当前。过期或未知时请 Claude 裁定是否允许带明显标记查看历史结果。签名与贴图就绪分别判断。下载时只有明确过期才写 `true`，不能凭 `projectChangedSinceBake=false` 宣称当前，见 [fabricTextureWorkbench.js 297–304](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L297-L304)。
+3. **限定资源所有者。** 解码开始时记住项目、出图和本次视图，完成时再核对。切项目、重烘焙或关页后，晚到的旧图不能覆盖新图。退出时释放本视图创建的纹理、几何、监听和绘制资源，不影响已有二维预览。沿用 [fabricTextureWorkbench.js 76–116](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L76-L116) 的重置边界。相机、弯曲和缩放仅为临时视图状态，避免触发 [projectSession.js 4–23](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/actions/projectSession.js#L4-L23) 的未保存标记。
+4. **把浏览和出图区分开。** 完整资产离线可读时，查看不应依赖 Blender 或重新发起 [fabricTextureWorkbench.js 268–285](https://github.com/newman655200/KnitScape/blob/0b1c43de94715d27efe18a2bf0158456b6f1b36d/src/views/fabricTextureWorkbench.js#L268-L285) 的出图作业。无出图、显卡能力不足或渲染初始化失败时，保留原页面和现有功能，明确缺什么。
+
+## 附录 G　研究版本、复核方式与边界
 
 - **上游**为 [Humanoit 1.4.0，b802c2a](https://github.com/azakhary/humanoit/commit/b802c2a8429c640fa871c23e3491e76a5778f9f4)。完整下载超时后，按固定提交树逐文件读取并核对 Git blob。共校验 333 个文件，含 `src/clothing` 下全部 170 个 JS 文件和 `scripts/cloth-bake` 下全部 17 个文件。重点沿本文列出的入口和调用关系核读，未逐行审计整仓。见清单 `verified-files.json` 和 取材与运行记录 `runs.txt`。
-- **本地**为 KnitScape `main` 的 `0b1c43de94715d27efe18a2bf0158456b6f1b36d`。原有 `src/views/fabricTextureWorkbench.js` 换行修改、未跟踪 `PBR/` 均保留。交接仅增加本文，未改功能。KnitScape 的浏览器检查限于第 1.2 节的入口复核，未运行 npm 验证脚本或构建。
+- **上次核对本地源码和页面时**为 KnitScape `main` 的 `0b1c43de94715d27efe18a2bf0158456b6f1b36d`。原有 `src/views/fabricTextureWorkbench.js` 换行修改、未跟踪 `PBR/` 均保留。此次交接仅修订本文，未改功能。KnitScape 的浏览器检查限于附录 F.2 的入口复核，未运行 npm 验证脚本或构建。
 - **前期研究运行**为 Node 20.17.0、Python 3.12.13、NumPy 2.5.3。选取的上游测试共 21 项，19 通过、0 失败、2 跳过。JS 布片 5 项 `R1-cloth-sheet.log` · 静态停止 3 项 `R2-rest.log` · 纸样与物性 11 项通过、2 项跳过 `R4-pattern.log`。跳过的是本机 NeDO 收边和用户自带 ZFAB 库。另有 R3 请求探针、R5 六组短程 `R5-swatch.json` 与 R6 六组独立长程 `R6-swatch.json`，均未混入上游测试计数。
 - **数值来源**为上游代码、合成样片和本地历史烘焙数据。R3 使用上游 jersey 起始值，克重 180 g/m²，厚度 1.8 mm。R5/R6 用上游单测的 92 g/m²、1 mm 及无量纲预览设置，属于数值夹具，均未测量。位移是模拟坐标换算毫米后的软件读数。未运行完整编辑器、NeDO 权重和 GPU 试衣，未实际导出 GLB 或用实物标定。
 - **上游声明**见 [LICENSES.md 1–5](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/LICENSES.md?plain=1#L1-L5) 与 [LICENSES.md 50–53](https://github.com/azakhary/humanoit/blob/b802c2a8429c640fa871c23e3491e76a5778f9f4/LICENSES.md?plain=1#L50-L53)。原始编辑器代码为 MIT，布料运行时另行安装。项目固定的 [NeDO Blender 集成](https://github.com/Ni-zav/nedo-blender/blob/50feb2ca5fa6e9c20010ca0a78c32f7b3c757720/THIRD_PARTY_NOTICES.md) 标注 GPL-3.0-or-later，列出的上游组件及 [NeDO-Metal](https://github.com/eDeveloperOZ/NeDO-Metal/blob/6322482fb651c9f0c5016c982587b8d3acc442a2/LICENSE) 另有 Apache-2.0 条款。后续若分发代码、权重或角色资源，按实际选用的组件复核。
 
-**仅从 GitHub 复核的顺序**　先取第 4 节仓库图组和附录 A 的元数据独立重算两个方向的周期，再沿第 1 节的包校验与单预览样例核对输入边界。上游按固定提交，在附录 C.2 对单片分别序列化 `garmentInput(...).input`，比较请求和 UV。在 C.1 为每个组合新建一次 `clothSheet`，初始网格顶点为 `((i−8)×10, 1300, j×10) mm`，i、j 均取 0 到 16，传入求解时转为米。对照第 600 帧的末端和最后 60 帧的范围。复核第一阶段方案无需安装原生试衣后端。
+**仅从 GitHub 复核的顺序**　先读 §1 的实际入口与悬挂分支，用上游 `tests/clothing/cloth-sheet.test.mjs` 的 `swatch()` 和第 66–89 行操作复核 §2.1。依 §2.2 变更调度频率时，按模拟时间采样目标，每次重建初始样片。附录 F 单独核对项目出图与导入边界。上游按固定提交，在附录 C.2 对单片分别序列化 `garmentInput(...).input`，比较请求和 UV。在 C.1 为每个组合新建一次 `clothSheet`，初始网格顶点为 `((i−8)×10, 1300, j×10) mm`，i、j 均取 0 到 16，传入求解时转为米。对照第 600 帧的末端和最后 60 帧的范围。复核第一阶段方案无需安装原生试衣后端。
 
-**本地留档**　`C:\Users\liuchen\Documents\KnitScape\archives\humanoit-research-20261228-102239`。H1 至 H3 的启动记录、两次有效检查的页面截图、比较判定和文档核对结果在 `handoff/`。R1 至 R6 的短文件名指归档根目录的原始记录。固定源文件、探针、逐帧数据、完整日志及交互报告留在项目外，未随交接提交。文内列出了评审所需的输入、关键读数、局限和固定版本链接。
+**本地留档**　`C:\Users\liuchen\Documents\KnitScape\archives\humanoit-research-20261228-102239`。H1 至 H3 的启动记录、两次有效检查的页面截图、比较判定和文档核对结果在 `handoff/`。R1 至 R6 的短文件名指归档根目录的原始记录。本轮 R7 单次序列及 R8 六组调度对照均在 `simulation-review/`，含 `r7.mjs`、`R7.json`、`r8.mjs`、`R8.json`、控制台记录及离线轨迹回放。运行环境为 Node 20.17.0，两轮均未修改上游求解器。原始轨迹可脱离浏览器复核。固定源文件、探针、逐帧数据、完整日志及交互报告留在项目外，未随交接提交。文内列出了评审所需的输入、关键读数、局限和固定版本链接。

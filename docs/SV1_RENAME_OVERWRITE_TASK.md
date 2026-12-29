@@ -122,6 +122,13 @@ Windows Chrome 159.0.8154.113 的两个独立上下文连接同一 Vite 开发�
 
 原附件、隔离副本、逐项日志、`decisions.txt`、浏览器请求与读数（`08-browser/summary.json`）及原图归档于 `C:/Users/liuchen/Documents/KnitScape/archives/sv1-rename-overwrite-2026-12-28/`。提交后构建和发布记录也写入该目录。
 
+### 8.2 架构师审查（2026-12-29）：通过，结案
+
+- 依据 `main @ de650cf`、`ui-preview @ 6e42205`。
+- **架构师自己核对的**：改动 6 个文件，都在 §4 范围内；`renameProjectSession` 只派发 `projectName`；现有断言未动，新增检查与附录 A 一致；§1～§7 与附录同原文一致。云端 Linux 重跑 `project-session-ui` 18/18；双窗口操作中改名后保存得到 409，磁盘保持 57，另存、明确覆盖、只改大小写均正常；从 `de650cf` 构建的产物与 `ui-preview` 逐字节一致；看过第 4 步截图。
+- **以执行方为准**：Windows 浏览器验收，改名前后 `modifiedAt` 不变，其余四项检查。
+- **保留**：Ctrl+S 保存框打开期间的时间窗沿用 §2 第 4 条裁定，未修。
+
 ---
 
 ## 附录 A　新增检查

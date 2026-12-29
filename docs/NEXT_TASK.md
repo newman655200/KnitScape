@@ -290,3 +290,4 @@ M2-2c 在 §6 第 3 条停止，待裁定是否将依赖待删反馈模块的浏
 M2-2c：最终织物只看组织（去掉纱长求解），界面坯布改为胚布，见 M2_2C_FINAL_FABRIC_TASK。
 M2-2c 审查通过，结案（见 M2_2C_FINAL_FABRIC_TASK §8.4）。
 SV-1：改名后保存不再静默覆盖别处的保存，见 SV1_RENAME_OVERWRITE_TASK。
+SV-1 审查通过，结案（见 SV1_RENAME_OVERWRITE_TASK §8.2）。
